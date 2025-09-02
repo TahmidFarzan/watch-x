@@ -1,0 +1,14 @@
+#log-viewer > .absolute.bottom-4{
+	visibility: none;
+	display: none;
+}
+
+#log-viewer > .absolute.bottom-10 > .flex.flex-col h1.text-brand-700 > a.rounded{
+	visibility: none;
+	display: none;
+}
+
+#log-viewer button#headlessui-menu-button-3{
+	visibility: none;
+	display: none !important;
+}

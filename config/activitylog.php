@@ -11,13 +11,13 @@ return [
      * When the clean-command is executed, all recording activities older than
      * the number of days specified here will be deleted.
      */
-    'delete_records_older_than_days' => 365,
+    'delete_records_older_than_days' => env("ACTIVITY_LOGGER_DELETE_RECORDS_OLDER_THAN_DAYS"),
 
     /*
      * If no log name is passed to the activity() helper
      * we use this default log name.
      */
-    'default_log_name' => 'default',
+    'default_log_name' => env("ACTIVITY_LOGGER_DEFAULT_LOG_NAME", 'default'),
 
     /*
      * You can specify an auth driver here that gets user models.
@@ -28,20 +28,21 @@ return [
     /*
      * If set to true, the subject returns soft deleted models.
      */
-    'subject_returns_soft_deleted_models' => false,
+    'subject_returns_soft_deleted_models' => env("ACTIVITY_LOGGER_SUBJECT_RETURN_SOFT_DELETED_MOFELS", false),
 
     /*
      * This model will be used to log activity.
      * It should implement the Spatie\Activitylog\Contracts\Activity interface
      * and extend Illuminate\Database\Eloquent\Model.
      */
-    'activity_model' => \Spatie\Activitylog\Models\Activity::class,
+     // 'activity_model' => \Spatie\Activitylog\Models\Activity::class,
+    'activity_model' => \App\Models\ActivityLog::class,
 
     /*
      * This is the name of the table that will be created by the migration and
      * used by the Activity model shipped with this package.
      */
-    'table_name' => env('ACTIVITY_LOGGER_TABLE_NAME', 'activity_log'),
+    'table_name' => env('ACTIVITY_LOGGER_TABLE_NAME', 'activity_logs'),
 
     /*
      * This is the database connection that will be used by the migration and

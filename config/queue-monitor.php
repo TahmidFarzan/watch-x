@@ -23,36 +23,36 @@ return [
     // The optional UI settings.
     'ui' => [
         // Enable the UI
-        'enabled' => false,
+        'enabled' => true,
 
         // Accepts route group configuration
         'route' => [
             'prefix' => 'jobs',
-            // 'middleware' => [],
+            'middleware' => ['web', 'auth'],
         ],
 
         // Set the monitored jobs count to be displayed per page.
-        'per_page' => 35,
+        'per_page' => env("QUEUE_CONNECTION_MONITOR_PER_PAGE", 25),
 
         // Show custom data stored on model
-        'show_custom_data' => false,
+        'show_custom_data' => env("QUEUE_CONNECTION_MONITOR_SHOW_CUSTOM_DATA", false),
 
         // Allow the deletion of single monitor items.
-        'allow_deletion' => true,
+        'allow_deletion' =>  env("QUEUE_CONNECTION_MONITOR_ALLOW_DELETE", true),
 
         // Allow retry for a single failed monitor item.
-        'allow_retry' => true,
+        'allow_retry' => env("QUEUE_CONNECTION_MONITOR_ALLOW_RETRY", true),
 
         // Allow purging all monitor entries.
-        'allow_purge' => true,
+        'allow_purge' => env("QUEUE_CONNECTION_MONITOR_ALLOW_PURGE", true),
 
         'show_metrics' => true,
 
         // Time frame used to calculate metrics values (in days).
-        'metrics_time_frame' => 14,
+        'metrics_time_frame' => env("QUEUE_CONNECTION_MONITOR_METRICS_TIMEFRAME", 14),
 
         // The interval before refreshing the dashboard (in seconds).
-        'refresh_interval' => null,
+        'refresh_interval' => env("QUEUE_CONNECTION_MONITOR_REFRESH_INTERVAL", null),
 
         // Order the queued but not started jobs first
         'order_queued_first' => false,

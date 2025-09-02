@@ -2,47 +2,195 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+// Laravel
+use Carbon\Carbon;
+use Illuminate\Support\Str;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class User extends Authenticatable
+// Activity log
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
+
+// Slugable
+use Spatie\Sluggable\HasSlug;
+use Spatie\Sluggable\SlugOptions;
+
+// Media
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
+
+// Policy
+use App\Policies\UserPolicy;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
+
+// Observer
+use App\Observers\UserObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+
+// Helper
+use App\Helpers\MediaHelper;
+
+#[UsePolicy(UserPolicy::class)]
+#[ObservedBy([UserObserver::class])]
+class User extends Authenticatable implements MustVerifyEmail, HasMedia
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, SoftDeletes, LogsActivity, HasSlug, InteractsWithMedia;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
+    protected $table = 'users';
+
     protected $fillable = [
         'name',
         'email',
         'password',
+        'is_default',
+        'is_administrator',
+        'marital_status',
+        'religion',
+        'gender',
+        'mobile',
+        'profession',
+        'birth_date',
+        'created_by_id',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
     protected $hidden = [
+        'id',
         'password',
         'remember_token',
+
+        'is_default',
+        'is_administrator',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'birth_date'        => 'date',
+            'created_at'        => 'datetime',
+            'updated_at'        => 'datetime',
+            'deleted_at'        => 'datetime',
+            'password'          => 'hashed',
         ];
+    }
+
+    protected $appends = [
+        'age',
+    ];
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly([
+                'name',
+                'email',
+                'password',
+                'updated_at',
+                'deleted_at',
+                'email_verified_at',
+                'is_default',
+                'mobile',
+                'gender',
+                'religion',
+                'profession',
+                'marital_status',
+                'is_administrator',
+
+            ])
+            ->useLogName('User')
+            ->setDescriptionForEvent(fn (string $eventName) => "The record has been {$eventName}.")
+            ->logOnlyDirty()
+            ->logExcept([
+                'id',
+                'created_by_id',
+                'created_at',
+                'remember_token',
+            ])
+            ->dontSubmitEmptyLogs();
+    }
+
+    public function getSlugOptions(): SlugOptions
+    {
+        return SlugOptions::create()
+            ->saveSlugsTo('slug')
+            ->generateSlugsFrom(function ($model) {
+                $mainSlug = Str::uuid();
+                $randomString = Str::random(11);
+                $createdAt = $model->created_at ?? now();
+                $createdAt = $createdAt->format('HisdmY');
+                return "{$createdAt}-{$randomString}-{$mainSlug}";
+            })
+            ->doNotGenerateSlugsOnUpdate()
+            ->slugsShouldBeNoLongerThan(255);
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection("User");
+    }
+
+    public function registerMediaConversions($spatieMedia = null): void
+    {
+        $this->addMediaConversion('webp')
+            ->format('webp')
+            ->quality(80)
+            ->performOnCollections("User")
+            ->queued();
+    }
+
+    public function getMediaCollectionNameAttribute(): string
+    {
+        return "User";
+    }
+
+    public function getAgeAttribute(): ?int
+    {
+        return $this->birth_date ? Carbon::parse($this->birth_date)->age : null;
+    }
+
+    public function createdBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by_id');
+    }
+
+    public function createdUsers(): HasMany
+    {
+        return $this->hasMany(User::class, 'created_by_id');
+    }
+
+    public function updatedBy(): ?User
+    {
+        $latestActivity = $this->activities()->latest()->first();
+        return $latestActivity ? $latestActivity->causer : null;
+    }
+
+    public function profileImage(): ?Media
+    {
+        $image = null;
+        $collectionName = $this->media_collection_name;
+        $roleParameter = ["role" => MediaHelper::MEDIA_ROLE_PROFILE_IMAGE];
+
+        if ($this->hasMedia($collectionName, $roleParameter)) {
+            $imageMedia = $this->getMedia($collectionName, $roleParameter)
+                ->filter(fn ($mediaItem) => stripos($mediaItem->mime_type, 'image/') === 0)
+                ->first();
+
+            if (isset($imageMedia)) {
+                $image = $imageMedia;
+            }
+        }
+
+        return $image;
     }
 }

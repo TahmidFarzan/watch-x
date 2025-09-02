@@ -1,11 +1,208 @@
-@import 'tailwindcss';
-
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-@source '../**/*.blade.php';
-@source '../**/*.js';
-
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+:root {
+    scroll-behavior: smooth;
+    --auth-sidebar-width: 300px;
 }
+
+/* Auth layout start */
+
+.auth-layout nav {
+    transition: all 0.3s ease-in-out;
+}
+
+.auth-layout nav .logo img {
+    height: 32px;
+    transition: transform 0.3s ease-in-out;
+}
+
+.auth-layout nav .logo:hover img {
+    transform: scale(1.05);
+}
+
+.auth-layout nav .nav-profile {
+    transition: background 0.3s;
+    border-radius: 8px;
+    padding: 6px 10px;
+}
+
+.auth-layout nav .nav-profile:hover {
+    background-color: #f8f9fa;
+}
+
+.auth-layout nav .dropdown-menu {
+    animation: 0.25s ease-in-out;
+    border-radius: 8px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e5e7eb;
+    padding: 8px 0;
+}
+
+.auth-layout nav .dropdown-menu .dropdown-item {
+    padding: 8px 20px;
+    font-size: 14px;
+    transition: background 0.2s ease-in-out;
+}
+
+.auth-layout nav .dropdown-menu .dropdown-item:hover {
+    background-color: #f1f3f5;
+}
+
+.auth-layout nav .btn-offcanvas,
+.auth-layout nav .btn-search {
+    width: 40px;
+    height: auto;
+    padding: 6px 10px;
+    border-radius: 6px;
+    transition: background 0.3s ease-in-out;
+}
+
+.auth-layout nav .btn-offcanvas:focus,
+.auth-layout nav .btn-search:focus {
+    box-shadow: none;
+}
+
+.auth-layout aside.sidebar {
+    position: fixed;
+    top: 60px;
+    bottom: 0;
+    left: 0;
+    height: 100%;
+    width: var(--auth-sidebar-width);
+    padding: 20px;
+    z-index: 1040;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    transition: left 0.3s ease-in-out;
+    scrollbar-color: #aab7cf transparent;
+    box-shadow: 0 0 20px rgba(1, 41, 112, 0.1);
+}
+
+
+/* Scrollbar styling */
+.auth-layout aside.sidebar::-webkit-scrollbar {
+    width: 5px;
+    background-color: #fff;
+}
+
+.auth-layout aside.sidebar::-webkit-scrollbar-thumb {
+    background-color: #aab7cf;
+}
+
+.auth-layout aside.sidebar.hide {
+    left: calc(-1 * var(--auth-sidebar-width));
+}
+
+.auth-layout aside.sidebar.show {
+    left: 0;
+}
+
+.auth-layout main.main {
+    margin-left: 0;
+    min-height: 100vh;
+    padding: 20px 30px;
+    transition: all 0.3s;
+}
+
+@media (min-width: 1024px) {
+    .auth-layout main.main.shifted {
+        margin-left: var(--auth-sidebar-width)
+    }
+}
+
+.auth-layout footer.footer {
+    margin-left: 0;
+    transition: all 0.3s;
+}
+
+@media (min-width: 1024px) {
+    .auth-layout footer.footer.shifted {
+        margin-left: var(--auth-sidebar-width);
+    }
+}
+
+/* Auth layout end */
+
+/* Public layout start */
+.guest-layout .main-container {
+    min-height: 100vh;
+}
+
+.dynamic-page .card-sign-in {
+    width: 100%;
+    max-width: 460px;
+}
+
+.dynamic-page .card-register {
+    width: 100%;
+    max-width: 460px;
+}
+
+.dynamic-page .card-forget-password {
+    width: 100%;
+    max-width: 460px;
+}
+
+.dynamic-page .card-reset-password {
+    width: 100%;
+    max-width: 460px;
+}
+
+.dynamic-page .textarea-auto-resize {
+    resize: none;
+    overflow: hidden;
+    transition: height 0.2s ease;
+}
+
+/* Overlay loader */
+.main .page-loader,
+.main-container .page-loader {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255);
+    z-index: 1000;
+}
+
+.main .page-loader .spinner,
+.main-container .page-loader .spinner {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Public layout end */
+
+/* Layout end */
+.back-to-top {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    display: flex !important;
+
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    cursor: pointer;
+
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+    transition: all 0.3s ease;
+}
+
+.back-to-top.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+
+/* Layout end */

@@ -4,19 +4,44 @@ namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
 
+// Services
+
+
+// Interfaces
+
+// Auth Services
+use App\Services\AuthService;
+use App\Services\SearchService;
+use App\Services\DashboardService;
+
+use App\Services\BackOffice\MediaService;
+use App\Services\BackOffice\SettingService;
+use App\Services\BackOffice\ActivityLogService;
+
+// Auth Interfaces
+use App\Contracts\Service\AuthServiceContract;
+use App\Contracts\Service\SearchServiceContract;
+use App\Contracts\Service\DashboardServiceContract;
+
+use App\Contracts\Service\BackOffice\MediaServiceContract;
+use App\Contracts\Service\BackOffice\SettingServiceContract;
+use App\Contracts\Service\BackOffice\ActivityLogServiceContract;
+
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
-        //
+        // Auth
+        $this->app->bind(DashboardServiceContract::class, DashboardService::class);
+        $this->app->bind(AuthServiceContract::class, AuthService::class);
+        $this->app->bind(SearchServiceContract::class, SearchService::class);
+
+        $this->app->bind(MediaServiceContract::class, MediaService::class);
+
+        $this->app->bind(SettingServiceContract::class, SettingService::class);
+        $this->app->bind(ActivityLogServiceContract::class, ActivityLogService::class);
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
         //

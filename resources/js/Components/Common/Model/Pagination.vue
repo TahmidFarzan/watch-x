@@ -1,0 +1,91 @@
+<template>
+    <nav v-if="links.length > 3" aria-label="Page navigation">
+        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+            <div v-if="hasPaginationInfo">
+                Showing <strong>{{ from }}</strong> to <strong>{{ to }}</strong> of <strong>{{ total }}</strong> entries
+            </div>
+            <div v-if="hasPaginationInfo">
+                Page <strong>{{ currentPage }}</strong> of <strong>{{ lastPage }}</strong>
+            </div>
+
+            <ul class="pagination mb-0">
+                <li v-for="(link, index) in links" :key="index" class="page-item"
+                    :class="{ active: link.active, disabled: !link.url }">
+
+                    <a v-if="link.url" href="#" class="page-link" @click.prevent="goTo(link.url)">
+                        <span v-if="isPrevious(link.label)">
+                            <font-awesome-icon icon="chevron-left" />
+                        </span>
+                        <span v-else-if="isNext(link.label)">
+                            <font-awesome-icon icon="chevron-right" />
+                        </span>
+                        <span v-else v-html="sanitizeLabel(link.label)" />
+                    </a>
+
+                    <span v-else class="page-link">
+                        <span v-if="isPrevious(link.label)">
+                            <font-awesome-icon icon="chevron-left" />
+                        </span>
+                        <span v-else-if="isNext(link.label)">
+                            <font-awesome-icon icon="chevron-right" />
+                        </span>
+                        <span v-else v-html="sanitizeLabel(link.label)" />
+                    </span>
+                </li>
+            </ul>
+        </div>
+    </nav>
+</template>
+
+<script setup>
+import { computed } from 'vue'
+import { router } from '@inertiajs/vue3'
+
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
+import
+{
+    faChevronLeft, faChevronRight
+} from '@fortawesome/free-solid-svg-icons'
+
+FontAwesomeLibrary.add(faChevronLeft, faChevronRight)
+
+const props = defineProps({
+    pagination: {
+        type: Object,
+        required: true,
+    },
+})
+
+const links = computed(() => props.pagination?.links || [])
+const total = computed(() => props.pagination?.total || 0)
+const from = computed(() => props.pagination?.from || 0)
+const to = computed(() => props.pagination?.to || 0)
+const currentPage = computed(() => props.pagination?.current_page || 1)
+const lastPage = computed(() => props.pagination?.last_page || 1)
+
+const hasPaginationInfo = computed(() =>
+    total.value > 0 && from.value > 0 && to.value > 0 && currentPage.value > 0 && lastPage.value > 0
+)
+
+const goTo = (url) => {
+    if (url) {
+        router.get(url, {}, {
+            replace: true,
+            preserveState: true,
+            preserveScroll: true,
+        })
+    }
+}
+
+const sanitizeLabel = (label) => label.replace(/&laquo;|&raquo;/g, '').trim()
+const isPrevious = (label) => label.includes('&laquo;') || label.toLowerCase().includes('previous')
+const isNext = (label) => label.includes('&raquo;') || label.toLowerCase().includes('next')
+</script>
+
+<style scoped>
+.pagination .page-item.disabled .page-link {
+    pointer-events: none;
+    opacity: 0.6;
+}
+</style>
