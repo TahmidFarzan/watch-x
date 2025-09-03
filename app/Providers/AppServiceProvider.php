@@ -18,10 +18,16 @@ use App\Services\BackOffice\MediaService;
 use App\Services\BackOffice\SettingService;
 use App\Services\BackOffice\ActivityLogService;
 
+// Upload related services
+use App\Services\BackOffice\UploadCategoryService;
+
 // Auth Interfaces
 use App\Contracts\Service\AuthServiceContract;
 use App\Contracts\Service\SearchServiceContract;
 use App\Contracts\Service\DashboardServiceContract;
+
+// Upload related contract
+use App\Contracts\Service\BackOffice\UploadCategoryServiceContract;
 
 use App\Contracts\Service\BackOffice\MediaServiceContract;
 use App\Contracts\Service\BackOffice\SettingServiceContract;
@@ -40,6 +46,10 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->bind(SettingServiceContract::class, SettingService::class);
         $this->app->bind(ActivityLogServiceContract::class, ActivityLogService::class);
+
+
+        // Upload related
+        $this->app->bind(UploadCategoryServiceContract::class, UploadCategoryService::class);
     }
 
     public function boot(): void

@@ -523,6 +523,64 @@ export async function fetchCustomers({
     }
 }
 
+export async function fetchPrdouctCategories({
+    labelKey = 'label',
+    valueKey = 'value',
+    search = '',
+    perPage = 50,
+    extraParams = {},
+} = {}) {
+    try {
+        const res = await axios.get(route("search.upload-categories"), {
+            params: {
+                search,
+                page: 1,
+                per_page: perPage,
+                ...extraParams,
+            },
+        })
+
+        const items = res.data.items || res.data
+
+        return items.map(item => ({
+            label: typeof labelKey === 'function' ? labelKey(item) : item[labelKey],
+            value: item[valueKey],
+        }))
+    } catch (error) {
+        console.error('Failed to fetch product categories.', error)
+        return []
+    }
+}
+
+export async function fetchUploadCategoryTree({
+    labelKey = 'label',
+    valueKey = 'value',
+    search = '',
+    perPage = 50,
+    extraParams = {},
+} = {}) {
+    try {
+        const res = await axios.get(route("search.product-category-tree"), {
+            params: {
+                search,
+                page: 1,
+                per_page: perPage,
+                ...extraParams,
+            },
+        })
+
+        const items = res.data.items || res.data
+
+        return items.map(item => ({
+            label: typeof labelKey === 'function' ? labelKey(item) : item[labelKey],
+            value: item[valueKey],
+        }))
+    } catch (error) {
+        console.error('Failed to fetch product categories.', error)
+        return []
+    }
+}
+
 
 export async function fetchUserById(userId) {
     if (!userId) return null

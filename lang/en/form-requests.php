@@ -331,4 +331,36 @@ return [
         ],
     ],
 
+        'upload_category'          => [
+        'name'                               => [
+            'required' => 'Name is required.',
+            'string'   => 'Name must be string.',
+            'max'      => 'Name max chars is 200.',
+            'unique'   => 'Name must be unique.',
+        ],
+
+        'brief'                              => [
+            'required' => 'Brief is required.',
+        ],
+
+        'parent_id'                          => [
+            'required'  => 'Parent is required.',
+            "not_found" => 'Parent is not exit.',
+        ],
+
+        'upload_thumbnail_imag'              => [
+            'image'      => 'Upload feature image must be image.',
+            'mimes'      => 'Upload feature image is mimes must be one out of [jpg,jpeg,png,webp].',
+            'dimensions' => 'Upload feature image must be dimensions ratio is 1:1 and min size 512x512px.',
+            "select_one" => "Select one out of [Upload or select from media].",
+        ],
+        "media_selected_thumbnail_image_url" => [
+            "url"        => "Selecte feature image must be a valid url",
+            "select_one" => "Select one out of [Upload or select from media].",
+            'image'      => 'Selecte feature image must be image.',
+            'mimes'      => 'Selecte feature image is mimes must be one out of [jpg,jpeg,png,webp].',
+            'dimensions' => 'Selected feature image must be dimensions ratio is 1:1 and  min size 512x512px.',
+        ],
+    ],
+
 ];

@@ -19,7 +19,24 @@ return [
         ],
     ],
 
-
+    'upload_category' => [
+        'save'     => [
+            'success' => 'Upload Category saved successfully.',
+            'failed'  => 'Failed to save upload category.',
+        ],
+        'active'   => [
+            'success' => 'Upload Category active successfully.',
+            'failed'  => 'Failed to active upload category.',
+        ],
+        'inactive' => [
+            'success' => 'Upload Category inactive successfully.',
+            'failed'  => 'Failed to inactive upload category.',
+        ],
+        'delete'   => [
+            'success' => 'Upload Category deleted successfully.',
+            'failed'  => 'Failed to delete upload category.',
+        ],
+    ],
 
 
     'setting'      => [

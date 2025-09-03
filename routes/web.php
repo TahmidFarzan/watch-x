@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BackOffice\ActivityLogController;
 use App\Http\Controllers\BackOffice\MediaController;
 use App\Http\Controllers\BackOffice\SettingController;
+use App\Http\Controllers\BackOffice\UploadController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\SearchController;
 
@@ -61,11 +62,14 @@ Route::prefix('search')->name('search.')->group(function () {
     // Model || DB
     Route::get('users', [SearchController::class, 'users'])->name('users');
     Route::get('medias', [SearchController::class, 'medias'])->name('medias');
+    Route::get('upload-categories', [SearchController::class, 'uploadCategories'])->name('upload-categories');
 
     Route::get('media-models', [SearchController::class, 'mediaModels'])->name('media-models');
     Route::get('media-collections', [SearchController::class, 'mediaCollections'])->name('media-collections');
 
     Route::get('upload-collections', [SearchController::class, 'uploadCollections'])->name('upload-collections');
+
+    Route::get('product-category-tree', [SearchController::class, 'uploadCategoryTree'])->name('product-category-tree');
 
     // Only Auth
     Route::get('user/{slug}', [SearchController::class, 'user'])->name('user');
@@ -111,6 +115,36 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
         Route::delete('delete/{slug}', [MediaController::class, 'delete'])->name('delete');
     });
 
+    Route::prefix('upload')->name('upload.')->group(function () {
+        Route::get('/', [UploadController::class, 'index'])->name('index');
+
+        Route::prefix('categories')->name('categories.')->group(function () {
+            Route::get('/', [UploadController::class, 'uploadCategoryIndex'])->name('index');
+            Route::get('create', [UploadController::class, 'uploadCategoryCreate'])->name('create');
+            Route::get('edit/{slug}', [UploadController::class, 'uploadCategoryEdit'])->name('edit');
+            Route::get('details/{slug}', [UploadController::class, 'uploadCategoryDetails'])->name('details');
+
+            Route::post('save', [UploadController::class, 'uploadCategorySave'])->name('save');
+            Route::patch('update/{slug}', [UploadController::class, 'uploadCategoryUpdate'])->name('update');
+            Route::delete('delete/{slug}', [UploadController::class, 'uploadCategoryDelete'])->name('delete');
+            Route::patch('active/{slug}', [UploadController::class, 'uploadCategoryActive'])->name('active');
+            Route::patch('inactive/{slug}', [UploadController::class, 'uploadCategoryInactive'])->name('inactive');
+        });
+
+        Route::prefix('brands')->name('brands.')->group(function () {
+            Route::get('/', [UploadController::class, 'productBrandIndex'])->name('index');
+            Route::get('create', [UploadController::class, 'productBrandCreate'])->name('create');
+            Route::get('edit/{slug}', [UploadController::class, 'productBrandEdit'])->name('edit');
+            Route::get('details/{slug}', [UploadController::class, 'productBrandDetails'])->name('details');
+
+            Route::post('save', [UploadController::class, 'productBrandSave'])->name('save');
+            Route::patch('update/{slug}', [UploadController::class, 'productBrandUpdate'])->name('update');
+            Route::delete('delete/{slug}', [UploadController::class, 'productBrandDelete'])->name('delete');
+            Route::patch('active/{slug}', [UploadController::class, 'productBrandActive'])->name('active');
+            Route::patch('inactive/{slug}', [UploadController::class, 'productBrandInactive'])->name('inactive');
+        });
+    });
+
     Route::prefix('activity-logs')->name('activity-logs.')->group(function () {
         Route::get('index', [ActivityLogController::class, 'index'])->name('index');
 
@@ -123,7 +157,6 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
     Route::prefix('queue-monitor')->name('queue-monitor.')->middleware('auth')->group(function () {
         Route::get('/', ShowQueueMonitorController::class)->name('index');
     });
-
 
     Route::prefix('settings')->name('settings.')->group(function () {
         Route::get('/', [SettingController::class, 'index'])->name('index');

@@ -26,12 +26,15 @@ interface SearchServiceContract
     // Non System model methods
     public function users(Request $request): array;
     public function medias(Request $request): array;
+    public function uploadCategories(Request $request): array;
 
 
     public function mediaModels(Request $request): array;
     public function mediaCollections(Request $request): array;
 
     public function uploadCollections(Request $request): array;
+
+    public function uploadCategoryTree(Request $request): array;
 
     // Auth
     public function user($slug): User;

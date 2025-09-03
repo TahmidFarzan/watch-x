@@ -95,6 +95,48 @@
                     Media
                 </BNavItem>
 
+                <!-- Upload -->
+                <BNavItem role="button" @click.prevent="toggleShowSubMenu('Upload')"
+                    class="d-flex justify-content-between align-items-center">
+                    <FontAwesomeIcon icon="cloud" class="me-2" />
+                    Upload
+                    <FontAwesomeIcon :icon="isSubMenuVisible('Upload') ? 'chevron-up' : 'chevron-down'" />
+                </BNavItem>
+                <BCollapse :visible="isSubMenuVisible('Upload')" class="ms-3">
+                    <BNav pills vertical>
+                        <BNavItem :href="route('back-office.upload.categories.index')"
+                            :link-class="{ active: isCurrentPage('/back-office/upload/categories/*') }">
+                            <FontAwesomeIcon icon="layer-group" class="me-2" />Categories
+                        </BNavItem>
+
+                        <BNavItem href="#" :link-class="{ active: isCurrentPage('/back-office/upload/uploads/*') }">
+                            <FontAwesomeIcon icon="box" class="me-2" /> Uploads
+                        </BNavItem>
+                    </BNav>
+                </BCollapse>
+
+                <!-- User Management -->
+                <BNavItem role="button" @click.prevent="toggleShowSubMenu('UserManagement')"
+                    class="d-flex justify-content-between align-items-center">
+                    <FontAwesomeIcon icon="users" class="me-2" />
+                    User Management
+                    <FontAwesomeIcon :icon="isSubMenuVisible('UserManagement') ? 'chevron-up' : 'chevron-down'" />
+                </BNavItem>
+                <BCollapse :visible="isSubMenuVisible('UserManagement')" class="ms-3">
+                    <BNav pills vertical>
+                        <BNavItem href="#"
+                            :link-class="{ active: isCurrentPage('/back-office/user-management/users/*') }">
+                            <FontAwesomeIcon icon="user" class="me-2" />
+                            Users
+                        </BNavItem>
+                        <BNavItem href="#"
+                            :link-class="{ active: isCurrentPage('/back-office/user-management/user-roles/*') }">
+                            <FontAwesomeIcon icon="user-tag" class="me-2" />
+                            User Roles
+                        </BNavItem>
+                    </BNav>
+                </BCollapse>
+
             </BNav>
         </aside>
 
@@ -167,13 +209,13 @@ import {
     faBed, faBars, faUser, faXmark, faUsers, faGears, faGauge, faUserGear, faArrowUp,
     faUserTag, faLayerGroup, faPhotoFilm, faChevronUp, faChartLine, faBox, faGear,
     faChevronDown, faMagnifyingGlass, faRightFromBracket,
-    faFileInvoice, faCreditCard, faChartBar, faList
+    faFileInvoice, faCreditCard, faChartBar, faList, faCloud
 } from "@fortawesome/free-solid-svg-icons";
 
 library.add(
     faBed, faBars, faUser, faXmark, faUsers, faGears, faGauge, faUserGear, faArrowUp,
     faUserTag, faLayerGroup, faPhotoFilm, faChevronUp, faChartLine, faBox, faGear,
-    faChevronDown, faMagnifyingGlass, faRightFromBracket,
+    faChevronDown, faMagnifyingGlass, faRightFromBracket,faCloud,
     faFileInvoice, faCreditCard, faChartBar, faList
 );
 
@@ -199,6 +241,8 @@ const flashMessage = computed(() => page.props.flashMessage);
 const searchForm = reactive({ search: "", errors: {} });
 
 const subMenus = ref({
+    Upload: false,
+    UserManagement: false,
 });
 
 function toggleShowSidebar() {
@@ -211,6 +255,8 @@ function toggleShowSubMenu(key) {
 
 function isSubMenuVisible(key) {
     const routeMap = {
+        Upload: '/back-office/upload/*',
+        UserManagement: '/back-office/user-management/*',
     };
     const inRoute = isCurrentPage(routeMap[key] || '');
     return subMenus.value[key] || inRoute;

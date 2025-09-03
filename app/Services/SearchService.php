@@ -6,6 +6,7 @@ use App\Contracts\Service\SearchServiceContract;
 use App\Helpers\MediaHelper;
 use App\Helpers\SystemHelper;
 use App\Models\Media;
+use App\Models\UploadCategory;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -464,6 +465,32 @@ class SearchService implements SearchServiceContract
         ])->toArray();
     }
 
+    public function uploadCategories(Request $request): array
+    {
+        $records = UploadCategory::query();
+
+        if ($request->filled("search")) {
+            $records = $records->where('name', 'like', '%' . $request->input('search') . '%');
+        }
+
+        $records    = $records->where("is_active", true)->orderBy("id", "desc");
+        $records    = $records->paginate($request->input('per_page', 10));
+        $recordItems = $records->map(function ($item) {
+            return [
+                'id'     => $item->id,
+                'name'   => $item->name,
+                'slug'   => $item->slug,
+                'parent' => $item->parent,
+            ];
+        });
+        return [
+            'items'        => $recordItems,
+            'total'        => $records->total(),
+            'current_page' => $records->currentPage(),
+            'last_page'    => $records->lastPage(),
+        ];
+    }
+
     public function mediaCollections(Request $request): array
     {
         return Media::distinct()->pluck('collection_name')->map(fn($name) => [
@@ -497,6 +524,30 @@ class SearchService implements SearchServiceContract
         ];
     }
 
+    public function uploadCategoryTree(Request $request): array
+    {
+        $records = UploadCategory::whereNull('parent_id')->where("is_active", true);
+
+        if ($request->filled("search")) {
+            $records = $records->where('name', 'like', '%' . $request->input('search') . '%');
+        }
+        $records = $records->orderBy("id", "asc");
+        $records = $records->with(['children' => function ($records) {
+            $records->where("is_active", true);
+        }])->orderBy('id', 'desc')
+            ->paginate($request->input('per_page', 10));
+
+        $recordItems = self::formatCategoryTree($records->getCollection());
+
+        return [
+            'items'        => $recordItems,
+            'total'        => $records->total(),
+            'current_page' => $records->currentPage(),
+            'last_page'    => $records->lastPage(),
+            'per_page'     => $records->perPage(),
+        ];
+    }
+
     // Auth
     public function user($slug): User
     {
@@ -512,5 +563,22 @@ class SearchService implements SearchServiceContract
         }
 
         return $model::where('id', $id)->orWhere('slug', $id)->firstOrFail();
+    }
+
+    private static function formatCategoryTree($records, $level = 0)
+    {
+        $recordItems = [];
+        foreach ($records as $record) {
+            $indentation            = str_repeat('-- ', $level);
+            $recordItems[] = [
+                'id'   => $record->id,
+                'name' => $indentation . ' ' . $record->name,
+            ];
+
+            if ($record->children->isNotEmpty()) {
+                $recordItems = array_merge($recordItems, self::formatCategoryTree($record->children, $level + 1));
+            }
+        }
+        return $recordItems;
     }
 }

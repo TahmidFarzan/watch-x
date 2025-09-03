@@ -125,6 +125,12 @@ class SearchController extends Controller
         return response()->json($records);
     }
 
+    public function uploadCategories(Request $request)
+    {
+        $records = $this->searchService->uploadCategories($request);
+        return response()->json($records);
+    }
+
     public function mediaModels(Request $request)
     {
         $records = $this->searchService->mediaModels($request);
@@ -140,6 +146,12 @@ class SearchController extends Controller
     public function uploadCollections(Request $request)
     {
         $records = $this->searchService->uploadCollections($request);
+        return response()->json($records);
+    }
+
+    public function uploadCategoryTree(Request $request)
+    {
+        $records = $this->searchService->uploadCategoryTree($request);
         return response()->json($records);
     }
 

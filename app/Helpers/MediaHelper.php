@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Helpers;
 
 use Illuminate\Support\Facades\Auth;
@@ -32,11 +31,11 @@ class MediaHelper
         $mediaName = $mediaName ?? "File";
         $mediaName = Str::of($mediaName)->limit($maxLength)->__toString();
 
-        $mediaName     = preg_replace('/[^a-z0-9]+/', '', strtolower($mediaName));
+        $mediaName    = preg_replace('/[^a-z0-9]+/', '', strtolower($mediaName));
         $randomString = Str::random(5);
 
-        $timestamp             = date('Ymdhis');
-        $userId                = Auth::check() ? '-u' . Auth::id() : '';
+        $timestamp              = date('Ymdhis');
+        $userId                 = Auth::check() ? '-u' . Auth::id() : '';
         $mediaNameWithExtension = "{$mediaName}-{$randomString}-{$timestamp}{$userId}.{$mediaExtension}";
 
         return $mediaNameWithExtension;
@@ -57,10 +56,11 @@ class MediaHelper
         $mediaUrl = self::defaultDemoMedia($mediaType, $resulation) ?? null;
         if ((strtolower($mediaType) === "image" && isset($mediaName))) {
             $replacements = ['&' => 'and', "'" => ''];
-            $cleanName    = Str::replace(array_keys($replacements), array_values($replacements), $mediaName);
-            $mediaName    = Str::lower(Str::slug($cleanName));
 
-            $mediaPath    = "uploads/icons/app/{$mediaName}.png";
+            $formatedMediaName = Str::replace(array_keys($replacements), array_values($replacements), $mediaName);
+            $mediaFileName     = Str::lower(Str::slug($formatedMediaName));
+
+            $mediaPath = "uploads/icons/app/{$mediaFileName}.png";
 
             $mediaPublicPath = public_path($mediaPath);
 
@@ -77,10 +77,10 @@ class MediaHelper
         $mediaUrl = self::defaultDemoMedia($mediaType, $resulation) ?? null;
         if ((strtolower($mediaType) === "image" && isset($mediaName))) {
             $replacements = ['&' => 'and', "'" => ''];
-            $cleanName    = Str::replace(array_keys($replacements), array_values($replacements), $mediaName);
-            $mediaName    = Str::lower(Str::slug($cleanName));
 
-            $mediaPath    = "uploads/icons/auth/{$mediaName}.png";
+            $formatedMediaName = Str::replace(array_keys($replacements), array_values($replacements), $mediaName);
+            $mediaFileName     = Str::lower(Str::slug($formatedMediaName));
+            $mediaPath         = "uploads/icons/auth/{$mediaFileName}.png";
 
             $mediaPublicPath = public_path($mediaPath);
 
@@ -95,6 +95,33 @@ class MediaHelper
     public static function defaultPlaceholderMedia($mediaType = "Image", $resulation = "1:1")
     {
         return self::defaultDemoMedia($mediaType, $resulation);
+    }
+
+    public static function defaultUploadCategoryMedia($mediaType = "Image", $resulation = "1:1", $subFolder = null, $mediaName = null)
+    {
+        $mediaUrl = self::defaultDemoMedia($mediaType, $resulation) ?? null;
+
+        if (strtolower($mediaType) === "image" && isset($mediaName)) {
+            $replacements = ['&' => '-', '|' => '-', "'" => ''];
+
+            $formatedMediaName = Str::replace(array_keys($replacements), array_values($replacements), $mediaName);
+            $mediaFileName     = Str::lower(Str::slug($formatedMediaName));
+            $mediaPath         = "uploads/thumbnails/upload-categories/{$mediaFileName}.png";
+
+            if ($subFolder && isset($subFolder) && ! ($subFolder == null)) {
+                $formatedSubFolder = Str::replace(array_keys($replacements), array_values($replacements), $subFolder);
+                $subFolder         = Str::lower(Str::slug($formatedSubFolder));
+                $mediaPath         = "uploads/thumbnails/upload-categories/{$subFolder}/{$mediaFileName}.png";
+            }
+
+            $mediaPublicPath = public_path($mediaPath);
+
+            if (file_exists($mediaPublicPath)) {
+                $mediaUrl = asset($mediaPath);
+            }
+        }
+
+        return $mediaUrl;
     }
 
     private static function defaultDemoMedia($mediaType = "File", $resulation = null)
