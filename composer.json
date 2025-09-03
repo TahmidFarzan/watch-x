@@ -15,6 +15,7 @@
         "spatie/laravel-activitylog": "^4.10",
         "spatie/laravel-medialibrary": "^11.14",
         "spatie/laravel-sluggable": "^3.7",
+        "staudenmeir/laravel-adjacency-list": "^1.25",
         "tightenco/ziggy": "^2.5"
     },
     "require-dev": {
