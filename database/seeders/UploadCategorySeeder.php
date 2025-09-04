@@ -152,6 +152,36 @@ class UploadCategorySeeder extends Seeder
                     ],
                 ],
             ],
+            [
+                "name"         => "Book",
+                "description"  => "A wide range of books including literature, academic resources, and entertainment",
+                "seo_title"    => "Books",
+                "seo_brief"    => "Books organized by genre, type, and year",
+                "seo_keywords" => "books, literature, novels, textbooks, education",
+                "_categories"  => [
+                    [
+                        "name"         => "Fiction",
+                        "description"  => "Fictional works including novels and short stories",
+                        "seo_title"    => "Fiction Books",
+                        "seo_brief"    => "Explore novels and stories across different genres and years",
+                        "seo_keywords" => "fiction, novels, short stories, literature",
+                    ],
+                    [
+                        "name"         => "Non-Fiction",
+                        "description"  => "Informative and real-world books across different subjects",
+                        "seo_title"    => "Non-Fiction Books",
+                        "seo_brief"    => "Reference, history, science, and more organized by year",
+                        "seo_keywords" => "non-fiction, history, science, biography, self-help",
+                    ],
+                    [
+                        "name"         => "Academic & Educational",
+                        "description"  => "Textbooks, study guides, and research material for learning",
+                        "seo_title"    => "Academic & Educational Books",
+                        "seo_brief"    => "Educational books, research guides, and study resources organized by year",
+                        "seo_keywords" => "academic books, educational, textbooks, research",
+                    ],
+                ],
+            ],
         ];
 
         $createCategory = function ($data, $parentId = null) use (&$createCategory) {
@@ -179,18 +209,41 @@ class UploadCategorySeeder extends Seeder
 
         // Icon
         foreach (UploadCategory::orderBy('id', 'asc')->get() as $category) {
-            $subFolder = null;
-            $mediaName = $category->name;
+            $subFolder  = null;
+            $parent     = null;
+            $rootParent = null;
+
+            $mediaName     = $category->name;
+            $fullMediaName = $mediaName;
+
+            $mediaAlt     = $category->name;
+            $mediaCaption = $category->name;
 
             if ($category->has_parent && ($category->has_parent == true)) {
-                $subFolder = $category->parent->name;
+                $parent = $category->parent;
+
+                if ($parent->has_parent && ($parent->has_parent == true)) {
+                    $rootParent = $parent->parent;
+                }
             }
 
-            if (in_array($category->name, ["2023", "2024", "2025"])) {
-                $parent     = $category->parent;
+            if ($parent) {
+                $mediaAlt      = "{$parent->name} - {$mediaAlt}";
+                $mediaCaption  = "{$parent->name} - {$mediaCaption}";
+                $fullMediaName = "{$parent->name} - {$fullMediaName}";
 
-                $subFolder = $category->parent->name;
-                $mediaName  = "{$parent->name}-{$category->name}";
+                $subFolder = $parent->name;
+            }
+
+            if ($rootParent) {
+                $mediaAlt      = "{$rootParent->name} - {$mediaAlt}";
+                $mediaCaption  = "{$rootParent->name} - {$mediaCaption}";
+                $fullMediaName = "{$rootParent->name} - {$fullMediaName}";
+
+                if (in_array($category->name, ["2023", "2024", "2025"])) {
+                    $subFolder = $rootParent->name;
+                    $mediaName = "{$parent->name}-{$category->name}";
+                }
             }
 
             $imageUrl = MediaHelper::defaultUploadCategoryMedia("Image", "1:1", $subFolder, $mediaName);
@@ -199,12 +252,12 @@ class UploadCategorySeeder extends Seeder
                 $imageFileName  = MediaHelper::generateMediaName($category->name, $imageExtension, 200);
 
                 $category->addMediaFromUrl($imageUrl)
-                    ->usingName($category->name)
+                    ->usingName($fullMediaName)
                     ->usingFileName($imageFileName)
                     ->withCustomProperties(
                         [
-                            "caption" => $category->name,
-                            "alt"     => $category->name,
+                            "caption" => $mediaCaption,
+                            "alt"     => $mediaAlt,
                             "role"    => MediaHelper::MEDIA_ROLE_THUMBNAIL_IMAGE,
                         ]
                     )
