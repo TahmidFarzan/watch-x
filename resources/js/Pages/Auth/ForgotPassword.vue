@@ -40,7 +40,7 @@
 </template>
 
 <script setup>
-import layout from '@/Pages/Layouts/PublicLayout.vue'
+import layout from '@/pages/layouts/PublicLayout.vue'
 
 import { inject, onMounted } from 'vue'
 import { Head, useForm } from '@inertiajs/vue3'

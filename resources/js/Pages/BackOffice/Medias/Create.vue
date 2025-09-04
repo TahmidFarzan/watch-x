@@ -89,7 +89,7 @@
 </template>
 
 <script setup>
-import Layout from '@/Pages/Layouts/AuthLayout.vue'
+import Layout from '@/pages/layouts/AuthLayout.vue'
 
 import { computed, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'

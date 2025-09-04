@@ -95,21 +95,22 @@
                     Media
                 </BNavItem>
 
-                <!-- Upload -->
-                <BNavItem role="button" @click.prevent="toggleShowSubMenu('Upload')"
+                <!-- Upload Manager -->
+                <BNavItem role="button" @click.prevent="toggleShowSubMenu('UploadManager')"
                     class="d-flex justify-content-between align-items-center">
                     <FontAwesomeIcon icon="cloud" class="me-2" />
-                    Upload
-                    <FontAwesomeIcon :icon="isSubMenuVisible('Upload') ? 'chevron-up' : 'chevron-down'" />
+                    Upload manager
+                    <FontAwesomeIcon :icon="isSubMenuVisible('UploadManager') ? 'chevron-up' : 'chevron-down'" />
                 </BNavItem>
-                <BCollapse :visible="isSubMenuVisible('Upload')" class="ms-3">
+                <BCollapse :visible="isSubMenuVisible('UploadManager')" class="ms-3">
                     <BNav pills vertical>
-                        <BNavItem :href="route('back-office.upload.categories.index')"
-                            :link-class="{ active: isCurrentPage('/back-office/upload/categories/*') }">
+                        <BNavItem :href="route('back-office.upload-manager.categories.index')"
+                            :link-class="{ active: isCurrentPage('/back-office/upload-manager/categories/*') }">
                             <FontAwesomeIcon icon="layer-group" class="me-2" />Categories
                         </BNavItem>
 
-                        <BNavItem href="#" :link-class="{ active: isCurrentPage('/back-office/upload/uploads/*') }">
+                        <BNavItem :href="route('back-office.upload-manager.uploads.index')"
+                                :link-class="{ active: isCurrentPage('/back-office/upload-manager/uploads/*') }">
                             <FontAwesomeIcon icon="box" class="me-2" /> Uploads
                         </BNavItem>
                     </BNav>
@@ -241,7 +242,7 @@ const flashMessage = computed(() => page.props.flashMessage);
 const searchForm = reactive({ search: "", errors: {} });
 
 const subMenus = ref({
-    Upload: false,
+    UploadManager: false,
     UserManagement: false,
 });
 
@@ -255,7 +256,7 @@ function toggleShowSubMenu(key) {
 
 function isSubMenuVisible(key) {
     const routeMap = {
-        Upload: '/back-office/upload/*',
+        UploadManager: '/back-office/upload-manager/*',
         UserManagement: '/back-office/user-management/*',
     };
     const inRoute = isCurrentPage(routeMap[key] || '');

@@ -29,7 +29,7 @@ class UploadCategoryRequest extends FormRequest
                 new MediaUrlTimeoutRule(),
                 new MediaUrlMediaIsImageRule(),
                 new MediaUrlMediaMimesRule(['jpg', 'jpeg', 'png', 'webp']),
-                new MediaUrlMediaDimensionsRule(['ratio' => 1, 'min_width' => 512, 'min_height' => 512]),
+                new MediaUrlMediaDimensionsRule(['ratio' => "1:1", 'min_width' => 512, 'min_height' => 512]),
             ],
             "seo_title"                          => ["nullable"],
             "seo_brief"                          => ["nullable"],

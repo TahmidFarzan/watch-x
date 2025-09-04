@@ -12,7 +12,7 @@
 
 
 <script setup>
-import Layout from '@/Pages/Layouts/AuthLayout.vue'
+import Layout from '@/pages/layouts/AuthLayout.vue'
 
 import { onMounted, nextTick, inject } from 'vue'
 import { Head } from '@inertiajs/vue3'

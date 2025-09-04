@@ -129,7 +129,7 @@ class SystemHelper {
         ]);
     }
 
-    public static function uploadCollections()
+    public static function uploadTypes()
     {
         return collect([
             (object) ['id' => 'Document', 'name' => 'Document'],

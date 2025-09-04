@@ -226,7 +226,7 @@
 </template>
 
 <script setup>
-import Layout from '@/Pages/Layouts/AuthLayout.vue'
+import Layout from '@/pages/layouts/AuthLayout.vue'
 import MediaRenderer from '@/Components/Common/Media/Renderer.vue'
 import RecentActivities from '@/Components/BackOffice/ActivityLog/RecentModelActivities.vue'
 

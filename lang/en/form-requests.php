@@ -207,15 +207,15 @@ return [
 
         'register'        => [
             "is_not_allow" => "Registration is not allow",
-            'name'     => [
+            'name'         => [
                 'required' => 'Please enter your name.',
             ],
-            'email'    => [
+            'email'        => [
                 'required' => 'Please provide a valid email address.',
                 'email'    => 'The email must be a valid email format.',
                 'unique'   => 'This email is already registered.',
             ],
-            'password' => [
+            'password'     => [
                 'required'  => 'Please choose a password.',
                 'min'       => 'Password must be at least 8 characters.',
                 'confirmed' => 'Password confirmation does not match.',
@@ -293,7 +293,7 @@ return [
                 'max'   => 'Mobile max char is 15.',
                 'regex' => 'Mobile must be number.',
             ],
-            'profession'    => [
+            'profession'     => [
                 'required' => 'Profession is required.',
                 'string'   => 'Profession must be string.',
                 'max'      => 'Profession max chars is 200.',
@@ -331,7 +331,7 @@ return [
         ],
     ],
 
-        'upload_category'          => [
+    'upload_category'           => [
         'name'                               => [
             'required' => 'Name is required.',
             'string'   => 'Name must be string.',
@@ -360,6 +360,55 @@ return [
             'image'      => 'Selecte feature image must be image.',
             'mimes'      => 'Selecte feature image is mimes must be one out of [jpg,jpeg,png,webp].',
             'dimensions' => 'Selected feature image must be dimensions ratio is 1:1 and  min size 512x512px.',
+        ],
+    ],
+
+    'upload_category'           => [
+        'name'                             => [
+            'required' => 'Name is required.',
+            'string'   => 'Name must be string.',
+            'max'      => 'Name max chars is 200.',
+            'unique'   => 'Name must be unique.',
+        ],
+
+        'upload_category_id'               => [
+            'required' => 'Upload category is required.',
+            'exists'   => 'Unknown upload category is selected.',
+        ],
+
+        'upload_type'                      => [
+            'required' => 'Upload type is required.',
+            "in"       => 'Upload type must be on out of  [Video,Image,Application,Document]',
+        ],
+
+        'upload_feature_image'             => [
+            'image'      => 'Upload feature image must be image.',
+            'mimes'      => 'Upload feature image is mimes must be one out of [jpg,jpeg,png,webp].',
+            'dimensions' => 'Upload feature image must be dimensions ratio is 16:9 and min size 1280x720px.',
+            "select_one" => "Select one out of [Upload or select from media].",
+        ],
+
+        "media_selected_feature_image_url" => [
+            "url"        => "Selecte feature image must be a valid url",
+            "select_one" => "Select one out of [Upload or select from media].",
+            'image'      => 'Selecte feature image must be image.',
+            'mimes'      => 'Selecte feature image is mimes must be one out of [jpg,jpeg,png,webp].',
+            'dimensions' => 'Selected feature image must be dimensions ratio is 16:9and min size 1280x720px.',
+        ],
+
+        'upload_feature_video'             => [
+            'video'      => 'Upload feature video must be video.',
+            "mimes" => "Select one out of [mp4,mov,avi,wmv,flv,mkv].",
+            "select_one" => "Select one out of [Upload or select from media].",
+        ],
+
+        "media_selected_feature_video_url" => [
+            "url"        => "Selecte feature video must be a valid url",
+            "select_one" => "Select one out of [Upload or select from media].",
+        ],
+
+        'upload_main_media'                => [
+            'required' => 'Upload main media is required.',
         ],
     ],
 

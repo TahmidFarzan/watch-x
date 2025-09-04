@@ -26,7 +26,7 @@
 </template>
 
 <script setup>
-import layout from '@/Pages/Layouts/PublicLayout.vue'
+import layout from '@/pages/layouts/PublicLayout.vue'
 
 import { ref, onMounted, inject  } from 'vue'
 import { Head , router as intertiaJsRoute} from '@inertiajs/vue3'

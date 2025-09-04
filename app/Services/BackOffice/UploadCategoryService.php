@@ -49,7 +49,7 @@ class UploadCategoryService implements UploadCategoryServiceContract
     {
         $perPage = 10;
 
-        $uploadCategories = UploadCategory::query();
+        $uploadCategories = UploadCategory::query()->with("parent");
         if ($request->filled("per_page")) {
             $perPage = $request->input('per_page', $perPage);
         }
@@ -64,18 +64,6 @@ class UploadCategoryService implements UploadCategoryServiceContract
 
         if ($request->filled("parent_id")) {
             $uploadCategories = $uploadCategories->whereIn('id', self::treeById($request->input('parent_id')));
-        }
-
-        if ($request->filled('include_product_coupon_id')) {
-            $uploadCategories = $uploadCategories->whereHas('includeProductCoupons', function ($q) use ($request) {
-                $q->where('product_coupons.id', $request->input('include_product_coupon_id'));
-            });
-        }
-
-        if ($request->filled('include_product_coupon_id')) {
-            $uploadCategories = $uploadCategories->whereHas('excludeProductCoupons', function ($q) use ($request) {
-                $q->where('product_coupons.id', $request->input('exclude_product_coupon_id'));
-            });
         }
 
         if ($request->filled("created_by_id")) {

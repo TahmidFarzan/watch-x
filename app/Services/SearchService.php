@@ -499,9 +499,9 @@ class SearchService implements SearchServiceContract
         ])->toArray();
     }
 
-    public function uploadCollections(Request $request): array
+    public function uploadTypes(Request $request): array
     {
-        $records = SystemHelper::uploadCollections();
+        $records = SystemHelper::uploadTypes();
 
         if ($request->filled('search')) {
             $search  = $request->input('search');

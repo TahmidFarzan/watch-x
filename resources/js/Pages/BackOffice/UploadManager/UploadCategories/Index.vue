@@ -5,7 +5,7 @@
         <BCard>
             <BRow class="g-3">
                 <BCol md="12">
-                    <BLink :href="route('back-office.upload.categories.create')" rel="noopener" class="btn btn-primary">
+                    <BLink :href="route('back-office.upload-manager.categories.create')" rel="noopener" class="btn btn-primary">
                         <FontAwesomeIcon icon="plus" class="me-2" /> Create
                     </BLink>
                 </BCol>
@@ -88,7 +88,7 @@
                                 <BDropdown variant="secondary" size="sm" right text="Actions">
                                     <BDropdownItem>
                                         <BButton size="sm" variant="info"
-                                            :href="route('back-office.upload.categories.details', { slug: data.item.slug })"
+                                            :href="route('back-office.upload-manager.categories.details', { slug: data.item.slug })"
                                             class="m-1">
                                             <FontAwesomeIcon icon="info" class="me-1" /> Details
                                         </BButton>
@@ -96,7 +96,7 @@
 
                                     <BDropdownItem>
                                         <BButton size="sm" variant="primary"
-                                            :href="route('back-office.upload.categories.edit', { slug: data.item.slug })"
+                                            :href="route('back-office.upload-manager.categories.edit', { slug: data.item.slug })"
                                             class="m-1">
                                             <FontAwesomeIcon icon="pen" class="me-1" /> Edit
                                         </BButton>
@@ -154,7 +154,7 @@
 </template>
 
 <script setup>
-import Layout from '@/Pages/Layouts/AuthLayout.vue'
+import Layout from '@/pages/layouts/AuthLayout.vue'
 import Pagination from '@/Components/Common/Model/Pagination.vue'
 
 import { ref, computed, onMounted, nextTick, inject } from 'vue'
@@ -174,7 +174,7 @@ import { itemListFilterParameters } from '@/Composables/useUtil'
 import {
     fetchPerPages,
     fetchUsers,
-    fetchUploadCategoryTree as fetchPrdouctCategories,
+    fetchUploadCategoryTree as fetchUploadCategories,
 } from '@/Composables/useSystemApi'
 
 import 'vue-select/dist/vue-select.css'
@@ -237,7 +237,7 @@ const loadUsers = async (search = '') => {
 
 const loadUploadCategories = async (search = '') => {
     uploadCategoryLoading.value = true
-    uploadCategoryOptions.value = await fetchPrdouctCategories({ labelKey: 'name', valueKey: 'id', search })
+    uploadCategoryOptions.value = await fetchUploadCategories({ labelKey: 'name', valueKey: 'id', search })
     uploadCategoryLoading.value = false
 }
 
@@ -252,7 +252,7 @@ const applyFilter = () => {
     if (filterForm.processing) return
 
     const cleanParams = itemListFilterParameters(window.location.search, filterForm.data())
-    intertiaJsRoute.get(route('back-office.upload.categories.index'), cleanParams, {
+    intertiaJsRoute.get(route('back-office.upload-manager.categories.index'), cleanParams, {
         replace: true,
         preserveScroll: true,
         preserveState: true,
@@ -271,7 +271,7 @@ const handleDelete = (record) => {
     if (!record || deleteProcessing.value) return
 
     deleteProcessing.value = true
-    intertiaJsRoute.delete(route('back-office.upload.categories.delete', { slug: record?.slug }), {
+    intertiaJsRoute.delete(route('back-office.upload-manager.categories.delete', { slug: record?.slug }), {
         onFinish: () => {
             showDeleteModal.value = false
             deletingRow.value = null
@@ -284,7 +284,7 @@ const handleInactive = (record) => {
     if (inactiveProcessing.value) return
     inactiveProcessing.value = true
 
-    intertiaJsRoute.patch(route('back-office.upload.categories.inactive', { slug: record?.slug }), {
+    intertiaJsRoute.patch(route('back-office.upload-manager.categories.inactive', { slug: record?.slug }), {
         onFinish: () => {
             inactiveProcessing.value = false
         },
@@ -295,7 +295,7 @@ const handleActive = (record) => {
     if (activeProcessing.value) return
     activeProcessing.value = true
 
-    intertiaJsRoute.patch(route('back-office.upload.categories.active', { slug: record?.slug }), {
+    intertiaJsRoute.patch(route('back-office.upload-manager.categories.active', { slug: record?.slug }), {
         onFinish: () => {
             activeProcessing.value = false
         },
@@ -324,7 +324,7 @@ onMounted(async () => {
         new CustomEvent('set-breadcrumb', {
             detail: [
                 { text: 'Dashboard', href: route('auth-user.dashboard.index') },
-                { text: 'Upload', href: route('back-office.upload.index') },
+                { text: 'Upload manager', href: route('back-office.upload-manager.index') },
                 { text: 'Categories', active: true },
             ],
         })

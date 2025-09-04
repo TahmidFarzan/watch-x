@@ -6,23 +6,32 @@ use Illuminate\Support\Str;
 
 class MediaHelper
 {
-    public const MEDIA_ROLE_DEFAULT           = 'default';
-    public const MEDIA_ROLE_FEATURED_IMAGE    = 'featured_image';
+    public const MEDIA_ROLE_DEFAULT = 'default';
+
     public const MEDIA_ROLE_PROFILE_IMAGE     = 'profile_image';
     public const MEDIA_ROLE_APP_LOGO_IMAGE    = 'app_logo_image';
     public const MEDIA_ROLE_APP_CPT_IMAGE     = 'app_cpt_image';
     public const MEDIA_ROLE_APP_FAVICON_IMAGE = 'app_favicon_image';
     public const MEDIA_ROLE_THUMBNAIL_IMAGE   = 'thumbnail';
 
+    public const MEDIA_ROLE_UPLOAD_MAIN_MEDIA          = 'upload_main_media';
+    public const MEDIA_ROLE_UPLOAD_EXTRA_MEDIA         = 'upload_extra_media';
+    public const MEDIA_ROLE_UPLOAD_FEATURE_IMAGE = 'upload_feature_image';
+    public const MEDIA_ROLE_UPLOAD_FEATURE_VIDEO = 'upload_feature_video';
+
     public static function mediaRoles()
     {
         return collect([
             (object) ['id' => self::MEDIA_ROLE_DEFAULT, 'name' => 'Default'],
-            (object) ['id' => self::MEDIA_ROLE_FEATURED_IMAGE, 'name' => 'Featured Image'],
             (object) ['id' => self::MEDIA_ROLE_PROFILE_IMAGE, 'name' => 'Profile Image'],
             (object) ['id' => self::MEDIA_ROLE_APP_LOGO_IMAGE, 'name' => 'App Logo Image'],
             (object) ['id' => self::MEDIA_ROLE_APP_CPT_IMAGE, 'name' => 'App CPT Image'],
             (object) ['id' => self::MEDIA_ROLE_APP_FAVICON_IMAGE, 'name' => 'App Favicon Image'],
+
+            (object) ['id' => self::MEDIA_ROLE_UPLOAD_MAIN_MEDIA, 'name' => 'Upload main media'],
+            (object) ['id' => self::MEDIA_ROLE_UPLOAD_EXTRA_MEDIA, 'name' => 'Upload extra media'],
+            (object) ['id' => self::MEDIA_ROLE_UPLOAD_FEATURE_IMAGE, 'name' => 'Upload feature image'],
+            (object) ['id' => self::MEDIA_ROLE_UPLOAD_FEATURE_VIDEO, 'name' => 'Upload feature video'],
         ]);
     }
 

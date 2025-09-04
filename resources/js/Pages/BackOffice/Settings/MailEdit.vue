@@ -108,7 +108,7 @@
 </template>
 
 <script setup>
-import Layout from '@/Pages/Layouts/AuthLayout.vue'
+import Layout from '@/pages/layouts/AuthLayout.vue'
 
 import { ref, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm } from '@inertiajs/vue3'

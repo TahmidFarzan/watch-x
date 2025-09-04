@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Str;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\MediaLibrary\HasMedia;
@@ -18,6 +17,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Collections\MediaCollection;
 use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
 use Staudenmeir\LaravelAdjacencyList\Eloquent\HasRecursiveRelationships;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[UsePolicy(UploadCategoryPolicy::class)]
 #[ObservedBy([UploadCategoryObserver::class])]
@@ -47,7 +47,7 @@ class UploadCategory extends Model implements HasMedia
         'created_by_id',
     ];
 
-    protected $appends = ['media_collection_name', "has_parent"];
+    protected $appends = ['media_collection_name', "has_parent","public_url"];
 
     protected $casts = [
         "is_active"  => 'boolean',
@@ -137,6 +137,13 @@ class UploadCategory extends Model implements HasMedia
         return isset($this->parent_id) ? true : false;
     }
 
+    public function getPublicUrlAttribute(): ?string
+    {
+        $publicUrl = null;
+
+        return $publicUrl;
+    }
+
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -151,6 +158,11 @@ class UploadCategory extends Model implements HasMedia
     {
         $latestActivity = $this->activities()->latest()->first();
         return $latestActivity ? $latestActivity->causer : null;
+    }
+
+    public function uploads(): HasMany
+    {
+        return $this->hasMany(Upload::class);
     }
 
     public function navBreadcrumbs(): array

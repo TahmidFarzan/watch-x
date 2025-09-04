@@ -118,7 +118,7 @@
                     <BCard>
                         <BButtonGroup>
                             <BButton variant="outline-primary"
-                                :href="route('back-office.upload.categories.edit', { slug: record?.slug })">
+                                :href="route('back-office.upload-manager.categories.edit', { slug: record?.slug })">
                                 <font-awesome-icon icon="pen" class="me-2" /> Edit
                             </BButton>
 
@@ -157,7 +157,7 @@
 </template>
 
 <script setup>
-import Layout from '@/Pages/Layouts/AuthLayout.vue'
+import Layout from '@/pages/layouts/AuthLayout.vue'
 import RecentActivities from '@/Components/BackOffice/ActivityLog/RecentModelActivities.vue'
 
 import { ref, onMounted, nextTick, inject } from 'vue'
@@ -186,7 +186,7 @@ const props = defineProps({
 
 const handleDelete = () => {
     deleteProcessing.value = true
-    intertiaJsRoute.delete(route('back-office.upload.categories.delete', { slug: props.record?.slug }), {
+    intertiaJsRoute.delete(route('back-office.upload-manager.categories.delete', { slug: props.record?.slug }), {
         onFinish: () => {
             deleteProcessing.value = false
         }
@@ -195,7 +195,7 @@ const handleDelete = () => {
 
 const handleActive = () => {
     activeProcessing.value = true
-    intertiaJsRoute.patch(route('back-office.upload.categories.active', { slug: props.record?.slug }), {
+    intertiaJsRoute.patch(route('back-office.upload-manager.categories.active', { slug: props.record?.slug }), {
         onFinish: () => {
             activeProcessing.value = false
         }
@@ -204,7 +204,7 @@ const handleActive = () => {
 
 const handleInactive = () => {
     inactiveProcessing.value = true
-    intertiaJsRoute.patch(route('back-office.upload.categories.inactive', { slug: props.record?.slug }), {
+    intertiaJsRoute.patch(route('back-office.upload-manager.categories.inactive', { slug: props.record?.slug }), {
         onFinish: () => {
             inactiveProcessing.value = false
         }
@@ -218,8 +218,8 @@ onMounted(async () => {
         new CustomEvent('set-breadcrumb', {
             detail: [
                 { text: 'Dashboard', href: route('auth-user.dashboard.index') },
-                { text: 'Upload', href: route('back-office.upload.index') },
-                { text: 'Categories', href: route('back-office.upload.categories.index') },
+                { text: 'Upload manager', href: route('back-office.upload-manager.index') },
+                { text: 'Categories', href: route('back-office.upload-manager.categories.index') },
                 { text: `${props.record?.name}`+ " details" , active: true }
             ],
         })

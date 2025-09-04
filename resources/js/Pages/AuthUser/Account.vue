@@ -176,7 +176,7 @@
 </template>
 
 <script setup>
-import Layout from '@/Pages/Layouts/AuthLayout.vue'
+import Layout from '@/pages/layouts/AuthLayout.vue'
 import RecentActivities from '@/Components/BackOffice/ActivityLog/RecentModelActivities.vue'
 
 import { onMounted, nextTick, inject } from 'vue'

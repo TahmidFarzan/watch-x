@@ -11,7 +11,7 @@
 </template>
 
 <script setup>
-import Layout from '@/Pages/Layouts/PublicLayout.vue'
+import Layout from '@/pages/layouts/PublicLayout.vue'
 
 import { Head, useForm } from '@inertiajs/vue3'
 import { inject, onMounted, ref } from 'vue'

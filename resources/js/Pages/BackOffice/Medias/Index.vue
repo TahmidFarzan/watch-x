@@ -106,7 +106,7 @@
 </template>
 
 <script setup>
-import Layout from '@/Pages/Layouts/AuthLayout.vue'
+import Layout from '@/pages/layouts/AuthLayout.vue'
 import Pagination from '@/Components/Common/Model/Pagination.vue'
 
 import { ref, computed, onMounted, nextTick, inject } from 'vue'

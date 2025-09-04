@@ -24,54 +24,65 @@ class MediaUrlMediaDimensionsRule implements ValidationRule
             return;
         }
 
+        // Download the file temporarily
         $tmpFile = tempnam(sys_get_temp_dir(), 'media_validation');
-        file_put_contents($tmpFile, @file_get_contents($value));
+        if (!@file_put_contents($tmpFile, @file_get_contents($value))) {
+            $fail($this->getFailMessage($value));
+            return;
+        }
+
         $imageInfo = @getimagesize($tmpFile);
         unlink($tmpFile);
+
+        if (! $imageInfo) {
+            $fail($this->getFailMessage($value));
+            return;
+        }
 
         $width  = $imageInfo[0];
         $height = $imageInfo[1];
 
-        if (! $imageInfo) {
-            $fail(__("form-requests.select_from_media_library.image", [
-                'value'      => $value,
-                'ratio'      => $this->dimensions['ratio'] ?? null,
-                'min_width'  => $this->dimensions['min_width'] ?? null,
-                'min_height' => $this->dimensions['min_height'] ?? null,
-            ]));
-            return;
-        }
-
+        // Check minimum width
         if (isset($this->dimensions['min_width']) && $width < $this->dimensions['min_width']) {
-            $fail(__("form-requests.select_from_media_library.dimensions", [
-                'value'      => $value,
-                'ratio'      => $this->dimensions['ratio'] ?? null,
-                'min_width'  => $this->dimensions['min_width'] ?? null,
-                'min_height' => $this->dimensions['min_height'] ?? null,
-            ]));
+            $fail($this->getFailMessage($value));
             return;
         }
 
+        // Check minimum height
         if (isset($this->dimensions['min_height']) && $height < $this->dimensions['min_height']) {
-            $fail(__("form-requests.select_from_media_library.dimensions", [
-                'value'      => $value,
-                'ratio'      => $this->dimensions['ratio'] ?? null,
-                'min_width'  => $this->dimensions['min_width'] ?? null,
-                'min_height' => $this->dimensions['min_height'] ?? null,
-            ]));
+            $fail($this->getFailMessage($value));
             return;
         }
 
+        // Check ratio
         if (isset($this->dimensions['ratio'])) {
-            $ratio = $width / $height;
-            if (abs($ratio - $this->dimensions['ratio']) > 0.01) {
-                $fail(__("form-requests.select_from_media_library.dimensions", [
-                    'value'      => $value,
-                    'ratio'      => $this->dimensions['ratio'] ?? null,
-                    'min_width'  => $this->dimensions['min_width'] ?? null,
-                    'min_height' => $this->dimensions['min_height'] ?? null,
-                ]));
+            $expectedRatio = $this->parseRatio($this->dimensions['ratio']);
+            $actualRatio = $width / $height;
+
+            // Allow small tolerance
+            if (abs($actualRatio - $expectedRatio) > 0.01) {
+                $fail($this->getFailMessage($value));
             }
         }
+    }
+
+    protected function parseRatio(mixed $ratio): float
+    {
+        if (is_string($ratio) && strpos($ratio, ':') !== false) {
+            [$w, $h] = explode(':', $ratio);
+            return floatval($w) / floatval($h);
+        }
+
+        return floatval($ratio);
+    }
+
+    protected function getFailMessage(string $value): string
+    {
+        return __("form-requests.select_from_media_library.dimensions", [
+            'value'      => $value,
+            'ratio'      => $this->dimensions['ratio'] ?? null,
+            'min_width'  => $this->dimensions['min_width'] ?? null,
+            'min_height' => $this->dimensions['min_height'] ?? null,
+        ]);
     }
 }

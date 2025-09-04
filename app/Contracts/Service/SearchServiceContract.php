@@ -32,7 +32,7 @@ interface SearchServiceContract
     public function mediaModels(Request $request): array;
     public function mediaCollections(Request $request): array;
 
-    public function uploadCollections(Request $request): array;
+    public function uploadTypes(Request $request): array;
 
     public function uploadCategoryTree(Request $request): array;
 

@@ -189,7 +189,7 @@
 </template>
 
 <script setup>
-import Layout from '@/Pages/Layouts/AuthLayout.vue'
+import Layout from '@/pages/layouts/AuthLayout.vue'
 import RecentActivities from '@/Components/BackOffice/ActivityLog/RecentModelActivities.vue'
 
 import { ref, onMounted, nextTick, inject } from 'vue'

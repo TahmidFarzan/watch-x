@@ -175,7 +175,7 @@
 </template>
 
 <script setup>
-import Layout from '@/Pages/Layouts/AuthLayout.vue'
+import Layout from '@/pages/layouts/AuthLayout.vue'
 import SelectMediaFromMediaLibery from '@/Components/BackOffice/Media/SelectFromMediaLibery.vue'
 
 import { computed, ref, onMounted, nextTick, inject } from 'vue'
@@ -188,7 +188,7 @@ import { library as FontAswasomeLibrary } from '@fortawesome/fontawesome-svg-cor
 import { faSave } from '@fortawesome/free-solid-svg-icons'
 
 import {
-    fetchUploadCategoryTree as fetchPrdouctCategories
+    fetchUploadCategoryTree as fetchUploadCategories
 } from '@/Composables/useSystemApi'
 
 import 'vue-select/dist/vue-select.css'
@@ -228,7 +228,7 @@ const uploadCategoryLoading = ref(false)
 
 const loadUploadCategories = async (search = '') => {
     uploadCategoryLoading.value = true
-    uploadCategoryOptions.value = await fetchPrdouctCategories({ labelKey: 'name', valueKey: 'id', search })
+    uploadCategoryOptions.value = await fetchUploadCategories({ labelKey: 'name', valueKey: 'id', search })
     uploadCategoryLoading.value = false
 }
 
@@ -287,12 +287,12 @@ function handleSave() {
 
     if (isUpdate.value) {
         intertiaJsRoute.post(
-            route('back-office.upload.categories.update', { slug: props.record?.slug }),
+            route('back-office.upload-manager.categories.update', { slug: props.record?.slug }),
             { ...saveForm.data(), _method: 'patch' },
             requestConfig
         )
     } else {
-        saveForm.post(route('back-office.upload.categories.save'), requestConfig)
+        saveForm.post(route('back-office.upload-manager.categories.save'), requestConfig)
     }
 }
 
@@ -306,8 +306,8 @@ onMounted(async () => {
         new CustomEvent('set-breadcrumb', {
             detail: [
                 { text: 'Dashboard', href: route('auth-user.dashboard.index') },
-                { text: 'Upload', href: route('back-office.upload.index') },
-                { text: 'Categories', href: route('back-office.upload.categories.index') },
+                { text: 'Upload manager', href: route('back-office.upload-manager.index') },
+                { text: 'Categories', href: route('back-office.upload-manager.categories.index') },
                 { text: (isUpdate.value ? `${props.record?.name}` + " edit" : 'Category create'), active: true }
             ],
         })

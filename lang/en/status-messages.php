@@ -38,6 +38,24 @@ return [
         ],
     ],
 
+    'upload' => [
+        'save'     => [
+            'success' => 'Upload saved successfully.',
+            'failed'  => 'Failed to save upload.',
+        ],
+        'active'   => [
+            'success' => 'Upload active successfully.',
+            'failed'  => 'Failed to active upload.',
+        ],
+        'inactive' => [
+            'success' => 'Upload inactive successfully.',
+            'failed'  => 'Failed to inactive upload.',
+        ],
+        'delete'   => [
+            'success' => 'Upload deleted successfully.',
+            'failed'  => 'Failed to delete upload.',
+        ],
+    ],
 
     'setting'      => [
         'robots_txt'    => [

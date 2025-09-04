@@ -78,7 +78,7 @@
 </template>
 
 <script setup>
-import Layout from '@/Pages/Layouts/AuthLayout.vue'
+import Layout from '@/pages/layouts/AuthLayout.vue'
 import ModelPropertieAttributes from '@/Components/BackOffice/ActivityLog/ModelPropertieAttributes.vue'
 
 import { ref, onMounted, computed, nextTick, inject } from 'vue'

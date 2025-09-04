@@ -143,9 +143,9 @@ class SearchController extends Controller
         return response()->json($records);
     }
 
-    public function uploadCollections(Request $request)
+    public function uploadTypes(Request $request)
     {
-        $records = $this->searchService->uploadCollections($request);
+        $records = $this->searchService->uploadTypes($request);
         return response()->json($records);
     }
 
