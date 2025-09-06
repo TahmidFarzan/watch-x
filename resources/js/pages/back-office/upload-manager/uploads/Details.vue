@@ -186,8 +186,8 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import MediaPreview from '@/Components/BackOffice/Media/Preview.vue'
-import RecentActivities from '@/Components/BackOffice/ActivityLog/RecentModelActivities.vue'
+import MediaPreview from '@/components/back-office/media/Preview.vue'
+import RecentActivities from '@/components/back-office/activity-log/RecentModelActivities.vue'
 
 import { ref, onMounted, nextTick, inject } from 'vue'
 import { Head, router as intertiaJsRoute } from '@inertiajs/vue3'

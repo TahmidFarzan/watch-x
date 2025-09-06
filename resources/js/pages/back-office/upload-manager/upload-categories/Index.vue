@@ -1,11 +1,11 @@
 <template>
 
-    <Head title="Uploads" />
+    <Head title="Categories" />
     <div class="dynamic-page">
         <BCard>
             <BRow class="g-3">
                 <BCol md="12">
-                    <BLink :href="route('back-office.upload-manager.uploads.create')" rel="noopener" class="btn btn-primary">
+                    <BLink :href="route('back-office.upload-manager.categories.create')" rel="noopener" class="btn btn-primary">
                         <FontAwesomeIcon icon="plus" class="me-2" /> Create
                     </BLink>
                 </BCol>
@@ -26,7 +26,7 @@
                             </BCol>
 
                             <BCol md="4">
-                                <VSelect v-model="filterForm.upload_category_id" label="label" placeholder="Select upload category"
+                                <VSelect v-model="filterForm.parent_id" label="label" placeholder="Select parent"
                                     :options="uploadCategoryOptions" :reduce="opt => opt.value"
                                     :loading="uploadCategoryLoading" @search="loadUploadCategories" clearable />
                             </BCol>
@@ -76,8 +76,8 @@
                                 {{ formatDateTime(data.item.created_at) }}
                             </template>
 
-                            <template #cell(uploadCategory)="data">
-                                {{ data.item?.uploadCategory?.name || "Not added." }}
+                            <template #cell(parent)="data">
+                                {{ data.item.parent ? data.item.parent.name : 'Main' }}
                             </template>
 
                             <template #cell(is_active)="data">
@@ -88,7 +88,7 @@
                                 <BDropdown variant="secondary" size="sm" right text="Actions">
                                     <BDropdownItem>
                                         <BButton size="sm" variant="info"
-                                            :href="route('back-office.upload-manager.uploads.details', { slug: data.item.slug })"
+                                            :href="route('back-office.upload-manager.categories.details', { slug: data.item.slug })"
                                             class="m-1">
                                             <FontAwesomeIcon icon="info" class="me-1" /> Details
                                         </BButton>
@@ -96,7 +96,7 @@
 
                                     <BDropdownItem>
                                         <BButton size="sm" variant="primary"
-                                            :href="route('back-office.upload-manager.uploads.edit', { slug: data.item.slug })"
+                                            :href="route('back-office.upload-manager.categories.edit', { slug: data.item.slug })"
                                             class="m-1">
                                             <FontAwesomeIcon icon="pen" class="me-1" /> Edit
                                         </BButton>
@@ -155,7 +155,7 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import Pagination from '@/Components/Common/Model/Pagination.vue'
+import Pagination from '@/components/common/model/Pagination.vue'
 
 import { ref, computed, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'
@@ -206,7 +206,7 @@ const props = defineProps({
 const tableFields = [
     { key: 'sl', label: 'SL' },
     { key: 'name', label: 'Name' },
-    { key: 'uploadCategory', label: 'Upload caegory' },
+    { key: 'parent', label: 'Parent' },
     { key: 'created_at', label: 'Created At' },
     { key: 'is_active', label: 'Active' },
     { key: 'actions', label: '' },
@@ -221,12 +221,13 @@ const paginationOnly = computed(() => {
 const filterForm = useForm({
     per_page: '',
     created_by_id: '',
-    upload_category_id: '',
+    parent_id: '',
     date: '',
     search: '',
     is_active: null,
     is_inactive: null,
 })
+
 
 const loadUsers = async (search = '') => {
     userLoading.value = true
@@ -246,11 +247,12 @@ const loadPerPages = async (search = '') => {
     perPageLoading.value = false
 }
 
+
 const applyFilter = () => {
     if (filterForm.processing) return
 
     const cleanParams = itemListFilterParameters(window.location.search, filterForm.data())
-    intertiaJsRoute.get(route('back-office.upload-manager.uploads.index'), cleanParams, {
+    intertiaJsRoute.get(route('back-office.upload-manager.categories.index'), cleanParams, {
         replace: true,
         preserveScroll: true,
         preserveState: true,
@@ -269,7 +271,7 @@ const handleDelete = (record) => {
     if (!record || deleteProcessing.value) return
 
     deleteProcessing.value = true
-    intertiaJsRoute.delete(route('back-office.upload-manager.uploads.delete', { slug: record?.slug }), {
+    intertiaJsRoute.delete(route('back-office.upload-manager.categories.delete', { slug: record?.slug }), {
         onFinish: () => {
             showDeleteModal.value = false
             deletingRow.value = null
@@ -282,7 +284,7 @@ const handleInactive = (record) => {
     if (inactiveProcessing.value) return
     inactiveProcessing.value = true
 
-    intertiaJsRoute.patch(route('back-office.upload-manager.uploads.inactive', { slug: record?.slug }), {
+    intertiaJsRoute.patch(route('back-office.upload-manager.categories.inactive', { slug: record?.slug }), {
         onFinish: () => {
             inactiveProcessing.value = false
         },
@@ -293,7 +295,7 @@ const handleActive = (record) => {
     if (activeProcessing.value) return
     activeProcessing.value = true
 
-    intertiaJsRoute.patch(route('back-office.upload-manager.uploads.active', { slug: record?.slug }), {
+    intertiaJsRoute.patch(route('back-office.upload-manager.categories.active', { slug: record?.slug }), {
         onFinish: () => {
             activeProcessing.value = false
         },
@@ -305,7 +307,7 @@ onMounted(async () => {
 
     filterForm.per_page = urlParams.get('per_page') || ''
     filterForm.created_by_id = urlParams.get('created_by_id') || ''
-    filterForm.upload_category_id = urlParams.get('upload_category_id') || ''
+    filterForm.parent_id = urlParams.get('parent_id') || ''
     filterForm.date = urlParams.get('date') || ''
     filterForm.search = urlParams.get('search') || ''
     filterForm.is_active = urlParams.get('is_active') === 'true' ? true : null
@@ -323,7 +325,7 @@ onMounted(async () => {
             detail: [
                 { text: 'Dashboard', href: route('auth-user.dashboard.index') },
                 { text: 'Upload manager', href: route('back-office.upload-manager.index') },
-                { text: 'Uploads', active: true },
+                { text: 'Categories', active: true },
             ],
         })
     )

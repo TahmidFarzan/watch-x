@@ -79,7 +79,7 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import ModelPropertieAttributes from '@/Components/BackOffice/ActivityLog/ModelPropertieAttributes.vue'
+import ModelPropertieAttributes from '@/components/back-office/activity-log/ModelPropertieAttributes.vue'
 
 import { ref, onMounted, computed, nextTick, inject } from 'vue'
 import { Head, router as intertiaJsRoute } from '@inertiajs/vue3'

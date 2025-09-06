@@ -29,7 +29,7 @@ class UploadManagerController extends Controller
 
     public function index()
     {
-        return Inertia::render('BackOffice/UploadManager/Index');
+        return Inertia::render('back-office/upload-manager/Index');
     }
 
     // UploadCategory
@@ -40,7 +40,7 @@ class UploadManagerController extends Controller
 
         $records = $this->uploadCategoryService->search($request);
 
-        return Inertia::render('BackOffice/UploadManager/UploadCategories/Index', [
+        return Inertia::render('back-office/upload-manager/upload-categories/Index', [
             'records' => $records,
         ]);
     }
@@ -53,7 +53,7 @@ class UploadManagerController extends Controller
 
         Gate::authorize('create', $record);
 
-        return Inertia::render('BackOffice/UploadManager/UploadCategories/Details', [
+        return Inertia::render('back-office/upload-manager/upload-categories/Details', [
             'record' => $record,
         ]);
     }
@@ -63,7 +63,7 @@ class UploadManagerController extends Controller
         $record = $this->uploadCategoryService->new();
         Gate::authorize('create', $record);
 
-        return Inertia::render('BackOffice/UploadManager/UploadCategories/Create', [
+        return Inertia::render('back-office/upload-manager/upload-categories/Create', [
             'record' => $record,
         ]);
     }
@@ -74,7 +74,7 @@ class UploadManagerController extends Controller
         $record = $this->uploadCategoryService->lazyLoad($request, $record);
         Gate::authorize('update', $record);
 
-        return Inertia::render('BackOffice/UploadManager/UploadCategories/Create', [
+        return Inertia::render('back-office/upload-manager/upload-categories/Create', [
             'record' => $record,
         ]);
     }
@@ -152,7 +152,7 @@ class UploadManagerController extends Controller
 
         $records = $this->uploadService->search($request);
 
-        return Inertia::render('BackOffice/UploadManager/Uploads/Index', [
+        return Inertia::render('back-office/upload-manager/uploads/Index', [
             'records' => $records,
         ]);
     }
@@ -165,7 +165,7 @@ class UploadManagerController extends Controller
 
         Gate::authorize('create', $record);
 
-        return Inertia::render('BackOffice/UploadManager/Uploads/Details', [
+        return Inertia::render('back-office/upload-manager/uploads/Details', [
             'record' => $record,
         ]);
     }
@@ -175,7 +175,7 @@ class UploadManagerController extends Controller
         $record = $this->uploadService->new();
         Gate::authorize('create', $record);
 
-        return Inertia::render('BackOffice/UploadManager/Uploads/Create', [
+        return Inertia::render('back-office/upload-manager/uploads/Create', [
             'record' => $record,
         ]);
     }
@@ -186,7 +186,7 @@ class UploadManagerController extends Controller
         $record = $this->uploadService->lazyLoad($request, $record);
         Gate::authorize('update', $record);
 
-        return Inertia::render('BackOffice/UploadManager/Uploads/Create', [
+        return Inertia::render('back-office/upload-manager/uploads/Create', [
             'record' => $record,
         ]);
     }

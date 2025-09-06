@@ -14,8 +14,8 @@ import 'bootstrap-vue-next/dist/bootstrap-vue-next.css'
 
 createInertiaApp({
     resolve: async (name) => {
-        const pages = import.meta.glob('./Pages/**/*.vue')
-        const importPage = pages[`./Pages/${name}.vue`]
+        const pages = import.meta.glob('./pages/**/*.vue')
+        const importPage = pages[`./pages/${name}.vue`]
         if (!importPage) throw new Error(`Unknown page ${name}`)
 
         const module = await importPage()

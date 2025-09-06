@@ -25,7 +25,7 @@ class MediaController extends Controller
 
         Gate::authorize('viewAny', $record);
 
-        return Inertia::render('BackOffice/Medias/Index', [
+        return Inertia::render('back-office/medias/Index', [
             'records' => $records,
         ]);
     }
@@ -34,7 +34,7 @@ class MediaController extends Controller
     {
         $record = $this->mediaService->new();
         Gate::authorize('create', $record);
-        return Inertia::render('BackOffice/Medias/Create', [
+        return Inertia::render('back-office/medias/Create', [
             'record' => $record,
         ]);
     }
@@ -44,7 +44,7 @@ class MediaController extends Controller
         $record = $this->mediaService->record($slug);
         $record = $this->mediaService->lazyLoad($request, $record);
         Gate::authorize('view', $record);
-        return Inertia::render('BackOffice/Medias/Details', [
+        return Inertia::render('back-office/medias/Details', [
             'record' => $record,
         ]);
     }
@@ -53,7 +53,7 @@ class MediaController extends Controller
     {
         $record = $this->mediaService->record($slug);
         Gate::authorize('update', $record);
-        return Inertia::render('BackOffice/Medias/Create', [
+        return Inertia::render('back-office/medias/Create', [
             'record' => $record,
         ]);
     }

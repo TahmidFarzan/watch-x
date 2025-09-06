@@ -40,7 +40,7 @@
 </template>
 
 <script setup>
-import ModelPropertieAttributes from '@/Components/BackOffice/ActivityLog/ModelPropertieAttributes.vue'
+import ModelPropertieAttributes from '@/components/back-office/activity-log/ModelPropertieAttributes.vue'
 
 import { ref } from 'vue'
 import { BListGroup, BListGroupItem } from 'bootstrap-vue-next'

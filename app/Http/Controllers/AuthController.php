@@ -33,23 +33,23 @@ class AuthController extends Controller
 
     public function loginForm()
     {
-        return Inertia::render('Auth/Login');
+        return Inertia::render('auth/Login');
     }
 
     public function registerForm()
     {
         abort(401, __("form-requests.auth.register.is_not_allow"));
-        return Inertia::render('Auth/Register');
+        return Inertia::render('auth/Register');
     }
 
     public function forgetPasswordForm()
     {
-        return Inertia::render('Auth/ForgotPassword');
+        return Inertia::render('auth/ForgotPassword');
     }
 
     public function resetPasswordForm($token, $email)
     {
-        return Inertia::render('Auth/ResetPassword', [
+        return Inertia::render('auth/ResetPassword', [
             'token' => $token,
             'email' => $email,
         ]);
@@ -57,7 +57,7 @@ class AuthController extends Controller
 
     public function emailVerificationNotice()
     {
-        return Inertia::render('Auth/EmailVerification');
+        return Inertia::render('auth/EmailVerification');
     }
 
     public function login(LoginRequest $request)
@@ -155,7 +155,7 @@ class AuthController extends Controller
 
         $record = $this->authService->lazyLoad($request, $record);
 
-        return Inertia::render('AuthUser/Profile', [
+        return Inertia::render('auth-user/Profile', [
             'record' => $record,
         ]);
     }
@@ -165,14 +165,14 @@ class AuthController extends Controller
         $record = $this->authService->record();
 
         $record = $this->authService->lazyLoad($request, $record);
-        return Inertia::render('AuthUser/Account', [
+        return Inertia::render('auth-user/Account', [
             'record' => $record,
         ]);
     }
 
     public function dashboard(Request $request)
     {
-        return Inertia::render('AuthUser/Dashboard');
+        return Inertia::render('auth-user/Dashboard');
     }
 
     public function profileUpdate(AuthUserProfileRequest $request)

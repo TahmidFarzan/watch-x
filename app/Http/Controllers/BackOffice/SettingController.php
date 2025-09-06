@@ -24,7 +24,7 @@ class SettingController extends Controller
         $robotsTxt = $this->settingService->robotsTxtFromRobotsTxtFile();
         $adsTxt    = $this->settingService->adsTxtFromAdsTxtFile();
 
-        return Inertia::render('BackOffice/Settings/Index', [
+        return Inertia::render('back-office/settings/Index', [
             'robotsTxt' => $robotsTxt,
             'adsTxt'    => $adsTxt,
             'records'  => $records,
@@ -37,7 +37,7 @@ class SettingController extends Controller
         $record = $this->settingService->setting($slug);
 
         $viewName = Str::studly($record->name);
-        return Inertia::render("BackOffice/Settings/{$viewName}Edit", [
+        return Inertia::render("back-office/settings/{$viewName}Edit", [
             'record' => $record,
         ]);
     }
@@ -45,7 +45,7 @@ class SettingController extends Controller
     public function robotsTxtEdit()
     {
         $robotsTxt = $this->settingService->robotsTxtFromRobotsTxtFile();
-        return Inertia::render('BackOffice/Settings/RobotsTxtEdit', [
+        return Inertia::render('back-office/settings/RobotsTxtEdit', [
             'robotsTxt' => $robotsTxt,
         ]);
     }
@@ -53,7 +53,7 @@ class SettingController extends Controller
     public function adsTxtEdit()
     {
         $adsTxt = $this->settingService->adsTxtFromAdsTxtFile();
-        return Inertia::render('BackOffice/Settings/AdsTxtEdit', [
+        return Inertia::render('back-office/settings/AdsTxtEdit', [
             'adsTxt' => $adsTxt,
         ]);
     }

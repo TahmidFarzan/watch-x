@@ -27,7 +27,7 @@ class ActivityLogController extends Controller
         Gate::authorize('viewAny', $record);
         $records = $this->activityLogService->search(null, null ,$request);
 
-        return Inertia::render('BackOffice/ActivityLogs/Index', [
+        return Inertia::render('back-office/activity-logs/Index', [
             'records' => $records,
             'showSubjectType' => $showSubjectType
         ]);
@@ -41,7 +41,7 @@ class ActivityLogController extends Controller
         Gate::authorize('viewAny', $record);
         $records = $this->activityLogService->search($modelSlug, $recordSlug, $request);
 
-        return Inertia::render('BackOffice/ActivityLogs/Index', [
+        return Inertia::render('back-office/activity-logs/Index', [
             'records' => $records,
             'showSubjectType' => $showSubjectType
         ]);
@@ -53,7 +53,7 @@ class ActivityLogController extends Controller
         $record = $this->activityLogService->lazyLoad($request, $record);
         Gate::authorize('view', $record);
 
-        return Inertia::render('BackOffice/ActivityLogs/Details', [
+        return Inertia::render('back-office/activity-logs/Details', [
             'record' => $record,
         ]);
     }
