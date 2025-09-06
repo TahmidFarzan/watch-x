@@ -15,8 +15,15 @@
                                             <strong>Name</strong>: {{ record?.name || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Upload category</strong>: {{ record?.uploadCategory?.name || 'N/A'
-                                            }}
+                                            <strong>Upload category</strong>: {{ record?.upload_category?.name ||  'N/A'}}
+                                        </BListGroupItem>
+
+                                        <BListGroupItem>
+                                            <strong>Upload category(Tree)</strong>:<br/>
+                                            <div v-for="node in record?.upload_category?.bloodline || []" :key="node.id"
+                                                class="badge bg-primary p-2 m-2">
+                                                {{ node.name }}
+                                            </div>
                                         </BListGroupItem>
                                         <BListGroupItem>
                                             <strong>Upload type</strong>: {{ record?.upload_type || 'N/A' }}
@@ -30,29 +37,29 @@
 
                             <BCol md="12">
                                 <BRow class="g-3">
-                                    <BCol md="6" v-if="record?.featureImage">
+                                    <BCol md="6" v-if="record?.feature_image">
                                         <BCard>
                                             <h3>Feature image</h3>
                                             <div class="d-flex justify-content-center">
-                                                <MediaPreview :media="record?.featureImage" />
+                                                <MediaPreview :media="record?.feature_image" />
                                             </div>
                                         </BCard>
                                     </BCol>
 
-                                    <BCol md="6" v-if="record?.featureVideo">
+                                    <BCol md="6" v-if="record?.feature_video">
                                         <BCard>
                                             <h3>Feature video</h3>
                                             <div class="d-flex justify-content-center">
-                                                <MediaPreview :media="record?.featureVideo" />
+                                                <MediaPreview :media="record?.feature_video" />
                                             </div>
                                         </BCard>
                                     </BCol>
 
-                                    <BCol md="6" v-if="record?.mainMedia">
+                                    <BCol md="6" v-if="record?.main_media">
                                         <BCard>
                                             <h3>Main media</h3>
                                             <div class="d-flex justify-content-center">
-                                                <MediaPreview :media="record?.mainMedia" />
+                                                <MediaPreview :media="record?.main_media" />
                                             </div>
                                         </BCard>
                                     </BCol>
@@ -102,10 +109,10 @@
                                     <BListGroup flush>
                                         <BListGroupItem>
                                             <strong>Created At</strong>: {{ record?.created_at ?
-                                            formatDateTime(record.created_at) : 'Not added' }}
+                                                formatDateTime(record.created_at) : 'Not added' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Created By</strong>: {{ record?.createdBy?.name || 'Not added' }}
+                                            <strong>Created By</strong>: {{ record?.created_by?.name || 'Not added' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
@@ -119,7 +126,7 @@
                                                 formatDateTime(record.updated_at) : 'Not updated yet.' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Updated By</strong>: {{ record?.updatedBy?.name || 'Not updated yet.' }}
+                                            <strong>Updated By</strong>: {{ record?.updated_by?.name || 'Not updated.' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>

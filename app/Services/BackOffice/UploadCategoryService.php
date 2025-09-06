@@ -40,7 +40,7 @@ class UploadCategoryService implements UploadCategoryServiceContract
             'activities' => fn($query) => $query->latest()->take(5),
             'activities.causer',
         ]);
-        $uploadCategory->updatedBy      = $uploadCategory->updatedBy() ?? null;
+        $uploadCategory->updated_by      = $uploadCategory->updatedBy() ?? null;
         $uploadCategory->thumbnailImage = $uploadCategory->thumbnailImage() ?? null;
         return $uploadCategory;
     }

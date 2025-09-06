@@ -86,7 +86,7 @@
                                             <strong>Created At</strong>: {{ record?.created_at ? formatDateTime(record.created_at) : 'Not added' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Created By</strong>: {{ record?.createdBy?.name || 'Not added' }}
+                                            <strong>Created By</strong>: {{ record?.created_by?.name || 'Not added' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
@@ -99,7 +99,7 @@
                                             <strong>Updated At</strong>: {{ record?.updated_at ? formatDateTime(record.updated_at) : 'Not updated yet.' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Updated By</strong>: {{ record?.updatedBy?.name || 'Not updated yet.' }}
+                                            <strong>Updated By</strong>: {{ record?.updated_by?.name || 'Not updated yet.' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>

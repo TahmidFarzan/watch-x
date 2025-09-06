@@ -129,7 +129,7 @@ class Upload extends Model implements HasMedia
 
     public function uploadCategory(): BelongsTo
     {
-        return $this->belongsTo(UploadCategory::class);
+        return $this->belongsTo(UploadCategory::class,);
     }
 
     public function updatedBy(): ?User

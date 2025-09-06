@@ -34,12 +34,13 @@ class UploadService implements UploadServiceContract
             'createdBy',
             'activities' => fn($query) => $query->latest()->take(5),
             'activities.causer',
+            'uploadCategory.bloodline',
         ]);
-        $upload->updatedBy                  = $upload->updatedBy() ?? null;
-        $upload->featureImage               = $upload->featureImage() ?? null;
-        $upload->featureVideo               = $upload->featureVideo() ?? null;
-        $upload->mainMedia                  = $upload->mainMedia() ?? null;
-        $upload->extraMedias                = $upload->extraMedias() ?? null;
+        $upload->updated_by                  = $upload->updatedBy() ?? null;
+        $upload->feature_image               = $upload->featureImage() ?? null;
+        $upload->feature_video               = $upload->featureVideo() ?? null;
+        $upload->main_media                  = $upload->mainMedia() ?? null;
+        $upload->extra_medias                = $upload->extraMedias() ?? null;
         $upload->social_share_thumbnail_url = $upload->socialShareThumbnailUrl() ?? null;
         return $upload;
     }

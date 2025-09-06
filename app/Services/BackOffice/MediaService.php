@@ -29,7 +29,7 @@ class MediaService implements MediaServiceContract
             'activities' => fn($query) => $query->latest()->take(5),
             'activities.causer',
         ]);
-        $media->updatedBy = $media->updatedBy() ?? null;
+        $media->updated_by = $media->updatedBy() ?? null;
         return $media;
     }
 

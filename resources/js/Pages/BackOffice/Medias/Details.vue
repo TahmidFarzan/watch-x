@@ -170,7 +170,7 @@
 
                                         <BListGroupItem>
                                             <strong>Created by</strong> :
-                                            {{ record?.createdBy?.name || 'Not added' }}
+                                            {{ record?.created_by?.name || 'Not added' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
@@ -186,7 +186,7 @@
 
                                         <BListGroupItem>
                                             <strong>Created by</strong> :
-                                            {{ record?.updatedBy?.name || 'Not added' }}
+                                            {{ record?.updated_by?.name || 'Not added' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
