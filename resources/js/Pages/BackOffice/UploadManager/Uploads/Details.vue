@@ -28,7 +28,7 @@
                                 </BCard>
                             </BCol>
 
-                            <!-- <BCol md="12">
+                            <BCol md="12">
                                 <BRow class="g-3">
                                     <BCol md="6" v-if="record?.featureImage">
                                         <BCard>
@@ -58,7 +58,7 @@
                                     </BCol>
 
                                 </BRow>
-                            </BCol> -->
+                            </BCol>
 
                             <BCol md="6">
                                 <BCard>
