@@ -10,13 +10,22 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::statement('PRAGMA foreign_keys = OFF;');
-        User::query()->delete();
-        DB::statement('PRAGMA foreign_keys = ON;');
+        if (env("DB_CONNECTION") === 'sqlite') {
+            DB::statement('PRAGMA foreign_keys = OFF;');
+            User::query()->delete();
+            DB::statement("DELETE FROM sqlite_sequence WHERE name='users'");
+            DB::statement('PRAGMA foreign_keys = ON;');
+        }
 
-        // DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        // User::truncate();
-        // DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        if (env("DB_CONNECTION") === 'mysql') {
+            DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+            User::truncate();
+            DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        }
+
+        if (in_array(env("DB_CONNECTION"), ['pgsql', 'sqlsrv'])) {
+            User::truncate();
+        }
 
         // Seeder
         User::factory()->state([
