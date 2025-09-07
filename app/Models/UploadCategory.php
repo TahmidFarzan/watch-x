@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\MediaLibrary\HasMedia;
@@ -17,7 +18,6 @@ use Spatie\MediaLibrary\MediaCollections\Models\Collections\MediaCollection;
 use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
 use Staudenmeir\LaravelAdjacencyList\Eloquent\HasRecursiveRelationships;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[UsePolicy(UploadCategoryPolicy::class)]
 #[ObservedBy([UploadCategoryObserver::class])]
@@ -47,7 +47,7 @@ class UploadCategory extends Model implements HasMedia
         'created_by_id',
     ];
 
-    protected $appends = ['media_collection_name', "has_parent","public_url"];
+    protected $appends = ['media_collection_name', "has_parent", "has_descendants", "public_url"];
 
     protected $casts = [
         "is_active"  => 'boolean',
@@ -135,6 +135,11 @@ class UploadCategory extends Model implements HasMedia
     public function getHasParentAttribute(): bool
     {
         return isset($this->parent_id) ? true : false;
+    }
+
+    public function getHasDescendantsAttribute(): bool
+    {
+        return ($this->descendants()->count() > 0) ? true : false;
     }
 
     public function getPublicUrlAttribute(): ?string

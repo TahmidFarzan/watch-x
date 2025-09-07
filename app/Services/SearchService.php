@@ -473,6 +473,10 @@ class SearchService implements SearchServiceContract
             $records = $records->where('name', 'like', '%' . $request->input('search') . '%');
         }
 
+        if ($request->filled("parent_id")) {
+            $records = $records->where('parent_id', $request->input('parent_id'));
+        }
+
         $records    = $records->where("is_active", true)->orderBy("id", "desc");
         $records    = $records->paginate($request->input('per_page', 10));
         $recordItems = $records->map(function ($item) {
@@ -481,6 +485,7 @@ class SearchService implements SearchServiceContract
                 'name'   => $item->name,
                 'slug'   => $item->slug,
                 'parent' => $item->parent,
+                'has_descendants' => $item->has_descendants,
             ];
         });
         return [
