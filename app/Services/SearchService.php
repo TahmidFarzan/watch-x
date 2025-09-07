@@ -1,16 +1,15 @@
 <?php
-
 namespace App\Services;
 
 use App\Contracts\Service\SearchServiceContract;
 use App\Helpers\MediaHelper;
 use App\Helpers\SystemHelper;
 use App\Models\Media;
+use App\Models\Upload;
 use App\Models\UploadCategory;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 class SearchService implements SearchServiceContract
 {
@@ -473,19 +472,53 @@ class SearchService implements SearchServiceContract
             $records = $records->where('name', 'like', '%' . $request->input('search') . '%');
         }
 
+        if ($request->filled("only_main") && ($request->input('only_main') == true) && ! $request->filled("parent_id")) {
+            $records = $records->whereNull('parent_id');
+        }
+
         if ($request->filled("parent_id")) {
             $records = $records->where('parent_id', $request->input('parent_id'));
         }
 
-        $records    = $records->where("is_active", true)->orderBy("id", "desc");
-        $records    = $records->paginate($request->input('per_page', 10));
+        $records     = $records->where("is_active", true)->orderBy("id", "desc");
+        $records     = $records->paginate($request->input('per_page', 10));
         $recordItems = $records->map(function ($item) {
             return [
-                'id'     => $item->id,
-                'name'   => $item->name,
-                'slug'   => $item->slug,
-                'parent' => $item->parent,
+                'id'              => $item->id,
+                'name'            => $item->name,
+                'slug'            => $item->slug,
+                'parent'          => $item->parent,
                 'has_descendants' => $item->has_descendants,
+            ];
+        });
+        return [
+            'items'        => $recordItems,
+            'total'        => $records->total(),
+            'current_page' => $records->currentPage(),
+            'last_page'    => $records->lastPage(),
+        ];
+    }
+
+    public function uploads(Request $request): array
+    {
+        $records = Upload::query();
+
+        if ($request->filled("search")) {
+            $records = $records->where('name', 'like', '%' . $request->input('search') . '%');
+        }
+
+        if ($request->filled("upload_category_id")) {
+            $uploadCategoryTreeByIds = self::uploadCategoryTreeById($request->input('upload_category_id'));
+            $records                 = $records->whereIn('upload_category_id', $uploadCategoryTreeByIds);
+        }
+
+        $records     = $records->where("is_active", true)->orderBy("id", "desc");
+        $records     = $records->paginate($request->input('per_page', 10));
+        $recordItems = $records->map(function ($item) {
+            return [
+                'id'   => $item->id,
+                'name' => $item->name,
+                'slug' => $item->slug,
             ];
         });
         return [
@@ -574,7 +607,7 @@ class SearchService implements SearchServiceContract
     {
         $recordItems = [];
         foreach ($records as $record) {
-            $indentation            = str_repeat('-- ', $level);
+            $indentation   = str_repeat('-- ', $level);
             $recordItems[] = [
                 'id'   => $record->id,
                 'name' => $indentation . ' ' . $record->name,
@@ -585,5 +618,11 @@ class SearchService implements SearchServiceContract
             }
         }
         return $recordItems;
+    }
+
+    private static function uploadCategoryTreeById($id): array
+    {
+        $uploadCategory = UploadCategory::where('id', $id)->firstOrFail();
+        return $uploadCategory->bloodline()->pluck('id')->toArray();
     }
 }

@@ -27,7 +27,7 @@ interface SearchServiceContract
     public function users(Request $request): array;
     public function medias(Request $request): array;
     public function uploadCategories(Request $request): array;
-
+    public function uploads(Request $request): array;
 
     public function mediaModels(Request $request): array;
     public function mediaCollections(Request $request): array;

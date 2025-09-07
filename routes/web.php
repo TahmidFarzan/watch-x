@@ -63,6 +63,7 @@ Route::prefix('search')->name('search.')->group(function () {
     Route::get('users', [SearchController::class, 'users'])->name('users');
     Route::get('medias', [SearchController::class, 'medias'])->name('medias');
     Route::get('upload-categories', [SearchController::class, 'uploadCategories'])->name('upload-categories');
+    Route::get('uploads', [SearchController::class, 'uploads'])->name('uploads');
 
     Route::get('media-models', [SearchController::class, 'mediaModels'])->name('media-models');
     Route::get('media-collections', [SearchController::class, 'mediaCollections'])->name('media-collections');

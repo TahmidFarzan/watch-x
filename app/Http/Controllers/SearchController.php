@@ -108,7 +108,6 @@ class SearchController extends Controller
         return response()->json($records);
     }
 
-
     // ─────────────────────────────────────────────
     // Dynamic Models
     // ─────────────────────────────────────────────
@@ -128,6 +127,12 @@ class SearchController extends Controller
     public function uploadCategories(Request $request)
     {
         $records = $this->searchService->uploadCategories($request);
+        return response()->json($records);
+    }
+
+    public function uploads(Request $request)
+    {
+        $records = $this->searchService->uploads($request);
         return response()->json($records);
     }
 
