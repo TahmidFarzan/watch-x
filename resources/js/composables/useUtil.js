@@ -23,24 +23,18 @@ export const replaceAllOccurrences = (text, search, replace) => {
 export const itemListFilterParameters = (urlSearch = '', filterForm = {}) => {
     const urlParams = Object.fromEntries(new URLSearchParams(urlSearch))
 
-    const cleanParams = Object.entries(filterForm || {}).reduce((params, [key, value]) => {
-        if ((value === null || value === undefined || value === '') && urlParams[key] !== undefined) {
-            value = urlParams[key] === 'true' ? true
-                : urlParams[key] === 'false' ? false
-                    : urlParams[key]
+    const cleanParams = { ...filterForm }
+
+    cleanParams.page = urlParams.page ? parseInt(urlParams.page, 10) : 1
+
+    for (const key in cleanParams) {
+        const val = cleanParams[key]
+        if (val === null || val === undefined) {
+            delete cleanParams[key]
+        } else if (typeof val === 'string' && val.trim() === '') {
+            delete cleanParams[key]
         }
-
-        if (value === null || value === undefined) return params
-        if (typeof value === 'string' && value.trim() === '') return params
-
-        if (value === true) params[key] = 1
-        else if (value === false) params[key] = 0
-        else params[key] = value
-
-        return params
-    }, {})
-
-    cleanParams.page = urlParams.page ? parseInt(urlParams.page) : 1
+    }
 
     return cleanParams
 }
