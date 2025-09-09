@@ -13,6 +13,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('slug')->unique();
             $table->text('slug_tree');
+            $table->text('name_tree');
             $table->foreignId('parent_id')->nullable()->constrained('upload_categories')->onDelete('cascade');
             $table->text('description')->nullable();
             $table->text('brief')->nullable();

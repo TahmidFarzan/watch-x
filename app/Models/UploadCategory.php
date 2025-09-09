@@ -28,9 +28,11 @@ class UploadCategory extends Model implements HasMedia
     protected $table = 'upload_categories';
 
     protected $fillable = [
+        'id',
         'name',
         'slug',
         'slug_tree',
+        'name_tree',
         'created_by_id',
         "is_active",
         'parent_id',
@@ -42,10 +44,7 @@ class UploadCategory extends Model implements HasMedia
         'seo_keywords',
     ];
 
-    protected $hidden = [
-        'id',
-        'created_by_id',
-    ];
+    protected $hidden = [];
 
     protected $appends = ['media_collection_name', "has_parent", "has_descendants", "public_url"];
 
@@ -87,6 +86,7 @@ class UploadCategory extends Model implements HasMedia
                 'name',
                 'slug',
                 'slug_tree',
+                'name_tree',
                 "is_active",
                 'parent_id',
                 'updated_at',
@@ -231,9 +231,24 @@ class UploadCategory extends Model implements HasMedia
         return $images;
     }
 
+    public function selfTree()
+    {
+        return UploadCategory::treeOf($this)->whereNot("id", $this->id)->where("is_active", true)->get();
+    }
+
     public function selfTreeDepth(): int
     {
         $level = UploadCategory::treeOf($this)->whereNot("id", $this->id)->where("is_active", true)->get()->max('depth') ?? $this->depth ?? 1;
         return $level;
+    }
+
+    public function selfTreeName(): string
+    {
+        $treeName = "" ;
+        $tree = $this->selfTree();
+        foreach($tree as $per){
+
+        }
+        return $treeName;
     }
 }

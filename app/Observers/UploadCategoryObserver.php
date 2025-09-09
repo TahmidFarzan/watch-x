@@ -8,16 +8,12 @@ class UploadCategoryObserver
 {
     public function creating(UploadCategory $record): void
     {
-        $slug = Str::slug($record->name);
+        $this->treeUpdate($record);
+    }
 
-        $slugTree = $slug;
-        if ($record->parent_id) {
-            if (! $record->relationLoaded('parent')) {
-                $record->load('parent');
-            }
-            $slugTree = "{$record->parent->slug_tree}/{$slugTree}";
-        }
-        $record->slug_tree = $slugTree;
+    public function updating(UploadCategory $record): void
+    {
+        $this->treeUpdate($record);
     }
 
     public function deleting(UploadCategory $record): void
@@ -33,5 +29,22 @@ class UploadCategoryObserver
         if ($record->descendants()->count() > 0) {
             $record->descendants()->delete();
         }
+    }
+
+    private function treeUpdate(UploadCategory $record){
+        $name = $record->name;
+        $slug = Str::slug($record->name);
+
+        $nameTree = $name;
+        $slugTree = $slug;
+        if ($record->parent_id) {
+            if (! $record->relationLoaded('parent')) {
+                $record->load('parent');
+            }
+            $slugTree = "{$record->parent->slug_tree}/{$slugTree}";
+            $nameTree = "{$record->parent->name_tree} - {$nameTree}";
+        }
+        $record->slug_tree = $slugTree;
+        $record->name_tree = $nameTree;
     }
 }

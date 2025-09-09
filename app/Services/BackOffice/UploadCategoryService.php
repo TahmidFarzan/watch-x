@@ -35,6 +35,7 @@ class UploadCategoryService implements UploadCategoryServiceContract
     public function lazyLoad(Request $request, UploadCategory $uploadCategory): UploadCategory
     {
         $uploadCategory->load([
+            'parent',
             'bloodline',
             'createdBy',
             'activities' => fn($query) => $query->latest()->take(5),
