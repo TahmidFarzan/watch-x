@@ -46,7 +46,7 @@ class UploadCategory extends Model implements HasMedia
 
     protected $hidden = [];
 
-    protected $appends = ['media_collection_name', "has_parent", "has_descendants", "public_url"];
+    protected $appends = ['media_collection_name', "has_parent", "has_descendants", "indentation_name", "public_url"];
 
     protected $casts = [
         "is_active"  => 'boolean',
@@ -149,6 +149,20 @@ class UploadCategory extends Model implements HasMedia
         return $publicUrl;
     }
 
+    public function getIndentationNameAttribute(): ?string
+    {
+        if (! $this->tree_name) {
+            return null;
+        }
+
+        $parts = explode(' - ', $this->tree_name);
+
+        $last        = array_pop($parts);
+        $transformed = str_repeat('-- ', count($parts)) . $last;
+
+        return trim($transformed);
+    }
+
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -231,24 +245,10 @@ class UploadCategory extends Model implements HasMedia
         return $images;
     }
 
-    public function selfTree()
-    {
-        return UploadCategory::treeOf($this)->whereNot("id", $this->id)->where("is_active", true)->get();
-    }
-
     public function selfTreeDepth(): int
     {
         $level = UploadCategory::treeOf($this)->whereNot("id", $this->id)->where("is_active", true)->get()->max('depth') ?? $this->depth ?? 1;
         return $level;
     }
 
-    public function selfTreeName(): string
-    {
-        $treeName = "" ;
-        $tree = $this->selfTree();
-        foreach($tree as $per){
-
-        }
-        return $treeName;
-    }
 }
