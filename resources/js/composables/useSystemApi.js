@@ -11,36 +11,6 @@ export async function fetchFromApi(url, params = {}) {
     }
 }
 
-export async function fetchUploadCategories(extraParams = {}) {
-    try {
-        const res = await axios.get(route("search.upload-categories"), {
-            params: {
-                ...extraParams,
-            },
-        });
-
-        return res.data;
-    } catch (error) {
-        console.error('Failed to fetch product categories.', error);
-        return [];
-    }
-}
-
-export async function fetchUploads(extraParams = {}) {
-    try {
-        const res = await axios.get(route("search.uploads"), {
-            params: {
-                ...extraParams,
-            },
-        })
-
-        return res.data;
-    } catch (error) {
-        console.error('Failed to fetch upload.', error)
-        return []
-    }
-}
-
 export async function fetchUser(userSlugOrId) {
     if (!userSlugOrId) return null
 

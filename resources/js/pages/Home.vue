@@ -1,4 +1,5 @@
 <template>
+
     <Head title="Home" />
     <BRow>
         <!-- Left sidebar: Categories -->
@@ -52,7 +53,7 @@ import CategoryItem from '@/components/common/page/CategoryItem.vue'
 import { ref, onMounted, inject, computed } from 'vue'
 import { Inertia } from '@inertiajs/inertia'
 import { Head } from '@inertiajs/vue3'
-import { fetchUploadCategories, fetchUploads } from '@/Composables/useSystemApi'
+import { fetchFromApi } from '@/Composables/useSystemApi'
 
 defineOptions({ layout: Layout })
 
@@ -80,7 +81,7 @@ const loadMainCategories = async (page = 1) => {
     if (loadingCategories.value) return
     loadingCategories.value = true
 
-    const res = await fetchUploadCategories({
+    const res = await fetchFromApi(route("search.upload-categories"), {
         only_main: true,
         page,
         per_page: 20
@@ -104,7 +105,7 @@ const loadUploads = async (category = null, page = 1) => {
     selectedCategory = category
     const categoryId = category ? category.id : null
 
-    const res = await fetchUploads({
+    const res = await fetchFromApi(route("search.uploads"), {
         upload_category_id: categoryId,
         search: searchText.value,
         page,

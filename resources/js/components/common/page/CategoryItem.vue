@@ -34,7 +34,7 @@ import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
 import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
 import { faChevronDown, faChevronRight } from '@fortawesome/free-solid-svg-icons'
 
-import { fetchUploadCategories } from '@/Composables/useSystemApi'
+import { fetchUploadCategories, fetchFromApi } from '@/Composables/useSystemApi'
 
 FontAwesomeLibrary.add(faChevronDown, faChevronRight)
 
@@ -69,7 +69,8 @@ const loadSubcategories = async () => {
     loading.value = true
 
     try {
-        const res = await fetchUploadCategories({
+
+        const res = await fetchFromApi(route("search.upload-categories"), {
             parent_id: props.category.id,
             page: currentPage.value
         })
