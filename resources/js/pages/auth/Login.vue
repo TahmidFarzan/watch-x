@@ -66,7 +66,7 @@ import {
 import {
     showPassword,
     togglePasswordVisibility,
-} from '@/Composables/usePassword'
+} from '@/composables/usePassword'
 
 FontAwesomeLibrary.add(faEye, faEyeSlash)
 

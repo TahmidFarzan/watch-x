@@ -39,7 +39,7 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
 import { faInfo } from '@fortawesome/free-solid-svg-icons'
 
-import { formatDateTime } from '@/Composables/useDateTime'
+import { formatDateTime } from '@/composables/useDateTime'
 
 FontAwesomeLibrary.add(faInfo)
 

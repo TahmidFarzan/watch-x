@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { getUserCache, saveUserCache, deleteUserCache, checkExpiredUserCache } from '@/Composables/useCache'
+import { getUserCache, saveUserCache, deleteUserCache, checkExpiredUserCache } from '@/composables/useCache'
 
 export async function fetchFromApi(url, params = {}) {
     try {

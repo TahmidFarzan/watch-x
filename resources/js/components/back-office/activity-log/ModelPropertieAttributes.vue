@@ -45,9 +45,9 @@ import ModelPropertieAttributes from '@/components/back-office/activity-log/Mode
 import { ref } from 'vue'
 import { BListGroup, BListGroupItem } from 'bootstrap-vue-next'
 
-import { titleFormat } from '@/Composables/useUtil'
-import { formatDateTime } from '@/Composables/useDateTime'
-import { fetchUser } from '@/Composables/useSystemApi'
+import { titleFormat } from '@/composables/useUtil'
+import { formatDateTime } from '@/composables/useDateTime'
+import { fetchUser } from '@/composables/useSystemApi'
 
 defineProps({
     property: {

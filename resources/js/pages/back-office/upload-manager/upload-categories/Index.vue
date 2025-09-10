@@ -173,11 +173,11 @@ import {
     faPlus, faPen, faEye, faEyeSlash
 } from '@fortawesome/free-solid-svg-icons'
 
-import { formatDateTime } from '@/Composables/useDateTime'
-import { itemListFilterParameters } from '@/Composables/useUtil'
+import { formatDateTime } from '@/composables/useDateTime'
+import { itemListFilterParameters } from '@/composables/useUtil'
 import {
     fetchFromApi,
-} from '@/Composables/useSystemApi'
+} from '@/composables/useSystemApi'
 
 FontAwesomeLibrary.add(faTrash, faFilter, faInfo, faPlus, faPen, faEye, faEyeSlash)
 

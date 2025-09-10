@@ -127,11 +127,11 @@ import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
 import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
 import { faTrash, faFilter, faInfo, faPlus } from '@fortawesome/free-solid-svg-icons'
 
-import { formatDateTime } from '@/Composables/useDateTime'
-import { itemListFilterParameters } from '@/Composables/useUtil'
+import { formatDateTime } from '@/composables/useDateTime'
+import { itemListFilterParameters } from '@/composables/useUtil'
 import {
     fetchFromApi,
-} from '@/Composables/useSystemApi'
+} from '@/composables/useSystemApi'
 
 FontAwesomeLibrary.add(faTrash, faFilter, faInfo, faPlus)
 

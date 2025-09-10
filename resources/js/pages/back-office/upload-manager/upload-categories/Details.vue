@@ -167,7 +167,7 @@ import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
 import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
 import { faTrash, faPen, faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons'
 
-import { formatDateTime } from '@/Composables/useDateTime'
+import { formatDateTime } from '@/composables/useDateTime'
 
 FontAwesomeLibrary.add(faTrash, faPen, faEye, faEyeSlash)
 

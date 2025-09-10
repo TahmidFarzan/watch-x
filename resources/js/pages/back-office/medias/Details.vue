@@ -237,11 +237,11 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
 import { faTrash } from '@fortawesome/free-solid-svg-icons'
 
-import { formatDateTime } from '@/Composables/useDateTime'
-import { extractModelName, titleFormat } from '@/Composables/useUtil'
+import { formatDateTime } from '@/composables/useDateTime'
+import { extractModelName, titleFormat } from '@/composables/useUtil'
 import {
     fetchMediaModel
-} from '@/Composables/useSystemApi'
+} from '@/composables/useSystemApi'
 
 FontAwesomeLibrary.add(faTrash)
 

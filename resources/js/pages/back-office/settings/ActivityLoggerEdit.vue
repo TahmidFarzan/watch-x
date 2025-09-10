@@ -51,7 +51,7 @@ import Layout from '@/pages/layouts/AuthLayout.vue'
 import { onMounted, nextTick, inject } from 'vue'
 import { Head, useForm } from '@inertiajs/vue3'
 
-import { titleFormat } from '@/Composables/useUtil'
+import { titleFormat } from '@/composables/useUtil'
 
 defineOptions({ layout: Layout })
 

@@ -153,7 +153,7 @@ import { Head, useForm } from '@inertiajs/vue3'
 import localeCodes from 'locale-codes'
 import languages from 'iso-language-codes'
 
-import { titleFormat } from '@/Composables/useUtil'
+import { titleFormat } from '@/composables/useUtil'
 
 defineOptions({ layout: Layout })
 

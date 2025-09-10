@@ -88,7 +88,7 @@ import {
     showConfirmPassword,
     togglePasswordVisibility,
     toggleConfirmPasswordVisibility,
-} from '@/Composables/usePassword'
+} from '@/composables/usePassword'
 
 FontAwesomeIconLibrary.add(faEye, faEyeSlash)
 

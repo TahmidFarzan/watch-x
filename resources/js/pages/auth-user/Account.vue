@@ -186,7 +186,7 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
 import { faInfo, faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons'
 
-import { formatDateTime } from '@/Composables/useDateTime'
+import { formatDateTime } from '@/composables/useDateTime'
 import {
     showPassword,
     showConfirmPassword,
@@ -194,7 +194,7 @@ import {
     togglePasswordVisibility,
     toggleConfirmPasswordVisibility,
     toggleCurrentPasswordVisibility
-} from '@/Composables/usePassword'
+} from '@/composables/usePassword'
 
 import 'vue-select/dist/vue-select.css'
 import 'vue-tel-input/vue-tel-input.css'

@@ -171,8 +171,8 @@ import localeCodes from 'locale-codes'
 import { by639_1 } from 'iso-language-codes';
 
 
-import { formatDate, formatTime } from '@/Composables/useDateTime'
-import { titleFormat, replaceAllOccurrences } from '@/Composables/useUtil'
+import { formatDate, formatTime } from '@/composables/useDateTime'
+import { titleFormat, replaceAllOccurrences } from '@/composables/useUtil'
 
 FontAwesomeLibrary.add(faPen, faStar, faPlay, faBroom, faBolt, faRotateLeft)
 

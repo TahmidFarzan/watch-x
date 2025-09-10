@@ -53,7 +53,7 @@ import CategoryItem from '@/components/common/page/CategoryItem.vue'
 import { ref, onMounted, inject, computed } from 'vue'
 import { Inertia } from '@inertiajs/inertia'
 import { Head } from '@inertiajs/vue3'
-import { fetchFromApi } from '@/Composables/useSystemApi'
+import { fetchFromApi } from '@/composables/useSystemApi'
 
 defineOptions({ layout: Layout })
 

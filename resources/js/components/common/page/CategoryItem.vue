@@ -34,7 +34,7 @@ import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
 import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
 import { faChevronDown, faChevronRight } from '@fortawesome/free-solid-svg-icons'
 
-import { fetchFromApi } from '@/Composables/useSystemApi'
+import { fetchFromApi } from '@/composables/useSystemApi'
 
 FontAwesomeLibrary.add(faChevronDown, faChevronRight)
 

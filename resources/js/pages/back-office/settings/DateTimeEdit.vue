@@ -72,7 +72,7 @@ import { Head, useForm } from '@inertiajs/vue3'
 
 import moment from 'moment-timezone';
 
-import { titleFormat } from '@/Composables/useUtil'
+import { titleFormat } from '@/composables/useUtil'
 
 defineOptions({ layout: Layout })
 

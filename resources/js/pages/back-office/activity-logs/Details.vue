@@ -90,8 +90,8 @@ import {
     faTrash
 } from '@fortawesome/free-solid-svg-icons'
 
-import { titleFormat } from '@/Composables/useUtil'
-import { formatDateTime } from '@/Composables/useDateTime'
+import { titleFormat } from '@/composables/useUtil'
+import { formatDateTime } from '@/composables/useDateTime'
 
 FontAwesomeLibrary.add(faTrash)
 

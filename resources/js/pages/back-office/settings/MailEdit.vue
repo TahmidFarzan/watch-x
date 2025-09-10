@@ -111,7 +111,7 @@ import VSelectInfinityLoadingApi from '@/components/common/form/VSelectInfinityL
 import { ref, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm } from '@inertiajs/vue3'
 
-import { titleFormat } from '@/Composables/useUtil'
+import { titleFormat } from '@/composables/useUtil'
 
 defineOptions({ layout: Layout })
 
