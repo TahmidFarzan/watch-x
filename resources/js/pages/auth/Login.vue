@@ -87,7 +87,7 @@ function validateForm() {
     let valid = true
 
     if (!loginForm.email || loginForm.email.trim() === '') {
-        loginForm.setError('name', 'Name is required.')
+        loginForm.setError('email', 'email is required.')
         valid = false
     } else if (loginForm.email.length > 200) {
         loginForm.setError('email', 'Email must not exceed 200 characters.')
