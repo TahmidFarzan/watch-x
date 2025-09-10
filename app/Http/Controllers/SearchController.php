@@ -160,18 +160,22 @@ class SearchController extends Controller
         return response()->json($records);
     }
 
-    // ─────────────────────────────────────────────
-    // Auth
-    // ─────────────────────────────────────────────
-    public function user($slug)
-    {
-        $record = $this->searchService->user($slug);
-        return response()->json($record);
-    }
-
+    //
     public function mediaModel($model, $id)
     {
         $record = $this->searchService->mediaModel($model, $id);
+        return response()->json($record);
+    }
+
+    public function uploadCategory($slugOrId)
+    {
+        $record = $this->searchService->uploadCategory($slugOrId);
+        return response()->json($record);
+    }
+
+    public function user($slugOrId)
+    {
+        $record = $this->searchService->user($slugOrId);
         return response()->json($record);
     }
 }

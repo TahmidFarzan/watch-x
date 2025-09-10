@@ -5,7 +5,8 @@
         <BCard>
             <BRow class="g-3">
                 <BCol md="12">
-                    <BLink :href="route('back-office.upload-manager.categories.create')" rel="noopener" class="btn btn-primary">
+                    <BLink :href="route('back-office.upload-manager.categories.create')" rel="noopener"
+                        class="btn btn-primary">
                         <FontAwesomeIcon icon="plus" class="me-2" /> Create
                     </BLink>
                 </BCol>
@@ -14,21 +15,25 @@
                     <BForm @submit.prevent="applyFilter" class="filter-form">
                         <BRow class="g-3">
                             <BCol md="4">
-                                <VSelect v-model="filterForm.per_page" label="label" placeholder="Select per Page"
-                                    :options="perPageOptions" :reduce="option => option.value" :loading="perPageLoading"
-                                    @search="loadPerPages" clearable />
+                                <VSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.per-pages')"
+                                    :multiple="false" fieldName="per_page" :selectedItem="filterForm.per_page"
+                                    selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name"
+                                    apiValueKey="id" placeholder="Par page"
+                                    error="" v-if="pageReady"/>
                             </BCol>
 
                             <BCol md="4">
-                                <VSelect v-model="filterForm.created_by_id" label="label" placeholder="Select user"
-                                    :options="userOptions" :reduce="opt => opt.value" :loading="userLoading"
-                                    @search="loadUsers" clearable />
+                                <VSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.users')"
+                                    :multiple="false"  fieldName="created_by_id" selectedLabelKey="name"
+                                    selectedValueKey="id" apiLabelKey="name" apiValueKey="id" placeholder="Created by"
+                                    selectedItem="" error="" v-if="pageReady"/>
                             </BCol>
 
                             <BCol md="4">
-                                <VSelect v-model="filterForm.parent_id" label="label" placeholder="Select parent"
-                                    :options="uploadCategoryOptions" :reduce="opt => opt.value"
-                                    :loading="uploadCategoryLoading" @search="loadUploadCategories" clearable />
+                                <VSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.upload-category-tree')"
+                                    :multiple="false"  fieldName="parent_id" selectedLabelKey="indentation_name"
+                                    selectedValueKey="id" apiLabelKey="name" apiValueKey="id" placeholder="Parent"
+                                    :selectedItem="filterForm.parent_id" error="" v-if="pageReady" />
                             </BCol>
 
                             <BCol md="4">
@@ -156,11 +161,10 @@
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
 import Pagination from '@/components/common/model/Pagination.vue'
+import VSelectInfinityLoadingApi from '@/components/common/form/VSelectInfinityLoadingApi.vue'
 
 import { ref, computed, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'
-
-import VSelect from 'vue-select'
 
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
 import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
@@ -172,25 +176,14 @@ import {
 import { formatDateTime } from '@/Composables/useDateTime'
 import { itemListFilterParameters } from '@/Composables/useUtil'
 import {
-    fetchPerPages,
-    fetchUsers,
-    fetchUploadCategoryTree as fetchUploadCategories,
+    fetchFromApi,
 } from '@/Composables/useSystemApi'
-
-import 'vue-select/dist/vue-select.css'
 
 FontAwesomeLibrary.add(faTrash, faFilter, faInfo, faPlus, faPen, faEye, faEyeSlash)
 
 defineOptions({ layout: Layout })
 
 const pageReady = inject("pageReady")
-
-const userOptions = ref([])
-const userLoading = ref(false)
-const perPageOptions = ref([])
-const perPageLoading = ref(false)
-const uploadCategoryOptions = ref([])
-const uploadCategoryLoading = ref(false)
 
 const deletingRow = ref(null)
 const showDeleteModal = ref(false)
@@ -219,39 +212,20 @@ const paginationOnly = computed(() => {
 })
 
 const filterForm = useForm({
-    per_page: '',
-    created_by_id: '',
-    parent_id: '',
-    date: '',
-    search: '',
+    per_page: null,
+    created_by_id: null,
+    parent_id: null,
+    date: null,
+    search: null,
     is_active: null,
     is_inactive: null,
 })
-
-
-const loadUsers = async (search = '') => {
-    userLoading.value = true
-    userOptions.value = await fetchUsers({ labelKey: 'name', valueKey: 'id', search })
-    userLoading.value = false
-}
-
-const loadUploadCategories = async (search = '') => {
-    uploadCategoryLoading.value = true
-    uploadCategoryOptions.value = await fetchUploadCategories({ labelKey: 'name', valueKey: 'id', search })
-    uploadCategoryLoading.value = false
-}
-
-const loadPerPages = async (search = '') => {
-    perPageLoading.value = true
-    perPageOptions.value = await fetchPerPages({ labelKey: 'name', valueKey: 'id', search })
-    perPageLoading.value = false
-}
-
 
 const applyFilter = () => {
     if (filterForm.processing) return
 
     const cleanParams = itemListFilterParameters(window.location.search, filterForm.data())
+
     intertiaJsRoute.get(route('back-office.upload-manager.categories.index'), cleanParams, {
         replace: true,
         preserveScroll: true,
@@ -305,19 +279,28 @@ const handleActive = (record) => {
 onMounted(async () => {
     const urlParams = new URLSearchParams(window.location.search)
 
-    filterForm.per_page = urlParams.get('per_page') || ''
-    filterForm.created_by_id = urlParams.get('created_by_id') || ''
-    filterForm.parent_id = urlParams.get('parent_id') || ''
-    filterForm.date = urlParams.get('date') || ''
-    filterForm.search = urlParams.get('search') || ''
+    filterForm.per_page = urlParams.get('per_page') || null
+    filterForm.created_by_id = urlParams.get('created_by_id') || null
+    filterForm.parent_id = urlParams.get('parent_id') || null
+    filterForm.date = urlParams.get('date') || null
+    filterForm.search = urlParams.get('search') || null
     filterForm.is_active = urlParams.get('is_active') === 'true' ? true : null
     filterForm.is_inactive = urlParams.get('is_inactive') === 'true' ? true : null
 
-    await Promise.all([
-        loadUsers(),
-        loadPerPages(),
-        loadUploadCategories()
-    ])
+    if (filterForm.parent_id) {
+        const rParent = await fetchFromApi(
+            route('search.upload-category', { slugOrId: filterForm.parent_id })
+        )
+
+        filterForm.parent_id = rParent || null
+    }
+
+    if (filterForm.created_by_id) {
+        const rCreatedBy = await fetchFromApi(
+            route('search.user', { slugOrId: filterForm.created_by_id })
+        )
+        filterForm.created_by_id = rCreatedBy || null
+    }
 
     await nextTick()
     window.dispatchEvent(
@@ -331,4 +314,5 @@ onMounted(async () => {
     )
     pageReady.value = true
 })
+
 </script>

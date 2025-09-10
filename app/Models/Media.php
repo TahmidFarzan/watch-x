@@ -44,6 +44,7 @@ class Media extends SpatieMedia implements HasMedia
     use HasFactory, HasSlug, LogsActivity, InteractsWithMedia, InteractsWithMediaExtend;
 
     protected $fillable = [
+        'id',
         'url',
         'slug',
         'mime_type',
@@ -52,10 +53,7 @@ class Media extends SpatieMedia implements HasMedia
 
     protected $appends = ['icon', 'media_url', 'media_srcset'];
 
-    protected $hidden = [
-        'id',
-        'created_by_id',
-    ];
+    protected $hidden = [];
 
     protected $attributes = [
         'disk'            => 'public',

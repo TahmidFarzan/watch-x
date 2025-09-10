@@ -47,7 +47,7 @@ import { BListGroup, BListGroupItem } from 'bootstrap-vue-next'
 
 import { titleFormat } from '@/Composables/useUtil'
 import { formatDateTime } from '@/Composables/useDateTime'
-import { fetchUserById } from '@/Composables/useSystemApi'
+import { fetchUser } from '@/Composables/useSystemApi'
 
 defineProps({
     property: {
@@ -74,7 +74,7 @@ function formatValue(key, value) {
     if ((key === 'user_id' || key === 'created_by_id') && Number.isInteger(Number(value))) {
         if (!(value in tUser.value)) {
             tUser.value[value] = null
-            fetchUserById(value)
+            fetchUser(value)
                 .then((rUser) => (tUser.value[value] = rUser || null))
                 .catch(() => (tUser.value[value] = null))
             return 'Loading...'

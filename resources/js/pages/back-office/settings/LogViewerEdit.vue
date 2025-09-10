@@ -18,12 +18,11 @@
 
                             <BCol md="6">
                                 <BFormGroup label="Log viewer datetime">
-                                    <VSelect v-model="saveForm.log_viewer_datetime_format"
-                                        :options="logViewerDatetimeFormatOptions" :reduce="opt => opt.value"
-                                        @search="q => loadLogViewerDatetimeFormats(q)" label="label"
-                                        :state="saveForm.errors.log_viewer_datetime_format ? false : null"
-                                        :class="{ 'is-invalid': saveForm.errors.log_viewer_datetime_format }"
-                                        placeholder="Select date time" />
+                                    <VSelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.log-viewer-date-time-formats')"
+                                        :multiple="false" fieldName="log_viewer_datetime_format" :selectedItem="saveForm.log_viewer_datetime_format"
+                                        :error="saveForm.errors.log_viewer_datetime_format"
+                                        selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name"
+                                        apiValueKey="id" placeholder="Select" v-if="pageReady" />
                                     <div v-if="saveForm.errors.log_viewer_datetime_format"
                                         class="invalid-feedback d-block">
                                         {{ saveForm.errors.log_viewer_datetime_format }}
@@ -48,17 +47,12 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
+import VSelectInfinityLoadingApi from '@/components/common/form/VSelectInfinityLoadingApi.vue'
 
 import { ref, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm } from '@inertiajs/vue3'
 
-import VSelect from 'vue-select'
-
 import { titleFormat } from '@/Composables/useUtil'
-
-import { fetchLogViewerDatetimeFormats } from '@/Composables/useSystemApi'
-
-import 'vue-select/dist/vue-select.css'
 
 defineOptions({ layout: Layout })
 
@@ -70,19 +64,6 @@ const props = defineProps({
         default: () => ({})
     },
 })
-
-const logViewerDatetimeFormatOptions = ref([])
-const logViewerDatetimeFormatLoading = ref(false)
-
-async function loadLogViewerDatetimeFormats(search = '') {
-    logViewerDatetimeFormatLoading.value = true
-    logViewerDatetimeFormatOptions.value = await fetchLogViewerDatetimeFormats({
-        labelKey: 'name',
-        valueKey: 'id',
-        search,
-    })
-    logViewerDatetimeFormatLoading.value = false
-}
 
 const saveForm = useForm({
     log_viewer_enabled: props.record?.env_options?.log_viewer_enabled ?? true,
@@ -120,10 +101,6 @@ function handleSave() {
 }
 
 onMounted(async () => {
-
-    await Promise.all([
-        loadLogViewerDatetimeFormats()
-    ])
 
     await nextTick()
     window.dispatchEvent(

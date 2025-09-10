@@ -45,6 +45,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasMedia
     protected $table = 'users';
 
     protected $fillable = [
+        'id',
         'name',
         'email',
         'password',
@@ -60,7 +61,6 @@ class User extends Authenticatable implements MustVerifyEmail, HasMedia
     ];
 
     protected $hidden = [
-        'id',
         'password',
         'remember_token',
 

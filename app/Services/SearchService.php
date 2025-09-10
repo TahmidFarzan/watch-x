@@ -201,13 +201,13 @@ class SearchService implements SearchServiceContract
             );
         }
 
-        $records = $records->map(fn($row) => [
+        $recordItems = $records->map(fn($row) => [
             'id'   => $row->id,
             'name' => $row->name,
         ]);
 
         return [
-            'items'        => $records,
+            'items'        => $recordItems,
             'total'        => 1,
             'current_page' => 1,
             'last_page'    => 1,
@@ -458,10 +458,17 @@ class SearchService implements SearchServiceContract
 
     public function mediaModels(Request $request): array
     {
-        return Media::distinct()->pluck('model_type')->map(fn($type) => [
+        $recordItems = Media::distinct()->pluck('model_type')->map(fn($type) => [
             'name' => class_basename($type),
             'id'   => $type,
         ])->toArray();
+
+        return [
+            'items'        => $recordItems,
+            'total'        => count($recordItems),
+            'current_page' => 1,
+            'last_page'    => 1,
+        ];
     }
 
     public function uploadCategories(Request $request): array
@@ -531,10 +538,17 @@ class SearchService implements SearchServiceContract
 
     public function mediaCollections(Request $request): array
     {
-        return Media::distinct()->pluck('collection_name')->map(fn($name) => [
+        $recordItems = Media::distinct()->pluck('collection_name')->map(fn($name) => [
             'name' => $name,
             'id'   => $name,
         ])->toArray();
+
+        return [
+            'items'        => $recordItems,
+            'total'        => count($recordItems),
+            'current_page' => 1,
+            'last_page'    => 1,
+        ];
     }
 
     public function uploadTypes(Request $request): array
@@ -573,13 +587,13 @@ class SearchService implements SearchServiceContract
         $records = $records->with(['children' => function ($records) {
             $records->where("is_active", true);
         }])->orderBy('id', 'desc')
-            ->paginate($request->input('per_page', 10));
+            ->paginate($request->input('per_page', 2));
 
         $recordItems = self::formatCategoryTree($records->getCollection());
 
         return [
             'items'        => $recordItems,
-            'total'        => $records->total(),
+            // 'total'        => $records->total(),
             'current_page' => $records->currentPage(),
             'last_page'    => $records->lastPage(),
             'per_page'     => $records->perPage(),
@@ -587,12 +601,17 @@ class SearchService implements SearchServiceContract
     }
 
     // Auth
-    public function user($slug): User
+    public function user($slugOrId): User
     {
-        return User::where("id", $slug)->orWhere("slug", $slug)->firstOrFail();
+        return User::where("id", $slugOrId)->orWhere("slug", $slugOrId)->firstOrFail();
     }
 
-    public function mediaModel($model, $id)
+    public function uploadCategory($slugOrId): UploadCategory
+    {
+        return UploadCategory::where("id", $slugOrId)->orWhere("slug", $slugOrId)->firstOrFail();
+    }
+
+    public function mediaModel($model, $slugOrId)
     {
         $model = str_replace('\\\\', '\\', $model);
 
@@ -600,9 +619,10 @@ class SearchService implements SearchServiceContract
             abort(400, 'Invalid model class.');
         }
 
-        return $model::where('id', $id)->orWhere('slug', $id)->firstOrFail();
+        return $model::where('id', $slugOrId)->orWhere('slug', $slugOrId)->firstOrFail();
     }
 
+    // Private
     private static function formatCategoryTree($records, $level = 0)
     {
         $recordItems = [];

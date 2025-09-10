@@ -53,11 +53,13 @@
                                     <template #label>
                                         Parent <span class="text-danger">*</span>
                                     </template>
-                                    <VSelect v-model="saveForm.parent_id" label="label" placeholder="Select parent"
-                                        :options="uploadCategoryOptions" :reduce="opt => opt.value"
-                                        :loading="uploadCategoryLoading" @search="loadUploadCategories"
-                                        :state="saveForm.errors.parent_id ? false : null" clearable size="sm"
-                                        :class="{ 'is-invalid': saveForm.errors.parent_id }" />
+
+                                    <VSelectInfinityLoadingApi :selectedItem="props.record?.parent" fieldName="parent_id"
+                                        :form="saveForm" :apiUrl="route('search.upload-category-tree')"
+                                        :error="saveForm.errors.parent_id" selectedLabelKey="indentation_name"
+                                        selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="false"
+                                        v-if="pageReady"/>
+
                                     <BFormInvalidFeedback v-if="saveForm.errors.parent_id">
                                         {{ saveForm.errors.parent_id }}
                                     </BFormInvalidFeedback>
@@ -176,22 +178,15 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
+import VSelectInfinityLoadingApi from '@/components/common/form/VSelectInfinityLoadingApi.vue'
 import SelectMediaFromMediaLibery from '@/components/back-office/media/SelectFromMediaLibery.vue'
 
-import { computed, ref, onMounted, nextTick, inject } from 'vue'
+import { computed, onMounted, nextTick, inject} from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'
-
-import VSelect from 'vue-select'
 
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
 import { library as FontAswasomeLibrary } from '@fortawesome/fontawesome-svg-core'
 import { faSave } from '@fortawesome/free-solid-svg-icons'
-
-import {
-    fetchUploadCategoryTree as fetchUploadCategories
-} from '@/Composables/useSystemApi'
-
-import 'vue-select/dist/vue-select.css'
 
 FontAswasomeLibrary.add(faSave)
 
@@ -204,14 +199,14 @@ const props = defineProps({ record: Object })
 const isUpdate = computed(() => !!props.record?.slug)
 
 const saveForm = useForm({
-    name: props.record?.name || '',
-    brief: props.record?.brief || '',
-    description: props.record?.description || '',
+    name: props.record?.name || null,
+    brief: props.record?.brief || null,
+    description: props.record?.description || null,
     is_active: props.record?.is_active ?? true,
-    has_parent: (props.record?.has_parent ? false : true) || false,
+    has_parent: (props.record?.has_parent ? true : false) || false,
     parent_id: props.record?.parent_id || null,
-    seo_brief: props.record?.seo_brief || '',
-    seo_title: props.record?.seo_title || '',
+    seo_brief: props.record?.seo_brief || null,
+    seo_title: props.record?.seo_title || null,
     seo_keywords: props.record?.seo_keywords?.split(',') || '',
     upload_thumbnail_image: null,
     media_selected_thumbnail_image_url: null,
@@ -222,15 +217,6 @@ const previewUploadThumbnailImage = computed(() =>
         ? URL.createObjectURL(saveForm.upload_thumbnail_image)
         : null
 )
-
-const uploadCategoryOptions = ref([])
-const uploadCategoryLoading = ref(false)
-
-const loadUploadCategories = async (search = '') => {
-    uploadCategoryLoading.value = true
-    uploadCategoryOptions.value = await fetchUploadCategories({ labelKey: 'name', valueKey: 'id', search })
-    uploadCategoryLoading.value = false
-}
 
 function onUploadImageChange() {
     saveForm.media_selected_thumbnail_image_url = null
@@ -297,11 +283,6 @@ function handleSave() {
 }
 
 onMounted(async () => {
-    await Promise.all([
-        loadUploadCategories()
-    ])
-
-    await nextTick()
     window.dispatchEvent(
         new CustomEvent('set-breadcrumb', {
             detail: [
@@ -312,6 +293,8 @@ onMounted(async () => {
             ],
         })
     )
+
+        await nextTick()
     pageReady.value = true
 })
 </script>

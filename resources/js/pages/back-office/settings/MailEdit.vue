@@ -10,12 +10,11 @@
                         <BRow class="g-3">
                             <BCol md="6">
                                 <BFormGroup label="Mail mailer">
-                                    <VSelect v-model="saveForm.mail_mailer" :options="mailMailerOptions"
-                                        :reduce="opt => opt.value" @search="q => loadMailMailers(q)"
-                                        :state="saveForm.errors.mail_mailer ? false : null"
-                                        :loading="mailMailerLoading"
-                                        :class="{ 'is-invalid': saveForm.errors.mail_mailer }" label="label"
-                                        placeholder="Select mail mailer" />
+                                    <VSelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.mail-mailers')"
+                                        :multiple="false" fieldName="mail_mailer" :selectedItem="saveForm.mail_mailer"
+                                        :error="saveForm.errors.mail_mailer"
+                                        selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name"
+                                        apiValueKey="id" placeholder="Select"  v-if="pageReady" />
                                     <BFormInvalidFeedback v-if="saveForm.errors.mail_mailer">
                                         {{ saveForm.errors.mail_mailer }}
                                     </BFormInvalidFeedback>
@@ -68,13 +67,11 @@
 
                             <BCol md="6">
                                 <BFormGroup label="Mail encryption">
-                                    <VSelect v-model="saveForm.mail_encryption"
-                                        :options="mailEncryptionOptions" :reduce="opt => opt.value"
-                                        @search="q => loadMailEncryptions(q)"
-                                        :state="saveForm.errors.mail_encryption ? false : null"
-                                        :loading="mailEncryptionLoading"
-                                        :class="{ 'is-invalid': saveForm.errors.mail_encryption }"
-                                        label="label" placeholder="Select mail encryption" />
+                                    <VSelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.mail-encryptions')"
+                                        :multiple="false" fieldName="mail_encryption" :selectedItem="saveForm.mail_encryption"
+                                        :error="saveForm.errors.mail_encryption"
+                                        selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name"
+                                        apiValueKey="id" placeholder="Select"  v-if="pageReady" />
                                     <BFormInvalidFeedback v-if="saveForm.errors.mail_encryption">
                                         {{ saveForm.errors.mail_encryption }}
                                     </BFormInvalidFeedback>
@@ -109,28 +106,16 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
+import VSelectInfinityLoadingApi from '@/components/common/form/VSelectInfinityLoadingApi.vue'
 
 import { ref, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm } from '@inertiajs/vue3'
 
-import VSelect from 'vue-select'
-
 import { titleFormat } from '@/Composables/useUtil'
-import {
-    fetchMailMailers, fetchMailEncryptions
-} from '@/Composables/useSystemApi'
-
-import 'vue-select/dist/vue-select.css'
 
 defineOptions({ layout: Layout })
 
 const pageReady = inject("pageReady")
-
-const mailMailerOptions = ref([])
-const mailMailerLoading = ref(false)
-
-const mailEncryptionOptions = ref([])
-const mailEncryptionLoading = ref(false)
 
 const props = defineProps({
     record: {
@@ -138,26 +123,6 @@ const props = defineProps({
         default: () => ({})
     },
 })
-
-async function loadMailMailers(search = '') {
-    mailMailerLoading.value = true
-    mailMailerOptions.value = await fetchMailMailers({
-        labelKey: 'name',
-        valueKey: 'id',
-        search,
-    })
-    mailMailerLoading.value = false
-}
-
-async function loadMailEncryptions(search = '') {
-    mailEncryptionLoading.value = true
-    mailEncryptionOptions.value = await fetchMailEncryptions({
-        labelKey: 'name',
-        valueKey: 'id',
-        search,
-    })
-    mailEncryptionLoading.value = false
-}
 
 const saveForm = useForm({
     mail_mailer: props.record?.env_options?.mail_mailer ?? "smtp",
@@ -224,11 +189,6 @@ function handleSave() {
 }
 
 onMounted(async () => {
-
-    await Promise.all([
-        loadMailMailers(),
-        loadMailEncryptions()
-    ])
 
     await nextTick()
     window.dispatchEvent(

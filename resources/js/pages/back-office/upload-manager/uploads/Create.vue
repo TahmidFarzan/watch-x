@@ -23,10 +23,11 @@
                             <template #label>
                                 Upload type <span class="text-danger">*</span>
                             </template>
-                            <VSelect v-model="saveForm.upload_type" label="label" placeholder="Select upload type"
-                                :options="uploadTypeOptions" :reduce="opt => opt.value" :loading="uploadTypeLoading"
-                                @search="loadUploadTypes" :state="saveForm.errors.upload_type ? false : null" clearable
-                                size="sm" :class="{ 'is-invalid': saveForm.errors.upload_type }" />
+                            <VSelectInfinityLoadingApi :selectedItem="saveForm.upload_type" fieldName="upload_type"
+                                :form="saveForm" :apiUrl="route('search.upload-types')"
+                                :error="saveForm.errors.upload_type" selectedLabelKey="name" selectedValueKey="id"
+                                apiLabelKey="name" apiValueKey="id" :multiple="false" v-if="pageReady" />
+
                             <BFormInvalidFeedback v-if="saveForm.errors.upload_type">
                                 {{ saveForm.errors.upload_type }}
                             </BFormInvalidFeedback>
@@ -38,12 +39,13 @@
                             <template #label>
                                 Upload Category <span class="text-danger">*</span>
                             </template>
-                            <VSelect v-model="saveForm.upload_category_id" label="label"
-                                placeholder="Select upload category" :options="uploadCategoryOptions"
-                                :reduce="opt => opt.value" :loading="uploadCategoryLoading"
-                                @search="loadUploadCategories"
-                                :state="saveForm.errors.upload_category_id ? false : null" clearable size="sm"
-                                :class="{ 'is-invalid': saveForm.errors.upload_category_id }" />
+
+                            <VSelectInfinityLoadingApi :selectedItem="props.record?.upload_category"
+                                fieldName="upload_category_id" :form="saveForm"
+                                :apiUrl="route('search.upload-category-tree')"
+                                :error="saveForm.errors.upload_category_id" selectedLabelKey="indentation_name"
+                                selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="false"
+                                v-if="pageReady" />
                             <BFormInvalidFeedback v-if="saveForm.errors.upload_category_id">
                                 {{ saveForm.errors.upload_category_id }}
                             </BFormInvalidFeedback>
@@ -202,22 +204,16 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import SelectMediaFromMediaLibery from '@/components/back-office/media/SelectFromMediaLibery.vue'
 import FilePreview from '@/components/common/upload/FilePreview.vue'
+import VSelectInfinityLoadingApi from '@/components/common/form/VSelectInfinityLoadingApi.vue'
+import SelectMediaFromMediaLibery from '@/components/back-office/media/SelectFromMediaLibery.vue'
 
-import { computed, ref, onMounted, nextTick, inject } from 'vue'
+import { computed, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'
-
-import VSelect from 'vue-select'
 
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
 import { library as FontAswasomeLibrary } from '@fortawesome/fontawesome-svg-core'
 import { faSave, faFile } from '@fortawesome/free-solid-svg-icons'
-
-import {
-    fetchUploadTypes,
-    fetchUploadCategoryTree as fetchUploadCategories
-} from '@/Composables/useSystemApi'
 
 import 'vue-select/dist/vue-select.css'
 
@@ -227,22 +223,18 @@ defineOptions({ layout: Layout })
 const pageReady = inject("pageReady")
 const props = defineProps({ record: Object })
 
-const uploadCategoryOptions = ref([])
-const uploadCategoryLoading = ref(false)
-const uploadTypeOptions = ref([])
-const uploadTypeLoading = ref(false)
-
 const isUpdate = computed(() => !!props.record?.slug)
 
 const saveForm = useForm({
-    name: props.record?.name || '',
-    brief: props.record?.brief || '',
-    description: props.record?.description || '',
+    name: props.record?.name || null,
+    brief: props.record?.brief || null,
+    description: props.record?.description || null,
     is_active: props.record?.is_active ?? true,
     upload_type: props.record?.upload_type || null,
     upload_category_id: props.record?.upload_category_id || null,
-    seo_brief: props.record?.seo_brief || '',
-    seo_title: props.record?.seo_title || '',
+    upload_category: props.record?.upload_category || null,
+    seo_brief: props.record?.seo_brief || null,
+    seo_title: props.record?.seo_title || null,
     seo_keywords: props.record?.seo_keywords?.split(',') || '',
     upload_feature_image: null,
     media_selected_feature_image_url: null,
@@ -273,18 +265,6 @@ const previewUploadMainMedia = computed(() => {
     if (type.startsWith('audio/')) return { type: 'audio', url, name: file.name }
     return { type: 'file', url, name: file.name }
 })
-
-const loadUploadCategories = async (search = '') => {
-    uploadCategoryLoading.value = true
-    uploadCategoryOptions.value = await fetchUploadCategories({ labelKey: 'name', valueKey: 'id', search })
-    uploadCategoryLoading.value = false
-}
-
-const loadUploadTypes = async (search = '') => {
-    uploadTypeLoading.value = true
-    uploadTypeOptions.value = await fetchUploadTypes({ labelKey: 'name', valueKey: 'id', search })
-    uploadTypeLoading.value = false
-}
 
 function onUploadFeatureImageChange() {
     saveForm.media_selected_feature_image_url = null
@@ -358,7 +338,6 @@ function handleSave() {
 }
 
 onMounted(async () => {
-    await Promise.all([loadUploadTypes(), loadUploadCategories()])
     await nextTick()
     window.dispatchEvent(
         new CustomEvent('set-breadcrumb', {

@@ -6,7 +6,7 @@
             <BForm @submit.prevent="handleMediaSave" enctype="multipart/form-data" name="saveForm">
                 <BRow class="g-3">
 
-                    <Bcol md="6">
+                    <BCol md="6">
                         <BFormGroup>
                             <template #label>
                                 Name <span class="text-danger">*</span>
@@ -17,9 +17,9 @@
                                 {{ saveForm.errors.name }}
                             </BFormInvalidFeedback>
                         </BFormGroup>
-                    </Bcol>
+                    </BCol>
 
-                    <Bcol md="6">
+                    <BCol md="6">
                         <BFormGroup label="Alt">
                             <BFormInput v-model="saveForm.alt" :state="saveForm.errors.alt ? false : null"
                                 placeholder="Enter profession" />
@@ -27,9 +27,9 @@
                                 {{ saveForm.errors.alt }}
                             </BFormInvalidFeedback>
                         </BFormGroup>
-                    </Bcol>
+                    </BCol>
 
-                    <Bcol md="6">
+                    <BCol md="6">
                         <BFormGroup label="Caption">
                             <BFormInput v-model="saveForm.caption" :state="saveForm.errors.caption ? false : null"
                                 placeholder="Enter profession" />
@@ -37,9 +37,9 @@
                                 {{ saveForm.errors.caption }}
                             </BFormInvalidFeedback>
                         </BFormGroup>
-                    </Bcol>
+                    </BCol>
 
-                    <Bcol md="6">
+                    <BCol md="6">
                         <BFormGroup>
                             <template #label>
                                 Media type <span class="text-danger">*</span>
@@ -52,9 +52,9 @@
                                 {{ saveForm.errors.media_type }}
                             </BFormInvalidFeedback>
                         </BFormGroup>
-                    </Bcol>
+                    </BCol>
 
-                    <Bcol md="6" v-if="saveForm.media_type === 'Upload'">
+                    <BCol md="6" v-if="saveForm.media_type === 'Upload'">
                         <BFormGroup label="Media">
 
                             <BFormFile @change="e => saveForm.media = e.target.files[0]"
@@ -63,9 +63,9 @@
                                 {{ saveForm.errors.media }}
                             </BFormInvalidFeedback>
                         </BFormGroup>
-                    </Bcol>
+                    </BCol>
 
-                    <Bcol md="6" v-if="saveForm.media_type === 'Url'">
+                    <BCol md="6" v-if="saveForm.media_type === 'Url'">
                         <BFormGroup label="Url">
                             <BFormInput v-model="saveForm.media_url" type="url"
                                 :state="saveForm.errors.media_url ? false : null" placeholder="Enter url"
@@ -74,14 +74,14 @@
                                 {{ saveForm.errors.media_url }}
                             </BFormInvalidFeedback>
                         </BFormGroup>
-                    </Bcol>
+                    </BCol>
 
-                    <Bcol md="12" class="text-center">
+                    <BCol md="12" class="text-center">
                         <BButton type="submit" variant="primary" :disabled="saveForm.processing">
                             <BSpinner small class="me-2" v-if="saveForm.processing" />
                             Save
                         </BButton>
-                    </Bcol>
+                    </BCol>
                 </BRow>
             </BForm>
         </BCard>

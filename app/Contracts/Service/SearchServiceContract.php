@@ -2,6 +2,7 @@
 namespace App\Contracts\Service;
 
 use App\Models\User;
+use App\Models\UploadCategory;
 use Illuminate\Http\Request;
 
 interface SearchServiceContract
@@ -33,10 +34,11 @@ interface SearchServiceContract
     public function mediaCollections(Request $request): array;
 
     public function uploadTypes(Request $request): array;
-
     public function uploadCategoryTree(Request $request): array;
 
-    // Auth
-    public function user($slug): User;
-    public function mediaModel($model, $id);
+    //
+    public function mediaModel($model, $slugOrId);
+
+    public function user($slugOrId): User;
+    public function uploadCategory($slugOrId): UploadCategory;
 }

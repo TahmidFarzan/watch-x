@@ -70,11 +70,13 @@ Route::prefix('search')->name('search.')->group(function () {
 
     Route::get('upload-types', [SearchController::class, 'uploadTypes'])->name('upload-types');
 
-    Route::get('product-category-tree', [SearchController::class, 'uploadCategoryTree'])->name('product-category-tree');
+    Route::get('upload-category-tree', [SearchController::class, 'uploadCategoryTree'])->name('upload-category-tree');
 
-    // Only Auth
-    Route::get('user/{slug}', [SearchController::class, 'user'])->name('user');
-    Route::get('media-model/{model}/{id}', [SearchController::class, 'mediaModel'])->name('media-model');
+
+    Route::get('media-model/{model}/{slugOrId}', [SearchController::class, 'mediaModel'])->name('media-model');
+
+    Route::get('user/{slugOrId}', [SearchController::class, 'user'])->name('user');
+    Route::get('upload-category/{slugOrId}', [SearchController::class, 'uploadCategory'])->name('upload-category');
 });
 
 Route::middleware('auth')->group(function () {

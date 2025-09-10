@@ -11,12 +11,11 @@
                         <BRow class="g-3">
                             <BCol md="6">
                                 <BFormGroup label="Session driver">
-                                    <VSelect v-model="saveForm.session_driver" :options="sessionDriverOptions"
-                                        :reduce="opt => opt.value" @search="q => loadSessionDriver(q)"
-                                        :state="saveForm.errors.session_driver ? false : null"
-                                        :loading="sessionDriverLoading"
-                                        :class="{ 'is-invalid': saveForm.errors.session_driver }" label="label"
-                                        placeholder="Select session driver" />
+                                    <VSelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.session-drivers')"
+                                        :multiple="false" fieldName="session_driver" :selectedItem="saveForm.session_driver"
+                                        :error="saveForm.errors.session_driver"
+                                        selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name"
+                                        apiValueKey="id" placeholder="Select"  v-if="pageReady" />
                                     <BFormInvalidFeedback v-if="saveForm.errors.session_driver">
                                         {{ saveForm.errors.session_driver }}
                                     </BFormInvalidFeedback>
@@ -61,22 +60,16 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
+import VSelectInfinityLoadingApi from '@/components/common/form/VSelectInfinityLoadingApi.vue'
 
-import { ref, onMounted, nextTick, inject } from 'vue'
+import { onMounted, nextTick, inject } from 'vue'
 import { Head, useForm } from '@inertiajs/vue3'
 
-import VSelect from 'vue-select'
-
 import { titleFormat } from '@/Composables/useUtil'
-import { fetchSessionDrivers } from '@/Composables/useSystemApi'
-
-import 'vue-select/dist/vue-select.css'
 
 defineOptions({ layout: Layout })
 
 const pageReady = inject("pageReady")
-const sessionDriverOptions = ref([])
-const sessionDriverLoading = ref(false)
 
 const props = defineProps({
     record: {
@@ -84,16 +77,6 @@ const props = defineProps({
         default: () => ({})
     },
 })
-
-async function loadSessionDrivers(search = '') {
-    sessionDriverLoading.value = true
-    sessionDriverOptions.value = await fetchSessionDrivers({
-        labelKey: 'name',
-        valueKey: 'id',
-        search,
-    })
-    sessionDriverLoading.value = false
-}
 
 const saveForm = useForm({
     session_driver: props.record?.env_options?.session_driver ?? "database",
@@ -140,10 +123,6 @@ function handleSave() {
 }
 
 onMounted(async () => {
-
-    await Promise.all([
-        loadSessionDrivers()
-    ])
 
     await nextTick()
     window.dispatchEvent(

@@ -9,12 +9,11 @@
                         <BRow class="g-3">
                             <BCol md="6">
                                 <BFormGroup label="Media library media disk">
-                                    <VSelect v-model="saveForm.media_library_media_disk"
-                                        :options="mediaMediaLibraryMediaDiskOptions" :reduce="opt => opt.value"
-                                        @search="q => loadMediaMediaLibraryMediaDisks(q)" label="label"
-                                        :state="saveForm.errors.media_library_media_disk ? false : null"
-                                        :class="{ 'is-invalid': saveForm.errors.media_library_media_disk }"
-                                        placeholder="Select media disk" />
+                                    <VSelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.media-media-library-media-disks')"
+                                        :multiple="false" fieldName="media_library_media_disk" :selectedItem="saveForm.media_library_media_disk"
+                                        :error="saveForm.errors.media_library_media_disk"
+                                        selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name"
+                                        apiValueKey="id" placeholder="Select"  v-if="pageReady" />
                                     <div v-if="saveForm.errors.media_library_media_disk"
                                         class="invalid-feedback d-block">
                                         {{ saveForm.errors.media_library_media_disk }}
@@ -80,23 +79,16 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
+import VSelectInfinityLoadingApi from '@/components/common/form/VSelectInfinityLoadingApi.vue'
 
 import { ref, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm } from '@inertiajs/vue3'
 
-import VSelect from 'vue-select'
-
 import { titleFormat } from '@/Composables/useUtil'
-import { fetchMediaMediaLibraryMediaDisks } from '@/Composables/useSystemApi'
-
-import 'vue-select/dist/vue-select.css'
 
 defineOptions({ layout: Layout })
 
 const pageReady = inject("pageReady")
-
-const mediaMediaLibraryMediaDiskOptions = ref([])
-const mediaMediaLibraryMediaDiskLoading = ref(false)
 
 const props = defineProps({
     record: {
@@ -104,16 +96,6 @@ const props = defineProps({
         default: () => ({})
     },
 })
-
-async function loadMediaMediaLibraryMediaDisks(search = '') {
-    mediaMediaLibraryMediaDiskLoading.value = true
-    mediaMediaLibraryMediaDiskOptions.value = await fetchMediaMediaLibraryMediaDisks({
-        labelKey: 'name',
-        valueKey: 'id',
-        search,
-    })
-    mediaMediaLibraryMediaDiskLoading.value = false
-}
 
 const saveForm = useForm({
     media_library_media_disk: props.record?.env_options?.media_library_media_disk ?? "public",
@@ -158,10 +140,6 @@ function handleSave() {
 }
 
 onMounted(async () => {
-
-    await Promise.all([
-        loadMediaMediaLibraryMediaDisks()
-    ])
 
     await nextTick()
     window.dispatchEvent(

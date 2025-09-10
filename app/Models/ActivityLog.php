@@ -23,6 +23,7 @@ class ActivityLog extends MainActivity
     use HasFactory, HasSlug;
 
     protected $fillable = [
+        'id',
         'slug',
         'log_name',
         'description',
@@ -33,9 +34,7 @@ class ActivityLog extends MainActivity
         'causer_type',
     ];
 
-    protected $hidden = [
-        'id',
-    ];
+    protected $hidden = [];
 
     protected $casts = [
         'created_at' => 'datetime',

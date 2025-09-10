@@ -1,4 +1,5 @@
 <template>
+    <Head title="Home" />
     <BRow>
         <!-- Left sidebar: Categories -->
         <BCol md="12" lg="3">
@@ -50,6 +51,7 @@ import Layout from '@/pages/layouts/PublicLayout.vue'
 import CategoryItem from '@/components/common/page/CategoryItem.vue'
 import { ref, onMounted, inject, computed } from 'vue'
 import { Inertia } from '@inertiajs/inertia'
+import { Head } from '@inertiajs/vue3'
 import { fetchUploadCategories, fetchUploads } from '@/Composables/useSystemApi'
 
 defineOptions({ layout: Layout })

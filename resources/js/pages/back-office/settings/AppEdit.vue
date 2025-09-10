@@ -24,11 +24,11 @@
 
                             <BCol md="6">
                                 <BFormGroup label="App env">
-                                    <VSelect v-model="saveForm.app_env" :options="appEnvironmentOptions"
-                                        :reduce="opt => opt.value" @search="q => loadAppEnvironments(q)"
-                                        :state="saveForm.errors.app_env ? false : null" :loading="appEnvironmentLoading"
-                                        :class="{ 'is-invalid': saveForm.errors.app_env }" label="label"
-                                        placeholder="Select app env" />
+                                    <VSelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.app-environments')"
+                                        :multiple="false" fieldName="app_env" :selectedItem="saveForm.app_env"
+                                        :error="saveForm.errors.app_env"
+                                        selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name"
+                                        apiValueKey="id" placeholder="Select"  v-if="pageReady" />
                                     <BFormInvalidFeedback v-if="saveForm.errors.app_env">
                                         {{ saveForm.errors.app_env }}
                                     </BFormInvalidFeedback>
@@ -58,11 +58,11 @@
 
                             <BCol md="6">
                                 <BFormGroup label="App local">
-                                    <VSelect v-model="saveForm.app_locale" :options="appLanguageOptions" label="text"
-                                        placeholder="Select app locale"
-                                        :state="saveForm.errors.app_locale ? false : null"
-                                        :class="{ 'is-invalid': saveForm.errors.app_locale }"
-                                        :reduce="opt => opt.value" />
+                                    <VSelectInfinityLoadingLocalData :form="saveForm" :dataList="appLanguageOptions"
+                                        :multiple="false" fieldName="app_locale" :selectedItem="saveForm.app_locale"
+                                        :error="saveForm.errors.app_locale"
+                                        selectedLabelKey="text" selectedValueKey="value" dataListLabelKey="text"
+                                        dataListValueKey="value" placeholder="Select"  v-if="pageReady" />
                                     <div v-if="saveForm.errors.app_locale" class="invalid-feedback d-block">
                                         {{ saveForm.errors.app_locale }}
                                     </div>
@@ -71,11 +71,11 @@
 
                             <BCol md="6">
                                 <BFormGroup label="App fallback locale">
-                                    <VSelect v-model="saveForm.app_fallback_locale" :options="appLanguageOptions"
-                                        label="text" placeholder="Select app fallback locale"
-                                        :state="saveForm.errors.app_fallback_locale ? false : null"
-                                        :class="{ 'is-invalid': saveForm.errors.app_fallback_locale }"
-                                        :reduce="opt => opt.value" />
+                                    <VSelectInfinityLoadingLocalData :form="saveForm" :dataList="appLanguageOptions"
+                                        :multiple="false" fieldName="app_fallback_locale" :selectedItem="saveForm.app_fallback_locale"
+                                        :error="saveForm.errors.app_fallback_locale"
+                                        selectedLabelKey="text" selectedValueKey="value" dataListLabelKey="text"
+                                        dataListValueKey="value" placeholder="Select"  v-if="pageReady" />
                                     <div v-if="saveForm.errors.app_fallback_locale" class="invalid-feedback d-block">
                                         {{ saveForm.errors.app_fallback_locale }}
                                     </div>
@@ -84,11 +84,11 @@
 
                             <BCol md="6">
                                 <BFormGroup label="App faker locale">
-                                    <VSelect v-model="saveForm.app_faker_locale" :options="appLanguageLocaleOptions"
-                                        label="text" placeholder="Select app fallback locale"
-                                        :state="saveForm.errors.app_faker_locale ? false : null"
-                                        :class="{ 'is-invalid': saveForm.errors.app_faker_locale }"
-                                        :reduce="opt => opt.value" />
+                                    <VSelectInfinityLoadingLocalData :form="saveForm" :dataList="appLanguageLocaleOptions"
+                                        :multiple="false" fieldName="app_faker_locale" :selectedItem="saveForm.app_faker_locale"
+                                        :error="saveForm.errors.app_faker_locale"
+                                        selectedLabelKey="text" selectedValueKey="value" dataListLabelKey="text"
+                                        dataListValueKey="value" placeholder="Select"  v-if="pageReady" />
                                     <div v-if="saveForm.errors.app_faker_locale" class="invalid-feedback d-block">
                                         {{ saveForm.errors.app_faker_locale }}
                                     </div>
@@ -97,11 +97,11 @@
 
                             <BCol md="6">
                                 <BFormGroup label="App content local">
-                                    <VSelect v-model="saveForm.app_content_locale" :options="appLanguageOptions"
-                                        label="text" placeholder="Select app content locale"
-                                        :state="saveForm.errors.app_content_locale ? false : null"
-                                        :class="{ 'is-invalid': saveForm.errors.app_content_locale }"
-                                        :reduce="opt => opt.value" />
+                                    <VSelectInfinityLoadingLocalData :form="saveForm" :dataList="appLanguageOptions"
+                                        :multiple="false" fieldName="app_content_locale" :selectedItem="saveForm.app_content_locale"
+                                        :error="saveForm.errors.app_content_locale"
+                                        selectedLabelKey="text" selectedValueKey="value" dataListLabelKey="text"
+                                        dataListValueKey="value" placeholder="Select"  v-if="pageReady" />
                                     <div v-if="saveForm.errors.app_content_locale" class="invalid-feedback d-block">
                                         {{ saveForm.errors.app_content_locale }}
                                     </div>
@@ -144,25 +144,20 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
+import VSelectInfinityLoadingApi from '@/components/common/form/VSelectInfinityLoadingApi.vue'
+import VSelectInfinityLoadingLocalData from '@/components/common/form/VSelectInfinityLoadingLocalData.vue'
 
-import { ref, onMounted, nextTick, inject } from 'vue'
+import { onMounted, nextTick, inject } from 'vue'
 import { Head, useForm } from '@inertiajs/vue3'
 
-import VSelect from 'vue-select'
 import localeCodes from 'locale-codes'
 import languages from 'iso-language-codes'
 
 import { titleFormat } from '@/Composables/useUtil'
-import { fetchAppEnvironments } from '@/Composables/useSystemApi'
-
-import 'vue-select/dist/vue-select.css'
 
 defineOptions({ layout: Layout })
 
 const pageReady = inject("pageReady")
-
-const appEnvironmentOptions = ref([])
-const appEnvironmentLoading = ref(false)
 
 const props = defineProps({
     record: {
@@ -174,8 +169,8 @@ const props = defineProps({
 const saveForm = useForm({
     app_env: props.record?.env_options?.app_env ?? "local",
     app_debug: props.record?.env_options?.app_debug ?? false,
-    app_name: props.record?.env_options?.app_name ?? "",
-    app_url: props.record?.env_options?.app_url ?? "",
+    app_name: props.record?.env_options?.app_name ?? null,
+    app_url: props.record?.env_options?.app_url ?? null,
     app_locale: props.record?.env_options?.app_locale ?? "en",
     app_fallback_locale: props.record?.env_options?.app_fallback_locale ?? "en",
     app_faker_locale: props.record?.env_options?.app_faker_locale ?? "en_US",
@@ -184,7 +179,6 @@ const saveForm = useForm({
     logo: null,
     favicon: null,
 })
-
 
 const appLanguageOptions = languages.map(l => ({
     text: l.name,
@@ -197,16 +191,6 @@ const appLanguageLocaleOptions = localeCodes.all
         text: `${l.name} (${l.location})`,
         value: l.tag.replace('-', '_'),
     }));
-
-async function loadAppEnvironments(search = '') {
-    appEnvironmentLoading.value = true
-    appEnvironmentOptions.value = await fetchAppEnvironments({
-        labelKey: 'name',
-        valueKey: 'id',
-        search,
-    })
-    appEnvironmentLoading.value = false
-}
 
 function validateForm() {
     saveForm.clearErrors()
@@ -265,17 +249,13 @@ function handleSave() {
             saveForm.setError(errors)
 
         },
-        onFinish: () =>{
+        onFinish: () => {
             saveForm.processing = false
         }
     })
 }
 
 onMounted(async () => {
-    await Promise.all([
-        loadAppEnvironments()
-    ])
-
     await nextTick()
     window.dispatchEvent(
         new CustomEvent('set-breadcrumb', {

@@ -45,7 +45,7 @@ const props = defineProps({
 })
 
 const saveForm = useForm({
-    robots_txt: props.robotsTxt ?? '',
+    robots_txt: props.robotsTxt ?? null,
 })
 
 function validateForm() {

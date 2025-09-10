@@ -8,21 +8,26 @@
                     <BForm @submit.prevent="applyFilter" class="filter-form">
                         <BRow class="g-3">
                             <BCol md="4">
-                                <VSelect v-model="filterForm.per_page" label="label" placeholder="Select per Page"
-                                    :options="perPageOptions" :reduce="option => option.value" :loading="perPageLoading"
-                                    @search="loadPerPages" clearable />
+                                <VSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.per-pages')"
+                                    :multiple="false" fieldName="per_page" :selectedItem="filterForm.per_page"
+                                    selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name"
+                                    apiValueKey="id" placeholder="Par page"
+                                    error="" v-if="pageReady"/>
                             </BCol>
 
-                            <BCol md="4" v-if="props.showSubjectType">
-                                <VSelect v-model="filterForm.subject_type" label="label" placeholder="Select subject"
-                                    :options="subjectTypeOptions" :reduce="option => option.value"
-                                    :loading="subjectTypeLoading" @search="loadSubjectTypes" clearable />
+                            <BCol md="4" v-if="props.showSubjectType && pageReady" >
+                                <VSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.activity-log-subject-types')"
+                                    :multiple="false" fieldName="subject_type" :selectedItem="filterForm.subject_type"
+                                    selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name"
+                                    apiValueKey="id" placeholder="Select subject"
+                                    error="" v-if="pageReady"/>
                             </BCol>
 
                             <BCol md="4">
-                                <VSelect v-model="filterForm.user" label="label" placeholder="Select user"
-                                    :options="userOptions" :reduce="opt => opt.value" :loading="userLoading"
-                                    @search="loadUsers" clearable />
+                                <VSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.users')"
+                                    :multiple="false"  fieldName="causer_id" selectedLabelKey="name"
+                                    selectedValueKey="id" apiLabelKey="name" apiValueKey="id" placeholder="Select causer"
+                                    selectedItem="" error="" v-if="pageReady"/>
                             </BCol>
 
                             <BCol md="4">
@@ -91,11 +96,10 @@
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
 import Pagination from '@/components/common/model/Pagination.vue'
+import VSelectInfinityLoadingApi from '@/components/common/form/VSelectInfinityLoadingApi.vue'
 
 import { ref, computed, onMounted, nextTick, inject } from 'vue'
-import { Head, router as intertiaJsRoute } from '@inertiajs/vue3'
-
-import VSelect from 'vue-select'
+import { Head, useForm ,router as intertiaJsRoute } from '@inertiajs/vue3'
 
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
@@ -106,12 +110,8 @@ import {
 import { formatDateTime } from '@/Composables/useDateTime'
 import { itemListFilterParameters } from '@/Composables/useUtil'
 import {
-    fetchPerPages,
-    fetchUsers,
-    fetchActivityLogSubjectTypes
+    fetchFromApi,
 } from '@/Composables/useSystemApi'
-
-import 'vue-select/dist/vue-select.css'
 
 library.add(faTrash, faFilter, faInfo)
 
@@ -124,23 +124,16 @@ const props = defineProps({
 
 const pageReady = inject("pageReady")
 
-const userOptions = ref([])
-const userLoading = ref(false)
-const perPageOptions = ref([])
-const perPageLoading = ref(false)
-const subjectTypeOptions = ref([])
-const subjectTypeLoading = ref(false)
-
 const deletingRow = ref(null)
 const showDeleteModal = ref(false)
 const deleteProcessing = ref(false)
 
-const filterForm = ref({
-    per_page: '',
-    user: '',
-    subject_type: '',
-    date: '',
-    search: ''
+const filterForm = useForm({
+    per_page: null,
+    causer_id: null,
+    subject_type: null,
+    date: null,
+    search: null
 })
 
 const tableFields = [
@@ -151,23 +144,6 @@ const tableFields = [
     { key: 'actions', label: '', class: 'text-end' },
 ]
 
-const loadUsers = async (search = '') => {
-    userLoading.value = true
-    userOptions.value = await fetchUsers({ labelKey: 'name', valueKey: 'id', search })
-    userLoading.value = false
-}
-
-const loadPerPages = async (search = '') => {
-    perPageLoading.value = true
-    perPageOptions.value = await fetchPerPages({ labelKey: 'name', valueKey: 'id', search })
-    perPageLoading.value = false
-}
-
-const loadSubjectTypes = async (search = '') => {
-    subjectTypeLoading.value = true
-    subjectTypeOptions.value = await fetchActivityLogSubjectTypes({ labelKey: 'name', valueKey: 'id', search })
-    subjectTypeLoading.value = false
-}
 const paginationOnly = computed(() => {
     if (!props.records) return {}
     const { data, ...rest } = props.records
@@ -209,17 +185,18 @@ const handleDelete = (record) => {
 onMounted(async () => {
     const urlParams = new URLSearchParams(window.location.search)
 
-    filterForm.user = urlParams.get('user') || ''
-    filterForm.date = urlParams.get('date') || ''
-    filterForm.search = urlParams.get('search') || ''
-    filterForm.per_page = urlParams.get('per_page') || ''
-    filterForm.subject_type = urlParams.get('subject_type') || ''
+    filterForm.causer_id = urlParams.get('causer_id') || null
+    filterForm.date = urlParams.get('date') || null
+    filterForm.search = urlParams.get('search') || null
+    filterForm.per_page = urlParams.get('per_page') || null
+    filterForm.subject_type = urlParams.get('subject_type') || null
 
-    await Promise.all([
-        loadUsers(),
-        loadPerPages(),
-        loadSubjectTypes(),
-    ])
+    if (filterForm.causer_id) {
+        const rCauserBy = await fetchFromApi(
+            route('search.user', { slugOrId: filterForm.causer_id })
+        )
+        filterForm.causer_id = rCauserBy || null
+    }
 
     await nextTick()
     window.dispatchEvent(

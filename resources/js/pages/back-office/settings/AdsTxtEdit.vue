@@ -44,7 +44,7 @@ const props = defineProps({
 })
 
 const saveForm = useForm({
-    ads_txt: props.adsTxt ?? '',
+    ads_txt: props.adsTxt ?? null,
 })
 
 function validateForm() {

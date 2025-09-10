@@ -78,12 +78,11 @@
                                         <template #label>
                                             Gender <span class="text-danger">*</span>
                                         </template>
-                                        <VSelect v-model="profileUpdateForm.gender" :options="genderOptions"
-                                            :reduce="opt => opt.value" @search="q => loadGenders(q)"
-                                            :state="profileUpdateForm.errors.gender ? false : null"
-                                            :loading="genderLoading"
-                                            :class="{ 'is-invalid': profileUpdateForm.errors.gender }" label="label"
-                                            placeholder="Select gender" />
+                                        <VSelectInfinityLoadingApi :form="profileUpdateForm"
+                                            :apiUrl="route('search.genders')" :multiple="false" fieldName="gender"
+                                            :selectedItem="profileUpdateForm.gender" selectedLabelKey="name"
+                                            selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
+                                            placeholder="Select" error="" v-if="pageReady" />
                                         <div v-if="profileUpdateForm.errors.gender" class="invalid-feedback d-block">
                                             {{ profileUpdateForm.errors.gender }}
                                         </div>
@@ -95,12 +94,12 @@
                                         <template #label>
                                             Religion <span class="text-danger">*</span>
                                         </template>
-                                        <VSelect v-model="profileUpdateForm.religion" :options="religionOptions"
-                                            :reduce="opt => opt.value" @search="q => loadReligions(q)"
-                                            :state="profileUpdateForm.errors.religion ? false : null"
-                                            :loading="religionLoading"
-                                            :class="{ 'is-invalid': profileUpdateForm.errors.religion }" label="label"
-                                            placeholder="Select religion" />
+
+                                        <VSelectInfinityLoadingApi :form="profileUpdateForm"
+                                            :apiUrl="route('search.religions')" :multiple="false" fieldName="religion"
+                                            :selectedItem="profileUpdateForm.religion" selectedLabelKey="name"
+                                            selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
+                                            placeholder="Select" error="" v-if="pageReady" />
                                         <div v-if="profileUpdateForm.errors.religion" class="invalid-feedback d-block">
                                             {{ profileUpdateForm.errors.religion }}
                                         </div>
@@ -112,13 +111,11 @@
                                         <template #label>
                                             Marital Status <span class="text-danger">*</span>
                                         </template>
-                                        <VSelect v-model="profileUpdateForm.marital_status"
-                                            :options="maritalStatusOptions" :reduce="opt => opt.value"
-                                            @search="q => loadMaritalStatuses(q)"
-                                            :state="profileUpdateForm.errors.marital_status ? false : null"
-                                            :loading="maritalStatusLoading"
-                                            :class="{ 'is-invalid': profileUpdateForm.errors.marital_status }"
-                                            label="label" placeholder="Select marital status" />
+                                        <VSelectInfinityLoadingApi :form="profileUpdateForm"
+                                            :apiUrl="route('search.marital-statuses')" :multiple="false" fieldName="marital_status"
+                                            :selectedItem="profileUpdateForm.marital_status" selectedLabelKey="name"
+                                            selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
+                                            placeholder="Select" error="" v-if="pageReady" />
                                         <div v-if="profileUpdateForm.errors.marital_status"
                                             class="invalid-feedback d-block">
                                             {{ profileUpdateForm.errors.marital_status }}
@@ -190,78 +187,34 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
+import VSelectInfinityLoadingApi from '@/components/common/form/VSelectInfinityLoadingApi.vue'
 import RecentActivities from '@/components/back-office/activity-log/RecentModelActivities.vue'
 
-import { ref, onMounted, nextTick, inject } from 'vue'
+import { onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'
 
-import VSelect from 'vue-select'
 import { VueTelInput } from 'vue-tel-input'
 
-import {
-    fetchGenders,
-    fetchReligions,
-    fetchMaritalStatuses,
-} from '@/composables/useSystemApi'
+import { formatDateTime } from '@/composables/useDateTime'
 
-import 'vue-select/dist/vue-select.css'
 import 'vue-tel-input/vue-tel-input.css'
 
 defineOptions({ layout: Layout })
 
 const pageReady = inject("pageReady")
 
-const genderOptions = ref([])
-const genderLoading = ref(false)
-
-const religionOptions = ref([])
-const religionLoading = ref(false)
-
-const maritalStatusOptions = ref([])
-const maritalStatusLoading = ref(false)
-
 const props = defineProps({ record: Object })
 
 const profileUpdateForm = useForm({
-    name: props.record?.name || '',
-    gender: props.record?.gender || '',
-    religion: props.record?.religion || '',
-    birth_date: props.record?.birth_date || '',
-    profession: props.record?.profession || '',
-    marital_status: props.record?.marital_status || '',
-    mobile: props.record?.mobile || '',
+    name: props.record?.name || null,
+    gender: props.record?.gender || null,
+    religion: props.record?.religion || null,
+    birth_date: props.record?.birth_date ? formatDateTime(props.record?.birth_date) : null,
+    profession: props.record?.profession || null,
+    marital_status: props.record?.marital_status || null,
+    mobile: props.record?.mobile || null,
     profile_image: null,
 })
-
-async function loadGenders(search = '') {
-    genderLoading.value = true
-    genderOptions.value = await fetchGenders({
-        labelKey: 'name',
-        valueKey: 'id',
-        search,
-    })
-    genderLoading.value = false
-}
-
-async function loadReligions(search = '') {
-    religionLoading.value = true
-    religionOptions.value = await fetchReligions({
-        labelKey: 'name',
-        valueKey: 'id',
-        search,
-    })
-    religionLoading.value = false
-}
-
-async function loadMaritalStatuses(search = '') {
-    maritalStatusLoading.value = true
-    maritalStatusOptions.value = await fetchMaritalStatuses({
-        labelKey: 'name',
-        valueKey: 'id',
-        search,
-    })
-    maritalStatusLoading.value = false
-}
 
 function validateForm() {
     profileUpdateForm.clearErrors()
@@ -318,12 +271,6 @@ function handleProfileUpdate() {
 }
 
 onMounted(async () => {
-    await Promise.all([
-        loadGenders(),
-        loadReligions(),
-        loadMaritalStatuses()
-    ])
-
     await nextTick()
     window.dispatchEvent(
         new CustomEvent('set-breadcrumb', {

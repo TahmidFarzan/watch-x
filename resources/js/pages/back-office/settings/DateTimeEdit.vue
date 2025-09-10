@@ -9,11 +9,12 @@
                         <BRow class="g-3">
                             <BCol md="6">
                                 <BFormGroup label="Time zone">
-                                    <VSelect v-model="saveForm.time_zone" :options="dateTimeTimeZoneOptions"
-                                        label="text" placeholder="Select time zone"
-                                        :state="saveForm.errors.time_zone ? false : null"
-                                        :class="{ 'is-invalid': saveForm.errors.time_zone }"
-                                        :reduce="opt => opt.value" />
+                                    <VSelectInfinityLoadingLocalData :form="saveForm" :dataList="dateTimeTimeZoneOptions"
+                                        :multiple="false" fieldName="time_zone" :selectedItem="saveForm.time_zone"
+                                        :error="saveForm.errors.time_zone"
+                                        selectedLabelKey="text" selectedValueKey="value" dataListLabelKey="text"
+                                        dataListValueKey="value" placeholder="Select"  v-if="pageReady" />
+
                                     <div v-if="saveForm.errors.time_zone" class="invalid-feedback d-block">
                                         {{ saveForm.errors.time_zone }}
                                     </div>
@@ -22,12 +23,11 @@
 
                             <BCol md="6">
                                 <BFormGroup label="Date format">
-                                    <VSelect v-model="saveForm.date_format" :options="dateTimeDateFormatOptions"
-                                        :reduce="opt => opt.value" @search="q => loadDateTimeDateFormats(q)"
-                                        :state="saveForm.errors.mail_encryption ? false : null"
-                                        :loading="dateTimeDateFormatLoading"
-                                        :class="{ 'is-invalid': saveForm.errors.mail_encryption }" label="label"
-                                        placeholder="Select mail encryption" />
+                                    <VSelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.date-time-date-formats')"
+                                        :multiple="false" fieldName="date_format" :selectedItem="saveForm.date_format"
+                                        :error="saveForm.errors.date_format"
+                                        selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name"
+                                        apiValueKey="id" placeholder="Select"  v-if="pageReady" />
                                     <BFormInvalidFeedback v-if="saveForm.errors.mail_encryption">
                                         {{ saveForm.errors.mail_encryption }}
                                     </BFormInvalidFeedback>
@@ -36,11 +36,11 @@
 
                             <BCol md="6">
                                 <BFormGroup label="Time format">
-                                    <VSelect v-model="saveForm.time_format" :options="dateTimeTimeFormatOptions"
-                                        :reduce="opt => opt.value" @search="q => loadDateTimeTimeFormats(q)"
-                                        label="label" :state="saveForm.errors.time_format ? false : null"
-                                        :class="{ 'is-invalid': saveForm.errors.time_format }"
-                                        placeholder="Select date format" />
+                                    <VSelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.date-time-time-formats')"
+                                        :multiple="false" fieldName="time_format" :selectedItem="saveForm.time_format"
+                                        :error="saveForm.errors.time_format"
+                                        selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name"
+                                        apiValueKey="id" placeholder="Select"  v-if="pageReady" />
                                     <div v-if="saveForm.errors.time_format" class="invalid-feedback d-block">
                                         {{ saveForm.errors.time_format }}
                                     </div>
@@ -64,30 +64,19 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
+import VSelectInfinityLoadingApi from '@/components/common/form/VSelectInfinityLoadingApi.vue'
+import VSelectInfinityLoadingLocalData from '@/components/common/form/VSelectInfinityLoadingLocalData.vue'
 
-import { ref, onMounted, nextTick, inject } from 'vue'
+import { onMounted, nextTick, inject } from 'vue'
 import { Head, useForm } from '@inertiajs/vue3'
 
-import VSelect from 'vue-select'
 import moment from 'moment-timezone';
 
 import { titleFormat } from '@/Composables/useUtil'
 
-import {
-    fetchDateTimeDateFormats, fetchDateTimeTimeFormats
-} from '@/Composables/useSystemApi'
-
-import 'vue-select/dist/vue-select.css'
-
 defineOptions({ layout: Layout })
 
 const pageReady = inject("pageReady")
-
-const dateTimeDateFormatOptions = ref([])
-const dateTimeDateFormatLoading = ref(false)
-
-const dateTimeTimeFormatOptions = ref([])
-const dateTimeTimeFormatLoading = ref(false)
 
 const props = defineProps({
     record: {
@@ -100,26 +89,6 @@ const dateTimeTimeZoneOptions = moment.tz.names().map(tz => ({
     text: tz,
     value: tz
 }));
-
-async function loadDateTimeDateFormats(search = '') {
-    dateTimeDateFormatLoading.value = true
-    dateTimeDateFormatOptions.value = await fetchDateTimeDateFormats({
-        labelKey: 'name',
-        valueKey: 'id',
-        search,
-    })
-    dateTimeDateFormatLoading.value = false
-}
-
-async function loadDateTimeTimeFormats(search = '') {
-    dateTimeTimeFormatLoading.value = true
-    dateTimeTimeFormatOptions.value = await fetchDateTimeTimeFormats({
-        labelKey: 'name',
-        valueKey: 'id',
-        search,
-    })
-    dateTimeTimeFormatLoading.value = false
-}
 
 const saveForm = useForm({
     time_zone: props.record?.env_options?.time_zone ?? "UTC",
@@ -172,11 +141,6 @@ function handleSave() {
 }
 
 onMounted(async () => {
-    await Promise.all([
-        loadDateTimeDateFormats(),
-        loadDateTimeTimeFormats()
-    ])
-
     await nextTick()
     window.dispatchEvent(
         new CustomEvent('set-breadcrumb', {

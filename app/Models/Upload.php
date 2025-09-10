@@ -41,10 +41,7 @@ class Upload extends Model implements HasMedia
         'seo_keywords',
     ];
 
-    protected $hidden = [
-        'id',
-        'created_by_id',
-    ];
+    protected $hidden = [];
 
     protected $appends = ['media_collection_name'];
 
