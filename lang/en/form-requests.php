@@ -290,7 +290,7 @@ return [
                 'required' => 'Marital status is required.',
             ],
             'mobile'         => [
-                'max'   => 'Mobile max char is 15.',
+                'max'   => 'Mobile max char is 20.',
                 'regex' => 'Mobile must be number.',
             ],
             'profession'     => [
