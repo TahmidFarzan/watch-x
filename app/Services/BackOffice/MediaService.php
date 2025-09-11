@@ -23,95 +23,95 @@ class MediaService implements MediaServiceContract
         return Media::where("slug", $slug)->firstOrFail();
     }
 
-    public function lazyLoad(Request $request, Media $media): Media{
-        $media->load([
+    public function lazyLoad(Request $request, Media $record): Media{
+        $record->load([
             'createdBy',
             'activities' => fn($query) => $query->latest()->take(5),
             'activities.causer',
         ]);
-        $media->updated_by = $media->updatedBy() ?? null;
-        return $media;
+        $record->updated_by = $record->updatedBy() ?? null;
+        return $record;
     }
 
     public function search(Request $request)
     {
         $perPage = 10;
 
-        $medias = Media::query();
+        $records = Media::query();
         if ($request->filled("per_page")) {
             $perPage = $request->input('per_page', $perPage);
         }
 
         if ($request->filled("upload")) {
-            $medias = $medias->where("status", "Upload");
+            $records = $records->where("status", "Upload");
         }
 
         if ($request->filled("direct")) {
-            $medias = $medias->where("status", "Direct");
+            $records = $records->where("status", "Direct");
         }
 
         if ($request->filled("collection")) {
-            $medias = $medias->where('collection_name', 'like', '%' . $request->input('collection_name') . '%');
+            $records = $records->where('collection_name', 'like', '%' . $request->input('collection_name') . '%');
         }
 
         if ($request->filled("media_role")) {
-            $medias = $medias->whereJsonContains('custom_properties->role', $request->input('media_role'));
+            $records = $records->whereJsonContains('custom_properties->role', $request->input('media_role'));
         }
 
         if ($request->filled("model")) {
-            $medias = $medias->where('model_type', $request->input('model'));
+            $records = $records->where('model_type', $request->input('model'));
         }
 
         if ($request->filled("created_by_id")) {
-            $medias = $medias->where("created_by_id", $request->input('created_by_id'));
+            $records = $records->where("created_by_id", $request->input('created_by_id'));
         }
 
         if ($request->filled("date")) {
             $date   = $request->input('date');
             $date   = is_string($date) ? new \DateTime($date) : $date;
-            $medias = $medias->whereDate("created_at", '<=', $date);
+            $records = $records->whereDate("created_at", '<=', $date);
         }
 
         if ($request->filled("search")) {
-            $medias = $medias->where('name', 'like', '%' . $request->input('search') . '%');
+            $records = $records->where('name', 'like', '%' . $request->input('search') . '%');
         }
-        $medias = $medias->orderBy("id", "desc")->orderBy("id", "desc")->paginate($perPage)->appends($request->all());
+        $records = $records->orderBy("id", "desc")->orderBy("id", "desc")->paginate($perPage)->appends($request->all());
 
-        return $medias;
+        return $records;
     }
 
-    public function save(MediaRequest $request, Media $media, $updateMedia = false): array
+    public function save(MediaRequest $request, Media $record, $updateMedia = false): array
     {
         DB::beginTransaction();
         try {
-            $mediaFile = $request->file('media');
+            $file = $request->file('media');
 
-            if ($mediaFile) {
-                $extension      = $mediaFile->getClientOriginalExtension();
-                $mediaFileName = MediaHelper::generateMediaName($media->name, $extension, 200);
+            if ($file) {
+                $extension      = $file->getClientOriginalExtension();
+                $fileName = MediaHelper::generateMediaName($record->name, $extension, 200);
 
                 LogBatch::startBatch();
 
                 if ($request->input('media_type') === 'Upload') {
                     if (! $updateMedia) {
-                        $media->addNullModelMedia($mediaFile)
+                        $record->addNullModelMedia($file)
                             ->usingName($request->input('name'))
-                            ->usingFileName($mediaFileName)
+                            ->usingFileName($fileName)
                             ->withCustomProperties(['caption' => $request->input('caption'), 'alt' => $request->input('alt')])
                             ->toMediaCollection();
                     }
 
                     if ($updateMedia) {
-                        $media->copyMedia($mediaFile->getPathname())
+                        $record->copyMedia($file->getPathname())
                             ->usingName($request->input('name'))
-                            ->usingFileName($mediaFileName)
+                            ->usingFileName($fileName)
                             ->withCustomProperties(['caption' => $request->input('caption'), 'alt' => $request->input('alt')])
-                            ->toMediaCollection($media->collection_name, $media->disk);
+                            ->toMediaCollection($record->collection_name, $record->disk);
                     }
                 }
 
                 if ($request->input('media_type') === 'Url') {
-                    $media->addDirectUrl($request->input('media_url'))
+                    $record->addDirectUrl($request->input('media_url'))
                         ->usingName($request->input('name'))
                         ->withCustomProperties(["alt" => $request->input('alt'), "caption" => $request->input('caption')])
                         ->toMediaCollection();
@@ -140,13 +140,13 @@ class MediaService implements MediaServiceContract
         }
     }
 
-    public function delete(Media $media): array
+    public function delete(Media $record): array
     {
         DB::beginTransaction();
         try {
             LogBatch::startBatch();
 
-            $media->delete();
+            $record->delete();
 
             LogBatch::endBatch();
             DB::commit();
@@ -160,7 +160,7 @@ class MediaService implements MediaServiceContract
 
             Log::error("Media delete failed.", [
                 'exception'    => $ex,
-                'request_data' => $media,
+                'request_data' => $record,
             ]);
 
             return [

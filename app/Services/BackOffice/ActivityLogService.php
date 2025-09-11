@@ -22,15 +22,15 @@ class ActivityLogService implements ActivityLogServiceContract
         return ActivityLog::where("slug", $slug)->firstOrFail();
     }
 
-    public function lazyLoad(Request $request, ActivityLog $activityLog): ActivityLog
+    public function lazyLoad(Request $request, ActivityLog $record): ActivityLog
     {
-        $activityLog->load(
+        $record->load(
             [
                 'causer',
                 'subject'
             ]
         );
-        return $activityLog;
+        return $record;
     }
 
     public function search($modelSlug = null, $recordSlug = null, Request $request)
@@ -44,45 +44,45 @@ class ActivityLogService implements ActivityLogServiceContract
             'search',
         ]), fn($value) => $value !== null && $value !== '');
 
-        $activityLogs = ActivityLog::query();
+        $records = ActivityLog::query();
 
         if ( (isset($modelSlug) && isset($recordSlug) ) || $request->filled('subject_type')) {
             $fullModel = 'App\Models\\' . Str::studly($modelSlug);
-            $activityLogs->where('subject_type', $fullModel)
+            $records->where('subject_type', $fullModel)
                 ->whereHas('subject', function ($query) use ($recordSlug) {
                     $query->where('slug', $recordSlug);
                 });
         }
 
         if ($request->filled('causer_id')) {
-            $activityLogs->where('causer_id', $request->input('causer_id'));
+            $records->where('causer_id', $request->input('causer_id'));
         }
 
         if ($request->filled('event')) {
-            $activityLogs->where('event', $request->input('event'));
+            $records->where('event', $request->input('event'));
         }
 
         if ($request->filled('log_name')) {
-            $activityLogs->where('log_name', 'like', '%' . $request->input('log_name') . '%');
+            $records->where('log_name', 'like', '%' . $request->input('log_name') . '%');
         }
 
         if ($request->filled('search')) {
-            $activityLogs->where('name', 'like', '%' . $request->input('search') . '%');
+            $records->where('name', 'like', '%' . $request->input('search') . '%');
         }
 
-        $activityLogs = $activityLogs->orderBy("id", "desc")->orderBy("id", "desc")->paginate($perPage)->appends($request->all());
+        $records = $records->orderBy("id", "desc")->orderBy("id", "desc")->paginate($perPage)->appends($request->all());
 
-        return $activityLogs;
+        return $records;
     }
 
-    public function delete(ActivityLog $activityLog): array
+    public function delete(ActivityLog $record): array
     {
         DB::beginTransaction();
 
         try {
             LogBatch::startBatch();
 
-            $activityLog->delete();
+            $record->delete();
 
             LogBatch::endBatch();
             DB::commit();
@@ -96,7 +96,7 @@ class ActivityLogService implements ActivityLogServiceContract
 
             Log::error("Activity log delete failed.", [
                 'exception'    => $ex,
-                'request_data' => $activityLog
+                'request_data' => $record
             ]);
 
             return [
