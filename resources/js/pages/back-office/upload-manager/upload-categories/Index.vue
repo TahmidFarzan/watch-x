@@ -90,7 +90,7 @@
                             </template>
 
                             <template #cell(actions)="data">
-                                <BDropdown variant="secondary" size="sm" right text="Actions">
+                                <BDropdown variant="secondary" size="sm" right text="Actions" boundary="document">
                                     <BDropdownItem>
                                         <BButton size="sm" variant="info"
                                             :href="route('back-office.upload-manager.categories.details', { slug: data.item.slug })"
