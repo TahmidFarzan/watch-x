@@ -52,28 +52,28 @@
                             <BDropdownDivider />
 
                             <BDropdownItem :href="route('back-office.settings.index')"
-                                :class="{ active: isCurrentPage('back-office/setting/*') }">
+                                :class="{ active: isCurrentPage('back-office/setting/*') }" v-if="authUser?.is_administrator">
                                 <FontAwesomeIcon icon="fa-gears" class="me-2" /> Setting
                             </BDropdownItem>
 
                             <BDropdownDivider />
 
                             <BDropdownItem :href="route('back-office.activity-logs.index')"
-                                :link-class="{ active: isCurrentPage('/back-office/activity-logs/*'), 'dropdown-item': true }">
+                                :link-class="{ active: isCurrentPage('/back-office/activity-logs/*'), 'dropdown-item': true }" v-if="authUser?.is_administrator">
                                 <FontAwesomeIcon icon="chart-line" class="me-2" /> Activity logs
                             </BDropdownItem>
 
                             <BDropdownDivider />
 
                             <BDropdownItem :href="route('log-viewer.index')"
-                                :class="{ active: isCurrentPage('/back-office/log-viewer/*') }">
+                                :class="{ active: isCurrentPage('/back-office/log-viewer/*') }" v-if="authUser?.is_administrator">
                                 <FontAwesomeIcon icon="chart-line" class="me-2" /> Log viewer
                             </BDropdownItem>
 
                             <BDropdownDivider />
 
                             <BDropdownItem :href="route('back-office.queue-monitor.index')"
-                                :class="{ active: isCurrentPage('/back-office/queue-monitor/*') }">
+                                :class="{ active: isCurrentPage('/back-office/queue-monitor/*') }" v-if="authUser?.is_administrator">
                                 <FontAwesomeIcon icon="chart-line" class="me-2" /> Queue monitor
                             </BDropdownItem>
 

@@ -281,7 +281,7 @@ onMounted(async () => {
             detail: [
                 { text: 'Dashboard', href: route('auth-user.dashboard.index') },
                 { text: 'Medias', href: route('back-office.medias.index') },
-                { text: `${props.media?.name}` + " details", active: true }
+                { text: `${props.record?.name}` + " details", active: true }
             ],
         })
     )
