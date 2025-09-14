@@ -96,10 +96,10 @@
                                 <div class="p-2 border border-1 rounded-2">
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>Updated At</strong>: {{ record?.updated_at ? formatDateTime(record.updated_at) : 'Not updated yet.' }}
+                                            <strong>Updated At</strong>: {{ record?.updated_at ? formatDateTime(record.updated_at) : 'Not updated.' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Updated By</strong>: {{ record?.updated_by?.name || 'Not updated yet.' }}
+                                            <strong>Updated By</strong>: {{ record?.updated_by?.name || 'Not updated.' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>

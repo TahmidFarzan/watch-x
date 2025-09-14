@@ -123,7 +123,7 @@
                                     <BListGroup flush>
                                         <BListGroupItem>
                                             <strong>Updated At</strong>: {{ record?.updated_at ?
-                                                formatDateTime(record.updated_at) : 'Not updated yet.' }}
+                                                formatDateTime(record.updated_at) : 'Not updated.' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
                                             <strong>Updated By</strong>: {{ record?.updated_by?.name || 'Not updated.' }}
