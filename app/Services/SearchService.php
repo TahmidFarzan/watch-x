@@ -403,7 +403,7 @@ class SearchService implements SearchServiceContract
             });
         }
 
-        $records = $records->orderBy('id', 'desc')->paginate($request->input('per_page', 50));
+        $records = $records->orderBy('id', 'desc')->paginate($request->input('per_page', 25));
 
         $recordItems = $records->map(fn($record) => [
             'id'   => $record->id,
@@ -435,7 +435,7 @@ class SearchService implements SearchServiceContract
             $records->where('mime_type', 'like', $request->input('media_type') . '%');
         }
 
-        $records = $records->orderBy('id', 'desc')->paginate($request->get('per_page', 50));
+        $records = $records->orderBy('id', 'desc')->paginate($request->get('per_page', 25));
 
         $recordItems = $records->map(fn($record) => [
             'id'              => $record->id,
