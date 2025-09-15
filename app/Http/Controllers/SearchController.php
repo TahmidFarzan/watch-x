@@ -161,9 +161,9 @@ class SearchController extends Controller
     }
 
     //
-    public function mediaModel($model, $id)
+    public function mediaModel($model, $slugOrId)
     {
-        $record = $this->searchService->mediaModel($model, $id);
+        $record = $this->searchService->mediaModel($model, $slugOrId);
         return response()->json($record);
     }
 
