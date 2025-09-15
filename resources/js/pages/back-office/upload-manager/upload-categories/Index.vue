@@ -93,16 +93,14 @@
                                 <BDropdown variant="secondary" size="sm" right text="Actions" boundary="document">
                                     <BDropdownItem>
                                         <BButton size="sm" variant="info"
-                                            :href="route('back-office.upload-manager.categories.details', { slug: data.item.slug })"
-                                            class="m-1">
+                                            :href="route('back-office.upload-manager.categories.details', { slug: data.item.slug })">
                                             <FontAwesomeIcon icon="info" class="me-1" /> Details
                                         </BButton>
                                     </BDropdownItem>
 
                                     <BDropdownItem>
                                         <BButton size="sm" variant="primary"
-                                            :href="route('back-office.upload-manager.categories.edit', { slug: data.item.slug })"
-                                            class="m-1">
+                                            :href="route('back-office.upload-manager.categories.edit', { slug: data.item.slug })">
                                             <FontAwesomeIcon icon="pen" class="me-1" /> Edit
                                         </BButton>
                                     </BDropdownItem>

@@ -205,7 +205,7 @@
                     <BCard>
                         <BButtonGroup>
                             <BButton variant="danger" @click="showDeleteModal = true">
-                                <font-awesome-icon icon="trash" class="me-2" /> Delete
+                                <FontAwesomeIcon icon="trash" class="me-2" /> Delete
                             </BButton>
                         </BButtonGroup>
 

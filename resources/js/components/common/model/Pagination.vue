@@ -14,20 +14,20 @@
 
                     <a v-if="link.url" href="#" class="page-link" @click.prevent="goTo(link.url)">
                         <span v-if="isPrevious(link.label)">
-                            <font-awesome-icon icon="chevron-left" />
+                            <FontAwesomeIcon icon="chevron-left" />
                         </span>
                         <span v-else-if="isNext(link.label)">
-                            <font-awesome-icon icon="chevron-right" />
+                            <FontAwesomeIcon icon="chevron-right" />
                         </span>
                         <span v-else v-html="sanitizeLabel(link.label)" />
                     </a>
 
                     <span v-else class="page-link">
                         <span v-if="isPrevious(link.label)">
-                            <font-awesome-icon icon="chevron-left" />
+                            <FontAwesomeIcon icon="chevron-left" />
                         </span>
                         <span v-else-if="isNext(link.label)">
-                            <font-awesome-icon icon="chevron-right" />
+                            <FontAwesomeIcon icon="chevron-right" />
                         </span>
                         <span v-else v-html="sanitizeLabel(link.label)" />
                     </span>

@@ -73,7 +73,7 @@
                         <BDropdownDivider />
 
                         <BDropdownItem @click="showLogoutConfirmationModal = true">
-                            <font-awesome-icon icon="right-from-bracket" class="me-2" />
+                            <FontAwesomeIcon icon="right-from-bracket" class="me-2" />
                             Logout
                         </BDropdownItem>
                     </BDropdown>

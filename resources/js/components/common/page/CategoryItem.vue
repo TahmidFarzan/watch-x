@@ -4,8 +4,8 @@
         <BNavItem href="#" @click.prevent="onClickCategory" class="d-flex justify-content-between align-items-center">
             <span>{{ category.name }}</span>
             <span v-if="category.has_descendants">
-                <font-awesome-icon v-if="expanded" icon="chevron-down" />
-                <font-awesome-icon v-else icon="chevron-right" />
+                <FontAwesomeIcon v-if="expanded" icon="chevron-down" />
+                <FontAwesomeIcon v-else icon="chevron-right" />
             </span>
         </BNavItem>
 

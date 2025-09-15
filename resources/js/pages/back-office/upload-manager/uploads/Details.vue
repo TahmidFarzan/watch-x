@@ -146,7 +146,7 @@
                         <BButtonGroup>
                             <BButton variant="outline-primary"
                                 :href="route('back-office.upload-manager.uploads.edit', { slug: record?.slug })">
-                                <font-awesome-icon icon="pen" class="me-2" /> Edit
+                                <FontAwesomeIcon icon="pen" class="me-2" /> Edit
                             </BButton>
 
                             <BButton v-if="record?.is_active" variant="outline-secondary" @click="handleInactive"
@@ -159,7 +159,7 @@
                             </BButton>
 
                             <BButton variant="outline-danger" @click="showDeleteModal = true">
-                                <font-awesome-icon icon="trash" class="me-2" /> Delete
+                                <FontAwesomeIcon icon="trash" class="me-2" /> Delete
                             </BButton>
                         </BButtonGroup>
 
