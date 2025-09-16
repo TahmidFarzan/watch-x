@@ -82,7 +82,7 @@
                             </template>
 
                             <template #cell(uploadCategory)="data">
-                                {{ data.item?.uploadCategory?.name || "Not added." }}
+                                {{ data.item?.uploadCategory?.name || "N/A" }}
                             </template>
 
                             <template #cell(is_active)="data">

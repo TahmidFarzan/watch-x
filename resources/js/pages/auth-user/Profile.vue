@@ -18,19 +18,19 @@
                                 </BRow>
                                 <BRow class="mb-2">
                                     <BCol sm="4"><strong>Gender:</strong></BCol>
-                                    <BCol sm="8">{{ record?.gender || 'Not added' }}</BCol>
+                                    <BCol sm="8">{{ record?.gender || 'N/A' }}</BCol>
                                 </BRow>
                                 <BRow class="mb-2">
                                     <BCol sm="4"><strong>Marital Status:</strong></BCol>
-                                    <BCol sm="8">{{ record?.marital_status || 'Not added' }}</BCol>
+                                    <BCol sm="8">{{ record?.marital_status || 'N/A' }}</BCol>
                                 </BRow>
                                 <BRow class="mb-2">
                                     <BCol sm="4"><strong>Mobile:</strong></BCol>
-                                    <BCol sm="8">{{ record?.mobile || 'Not added' }}</BCol>
+                                    <BCol sm="8">{{ record?.mobile || 'N/A' }}</BCol>
                                 </BRow>
                                 <BRow class="mb-2">
                                     <BCol sm="4"><strong>Birth Date:</strong></BCol>
-                                    <BCol sm="8">{{ record?.birth_date || 'Not added' }}</BCol>
+                                    <BCol sm="8">{{ record?.birth_date || 'N/A' }}</BCol>
                                 </BRow>
                                 <BRow v-if="record?.birth_date" class="mb-2">
                                     <BCol sm="4"><strong>Age:</strong></BCol>
@@ -38,7 +38,7 @@
                                 </BRow>
                                 <BRow class="mb-2">
                                     <BCol sm="4"><strong>Profession:</strong></BCol>
-                                    <BCol sm="8">{{ record?.profession || 'Not added' }}</BCol>
+                                    <BCol sm="8">{{ record?.profession || 'N/A' }}</BCol>
                                 </BRow>
                             </BCol>
                         </BRow>

@@ -18,7 +18,7 @@
                                         <div class="text-end ms-2">
                                             <span
                                                 v-if="(value === null) || (!value && value.length === 0) || (value === 'null')">
-                                                <em class="text-muted">Not added </em>
+                                                <em class="text-muted">N/A</em>
                                             </span>
 
                                             <BImg v-else-if="['app_logo', 'app_favicon'].includes(key)" :src="value"
@@ -136,7 +136,7 @@
 
                 <BTab title="Robots Txt">
                     <BCardText>
-                        <p>{{ robotsTxt || "Not added yet" }}</p>
+                        <p>{{ robotsTxt || "N/A" }}</p>
                         <BLink :href="route('back-office.settings.robots-txt.edit')" class="btn btn-primary">
                             <FontAwesomeIcon icon="pen" class="me-2" /> Edit
                         </BLink>
@@ -145,7 +145,7 @@
 
                 <BTab title="Ads Txt">
                     <BCardText>
-                        <p>{{ adsTxt || "Not added yet" }}</p>
+                        <p>{{ adsTxt || "N/A" }}</p>
                         <BLink :href="route('back-office.settings.ads-txt.edit')" class="btn btn-primary">
                             <FontAwesomeIcon icon="pen" class="me-2" /> Edit
                         </BLink>

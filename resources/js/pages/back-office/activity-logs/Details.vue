@@ -9,11 +9,11 @@
                         <BListGroup flush class="mb-2">
                             <BListGroupItem>
                                 <strong>Log name</strong> :
-                                {{ record?.log_name || 'Not added' }}
+                                {{ record?.log_name || 'N/A' }}
                             </BListGroupItem>
                             <BListGroupItem>
                                 <strong>Description</strong> :
-                                {{ record?.description || 'Not added' }}
+                                {{ record?.description || 'N/A' }}
                             </BListGroupItem>
                             <BListGroupItem>
                                 <strong>Causer</strong> :
@@ -21,7 +21,7 @@
                             </BListGroupItem>
                             <BListGroupItem>
                                 <strong>Batch uuid</strong> :
-                                {{ record?.batch_uuid || 'Not added' }}
+                                {{ record?.batch_uuid || 'N/A' }}
                             </BListGroupItem>
                         </BListGroup>
 
@@ -45,7 +45,7 @@
                             <BListGroup flush>
                                 <BListGroupItem>
                                     <strong>Created at</strong> :
-                                    {{ record?.created_at ? formatDateTime(record?.created_at) : 'Not added' }}
+                                    {{ record?.created_at ? formatDateTime(record?.created_at) : 'N/A' }}
                                 </BListGroupItem>
                             </BListGroup>
 

@@ -18,7 +18,7 @@
                                 </BRow>
                                 <BRow class="mb-2">
                                     <BCol sm="4"><strong>Email:</strong></BCol>
-                                    <BCol sm="8">{{ record?.email || 'Not added' }}</BCol>
+                                    <BCol sm="8">{{ record?.email || 'N/A' }}</BCol>
                                 </BRow>
 
                                 <BRow class="mb-2">

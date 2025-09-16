@@ -12,15 +12,15 @@
                                     <BListGroup flush class="mb-2">
                                         <BListGroupItem>
                                             <strong>Name</strong> :
-                                            {{ record?.name || 'Not added.' }}
+                                            {{ record?.name || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
                                             <strong>Collection name</strong> :
-                                            {{ record?.collection_name || 'Not added.' }}
+                                            {{ record?.collection_name || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
                                             <strong>Media type</strong> :
-                                            {{ record?.media_type || 'Not added.' }}
+                                            {{ record?.media_type || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
@@ -31,15 +31,15 @@
                                     <BListGroup flush class="mb-2">
                                         <BListGroupItem>
                                             <strong>Disk</strong> :
-                                            {{ record?.disk || 'Not added.' }}
+                                            {{ record?.disk || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
                                             <strong>Mime type</strong> :
-                                            {{ record?.mime_type || 'Not added.' }}
+                                            {{ record?.mime_type || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
                                             <strong>File name</strong> :
-                                            {{ (record?.media_type == "Upload") ? (record?.file_name || 'Not added.') :
+                                            {{ (record?.media_type == "Upload") ? (record?.file_name || 'N/A') :
                                                 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
@@ -51,12 +51,12 @@
                                     <BListGroup flush class="mb-2">
                                         <BListGroupItem>
                                             <strong>Size</strong> :
-                                            {{ record?.size || 'Not added.' }}
+                                            {{ record?.size || 'N/A' }}
                                         </BListGroupItem>
 
                                         <BListGroupItem>
                                             <strong>Order column</strong> :
-                                            {{ record?.order_column || 'Not added.' }}
+                                            {{ record?.order_column || 'N/A' }}
                                         </BListGroupItem>
 
                                     </BListGroup>
@@ -68,7 +68,7 @@
                                     <BListGroup flush class="mb-2">
                                         <BListGroupItem>
                                             <strong>Model</strong> :
-                                            {{ extractModelName(record?.model_type) || 'Not added.' }}
+                                            {{ extractModelName(record?.model_type) || 'N/A' }}
                                         </BListGroupItem>
 
                                         <BListGroupItem>
@@ -87,7 +87,7 @@
                                     <BListGroup flush class="mb-2">
                                         <BListGroupItem>
                                             <strong>Conversions disk</strong> :
-                                            {{ record?.conversions_disk || 'Not added.' }}
+                                            {{ record?.conversions_disk || 'N/A' }}
                                         </BListGroupItem>
 
                                         <BListGroupItem>
@@ -123,7 +123,7 @@
                                                     :key="key">
                                                     <strong>{{ titleFormat(key) }}</strong>:
                                                     <span>
-                                                        {{ value ? titleFormat(value) : "Not added." }}
+                                                        {{ value ? titleFormat(value) : "N/A" }}
                                                     </span>
                                                 </BListGroupItem>
                                             </BListGroup>
@@ -140,7 +140,7 @@
                                     <BListGroup flush class="mb-2">
                                         <BListGroupItem>
                                             <strong>Media Url</strong> :
-                                            {{ record?.url || 'Not added.' }}
+                                            {{ record?.url || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
@@ -165,12 +165,12 @@
                                     <BListGroup flush>
                                         <BListGroupItem>
                                             <strong>Created at</strong> :
-                                            {{ record?.created_at ? formatDateTime(record?.created_at) : 'Not added' }}
+                                            {{ record?.created_at ? formatDateTime(record?.created_at) : 'N/A' }}
                                         </BListGroupItem>
 
                                         <BListGroupItem>
                                             <strong>Created by</strong> :
-                                            {{ record?.created_by?.name || 'Not added' }}
+                                            {{ record?.created_by?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
@@ -181,12 +181,12 @@
                                     <BListGroup flush>
                                         <BListGroupItem>
                                             <strong>Updated at</strong> :
-                                            {{ record?.updated_at ? formatDateTime(record?.updated_at) : 'Not added' }}
+                                            {{ record?.updated_at ? formatDateTime(record?.updated_at) : 'N/A' }}
                                         </BListGroupItem>
 
                                         <BListGroupItem>
                                             <strong>Created by</strong> :
-                                            {{ record?.updated_by?.name || 'Not added' }}
+                                            {{ record?.updated_by?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
