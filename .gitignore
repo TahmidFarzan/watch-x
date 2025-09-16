@@ -19,6 +19,8 @@
 /storage/media-library
 /storage/media-library/*
 /storage/*.key
+/storage/media-library
+/storage/media-library/*
 /storage/pail
 /vendor
 Homestead.json
