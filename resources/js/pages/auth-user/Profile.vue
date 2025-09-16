@@ -8,7 +8,7 @@
                     <div class="p-3">
                         <BRow class="g-3">
                             <BCol md="3">
-                                <BImg :src="record?.profile_image_url || '/uploads/icons/auth/user.png'" fluid
+                                <BImg :src="record?.profile_image?.media_url || '/uploads/icons/auth/user.png'" fluid
                                     rounded />
                             </BCol>
                             <BCol md="9">

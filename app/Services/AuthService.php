@@ -37,7 +37,7 @@ class AuthService implements AuthServiceContract
             'activities.causer',
         ]);
         $record->updated_by         = $record->updatedBy() ?? null;
-        $record->profile_image_url = $record->profileImage()->getUrl() ?? null;
+        $record->profile_image = $record->profileImage() ?? null;
         return $record;
     }
 
