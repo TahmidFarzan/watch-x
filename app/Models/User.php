@@ -1,40 +1,39 @@
 <?php
-
 namespace App\Models;
 
 // Laravel
+use App\Helpers\MediaHelper;
+use App\Observers\UserObserver;
+use App\Policies\UserPolicy;
 use Carbon\Carbon;
-use Illuminate\Support\Str;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 // Activity log
-use Spatie\Activitylog\LogOptions;
-use Spatie\Activitylog\Traits\LogsActivity;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 // Slugable
-use Spatie\Sluggable\HasSlug;
-use Spatie\Sluggable\SlugOptions;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 
 // Media
-use Spatie\MediaLibrary\HasMedia;
-use Spatie\MediaLibrary\InteractsWithMedia;
+use Illuminate\Support\Str;
+use Spatie\Activitylog\LogOptions;
 
 // Policy
-use App\Policies\UserPolicy;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
+use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\MediaLibrary\HasMedia;
 
 // Observer
-use App\Observers\UserObserver;
-use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\Sluggable\HasSlug;
 
 // Helper
-use App\Helpers\MediaHelper;
+use Spatie\Sluggable\SlugOptions;
 
 #[UsePolicy(UserPolicy::class)]
 #[ObservedBy([UserObserver::class])]
@@ -81,7 +80,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasMedia
     }
 
     protected $appends = [
-        'age',
+        'age','is_active'
     ];
 
     public function getActivitylogOptions(): LogOptions
@@ -104,7 +103,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasMedia
 
             ])
             ->useLogName('User')
-            ->setDescriptionForEvent(fn (string $eventName) => "The record has been {$eventName}.")
+            ->setDescriptionForEvent(fn(string $eventName) => "The record has been {$eventName}.")
             ->logOnlyDirty()
             ->logExcept([
                 'id',
@@ -120,10 +119,10 @@ class User extends Authenticatable implements MustVerifyEmail, HasMedia
         return SlugOptions::create()
             ->saveSlugsTo('slug')
             ->generateSlugsFrom(function ($model) {
-                $mainSlug = Str::uuid();
+                $mainSlug     = Str::uuid();
                 $randomString = Str::random(11);
-                $createdAt = $model->created_at ?? now();
-                $createdAt = $createdAt->format('HisdmY');
+                $createdAt    = $model->created_at ?? now();
+                $createdAt    = $createdAt->format('HisdmY');
                 return "{$createdAt}-{$randomString}-{$mainSlug}";
             })
             ->doNotGenerateSlugsOnUpdate()
@@ -159,6 +158,11 @@ class User extends Authenticatable implements MustVerifyEmail, HasMedia
         return $this->birth_date ? Carbon::parse($this->birth_date)->age : null;
     }
 
+    public function getIsActiveAttribute(): bool
+    {
+        return ($this->deleted_at == null) ? true : false;
+    }
+
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by_id');
@@ -177,13 +181,13 @@ class User extends Authenticatable implements MustVerifyEmail, HasMedia
 
     public function profileImage(): ?Media
     {
-        $image = null;
+        $image          = null;
         $collectionName = $this->media_collection_name;
-        $roleParameter = ["role" => MediaHelper::MEDIA_ROLE_PROFILE_IMAGE];
+        $roleParameter  = ["role" => MediaHelper::MEDIA_ROLE_PROFILE_IMAGE];
 
         if ($this->hasMedia($collectionName, $roleParameter)) {
             $imageMedia = $this->getMedia($collectionName, $roleParameter)
-                ->filter(fn ($mediaItem) => stripos($mediaItem->mime_type, 'image/') === 0)
+                ->filter(fn($mediaItem) => stripos($mediaItem->mime_type, 'image/') === 0)
                 ->first();
 
             if (isset($imageMedia)) {
