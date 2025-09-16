@@ -151,10 +151,12 @@
 
                             <BButton v-if="record?.is_active" variant="outline-secondary" @click="handleInactive"
                                 :disabled="inactiveProcessing">
+                                <FontAwesomeIcon icon="eye-slash" class="me-2" />
                                 <BSpinner small v-if="inactiveProcessing" class="me-2" /> Inactive
                             </BButton>
                             <BButton v-else variant="outline-success" @click="handleActive"
                                 :disabled="activeProcessing">
+                                <FontAwesomeIcon icon="eye" class="me-2" />
                                 <BSpinner small v-if="activeProcessing" class="me-2" /> Active
                             </BButton>
 
