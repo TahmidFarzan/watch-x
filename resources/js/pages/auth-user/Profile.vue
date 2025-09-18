@@ -195,7 +195,7 @@ import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'
 
 import { VueTelInput } from 'vue-tel-input'
 
-import { formatDateTime } from '@/composables/useDateTime'
+import { formatDate } from '@/composables/useDateTime'
 
 import 'vue-tel-input/vue-tel-input.css'
 
@@ -209,7 +209,7 @@ const profileUpdateForm = useForm({
     name: props.record?.name || null,
     gender: props.record?.gender || null,
     religion: props.record?.religion || null,
-    birth_date: props.record?.birth_date ? formatDateTime(props.record?.birth_date) : null,
+    birth_date: props.record?.birth_date ? formatDate(props.record?.birth_date,'Y-m-d') : null,
     profession: props.record?.profession || null,
     marital_status: props.record?.marital_status || null,
     mobile: props.record?.mobile || null,
