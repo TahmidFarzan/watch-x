@@ -43,30 +43,44 @@ function convertLaravelTimeToDateFns(phpTimeFormat) {
 }
 
 function parseDateTime(datetime) {
-    if (!datetime) return new Date();
-
-    if (datetime instanceof Date) return datetime;
+    if (!datetime) return new Date()
+    if (datetime instanceof Date) return datetime
 
     if (typeof datetime === "string") {
-        let normalized = datetime.replace(" ", "T");
+        let normalized = datetime.trim().replace(" ", "T")
 
-        if (normalized.endsWith("Z")) {
-            return new Date(normalized);
+        // ISO case
+        if (/Z$|[+-]\d{2}:?\d{2}$/.test(normalized)) {
+            return parseISO(normalized)
         }
 
         try {
-            return parseISO(normalized);
-        } catch {
-            return new Date(normalized);
+            return parseISO(normalized)
+        } catch (_) {}
+
+        const candidates = [
+            "yyyy-MM-dd HH:mm:ss",
+            "yyyy-MM-dd HH:mm:ss.SSSSSS",
+            "yyyy-MM-dd'T'HH:mm:ss.SSSSSS",
+            "yyyy-MM-dd",
+        ]
+
+        for (const fmt of candidates) {
+            try {
+                return parse(normalized, fmt, new Date())
+            } catch (_) {}
         }
+
+        return new Date(normalized)
     }
 
-    return new Date(datetime);
+    return new Date(datetime)
 }
 
 export const formatDate = (date, formatStr = null) => {
     try {
         formatStr = formatStr || appDateFormat;
+        console.log(date);
         const jsFormat = convertLaravelToDateFns(formatStr);
         const dateToFormat = parseDateTime(date);
         return format(dateToFormat, jsFormat);
