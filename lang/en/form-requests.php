@@ -412,4 +412,61 @@ return [
         ],
     ],
 
+    'user'                      => [
+        'name'                  => [
+            'required' => 'Name is required.',
+            'string'   => 'Name must be string.',
+            'max'      => 'Name max chars is 200.',
+            'unique'   => 'Name must be unique.',
+        ],
+        'email'                 => [
+            'required' => 'Email is required.',
+            'string'   => 'Email must be string.',
+            'max'      => 'Email max chars is 200.',
+            'unique'   => 'Email must be unique.',
+        ],
+        'birth_date'            => [
+            'date' => 'Birth date must be a date.',
+        ],
+        'gender'                => [
+            'required' => 'Gender is required.',
+        ],
+        'religion'              => [
+            'required' => 'Religion is required.',
+        ],
+        'marital_status'        => [
+            'required' => 'Marital status is required.',
+        ],
+        'mobile'                => [
+            'max'   => 'Mobile max char is 20.',
+            'regex' => 'Mobile must be number.',
+        ],
+        'profession'            => [
+            'required' => 'Profession is required.',
+            'string'   => 'Profession must be string.',
+            'max'      => 'Profession max chars is 200.',
+        ],
+        'profile_image'         => [
+            'image'      => 'Upload feature image must be image.',
+            'mimes'      => 'Upload feature image is mimes must be one out of [jpg,jpeg,png,webp].',
+            'dimensions' => 'Upload feature image must be dimensions ratio is 1:1 and  size 512x512px.',
+        ],
+
+        'change_password'       => [
+            'required' => 'Change password is required.',
+            'boolean'  => 'Change password must be true or false.',
+        ],
+
+        'password_confirmation' => [
+            'required_if' => 'Password confirmation is required.',
+            'boolean'     => 'Password confirmation must be true or false.',
+        ],
+
+        'password'              => [
+            'required'  => 'Please enter a password.',
+            'min'       => 'Password must be at least 8 characters.',
+            'confirmed' => 'Password confirmation does not match.',
+        ],
+    ],
+
 ];

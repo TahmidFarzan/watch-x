@@ -1,0 +1,360 @@
+<template>
+
+    <Head :title="isUpdate ? `${props.record?.name}` + ' edit' : 'Client create'" />
+
+    <div class="dynamic-page">
+        <BCard :header="isUpdate ? `${props.record?.name}` + ' edit' : 'Client create'" header-tag="header">
+            <BForm @submit.prevent="handleSave" enctype="multipart/form-data" name="saveForm">
+                <BRow class="g-3">
+                    <BCol md="6">
+                        <BFormGroup>
+                            <template #label>
+                                Name <span class="text-danger">*</span>
+                            </template>
+                            <BFormInput v-model="saveForm.name" type="text"
+                                :state="saveForm.errors.name ? false : null" />
+                            <BFormInvalidFeedback v-if="saveForm.errors.name">
+                                {{ saveForm.errors.name }}
+                            </BFormInvalidFeedback>
+                        </BFormGroup>
+                    </BCol>
+
+                    <BCol md="6">
+                        <BFormGroup>
+                            <template #label>
+                                Email <span class="text-danger">*</span>
+                            </template>
+                            <BFormInput v-model="saveForm.email" type="email"
+                                :state="saveForm.errors.email ? false : null" />
+                            <BFormInvalidFeedback v-if="saveForm.errors.email">
+                                {{ saveForm.errors.email }}
+                            </BFormInvalidFeedback>
+                        </BFormGroup>
+                    </BCol>
+
+                    <BCol md="6">
+                        <BFormGroup label="Birth Date">
+                            <BFormInput v-model="saveForm.birth_date" type="date"
+                                :state="saveForm.errors.birth_date ? false : null" />
+                            <BFormInvalidFeedback v-if="saveForm.errors.birth_date">
+                                {{ saveForm.errors.birth_date }}
+                            </BFormInvalidFeedback>
+                        </BFormGroup>
+                    </BCol>
+
+                    <BCol md="6">
+                        <BFormGroup>
+                            <template #label>
+                                Gender <span class="text-danger">*</span>
+                            </template>
+                            <VSelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.genders')"
+                                :multiple="false" fieldName="gender" :selectedItem="saveForm.gender"
+                                selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
+                                placeholder="Select" error="" v-if="pageReady" />
+                            <div v-if="saveForm.errors.gender" class="invalid-feedback d-block">
+                                {{ saveForm.errors.gender }}
+                            </div>
+                        </BFormGroup>
+                    </BCol>
+
+                    <BCol md="6">
+                        <BFormGroup label="Religion">
+                            <template #label>
+                                Religion <span class="text-danger">*</span>
+                            </template>
+
+                            <VSelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.religions')"
+                                :multiple="false" fieldName="religion" :selectedItem="saveForm.religion"
+                                selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
+                                placeholder="Select" error="" v-if="pageReady" />
+                            <div v-if="saveForm.errors.religion" class="invalid-feedback d-block">
+                                {{ saveForm.errors.religion }}
+                            </div>
+                        </BFormGroup>
+                    </BCol>
+
+                    <BCol md="6">
+                        <BFormGroup>
+                            <template #label>
+                                Marital Status <span class="text-danger">*</span>
+                            </template>
+                            <VSelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.marital-statuses')"
+                                :multiple="false" fieldName="marital_status" :selectedItem="saveForm.marital_status"
+                                selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
+                                placeholder="Select" error="" v-if="pageReady" />
+                            <div v-if="saveForm.errors.marital_status" class="invalid-feedback d-block">
+                                {{ saveForm.errors.marital_status }}
+                            </div>
+                        </BFormGroup>
+                    </BCol>
+
+                    <BCol md="6">
+                        <BFormGroup label="Mobile">
+                            <VueTelInput v-model="saveForm.mobile" :state="saveForm.errors.mobile ? false : null"
+                                :class="{ 'is-invalid': saveForm.errors.mobile }" placeholder="Enter mobile number"
+                                mode="international" :autoFormat="true" :disabledFetchingCountry="true"
+                                :dropdownOptions="{
+                                    showDialCodeInList: true,
+                                    showDialCodeInSelection: true,
+                                    showFlags: true,
+                                    showSearchBox: true,
+                                    searchBoxPlaceholder: 'Search country...'
+                                }" />
+                            <BFormInvalidFeedback v-if="saveForm.errors.mobile">
+                                {{ saveForm.errors.mobile }}
+                            </BFormInvalidFeedback>
+                        </BFormGroup>
+                    </BCol>
+
+                    <BCol md="6">
+                        <BFormGroup label="Profession">
+                            <BFormInput v-model="saveForm.profession" :state="saveForm.errors.profession ? false : null"
+                                placeholder="Enter profession" />
+                            <BFormInvalidFeedback v-if="saveForm.errors.profession">
+                                {{ saveForm.errors.profession }}
+                            </BFormInvalidFeedback>
+                        </BFormGroup>
+                    </BCol>
+
+                    <BCol md="6">
+                        <BFormGroup label="Set as verify email">
+                            <BFormCheckbox v-model="saveForm.set_as_verify_email" switch>
+                            </BFormCheckbox>
+                        </BFormGroup>
+                    </BCol>
+
+                    <BCol md="6">
+                        <BFormGroup label="Change password">
+                            <BFormCheckbox v-model="saveForm.change_password" switch>
+                            </BFormCheckbox>
+                        </BFormGroup>
+                    </BCol>
+
+                    <BCol md="12" v-if="saveForm.change_password">
+                        <BRow class="g-3">
+
+                            <BCol md="6">
+                                <BFormGroup>
+                                    <template #label>
+                                        New password <span class="text-danger">*</span>
+                                    </template>
+                                    <BInputGroup>
+                                        <template #append>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                @click="togglePasswordVisibility">
+                                                <FontAwesomeIcon :icon="showPassword ? 'eye-slash' : 'eye'" />
+                                            </button>
+                                        </template>
+                                        <BFormInput id="password" :type="showPassword ? 'text' : 'password'"
+                                            v-model="saveForm.password" placeholder="Enter password"
+                                            :state="saveForm.errors.password ? false : null"
+                                            :required="saveForm.change_password" />
+                                        <BFormInvalidFeedback v-if="saveForm.errors.password">
+                                            {{ saveForm.errors.password }}
+                                        </BFormInvalidFeedback>
+                                    </BInputGroup>
+                                </BFormGroup>
+                            </BCol>
+
+                            <BCol md="6">
+                                <BFormGroup label="Confirm new password">
+                                    <template #label>
+                                        Confirm new password <span class="text-danger">*</span>
+                                    </template>
+                                    <BInputGroup>
+                                        <template #append>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                @click="toggleConfirmPasswordVisibility">
+                                                <FontAwesomeIcon :icon="showConfirmPassword ? 'eye-slash' : 'eye'" />
+                                            </button>
+                                        </template>
+                                        <BFormInput id="passwordConfirmation"
+                                            :type="showConfirmPassword ? 'text' : 'password'"
+                                            v-model="saveForm.password_confirmation" placeholder="Confirm password"
+                                            :state="saveForm.errors.password_confirmation ? false : null"
+                                            :required="saveForm.change_password" />
+                                        <BFormInvalidFeedback v-if="saveForm.errors.password_confirmation">
+                                            {{ saveForm.errors.password_confirmation }}
+                                        </BFormInvalidFeedback>
+                                    </BInputGroup>
+                                </BFormGroup>
+                            </BCol>
+                        </BRow>
+                    </BCol>
+
+                    <BCol md="12">
+                        <BFormGroup label="Profile Image">
+                            <BFormFile accept="image/*" @change="e => saveForm.profile_image = e.target.files[0]"
+                                :state="saveForm.errors.profile_image ? false : null" />
+                            <BFormInvalidFeedback v-if="saveForm.errors.profile_image">
+                                {{ saveForm.errors.profile_image }}
+                            </BFormInvalidFeedback>
+                        </BFormGroup>
+                    </BCol>
+
+                    <BCol md="12" class="text-center">
+                        <BButton type="submit" variant="outline-success" :disabled="saveForm.processing" size="sm">
+                            <BSpinner small v-if="saveForm.processing" />
+                            <FontAwesomeIcon icon="save" v-else class="me-1" />
+                            Save
+                        </BButton>
+                    </BCol>
+                </BRow>
+            </BForm>
+        </BCard>
+    </div>
+</template>
+
+<script setup>
+import Layout from '@/pages/layouts/AuthLayout.vue'
+import VSelectInfinityLoadingApi from '@/components/common/form/VSelectInfinityLoadingApi.vue'
+
+import { computed, onMounted, nextTick, inject } from 'vue'
+import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'
+
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
+import { library as FontAswasomeLibrary } from '@fortawesome/fontawesome-svg-core'
+import { faSave, faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons'
+
+import { VueTelInput } from 'vue-tel-input'
+
+import { formatDate } from '@/composables/useDateTime'
+import {
+    showPassword,
+    showConfirmPassword,
+    togglePasswordVisibility,
+    toggleConfirmPasswordVisibility,
+} from '@/composables/usePassword'
+
+import 'vue-tel-input/vue-tel-input.css'
+
+FontAswasomeLibrary.add(faSave, faEye, faEyeSlash)
+
+defineOptions({ layout: Layout })
+
+const pageReady = inject("pageReady")
+
+const props = defineProps({
+    record: Object
+})
+
+const isUpdate = computed(() => !!props.record?.slug)
+
+const saveForm = useForm({
+    name: props.record?.name || null,
+    email: props.record?.email || '',
+    gender: props.record?.gender || null,
+    religion: props.record?.religion || null,
+    birth_date: props.record?.birth_date ? formatDate(props.record?.birth_date,'Y-m-d') : null,
+    profession: props.record?.profession || null,
+    marital_status: props.record?.marital_status || null,
+    mobile: props.record?.mobile || null,
+    profile_image: null,
+
+    password: null,
+    password_confirmation: null,
+    change_password: false,
+    set_as_verify_email: false,
+
+})
+
+function validateForm() {
+    saveForm.clearErrors()
+    let valid = true
+
+    if (!saveForm.name || saveForm.name.trim() === '') {
+        saveForm.setError('name', 'Name is required.')
+        valid = false
+    } else if (saveForm.name.length > 200) {
+        saveForm.setError('name', 'Name must not exceed 200 characters.')
+        valid = false
+    }
+
+    if (!saveForm.email || saveForm.email.trim() === '') {
+        saveForm.setError('email', 'Email is required.')
+        valid = false
+    } else if (saveForm.email.length > 200) {
+        saveForm.setError('email', 'Email must not exceed 200 characters.')
+        valid = false
+    }
+
+    if (!saveForm.gender || saveForm.gender.trim() === '') {
+        saveForm.setError('gender', 'Gender is required.')
+        valid = false
+    }
+
+    if (!saveForm.marital_status || saveForm.marital_status.trim() === '') {
+        saveForm.setError('marital_status', 'Marital status is required.')
+        valid = false
+    }
+
+    if (!saveForm.religion || saveForm.religion.trim() === '') {
+        saveForm.setError('religion', 'Religion is required.')
+        valid = false
+    }
+
+    if (!saveForm.change_password && (saveForm.change_password == true)) {
+
+        if (!saveForm.password || saveForm.password.trim() === '') {
+            saveForm.setError('password', 'Password is required.')
+            valid = false
+        }
+
+        if (!saveForm.password_confirmation || saveForm.password_confirmation.trim() === '') {
+            saveForm.setError('password', 'Password confirmation is required.')
+            valid = false
+        }
+    }
+
+    return valid
+}
+
+function handleSave() {
+    if (saveForm.processing) return
+
+    if (!validateForm()) return
+
+    saveForm.processing = true
+
+    const requestConfig = {
+        preserveScroll: true,
+        preserveState: true,
+        forceFormData: true,
+        onSuccess: () => {
+            saveForm.reset()
+            saveForm.clearErrors()
+        },
+        onError: (errors) => {
+            saveForm.clearErrors()
+            saveForm.setError(errors)
+        },
+        onFinish: () => {
+            saveForm.processing = false
+        }
+    }
+
+    if (isUpdate.value) {
+        intertiaJsRoute.post(
+            route('back-office.user-manager.users.update', { slug: props.record?.slug }),
+            { ...saveForm.data(), _method: 'patch' },
+            requestConfig
+        )
+    } else {
+        saveForm.post(route('back-office.user-manager.users.save'), requestConfig)
+    }
+}
+
+onMounted(async () => {
+    await nextTick()
+    window.dispatchEvent(
+        new CustomEvent('set-breadcrumb', {
+            detail: [
+                { text: 'Dashboard', href: route('auth-user.dashboard.index') },
+                { text: 'User manager', href: route('back-office.user-manager.index') },
+                { text: (isUpdate.value ? `${props.record?.name}` + " edit" : 'Client create'), active: true }
+            ],
+        })
+    )
+    pageReady.value = true
+})
+</script>

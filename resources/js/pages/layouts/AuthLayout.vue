@@ -90,27 +90,27 @@
                 </BNavItem>
 
                 <BNavItem :href="route('back-office.medias.index')"
-                    :link-class="{ active: isCurrentPage('/back-office/media/*') }">
+                    :link-class="{ active: isCurrentPage('/back-office/media/*') }" v-if="authUser?.is_administrator">
                     <FontAwesomeIcon icon="photo-film" class="me-2" />
                     Media
                 </BNavItem>
 
                 <!-- Upload Manager -->
                 <BNavItem role="button" @click.prevent="toggleShowSubMenu('UploadManager')"
-                    class="d-flex justify-content-between align-items-center">
+                    class="d-flex justify-content-between align-items-center" v-if="authUser?.is_administrator">
                     <FontAwesomeIcon icon="cloud" class="me-2" />
                     Upload manager
                     <FontAwesomeIcon :icon="isSubMenuVisible('UploadManager') ? 'chevron-up' : 'chevron-down'" />
                 </BNavItem>
-                <BCollapse :visible="isSubMenuVisible('UploadManager')" class="ms-3">
+                <BCollapse :visible="isSubMenuVisible('UploadManager')" class="ms-3" v-if="authUser?.is_administrator">
                     <BNav pills vertical>
                         <BNavItem :href="route('back-office.upload-manager.categories.index')"
-                            :link-class="{ active: isCurrentPage('/back-office/upload-manager/categories/*') }">
+                            :link-class="{ active: isCurrentPage('/back-office/upload-manager/categories/*') }" v-if="authUser?.is_administrator">
                             <FontAwesomeIcon icon="layer-group" class="me-2" />Categories
                         </BNavItem>
 
                         <BNavItem :href="route('back-office.upload-manager.uploads.index')"
-                                :link-class="{ active: isCurrentPage('/back-office/upload-manager/uploads/*') }">
+                                :link-class="{ active: isCurrentPage('/back-office/upload-manager/uploads/*') }" v-if="authUser?.is_administrator">
                             <FontAwesomeIcon icon="box" class="me-2" /> Uploads
                         </BNavItem>
                     </BNav>
@@ -118,23 +118,24 @@
 
                 <!-- User Management -->
                 <BNavItem role="button" @click.prevent="toggleShowSubMenu('UserManagement')"
-                    class="d-flex justify-content-between align-items-center">
+                    class="d-flex justify-content-between align-items-center" v-if="authUser?.is_administrator">
                     <FontAwesomeIcon icon="users" class="me-2" />
                     User Management
                     <FontAwesomeIcon :icon="isSubMenuVisible('UserManagement') ? 'chevron-up' : 'chevron-down'" />
                 </BNavItem>
-                <BCollapse :visible="isSubMenuVisible('UserManagement')" class="ms-3">
+
+                <BCollapse :visible="isSubMenuVisible('UserManagement')" class="ms-3" v-if="authUser?.is_administrator">
                     <BNav pills vertical>
-                        <BNavItem href="#"
+                        <BNavItem :href="route('back-office.user-manager.users.index')"
                             :link-class="{ active: isCurrentPage('/back-office/user-management/users/*') }">
                             <FontAwesomeIcon icon="user" class="me-2" />
                             Users
                         </BNavItem>
-                        <BNavItem href="#"
+                        <!-- <BNavItem href="#"
                             :link-class="{ active: isCurrentPage('/back-office/user-management/user-roles/*') }">
                             <FontAwesomeIcon icon="user-tag" class="me-2" />
                             User Roles
-                        </BNavItem>
+                        </BNavItem> -->
                     </BNav>
                 </BCollapse>
 

@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'media'        => [
+    'media'           => [
         'save'   => [
             'success' => 'Media saved successfully.',
             'failed'  => 'Failed to save media.',
@@ -12,7 +12,7 @@ return [
         ],
     ],
 
-    'activity_log' => [
+    'activity_log'    => [
         'delete' => [
             'success' => 'Activity log deleted successfully.',
             'failed'  => 'Failed to delete activity log.',
@@ -38,7 +38,7 @@ return [
         ],
     ],
 
-    'upload' => [
+    'upload'          => [
         'save'     => [
             'success' => 'Upload saved successfully.',
             'failed'  => 'Failed to save upload.',
@@ -57,7 +57,7 @@ return [
         ],
     ],
 
-    'setting'      => [
+    'setting'         => [
         'robots_txt'    => [
             'success'                       => 'Robots.txt saved successfully.',
             'failed'                        => 'Failed to save robots.txt.',
@@ -114,8 +114,27 @@ return [
         ],
     ],
 
+    'user'            => [
+        'save'     => [
+            'success' => 'User saved successfully.',
+            'failed'  => 'Failed to save user.',
+        ],
+        'active'   => [
+            'success' => 'User active successfully.',
+            'failed'  => 'Failed to active user.',
+        ],
+        'inactive' => [
+            'success' => 'User inactive successfully.',
+            'failed'  => 'Failed to inactive user.',
+        ],
+        'delete'   => [
+            'success' => 'User deleted successfully.',
+            'failed'  => 'Failed to delete user.',
+        ],
+    ],
+
     // Auth
-    'auth'         => [
+    'auth'            => [
         'login'              => [
             'success'         => 'Logged in successfully.',
             'fail'            => 'Login failed.',
