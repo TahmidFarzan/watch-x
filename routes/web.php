@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 // Auth
 use App\Http\Controllers\BackOffice\ActivityLogController;
 use App\Http\Controllers\BackOffice\MediaController;
+use App\Http\Controllers\BackOffice\UserManagerController;
 use App\Http\Controllers\BackOffice\SettingController;
 use App\Http\Controllers\BackOffice\UploadManagerController;
 use App\Http\Controllers\PageController;
@@ -71,7 +72,6 @@ Route::prefix('search')->name('search.')->group(function () {
     Route::get('upload-types', [SearchController::class, 'uploadTypes'])->name('upload-types');
 
     Route::get('upload-category-tree', [SearchController::class, 'uploadCategoryTree'])->name('upload-category-tree');
-
 
     Route::get('media-model/{model}/{slugOrId}', [SearchController::class, 'mediaModel'])->name('media-model');
 
@@ -145,6 +145,22 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
             Route::delete('delete/{slug}', [UploadManagerController::class, 'uploadDelete'])->name('delete');
             Route::patch('active/{slug}', [UploadManagerController::class, 'uploadActive'])->name('active');
             Route::patch('inactive/{slug}', [UploadManagerController::class, 'uploadInactive'])->name('inactive');
+        });
+    });
+
+    Route::prefix('user-manager')->name('user-manager.')->group(function () {
+        Route::get('/', [UserManagerController::class, 'index'])->name('index');
+        Route::prefix('users')->name('users.')->group(function () {
+            Route::get('/', [UserManagerController::class, 'userIndex'])->name('index');
+            Route::get('create', [UserManagerController::class, 'userCreate'])->name('create');
+            Route::get('edit/{slug}', [UserManagerController::class, 'userEdit'])->name('edit');
+            Route::get('details/{slug}', [UserManagerController::class, 'userDetails'])->name('details');
+
+            Route::post('save', [UserManagerController::class, 'save'])->name('userSave');
+            Route::patch('update/{slug}', [UserManagerController::class, 'userUpdate'])->name('update');
+            Route::delete('delete/{slug}', [UserManagerController::class, 'userDelete'])->name('delete');
+            Route::patch('active/{slug}', [UserManagerController::class, 'userActive'])->name('active');
+            Route::patch('inactive/{slug}', [UserManagerController::class, 'userInactive'])->name('inactive');
         });
     });
 
