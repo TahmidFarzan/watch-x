@@ -1,10 +1,41 @@
 <template>
-    <Editor v-if="pageReady && form" v-model="form[inputField]" :init="editorInit" :license-key="tinymceLicenceKey" />
+    <div>
+        <!-- TinyMCE Editor -->
+        <Editor
+            v-if="pageReady && form"
+            v-model="form[inputField]"
+            :init="editorInit"
+            :license-key="tinymceLicenceKey"
+        />
+
+        <!-- Hidden input to track media IDs -->
+        <BFormInput
+            v-if="pageReady && form"
+            v-model="form['editor_media_ids']"
+            size="sm"
+            type="hidden"
+        />
+
+        <!-- Media Library Modal -->
+        <SelectMediaFromMediaLibery
+            ref="mediaLibrary"
+            v-model:showModal="showMediaLibrary"
+            :fetch-url="route('search.medias')"
+            :media-type="'All'"
+            :multiple="true"
+            input-prefix="editor"
+            @media-selected="handleMediaSelected"
+            :hide-default-open-button="true"
+        />
+    </div>
 </template>
 
 <script setup>
-import { computed, inject } from 'vue'
+import { computed, inject, ref, watch } from 'vue'
 import Editor from '@tinymce/tinymce-vue'
+import { BFormInput } from 'bootstrap-vue-next'
+import SelectMediaFromMediaLibery from '@/components/back-office/media/SelectFromMediaLibery.vue'
+import axios from 'axios'
 
 import 'tinymce/tinymce'
 import 'tinymce/models/dom'
@@ -16,62 +47,234 @@ import 'tinymce/plugins/table'
 import 'tinymce/plugins/code'
 import 'tinymce/plugins/help'
 import 'tinymce/plugins/wordcount'
+import 'tinymce/plugins/preview'
+import 'tinymce/plugins/fullscreen'
+import 'tinymce/plugins/media'
+import 'tinymce/plugins/charmap'
+import 'tinymce/plugins/emoticons'
+import 'tinymce/plugins/searchreplace'
+import 'tinymce/plugins/autosave'
+import 'tinymce/plugins/pagebreak'
+import 'tinymce/plugins/importcss'
+import 'tinymce/plugins/visualblocks'
+import 'tinymce/plugins/visualchars'
+import 'tinymce/plugins/codesample'
+import 'tinymce/plugins/anchor'
+import 'tinymce/plugins/advlist'
 
+// ---- Props ----
 const props = defineProps({
     form: { type: Object, required: true },
     inputField: { type: String, required: true },
     errorField: { type: String, default: '' },
     isSimple: { type: Boolean, default: true },
     textBoxHeight: { type: Number, default: 450 },
+    enableMediaUpload: { type: Boolean, default: false },
+    enableSelectFormMediaLibery: { type: Boolean, default: false },
 })
 
+// ---- Inject ----
 const pageReady = inject('pageReady')
 
-const tinymceLicenceKey =
-    import.meta.env.VITE_TINY_MCE_TEXT_EDITOR_LICENSE_KEY || 'gpl'
+// ---- TinyMCE License Key ----
+const tinymceLicenceKey = import.meta.env.VITE_TINY_MCE_TEXT_EDITOR_LICENSE_KEY || 'gpl'
 
-const baseConfig = {
-    base_url: '/vendor/tinymce',
-    suffix: '.min',
-    height: props.textBoxHeight,
-    toolbar_sticky: false,
+// ---- State ----
+const showMediaLibrary = ref(false)
+const mediaLibrary = ref(null)
+
+// ---- Editor Config ----
+const editorInit = computed(() => {
+    const config = {
+        base_url: '/vendor/tinymce',
+        suffix: '.min',
+        height: props.textBoxHeight,
+        toolbar_sticky: false,
+        menubar: false,
+        automatic_uploads: false,
+        relative_urls: false,
+        remove_script_host: false,
+        convert_urls: false,
+        media_live_embeds: true,
+        valid_elements: '*[*]',
+        extended_valid_elements: '*[*]',
+        entity_encoding: 'raw',
+        content_css: false,
+        plugins:
+            'lists link table code help wordcount preview fullscreen media charmap emoticons searchreplace autosave pagebreak importcss visualblocks visualchars codesample anchor advlist',
+        toolbar: 'undo redo | blocks | bold italic underline | bullist numlist | table | code',
+    }
+
+    if (!props.isSimple) {
+        config.menubar = 'file edit view insert format tools table help'
+        config.toolbar =
+            (props.enableSelectFormMediaLibery ? 'openMediaLibraryButton | ' : '') +
+            (props.enableMediaUpload
+                ? 'insertImageButton insertFileButton insertVideoButton insertAudioButton | '
+                : '') +
+            'undo redo | bold italic underline strikethrough | fontfamily fontsize blocks | ' +
+            'alignleft aligncenter alignright alignjustify | outdent indent | numlist bullist | ' +
+            'forecolor backcolor removeformat | pagebreak | charmap emoticons | fullscreen preview save print | media link anchor codesample | ltr rtl'
+
+        config.setup = (editor) => {
+            // ---- Media Library Button ----
+            if (props.enableSelectFormMediaLibery) {
+                editor.ui.registry.addButton('openMediaLibraryButton', {
+                    text: 'Open Media Library',
+                    onAction: () => {
+                        showMediaLibrary.value = true
+                        if (mediaLibrary.value) {
+                            mediaLibrary.value.openModal()
+                        }
+                    },
+                })
+            }
+
+            // ---- File Upload Buttons ----
+            if (props.enableMediaUpload) {
+                const uploadUrl = '/back-office/medias/quick-save'
+
+                const addButton = (name, text, type, accept) => {
+                    editor.ui.registry.addButton(name, {
+                        text,
+                        onAction: async () => {
+                            const input = document.createElement('input')
+                            input.type = 'file'
+                            input.accept = accept
+                            input.style.display = 'none'
+                            document.body.appendChild(input)
+
+                            input.onchange = async (e) => {
+                                const file = e.target.files[0]
+                                if (!file) return input.remove()
+
+                                const caption = prompt(`Enter ${type} caption:`, '') || ''
+                                const alt = prompt(`Enter ${type} alt text:`, '') || ''
+
+                                const formData = new FormData()
+                                formData.append('caption', caption)
+                                formData.append('alt', alt)
+                                formData.append('media', file)
+
+                                try {
+                                    const response = await axios.post(uploadUrl, formData, {
+                                        headers: { 'Content-Type': 'multipart/form-data' },
+                                    })
+                                    const media = response.data?.media || {}
+                                    const mediaUrl = media?.media_url || media?.url || ''
+                                    const id = media?.id || ''
+                                    let html = ''
+
+                                    switch (type) {
+                                        case 'image':
+                                            html = `<a data-fancybox="content-images" data-src="${mediaUrl}" data-caption="${caption}" class="mb-2 mt-2"><img src="${mediaUrl}" class="img img-fluid object-fit-scale border rounded d-block"></a>`
+                                            break
+                                        case 'video':
+                                            html = `<div class="ratio ratio-16x9 mb-2 mt-2"><video controls src="${mediaUrl}" class="file-embed border rounded"></video></div>`
+                                            break
+                                        case 'audio':
+                                            html = `<div class="ratio ratio-16x9 mb-2 mt-2"><audio controls src="${mediaUrl}" class="file-embed border rounded"></audio></div>`
+                                            break
+                                        case 'file':
+                                            const embed = confirm('Do you want to embed the file?')
+                                            if (embed) {
+                                                html = `<div class="w-100 h-auto"><iframe src="${mediaUrl}" title="${caption}" width="100%" height="500"></iframe></div>`
+                                            } else {
+                                                const anchorText = prompt('Enter link text:', media?.name || 'Download File')
+                                                const target = confirm('Open in new tab?') ? ' target="_blank"' : ''
+                                                html = `<a href="${mediaUrl}"${target} class="btn btn-sm btn-link">${anchorText}</a>`
+                                            }
+                                            break
+                                    }
+
+                                    editor.insertContent(html)
+                                    if (id) updateEditorMediaIds(id)
+                                } catch (err) {
+                                    console.error(err)
+                                    editor.notificationManager.open({
+                                        text: `Upload failed: ${err.message}`,
+                                        type: 'error',
+                                        timeout: 5000,
+                                    })
+                                } finally {
+                                    input.remove()
+                                }
+                            }
+
+                            input.click()
+                        },
+                    })
+                }
+
+                addButton('insertImageButton', 'Insert Image', 'image', 'image/*')
+                addButton('insertFileButton', 'Insert File', 'file', '.csv,.pdf,.doc,.docx,.txt,.xlsx,.xls')
+                addButton('insertVideoButton', 'Insert Video', 'video', 'video/*')
+                addButton('insertAudioButton', 'Insert Audio', 'audio', 'audio/*')
+
+                const updateEditorMediaIds = (id) => {
+                    if (!props.form['editor_media_ids']) props.form['editor_media_ids'] = ''
+                    if (props.form['editor_media_ids'].length > 0) props.form['editor_media_ids'] += ','
+                    props.form['editor_media_ids'] += id
+                }
+            }
+        }
+    }
+
+    return config
+})
+
+// ---- Media Library Handler ----
+const handleMediaSelected = (selected) => {
+    const editor = tinymce.activeEditor
+    if (!editor) {
+        console.warn('No active TinyMCE editor found.')
+        return
+    }
+
+    const selectedArray = Array.isArray(selected) ? selected : [selected]
+
+    selectedArray.forEach((media) => {
+        const type =
+            media.media_type ||
+            media.type ||
+            media.mime_type?.split('/')[0] ||
+            'file'
+
+        const id = media.id
+        const url = media.url || media.media_url
+        const caption = media.caption || media.alt || ''
+
+        let html = ''
+
+        switch (type) {
+            case 'image':
+                html = `<a data-fancybox="content-images" data-src="${url}" data-caption="${caption}" class="mb-2 mt-2">
+                            <img src="${url}" class="img img-fluid object-fit-scale border rounded d-block">
+                        </a>`
+                break
+            case 'video':
+                html = `<div class="ratio ratio-16x9 mb-2 mt-2">
+                            <video controls src="${url}" class="file-embed border rounded"></video>
+                        </div>`
+                break
+            case 'audio':
+                html = `<div class="ratio ratio-16x9 mb-2 mt-2">
+                            <audio controls src="${url}" class="file-embed border rounded"></audio>
+                        </div>`
+                break
+            default:
+                html = `<div class="w-100 h-auto">
+                            <iframe src="${url}" title="${caption}" width="100%" height="500"></iframe>
+                        </div>`
+                break
+        }
+
+        editor.insertContent(html)
+
+        if (!props.form['editor_media_ids']) props.form['editor_media_ids'] = ''
+        if (props.form['editor_media_ids'].length > 0)
+            props.form['editor_media_ids'] += ','
+        props.form['editor_media_ids'] += id
+    })
 }
-
-const simpleConfig = {
-    ...baseConfig,
-    menubar: false,
-    plugins: 'lists link table code help wordcount',
-    toolbar: 'undo redo | blocks | bold italic underline | bullist numlist | table | code',
-}
-
-const fullConfig = {
-    ...baseConfig,
-    menubar: 'file edit view insert format tools table help',
-    plugins:
-        'preview importcss searchreplace autolink autosave save directionality code ' +
-        'visualblocks visualchars fullscreen link media codesample table charmap pagebreak ' +
-        'nonbreaking anchor insertdatetime advlist lists wordcount help charmap quickbars emoticons',
-    toolbar:
-        'undo redo | bold italic underline strikethrough | fontfamily fontsize blocks | ' +
-        'alignleft aligncenter alignright alignjustify | outdent indent | numlist bullist | ' +
-        'forecolor backcolor removeformat | pagebreak | charmap emoticons | fullscreen preview ' +
-        'save print | media link anchor codesample | ltr rtl',
-    quickbars_insert_toolbar: '',
-    block_unsupported_drop: true,
-    image_title: true,
-    image_advtab: true,
-    image_caption: true,
-    image_lazy_loading: true,
-    image_dimensions: true,
-    relative_urls: false,
-    remove_script_host: false,
-    convert_urls: false,
-    media_live_embeds: true,
-    valid_elements: '*[*]',
-    extended_valid_elements: '*[*]',
-    entity_encoding: 'raw',
-    content_css: false,
-}
-
-const editorInit = computed(() => (props.isSimple ? simpleConfig : fullConfig))
 </script>
