@@ -187,7 +187,7 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import VSelectInfinityLoadingApi from '@/components/common/form/VSelectInfinityLoadingApi.vue'
+import VSelectInfinityLoadingApi from '@/components/common/v-select/VSelectInfinityLoadingApi.vue'
 import RecentActivities from '@/components/back-office/activity-log/RecentModelActivities.vue'
 
 import { onMounted, nextTick, inject } from 'vue'

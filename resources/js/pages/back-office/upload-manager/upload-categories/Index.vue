@@ -32,7 +32,7 @@
                             <BCol md="4">
                                 <VSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.upload-category-tree')"
                                     :multiple="false"  fieldName="parent_id" selectedLabelKey="indentation_name"
-                                    selectedValueKey="id" apiLabelKey="name" apiValueKey="id" placeholder="Parent"
+                                    selectedValueKey="id" apiLabelKey="indentation_name" apiValueKey="id" placeholder="Parent"
                                     :selectedItem="filterForm.parent_id" error="" v-if="pageReady" />
                             </BCol>
 
@@ -159,7 +159,7 @@
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
 import Pagination from '@/components/common/model/Pagination.vue'
-import VSelectInfinityLoadingApi from '@/components/common/form/VSelectInfinityLoadingApi.vue'
+import VSelectInfinityLoadingApi from '@/components/common/v-select/VSelectInfinityLoadingApi.vue'
 
 import { ref, computed, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'

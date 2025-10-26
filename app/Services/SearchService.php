@@ -630,7 +630,8 @@ class SearchService implements SearchServiceContract
             $indentation   = str_repeat('-- ', $level);
             $recordItems[] = [
                 'id'   => $record->id,
-                'name' => $indentation . ' ' . $record->name,
+                'name' => $record->name,
+                'indentation_name' => $record->indentation_name,
             ];
 
             if ($record->children->isNotEmpty()) {

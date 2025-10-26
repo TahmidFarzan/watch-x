@@ -64,8 +64,8 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import VSelectInfinityLoadingApi from '@/components/common/form/VSelectInfinityLoadingApi.vue'
-import VSelectInfinityLoadingLocalData from '@/components/common/form/VSelectInfinityLoadingLocalData.vue'
+import VSelectInfinityLoadingApi from '@/components/common/v-select/VSelectInfinityLoadingApi.vue'
+import VSelectInfinityLoadingLocalData from '@/components/common/v-select/VSelectInfinityLoadingLocalData.vue'
 
 import { onMounted, nextTick, inject } from 'vue'
 import { Head, useForm } from '@inertiajs/vue3'

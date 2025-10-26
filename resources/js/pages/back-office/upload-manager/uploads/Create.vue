@@ -44,7 +44,7 @@
                                 fieldName="upload_category_id" :form="saveForm"
                                 :apiUrl="route('search.upload-category-tree')"
                                 :error="saveForm.errors.upload_category_id" selectedLabelKey="indentation_name"
-                                selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="false"
+                                selectedValueKey="id" apiLabelKey="indentation_name" apiValueKey="id" :multiple="false"
                                 v-if="pageReady" />
                             <BFormInvalidFeedback v-if="saveForm.errors.upload_category_id">
                                 {{ saveForm.errors.upload_category_id }}
@@ -205,7 +205,7 @@
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
 import FilePreview from '@/components/common/upload/FilePreview.vue'
-import VSelectInfinityLoadingApi from '@/components/common/form/VSelectInfinityLoadingApi.vue'
+import VSelectInfinityLoadingApi from '@/components/common/v-select/VSelectInfinityLoadingApi.vue'
 import SelectMediaFromMediaLibery from '@/components/back-office/media/SelectFromMediaLibery.vue'
 
 import { computed, onMounted, nextTick, inject } from 'vue'
