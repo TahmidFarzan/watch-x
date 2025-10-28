@@ -25,7 +25,7 @@ class MediaLiberyCutomPathGenerator implements PathGenerator
     protected function getBasePath(Media $media): string
     {
         $path = '';
-        $prefix = env('MEDIA_LIBRARY_MEDIA_PREFIX');
+        $prefix = config("media-library.prefix");
 
         if ($prefix !== '') {
             $path = "{$prefix}";

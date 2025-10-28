@@ -46,8 +46,8 @@ trait InteractsWithMediaExtend
                 $record->name = $this->name;
                 $record->url = $this->directUrl;
                 $record->mime_type = 'text/plain';
-                $record->disk = $diskName ?? env('MEDIA_LIBRARY_MEDIA_DISK') ?? '';
-                $record->conversions_disk = $diskName ?? env('MEDIA_LIBRARY_MEDIA_DISK') ?? '';
+                $record->disk = $diskName ?? config("media-library.disk_name") ?? '';
+                $record->conversions_disk = $diskName ?? config("media-library.disk_name") ?? '';
 
                 $record->size = 0;
                 $record->custom_properties = $this->customProperties ?? [];
@@ -109,8 +109,8 @@ trait InteractsWithMediaExtend
                 $record->name = $this->name ?? null;
                 $record->url = null;
                 $record->mime_type = $this->uploadfile->getClientMimeType();
-                $record->disk = $diskName ?? env('MEDIA_LIBRARY_MEDIA_DISK') ?? '';
-                $record->conversions_disk = $diskName ?? env('MEDIA_LIBRARY_MEDIA_DISK') ?? '';
+                $record->disk = $diskName ?? config("media-library.disk_name") ?? '';
+                $record->conversions_disk = $diskName ?? config("media-library.disk_name") ?? '';
 
                 $record->size = $this->uploadfile->getSize();
                 $record->custom_properties = $this->customProperties;
@@ -120,8 +120,8 @@ trait InteractsWithMediaExtend
                 $record->generated_conversions = [];
 
                 $subDirectoryPath = '';
-                if(env('MEDIA_LIBRARY_MEDIA_PREFIX')){
-                    $subDirectoryPath = $subDirectoryPath.env('MEDIA_LIBRARY_MEDIA_PREFIX')."/";
+                if(config("media-library.prefix")){
+                    $subDirectoryPath = $subDirectoryPath.config("media-library.prefix")."/";
                 }
                 $subDirectoryPath = $subDirectoryPath."{$record->uuid}";
                 $fullPath = "{$subDirectoryPath}/{$record->file_name}";
