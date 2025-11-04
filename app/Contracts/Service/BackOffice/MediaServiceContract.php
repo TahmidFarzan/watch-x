@@ -10,7 +10,7 @@ interface MediaServiceContract
 {
     public function new(): Media;
     public function record(string $slug): Media;
-    public function lazyLoad(Request $request, Media $record): Media;
+    public function lazyLoad( Media $record): Media;
     public function search(Request $request);
     public function save(MediaRequest $request, Media $record, bool $updateRecord = false): array;
     public function delete(Media $record): array;

@@ -32,7 +32,7 @@ class UploadCategoryService implements UploadCategoryServiceContract
         return UploadCategory::where("slug", $slug)->firstOrFail();
     }
 
-    public function lazyLoad(Request $request, UploadCategory $record): UploadCategory
+    public function lazyLoad( UploadCategory $record): UploadCategory
     {
         $record->load([
             'parent',

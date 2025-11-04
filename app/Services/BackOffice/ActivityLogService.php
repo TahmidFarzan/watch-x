@@ -22,7 +22,7 @@ class ActivityLogService implements ActivityLogServiceContract
         return ActivityLog::where("slug", $slug)->firstOrFail();
     }
 
-    public function lazyLoad(Request $request, ActivityLog $record): ActivityLog
+    public function lazyLoad( ActivityLog $record): ActivityLog
     {
         $record->load(
             [

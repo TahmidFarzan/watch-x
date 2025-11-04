@@ -23,7 +23,7 @@ interface AuthServiceContract
     public function emailVerification(Request $request, $id, $hash): array;
     public function emailVerificationResend(Request $request): array;
 
-    public function lazyLoad(Request $request, User $record): User;
+    public function lazyLoad( User $record): User;
 
     public function profileUpdate(AuthUserProfileRequest $request,  User $record): array;
     public function accountUpdate(AuthUserAccountRequest $request,  User $record): array;

@@ -35,7 +35,7 @@ class UserService implements UserServiceContract
         return User::withTrashed()->where("slug", $slug)->firstOrFail();
     }
 
-    public function lazyLoad(Request $request, User $record): User
+    public function lazyLoad( User $record): User
     {
         $record->load([
             'createdBy',

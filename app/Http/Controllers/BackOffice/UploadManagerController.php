@@ -49,7 +49,7 @@ class UploadManagerController extends Controller
     {
         $record = $this->uploadCategoryService->record($slug);
 
-        $record = $this->uploadCategoryService->lazyLoad($request, $record);
+        $record = $this->uploadCategoryService->lazyLoad( $record);
 
         Gate::authorize('create', $record);
 
@@ -71,7 +71,7 @@ class UploadManagerController extends Controller
     public function uploadCategoryEdit(Request $request, $slug)
     {
         $record = $this->uploadCategoryService->record($slug);
-        $record = $this->uploadCategoryService->lazyLoad($request, $record);
+        $record = $this->uploadCategoryService->lazyLoad( $record);
         Gate::authorize('update', $record);
 
         return Inertia::render('back-office/upload-manager/upload-categories/Create', [
@@ -161,7 +161,7 @@ class UploadManagerController extends Controller
     {
         $record = $this->uploadService->record($slug);
 
-        $record = $this->uploadService->lazyLoad($request, $record);
+        $record = $this->uploadService->lazyLoad( $record);
 
         Gate::authorize('create', $record);
 
@@ -183,7 +183,7 @@ class UploadManagerController extends Controller
     public function uploadEdit(Request $request, $slug)
     {
         $record = $this->uploadService->record($slug);
-        $record = $this->uploadService->lazyLoad($request, $record);
+        $record = $this->uploadService->lazyLoad( $record);
         Gate::authorize('update', $record);
 
         return Inertia::render('back-office/upload-manager/uploads/Create', [

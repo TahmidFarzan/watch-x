@@ -50,7 +50,7 @@ class ActivityLogController extends Controller
     public function details(Request $request, $slug)
     {
         $record = $this->activityLogService->record($slug);
-        $record = $this->activityLogService->lazyLoad($request, $record);
+        $record = $this->activityLogService->lazyLoad( $record);
         Gate::authorize('view', $record);
 
         return Inertia::render('back-office/activity-logs/Details', [

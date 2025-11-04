@@ -27,7 +27,7 @@ class UploadService implements UploadServiceContract
         return Upload::where("slug", $slug)->firstOrFail();
     }
 
-    public function lazyLoad(Request $request, Upload $record): Upload
+    public function lazyLoad( Upload $record): Upload
     {
         $record->load([
             'uploadCategory',

@@ -23,7 +23,7 @@ class MediaService implements MediaServiceContract
         return Media::where("slug", $slug)->firstOrFail();
     }
 
-    public function lazyLoad(Request $request, Media $record): Media{
+    public function lazyLoad( Media $record): Media{
         $record->load([
             'createdBy',
             'activities' => fn($query) => $query->latest()->take(5),

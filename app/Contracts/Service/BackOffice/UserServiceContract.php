@@ -12,7 +12,7 @@ interface UserServiceContract
     public function record(string $slug): User;
     public function recordWithTrash(string $slug): User;
     public function recordOnlyTrash(string $slug): User;
-    public function lazyLoad(Request $request, User $record): User;
+    public function lazyLoad( User $record): User;
     public function search(Request $request);
     public function save(UserRequest $request,User $record): array;
     public function active(User $record): array;

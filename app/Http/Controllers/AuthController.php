@@ -153,7 +153,7 @@ class AuthController extends Controller
     {
         $record = $this->authService->record();
 
-        $record = $this->authService->lazyLoad($request, $record);
+        $record = $this->authService->lazyLoad( $record);
 
         return Inertia::render('auth-user/Profile', [
             'record' => $record,
@@ -164,7 +164,7 @@ class AuthController extends Controller
     {
         $record = $this->authService->record();
 
-        $record = $this->authService->lazyLoad($request, $record);
+        $record = $this->authService->lazyLoad( $record);
         return Inertia::render('auth-user/Account', [
             'record' => $record,
         ]);

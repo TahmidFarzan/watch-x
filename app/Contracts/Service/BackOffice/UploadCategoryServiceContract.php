@@ -11,7 +11,7 @@ interface UploadCategoryServiceContract
     public function treeById(int $id): array;
     public function new(): UploadCategory;
     public function record(string $slug): UploadCategory;
-    public function lazyLoad(Request $request, UploadCategory $record): UploadCategory;
+    public function lazyLoad( UploadCategory $record): UploadCategory;
     public function search(Request $request);
     public function save(UploadCategoryRequest $request, UploadCategory $record): array;
     public function active(UploadCategory $record): array;

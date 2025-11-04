@@ -10,7 +10,7 @@ interface UploadServiceContract
 {
     public function new(): Upload;
     public function record(string $slug): Upload;
-    public function lazyLoad(Request $request, Upload $record): Upload;
+    public function lazyLoad( Upload $record): Upload;
     public function search(Request $request);
     public function save(UploadRequest $request, Upload $record): array;
     public function active(Upload $record): array;

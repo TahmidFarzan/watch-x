@@ -29,7 +29,7 @@ class AuthService implements AuthServiceContract
         return Auth::user();
     }
 
-    public function lazyLoad(Request $request, User $record): User
+    public function lazyLoad( User $record): User
     {
         $record->load([
             'createdBy',

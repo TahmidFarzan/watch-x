@@ -39,7 +39,7 @@ class UserManagerController extends Controller
     public function details(Request $request, $slug)
     {
         $record = $this->userService->record($slug);
-        $record = $this->userService->lazyLoad($request, $record);
+        $record = $this->userService->lazyLoad( $record);
 
         Gate::authorize('create', $record);
 
@@ -61,7 +61,7 @@ class UserManagerController extends Controller
     public function userEdit(Request $request, $slug)
     {
         $record = $this->userService->record($slug);
-        $record = $this->userService->lazyLoad($request, $record);
+        $record = $this->userService->lazyLoad( $record);
         Gate::authorize('update', $record);
 
         return Inertia::render('back-office/user-manager/users/Create', [

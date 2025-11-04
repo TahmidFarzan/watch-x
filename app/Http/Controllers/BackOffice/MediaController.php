@@ -42,7 +42,7 @@ class MediaController extends Controller
     public function details(Request $request, $slug)
     {
         $record = $this->mediaService->record($slug);
-        $record = $this->mediaService->lazyLoad($request, $record);
+        $record = $this->mediaService->lazyLoad( $record);
         Gate::authorize('view', $record);
         return Inertia::render('back-office/medias/Details', [
             'record' => $record,
