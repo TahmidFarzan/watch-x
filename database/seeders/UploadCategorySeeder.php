@@ -255,9 +255,10 @@ class UploadCategorySeeder extends Seeder
                 }
             }
 
-            $imageUrl = MediaHelper::defaultUploadCategoryMedia("Image", "1:1", $subFolder, $mediaName);
+            $imageUrl = MediaHelper::defaultUploadCategoryImage("1:1", $subFolder, $mediaName);
             if ($imageUrl) {
                 $imageExtension = pathinfo($imageUrl, PATHINFO_EXTENSION);
+                $imageExtension = in_array($imageExtension, ["png", "jpg", "jpeg"]) ? $imageExtension : "png";
                 $imageFileName  = MediaHelper::generateMediaName($category->name, $imageExtension, 200);
 
                 $category->addMediaFromUrl($imageUrl)

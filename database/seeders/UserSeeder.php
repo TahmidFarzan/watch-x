@@ -38,11 +38,12 @@ class UserSeeder extends Seeder
         ])->create();
 
         // Assign profile image
-        $profileImageUrl = MediaHelper::defaultAuthMedia("Image", "1:1", "user");
+        $profileImageUrl = MediaHelper::defaultAuthImage("1:1", "user");
         if ($profileImageUrl) {
             $users = User::orderBy("id", "desc")->get();
             foreach ($users as $user) {
                 $profileImageExtension = pathinfo($profileImageUrl, PATHINFO_EXTENSION);
+                $profileImageExtension = in_array($profileImageExtension, ["png", "jpg", "jpeg"]) ? $profileImageExtension : "png";
                 $profileImageFileName  = MediaHelper::generateMediaName($user->name, $profileImageExtension, 200);
                 $user->addMediaFromUrl($profileImageUrl)
                     ->usingName($user->name)

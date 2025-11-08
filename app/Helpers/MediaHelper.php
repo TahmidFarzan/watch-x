@@ -14,8 +14,8 @@ class MediaHelper
     public const MEDIA_ROLE_APP_FAVICON_IMAGE = 'app_favicon_image';
     public const MEDIA_ROLE_THUMBNAIL_IMAGE   = 'thumbnail';
 
-    public const MEDIA_ROLE_UPLOAD_MAIN_MEDIA          = 'upload_main_media';
-    public const MEDIA_ROLE_UPLOAD_EXTRA_MEDIA         = 'upload_extra_media';
+    public const MEDIA_ROLE_UPLOAD_MAIN_MEDIA    = 'upload_main_media';
+    public const MEDIA_ROLE_UPLOAD_EXTRA_MEDIA   = 'upload_extra_media';
     public const MEDIA_ROLE_UPLOAD_FEATURE_IMAGE = 'upload_feature_image';
     public const MEDIA_ROLE_UPLOAD_FEATURE_VIDEO = 'upload_feature_video';
 
@@ -60,11 +60,10 @@ class MediaHelper
         return $cleanUrl;
     }
 
-    public static function defaultAppMedia($mediaType = "Image", $resulation = "1:1", $mediaName = null)
+    public static function defaultAppImage($resulation = "1:1", $mediaName = "App")
     {
-        $mediaUrl = self::defaultDemoMedia($mediaType, $resulation) ?? null;
-        if ((strtolower($mediaType) === "image" && isset($mediaName))) {
-            $replacements = ['&' => 'and', "'" => ''];
+        $mediaUrl     = self::defaultImageOnlineUrl($resulation, $mediaName) ?? null;
+        $replacements = ['&' => 'and', "'" => ''];
 
             $formatedMediaName = Str::replace(array_keys($replacements), array_values($replacements), $mediaName);
             $mediaFileName     = Str::lower(Str::slug($formatedMediaName));
@@ -76,121 +75,146 @@ class MediaHelper
             if (file_exists($mediaPublicPath)) {
                 $mediaUrl = asset($mediaPath);
             }
+
+        return $mediaUrl;
+    }
+
+    public static function defaultAuthImage($resulation = "1:1", $mediaName = "user")
+    {
+        $mediaUrl     = self::defaultImageOnlineUrl($resulation, $mediaName) ?? null;
+        $replacements = ['&' => 'and', "'" => ''];
+
+        $formatedMediaName = Str::replace(array_keys($replacements), array_values($replacements), $mediaName);
+        $mediaFileName     = Str::lower(Str::slug($formatedMediaName));
+        $mediaPath         = "uploads/icons/auth/{$mediaFileName}.png";
+
+        $mediaPublicPath = public_path($mediaPath);
+
+        if (file_exists($mediaPublicPath)) {
+            $mediaUrl = asset($mediaPath);
         }
 
         return $mediaUrl;
     }
 
-    public static function defaultAuthMedia($mediaType = "Image", $resulation = "1:1", $mediaName = null)
+    public static function defaultUploadCategoryImage($resulation = "1:1", $subFolder = null, $mediaName = null)
     {
-        $mediaUrl = self::defaultDemoMedia($mediaType, $resulation) ?? null;
-        if ((strtolower($mediaType) === "image" && isset($mediaName))) {
-            $replacements = ['&' => 'and', "'" => ''];
+        $mediaUrl = self::defaultImageOnlineUrl($resulation, $mediaName) ?? null;
 
-            $formatedMediaName = Str::replace(array_keys($replacements), array_values($replacements), $mediaName);
-            $mediaFileName     = Str::lower(Str::slug($formatedMediaName));
-            $mediaPath         = "uploads/icons/auth/{$mediaFileName}.png";
+        $replacements = ['&' => '-', '|' => '-', "'" => ''];
 
-            $mediaPublicPath = public_path($mediaPath);
+        $formatedMediaName = Str::replace(array_keys($replacements), array_values($replacements), $mediaName);
+        $mediaFileName     = Str::lower(Str::slug($formatedMediaName));
+        $mediaPath         = "uploads/thumbnails/upload-categories/{$mediaFileName}.png";
 
-            if (file_exists($mediaPublicPath)) {
-                $mediaUrl = asset($mediaPath);
-            }
+        if ($subFolder && isset($subFolder) && ! ($subFolder == null)) {
+            $formatedSubFolder = Str::replace(array_keys($replacements), array_values($replacements), $subFolder);
+            $subFolder         = Str::lower(Str::slug($formatedSubFolder));
+            $mediaPath         = "uploads/thumbnails/upload-categories/{$subFolder}/{$mediaFileName}.png";
+        }
+
+        $mediaPublicPath = public_path($mediaPath);
+
+        if (file_exists($mediaPublicPath)) {
+            $mediaUrl = asset($mediaPath);
         }
 
         return $mediaUrl;
     }
 
-    public static function defaultPlaceholderMedia($mediaType = "Image", $resulation = "1:1")
+    public static function defaultDemoImage($resulation = "1:1", $text = null)
     {
-        return self::defaultDemoMedia($mediaType, $resulation);
+        return self::defaultImageOnlineUrl($resulation, $text);
     }
 
-    public static function defaultUploadCategoryMedia($mediaType = "Image", $resulation = "1:1", $subFolder = null, $mediaName = null)
+    public static function defaultDemoFile($fileType = "pdf")
     {
-        $mediaUrl = self::defaultDemoMedia($mediaType, $resulation) ?? null;
+        return asset('uploads/files/pdf.pdf');
+    }
 
-        if (strtolower($mediaType) === "image" && isset($mediaName)) {
-            $replacements = ['&' => '-', '|' => '-', "'" => ''];
+    public static function defaultDemoAudio($fileType = "mp3")
+    {
+        return asset('uploads/audios/mp3.mp3');
+    }
 
-            $formatedMediaName = Str::replace(array_keys($replacements), array_values($replacements), $mediaName);
-            $mediaFileName     = Str::lower(Str::slug($formatedMediaName));
-            $mediaPath         = "uploads/thumbnails/upload-categories/{$mediaFileName}.png";
+    public static function defaultDemoVideo($fileType = "mp4")
+    {
+        return asset('uploads/videos/16x9.mp4');
+    }
 
-            if ($subFolder && isset($subFolder) && ! ($subFolder == null)) {
-                $formatedSubFolder = Str::replace(array_keys($replacements), array_values($replacements), $subFolder);
-                $subFolder         = Str::lower(Str::slug($formatedSubFolder));
-                $mediaPath         = "uploads/thumbnails/upload-categories/{$subFolder}/{$mediaFileName}.png";
-            }
+    private static function defaultImageOnlineUrl($resulation, $text = null)
+    {
+        $url       = asset('uploads/images/16x9-1280x720.jpg');
+        $imageSize = self::imageWidthHeightByRatio($resulation);
 
-            $mediaPublicPath = public_path($mediaPath);
+        $imageWidth       = $imageSize["width"];
+        $imageHeight      = $imageSize["height"];
+        $imageBgColor     = "ededed";
+        $imageBgTextColor = "000000";
 
-            if (file_exists($mediaPublicPath)) {
-                $mediaUrl = asset($mediaPath);
-            }
+        $url = "https://dummyimage.com/{$imageWidth}x{$imageHeight}/{$imageBgColor}/{$imageBgTextColor}";
+
+        if ($text && ! ($text == null)) {
+            $url = "$url&text={$text}";
         }
-
-        return $mediaUrl;
+        return $url;
     }
 
-    private static function defaultDemoMedia($mediaType = "File", $resulation = null)
+    private static function imageWidthHeightByRatio($resulation = "1:1")
     {
-        $mediaUrl = asset('uploads/placeholders/16x9-1280x720.jpg');
+        $width  = 512;
+        $height = 512;
 
-        switch ($mediaType) {
-            case 'Image':
-                switch ($resulation) {
-                    case "16:9":
-                        $mediaUrl = asset('uploads/placeholders/16x9-1280x720.jpg');
-                        break;
-
-                    case "4:3":
-                        $mediaUrl = asset('uploads/placeholders/4x3-400x300.jpg');
-                        break;
-
-                    case "3:4":
-                        $mediaUrl = asset('uploads/placeholders/3x4-300x400.jpg');
-                        break;
-
-                    case "2:3":
-                        $mediaUrl = asset('uploads/placeholders/2x3-400x600.jpg');
-                        break;
-
-                    case "3:2":
-                        $mediaUrl = asset('uploads/placeholders/3x2-600x400.jpg');
-                        break;
-
-                    case "1:1":
-                        $mediaUrl = asset('uploads/placeholders/1x1-512x512.jpg');
-                        break;
-
-                    case "8:1":
-                        $mediaUrl = asset('uploads/placeholders/8x1-728x90.jpg');
-                        break;
-
-                    case "1:1.2":
-                        $mediaUrl = asset('uploads/placeholders/1x1o2-300x250.jpg');
-                        break;
-
-                    default:
-                        $mediaUrl = asset('uploads/placeholders/16x9-400x255.jpg');
-                        break;
-                }
+        switch ($resulation) {
+            case "16:9":
+                $width  = 1280;
+                $height = 720;
                 break;
 
-            case 'Video':
-                $mediaUrl = asset('uploads/videos/16x9.mp4');
+            case "4:3":
+                $width  = 400;
+                $height = 300;
                 break;
 
-            case 'Audio':
-                $mediaUrl = asset('uploads/audios/mp3.mp3');
+            case "3:4":
+                $width  = 300;
+                $height = 400;
+                break;
+
+            case "2:3":
+                $width  = 400;
+                $height = 600;
+                break;
+
+            case "3:2":
+                $width  = 600;
+                $height = 400;
+                break;
+
+            case "1:1":
+                $width  = 512;
+                $height = 512;
+                break;
+
+            case "8:1":
+                $width  = 728;
+                $height = 90;
+                break;
+
+            case "1:1.2":
+                $width  = 300;
+                $height = 250;
                 break;
 
             default:
-                $mediaUrl = asset('uploads/files/pdf.pdf');
+                $width  = 400;
+                $height = 255;
                 break;
         }
 
-        return $mediaUrl;
+        return [
+            "width"  => $width,
+            "height" => $height,
+        ];
     }
 }
