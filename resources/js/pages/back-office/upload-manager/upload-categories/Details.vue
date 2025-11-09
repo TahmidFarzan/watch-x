@@ -1,5 +1,5 @@
 <template>
-    <Head :title="`${props.record?.name}`+ ' details'" />
+    <Head :title="`${record?.name}`+ ' details'" />
     <div class="dynamic-page">
         <BCard>
             <BRow class="g-3">
@@ -182,13 +182,13 @@ const deleteProcessing = ref(false)
 const activeProcessing = ref(false)
 const inactiveProcessing = ref(false)
 
-const props = defineProps({
-    record: Object
+const { record } = defineProps({
+    record: Object,
 })
 
 const handleDelete = () => {
     deleteProcessing.value = true
-    intertiaJsRoute.delete(route('back-office.upload-manager.categories.delete', { slug: props.record?.slug }), {
+    intertiaJsRoute.delete(route('back-office.upload-manager.categories.delete', { slug: record?.slug }), {
         onFinish: () => {
             deleteProcessing.value = false
         }
@@ -197,7 +197,7 @@ const handleDelete = () => {
 
 const handleActive = () => {
     activeProcessing.value = true
-    intertiaJsRoute.patch(route('back-office.upload-manager.categories.active', { slug: props.record?.slug }), {
+    intertiaJsRoute.patch(route('back-office.upload-manager.categories.active', { slug: record?.slug }), {
         onFinish: () => {
             activeProcessing.value = false
         }
@@ -206,7 +206,7 @@ const handleActive = () => {
 
 const handleInactive = () => {
     inactiveProcessing.value = true
-    intertiaJsRoute.patch(route('back-office.upload-manager.categories.inactive', { slug: props.record?.slug }), {
+    intertiaJsRoute.patch(route('back-office.upload-manager.categories.inactive', { slug: record?.slug }), {
         onFinish: () => {
             inactiveProcessing.value = false
         }
@@ -222,7 +222,7 @@ onMounted(async () => {
                 { text: 'Dashboard', href: route('auth-user.dashboard.index') },
                 { text: 'Upload manager', href: route('back-office.upload-manager.index') },
                 { text: 'Categories', href: route('back-office.upload-manager.categories.index') },
-                { text: `${props.record?.name}`+ " details" , active: true }
+                { text: `${record?.name}`+ " details" , active: true }
             ],
         })
     )

@@ -205,11 +205,13 @@ defineOptions({ layout: Layout })
 
 const pageReady = inject("pageReady")
 
-const props = defineProps({ record: Object })
+const { record } = defineProps({
+    record: Object,
+})
 
 const accountUpdateForm = useForm({
-    name: props.record?.name || '',
-    email: props.record?.email || '',
+    name: record?.name || '',
+    email: record?.email || '',
     password: '',
     current_password: '',
     password_confirmation: '',

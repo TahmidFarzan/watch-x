@@ -97,7 +97,7 @@ FontAwesomeLibrary.add(faTrash)
 
 defineOptions({ layout: Layout })
 
-const props = defineProps({
+const { record } = defineProps({
     record: Object,
 })
 
@@ -107,7 +107,7 @@ const pageReady = inject("pageReady")
 
 const parsedProperties = computed(() => {
     try {
-        return JSON.parse(props.record?.properties ?? '{}')
+        return JSON.parse(record?.properties ?? '{}')
     } catch {
         return {}
     }
@@ -118,7 +118,7 @@ function handleDelete() {
 
     deleting.value = true
 
-    intertiaJsRoute.delete(route('back-office.activity-logs.delete', { slug: props.record?.slug }), {
+    intertiaJsRoute.delete(route('back-office.activity-logs.delete', { slug: record?.slug }), {
         onFinish: () => {
             deleting.value = false
             showDeleteModal.value = false

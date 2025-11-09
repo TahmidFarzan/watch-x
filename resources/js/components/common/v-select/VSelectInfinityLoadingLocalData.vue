@@ -18,186 +18,171 @@
     </VSelect>
 </template>
 
-<script>
-import { ref, computed, onMounted, watch, nextTick } from "vue";
-import VSelect from "vue-select";
-import "vue-select/dist/vue-select.css";
+<script setup>
+import { ref, computed, onMounted, watch, nextTick } from "vue"
+import VSelect from "vue-select"
+import "vue-select/dist/vue-select.css"
+import { BSpinner } from "bootstrap-vue-next"
 
-export default {
-    name: "VSelectInfinityLoadingLocalData",
-    components: { VSelect },
-    props: {
-        selectedItem: { type: [String, Number, Object, Array], default: null },
-        fieldName: { type: String, required: true },
-        form: { type: Object, required: true },
-        dataList: { type: [Array, Object], default: () => [] },
-        error: { type: [String, Boolean], default: null },
-        size: { type: String, default: "sm" },
-        clearable: { type: Boolean, default: true },
-        multiple: { type: Boolean, default: false },
-        debounce: { type: Number, default: 300 },
-        placeholder: { type: String, default: "Select" },
+const {
+    selectedItem = null,
+    fieldName,
+    form,
+    dataList = [],
+    error = null,
+    size = "sm",
+    clearable = true,
+    multiple = false,
+    debounce = 300,
+    placeholder = "Select",
+    selectedLabelKey = "text",
+    selectedValueKey = "value",
+    dataListLabelKey = "text",
+    dataListValueKey = "value",
+} = defineProps({
+    selectedItem: { type: [String, Number, Object, Array], default: null },
+    fieldName: { type: String, required: true },
+    form: { type: Object, required: true },
+    dataList: { type: [Array, Object], default: () => [] },
+    error: { type: [String, Boolean], default: null },
+    size: { type: String, default: "sm" },
+    clearable: { type: Boolean, default: true },
+    multiple: { type: Boolean, default: false },
+    debounce: { type: Number, default: 300 },
+    placeholder: { type: String, default: "Select" },
+    selectedLabelKey: { type: String, default: "text" },
+    selectedValueKey: { type: String, default: "value" },
+    dataListLabelKey: { type: String, default: "text" },
+    dataListValueKey: { type: String, default: "value" },
+})
 
-        selectedLabelKey: { type: String, default: "text" },
-        selectedValueKey: { type: String, default: "value" },
+const options = ref([])
+const loadingMore = ref(false)
+const page = ref(1)
+const perPage = 10
+const lastPage = ref(1)
+const searchQuery = ref("")
+const vselectRef = ref(null)
+let searchTimeout = null
+const proxyModel = ref(null)
 
-        dataListLabelKey: { type: String, default: "text" },
-        dataListValueKey: { type: String, default: "value" },
-    },
-    setup(props) {
-        const options = ref([]);
-        const loadingMore = ref(false);
-        const page = ref(1);
-        const perPage = 10;
-        const lastPage = ref(1);
-        const searchQuery = ref("");
-        const vselectRef = ref(null);
-        let searchTimeout = null;
+const allItems = Array.isArray(dataList) ? dataList.filter(Boolean) : Object.values(dataList).filter(Boolean)
 
-        const proxyModel = ref(null);
+const formattedOptions = computed(() =>
+    options.value.map(item => ({
+        label: item[dataListLabelKey] ?? "",
+        value: item[dataListValueKey] ?? null,
+        raw: item
+    }))
+)
 
-        const normalizeItems = (raw) => {
-            if (!raw) return [];
-            return Array.isArray(raw) ? raw.filter(Boolean) : Object.values(raw).filter(Boolean);
-        };
+const reduceFn = opt => (opt ? opt.value : null)
 
-        const allItems = normalizeItems(props.dataList);
+const updateForm = val => {
+    if (!form || !fieldName) return
+    if (multiple) {
+        form[fieldName] = Array.isArray(val)
+            ? val.map(v => (v.raw ? v.raw[selectedValueKey] : v.value ?? v))
+            : []
+    } else {
+        form[fieldName] = val
+            ? val.raw
+                ? val.raw[selectedValueKey]
+                : val.value ?? val
+            : null
+    }
+}
 
-        const formattedOptions = computed(() =>
-            options.value.map((item) => ({
-                label: item[props.dataListLabelKey] ?? "",
-                value: item[props.dataListValueKey] ?? null,
-                raw: item,
+const normalizeItem = item => {
+    if (!item) return multiple ? [] : null
+
+    if (typeof item === "object") {
+        if (multiple && Array.isArray(item)) {
+            return item.map(v => ({
+                label: v[selectedLabelKey] ?? "",
+                value: v[selectedValueKey] ?? null,
+                raw: v
             }))
-        );
-
-        const reduceFn = (opt) => (opt ? opt.value : null);
-
-        const updateForm = (val) => {
-            if (!props.form || !props.fieldName) return;
-
-            if (props.multiple) {
-                props.form[props.fieldName] = Array.isArray(val)
-                    ? val.map((v) => (v.raw ? v.raw[props.selectedValueKey] : v.value ?? v))
-                    : [];
-            } else {
-                props.form[props.fieldName] = val
-                    ? val.raw
-                        ? val.raw[props.selectedValueKey]
-                        : val.value ?? val
-                    : null;
+        } else {
+            return {
+                label: item[selectedLabelKey] ?? "",
+                value: item[selectedValueKey] ?? null,
+                raw: item
             }
-        };
+        }
+    }
 
-        const normalizeItem = (item) => {
-            if (!item) return props.multiple ? [] : null;
+    const found = allItems.find(i => i[dataListValueKey] == item)
+    return found
+        ? { label: found[selectedLabelKey] ?? "", value: found[dataListValueKey], raw: found }
+        : multiple
+            ? []
+            : null
+}
 
-            if (typeof item === "object") {
-                if (props.multiple && Array.isArray(item)) {
-                    return item.map((v) => ({
-                        label: v[props.selectedLabelKey] ?? "",
-                        value: v[props.selectedValueKey] ?? null,
-                        raw: v,
-                    }));
-                } else {
-                    return {
-                        label: item[props.selectedLabelKey] ?? "",
-                        value: item[props.selectedValueKey] ?? null,
-                        raw: item,
-                    };
-                }
-            }
+watch(proxyModel, val => updateForm(val), { deep: true })
 
-            const found = allItems.find((i) => i[props.dataListValueKey] == item);
-            return found
-                ? { label: found[props.selectedLabelKey] ?? "", value: found[props.selectedValueKey], raw: found }
-                : props.multiple
-                    ? []
-                    : null;
-        };
+const fetchPage = (pageNumber = 1, reset = false) => {
+    const start = (pageNumber - 1) * perPage
 
-        watch(proxyModel, (val) => updateForm(val), { deep: true });
+    const filtered = allItems.filter(item => {
+        const label = item[dataListLabelKey]
+        return typeof label === "string" && label.toLowerCase().includes(searchQuery.value.toLowerCase())
+    })
 
-        const fetchPage = (pageNumber = 1, reset = false) => {
-            const start = (pageNumber - 1) * perPage;
+    lastPage.value = Math.max(1, Math.ceil(filtered.length / perPage))
 
-            const filtered = allItems.filter((item) => {
-                const label = item[props.dataListLabelKey];
-                return typeof label === "string" && label.toLowerCase().includes(searchQuery.value.toLowerCase());
-            });
+    const pageItems = filtered.slice(start, start + perPage)
 
-            lastPage.value = Math.max(1, Math.ceil(filtered.length / perPage));
+    if (reset) {
+        options.value = pageItems
+    } else {
+        options.value.push(...pageItems)
+    }
+}
 
-            const pageItems = filtered.slice(start, start + perPage);
+const onSearchDebounced = search => {
+    searchQuery.value = search
+    if (searchTimeout) clearTimeout(searchTimeout)
+    searchTimeout = setTimeout(() => {
+        page.value = 1
+        fetchPage(1, true)
+    }, debounce)
+}
 
-            if (reset) {
-                options.value = pageItems;
-            } else {
-                options.value.push(...pageItems);
-            }
-        };
+const loadMoreManual = () => {
+    if (loadingMore.value || page.value >= lastPage.value) return
+    const dropdown = vselectRef.value?.$el.querySelector(".vs__dropdown-menu")
+    if (!dropdown) return
+    const prevScrollTop = dropdown.scrollTop
+    page.value++
+    fetchPage(page.value, false)
+    nextTick(() => {
+        dropdown.scrollTop = prevScrollTop
+    })
+}
 
-        const onSearchDebounced = (search) => {
-            searchQuery.value = search;
-            if (searchTimeout) clearTimeout(searchTimeout);
-            searchTimeout = setTimeout(() => {
-                page.value = 1;
-                fetchPage(1, true);
-            }, props.debounce);
-        };
+const handleScroll = e => {
+    const el = e.target
+    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 5) {
+        loadMoreManual()
+    }
+}
 
-        const loadMoreManual = () => {
-            if (loadingMore.value || page.value >= lastPage.value) return;
+const onDropdownOpen = () => {
+    nextTick(() => {
+        const dropdown = vselectRef.value?.$el.querySelector(".vs__dropdown-menu")
+        if (!dropdown) return
+        dropdown.removeEventListener("scroll", handleScroll)
+        dropdown.addEventListener("scroll", handleScroll)
+    })
+}
 
-            const dropdown = vselectRef.value?.$el.querySelector(".vs__dropdown-menu");
-            if (!dropdown) return;
-
-            const prevScrollTop = dropdown.scrollTop;
-
-            page.value++;
-            fetchPage(page.value, false);
-
-            nextTick(() => {
-                dropdown.scrollTop = prevScrollTop;
-            });
-        };
-
-        const handleScroll = (e) => {
-            const el = e.target;
-            if (el.scrollTop + el.clientHeight >= el.scrollHeight - 5) {
-                loadMoreManual();
-            }
-        };
-
-        const onDropdownOpen = () => {
-            nextTick(() => {
-                const dropdown = vselectRef.value?.$el.querySelector(".vs__dropdown-menu");
-                if (!dropdown) return;
-                dropdown.removeEventListener("scroll", handleScroll);
-                dropdown.addEventListener("scroll", handleScroll);
-            });
-        };
-
-        onMounted(() => {
-            proxyModel.value = normalizeItem(props.selectedItem);
-            updateForm(proxyModel.value);
-            fetchPage(1, true);
-        });
-
-        return {
-            formattedOptions,
-            proxyModel,
-            reduceFn,
-            loadingMore,
-            onSearchDebounced,
-            page,
-            lastPage,
-            vselectRef,
-            onDropdownOpen,
-            placeholder: props.placeholder,
-        };
-    },
-};
+onMounted(() => {
+    proxyModel.value = normalizeItem(selectedItem)
+    updateForm(proxyModel.value)
+    fetchPage(1, true)
+})
 </script>
 
 <style scoped>

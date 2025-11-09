@@ -203,16 +203,18 @@ defineOptions({ layout: Layout })
 
 const pageReady = inject("pageReady")
 
-const props = defineProps({ record: Object })
+const { record } = defineProps({
+    record: Object,
+})
 
 const profileUpdateForm = useForm({
-    name: props.record?.name || null,
-    gender: props.record?.gender || null,
-    religion: props.record?.religion || null,
-    birth_date: props.record?.birth_date ? formatDate(props.record?.birth_date,'Y-m-d') : null,
-    profession: props.record?.profession || null,
-    marital_status: props.record?.marital_status || null,
-    mobile: props.record?.mobile || null,
+    name: record?.name || null,
+    gender: record?.gender || null,
+    religion: record?.religion || null,
+    birth_date: record?.birth_date ? formatDate(record?.birth_date,'Y-m-d') : null,
+    profession: record?.profession || null,
+    marital_status: record?.marital_status || null,
+    mobile: record?.mobile || null,
     profile_image: null,
 })
 

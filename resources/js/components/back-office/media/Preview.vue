@@ -24,11 +24,11 @@
 <script setup>
 import { computed } from 'vue'
 
-const props = defineProps({
+const { media } = defineProps({
     media: { type: Object, required: true }
 })
 
-const mediaType = computed(() => props.media.mime_type.split('/')[0])
+const mediaType = computed(() => media?.media_mime_type?.split('/')[0])
 
 const isImage = computed(() => mediaType.value === 'image')
 const isVideo = computed(() => mediaType.value === 'video')

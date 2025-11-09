@@ -38,8 +38,8 @@ import { fetchFromApi } from '@/composables/useSystemApi'
 
 FontAwesomeLibrary.add(faChevronDown, faChevronRight)
 
-const props = defineProps({
-    category: { type: Object, required: true }
+const { category } = defineProps({
+    category: Object,
 })
 
 const emit = defineEmits(['selectCategory'])
@@ -54,9 +54,9 @@ const hasMore = computed(() => currentPage.value < lastPage.value)
 
 // Toggle expand + load subcategories
 const onClickCategory = async () => {
-    emit('selectCategory', props.category)
+    emit('selectCategory', category)
 
-    if (!props.category.has_descendants) return
+    if (!category.has_descendants) return
 
     expanded.value = !expanded.value
     if (expanded.value && subcategories.value.length === 0) {
@@ -71,7 +71,7 @@ const loadSubcategories = async () => {
     try {
 
         const res = await fetchFromApi(route("search.upload-categories"), {
-            parent_id: props.category.id,
+            parent_id: category.id,
             page: currentPage.value
         })
 

@@ -1,8 +1,8 @@
 <template>
 
-    <Head :title="isUpdate ? `${props.record?.name}` + ' edit' : 'Media create'" />
+    <Head :title="isUpdate ? `${record?.name}` + ' edit' : 'Media create'" />
     <div class="dynamic-page">
-        <BCard :header="isUpdate ? `${props.record?.name}` + ' edit' : 'Media create'" header-tag="header">
+        <BCard :header="isUpdate ? `${record?.name}` + ' edit' : 'Media create'" header-tag="header">
             <BForm @submit.prevent="handleMediaSave" enctype="multipart/form-data" name="saveForm">
                 <BRow class="g-3">
 
@@ -96,22 +96,22 @@ import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'
 
 defineOptions({ layout: Layout })
 
-const props = defineProps({
+const { record } = defineProps({
     record: Object,
 })
 
 const pageReady = inject("pageReady")
 
-const isUpdate = computed(() => !!props.record?.id)
+const isUpdate = computed(() => !!record?.id)
 const isUploadRequired = computed(() => saveForm.media_type === 'Upload' && !isUpdate.value)
 
 const saveForm = useForm({
-    name: props.record?.name || '',
-    alt: props.record?.alt || '',
-    caption: props.record?.caption || '',
-    media_type: props.record?.media_type || 'Upload',
+    name: record?.name || '',
+    alt: record?.alt || '',
+    caption: record?.caption || '',
+    media_type: record?.media_type || 'Upload',
     media: null,
-    media_url: props.record?.url || '',
+    media_url: record?.url || '',
 })
 
 const mediaTypeOptions = [
@@ -165,7 +165,7 @@ function handleMediaSave() {
 
     if (isUpdate.value) {
         intertiaJsRoute.post(
-            route('back-office.medias.update', { slug: props.record?.slug }),
+            route('back-office.medias.update', { slug: record?.slug }),
             { ...saveForm.data(), _method: 'patch' },
             requestConfig
         )
@@ -181,7 +181,7 @@ onMounted(async () => {
             detail: [
                 { text: 'Dashboard', href: route('auth-user.dashboard.index') },
                 { text: 'Medias', href: route('back-office.medias.index') },
-                { text: (isUpdate.value ? `${props.record?.name}` + " edit" : 'Media create'), active: true }
+                { text: (isUpdate.value ? `${record?.name}` + " edit" : 'Media create'), active: true }
             ],
         })
     )

@@ -1,6 +1,6 @@
 <template>
 
-    <Head :title="`${props.record?.name}` + ' details'" />
+    <Head :title="`${record?.name}` + ' details'" />
     <div class="dynamic-page">
         <BCard>
             <BRow class="g-3">
@@ -247,7 +247,7 @@ FontAwesomeLibrary.add(faTrash)
 
 defineOptions({ layout: Layout })
 
-const props = defineProps({
+const { record } = defineProps({
     record: Object,
 })
 
@@ -281,7 +281,7 @@ onMounted(async () => {
             detail: [
                 { text: 'Dashboard', href: route('auth-user.dashboard.index') },
                 { text: 'Medias', href: route('back-office.medias.index') },
-                { text: `${props.record?.name}` + " details", active: true }
+                { text: `${record?.name}` + " details", active: true }
             ],
         })
     )

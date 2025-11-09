@@ -43,26 +43,20 @@ import { router } from '@inertiajs/vue3'
 
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
-import
-{
-    faChevronLeft, faChevronRight
-} from '@fortawesome/free-solid-svg-icons'
+import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons'
 
 FontAwesomeLibrary.add(faChevronLeft, faChevronRight)
 
-const props = defineProps({
-    pagination: {
-        type: Object,
-        required: true,
-    },
+const { pagination } = defineProps({
+    pagination: { type: Object, required: true }
 })
 
-const links = computed(() => props.pagination?.links || [])
-const total = computed(() => props.pagination?.total || 0)
-const from = computed(() => props.pagination?.from || 0)
-const to = computed(() => props.pagination?.to || 0)
-const currentPage = computed(() => props.pagination?.current_page || 1)
-const lastPage = computed(() => props.pagination?.last_page || 1)
+const links = computed(() => pagination?.links || [])
+const total = computed(() => pagination?.total || 0)
+const from = computed(() => pagination?.from || 0)
+const to = computed(() => pagination?.to || 0)
+const currentPage = computed(() => pagination?.current_page || 1)
+const lastPage = computed(() => pagination?.last_page || 1)
 
 const hasPaginationInfo = computed(() =>
     total.value > 0 && from.value > 0 && to.value > 0 && currentPage.value > 0 && lastPage.value > 0

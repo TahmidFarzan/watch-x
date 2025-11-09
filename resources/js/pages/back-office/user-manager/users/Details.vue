@@ -1,6 +1,6 @@
 <template>
 
-    <Head :title="`${props.record?.name}` + ' details'" />
+    <Head :title="`${record?.name}` + ' details'" />
     <div class="dynamic-page">
         <BCard>
             <BRow class="g-3">
@@ -165,13 +165,13 @@ const deleteProcessing = ref(false)
 const activeProcessing = ref(false)
 const inactiveProcessing = ref(false)
 
-const props = defineProps({
+const { record } = defineProps({
     record: Object,
 })
 
 const handleDelete = () => {
     deleteProcessing.value = true
-    intertiaJsRoute.delete(route('back-office.user-manager.users.delete', { slug, slug: props.record?.slug }), {
+    intertiaJsRoute.delete(route('back-office.user-manager.users.delete', { slug, slug: record?.slug }), {
         onFinish: () => {
             deleteProcessing.value = false
         }
@@ -180,7 +180,7 @@ const handleDelete = () => {
 
 const handleActive = () => {
     activeProcessing.value = true
-    intertiaJsRoute.patch(route('back-office.user-manager.users.active', { slug: props.record?.slug }), {
+    intertiaJsRoute.patch(route('back-office.user-manager.users.active', { slug: record?.slug }), {
         onFinish: () => {
             activeProcessing.value = false
         }
@@ -189,7 +189,7 @@ const handleActive = () => {
 
 const handleInactive = () => {
     inactiveProcessing.value = true
-    intertiaJsRoute.patch(route('back-office.user-manager.users.inactive', { slug: props.record?.slug }), {
+    intertiaJsRoute.patch(route('back-office.user-manager.users.inactive', { slug: record?.slug }), {
         onFinish: () => {
             inactiveProcessing.value = false
         }
@@ -205,7 +205,7 @@ onMounted(async () => {
                 { text: 'Dashboard', href: route('auth-user.dashboard.index') },
                 { text: 'User manager', href: route('back-office.user-manager.index') },
                 { text: "Clients", href: route('back-office.user-manager.users.index') },
-                { text: `${props.record?.name}` + " details", active: true }
+                { text: `${record?.name}` + " details", active: true }
             ],
         })
     )

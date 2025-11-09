@@ -15,7 +15,7 @@
                                     error="" v-if="pageReady"/>
                             </BCol>
 
-                            <BCol md="4" v-if="props.showSubjectType && pageReady" >
+                            <BCol md="4" v-if="showSubjectType && pageReady" >
                                 <VSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.activity-log-subject-types')"
                                     :multiple="false" fieldName="subject_type" :selectedItem="filterForm.subject_type"
                                     selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name"
@@ -56,7 +56,7 @@
                 <!-- Table -->
                 <BCol md="12">
                     <div class="table-container">
-                        <BTable :items="props.records?.data" :fields="tableFields" bordered responsive hover>
+                        <BTable :items="records?.data" :fields="tableFields" bordered responsive hover>
                             <template #cell(sl)="data">
                                 {{ data.index + 1 }}
                             </template>
@@ -117,7 +117,7 @@ library.add(faTrash, faFilter, faInfo)
 
 defineOptions({ layout: Layout })
 
-const props = defineProps({
+const { records,showSubjectType } = defineProps({
     records: Object,
     showSubjectType: Boolean,
 })
@@ -145,8 +145,8 @@ const tableFields = [
 ]
 
 const paginationOnly = computed(() => {
-    if (!props.records) return {}
-    const { data, ...rest } = props.records
+    if (!records) return {}
+    const { data, ...rest } = records
     return rest
 })
 

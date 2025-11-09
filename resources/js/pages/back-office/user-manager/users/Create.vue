@@ -1,9 +1,9 @@
 <template>
 
-    <Head :title="isUpdate ? `${props.record?.name}` + ' edit' : 'Client create'" />
+    <Head :title="isUpdate ? `${record?.name}` + ' edit' : 'Client create'" />
 
     <div class="dynamic-page">
-        <BCard :header="isUpdate ? `${props.record?.name}` + ' edit' : 'Client create'" header-tag="header">
+        <BCard :header="isUpdate ? `${record?.name}` + ' edit' : 'Client create'" header-tag="header">
             <BForm @submit.prevent="handleSave" enctype="multipart/form-data" name="saveForm">
                 <BRow class="g-3">
                     <BCol md="6">
@@ -234,21 +234,21 @@ defineOptions({ layout: Layout })
 
 const pageReady = inject("pageReady")
 
-const props = defineProps({
-    record: Object
+const { record } = defineProps({
+    record: Object,
 })
 
-const isUpdate = computed(() => !!props.record?.slug)
+const isUpdate = computed(() => !!record?.slug)
 
 const saveForm = useForm({
-    name: props.record?.name || null,
-    email: props.record?.email || '',
-    gender: props.record?.gender || null,
-    religion: props.record?.religion || null,
-    birth_date: props.record?.birth_date ? formatDate(props.record?.birth_date,'Y-m-d') : null,
-    profession: props.record?.profession || null,
-    marital_status: props.record?.marital_status || null,
-    mobile: props.record?.mobile || null,
+    name: record?.name || null,
+    email: record?.email || '',
+    gender: record?.gender || null,
+    religion: record?.religion || null,
+    birth_date: record?.birth_date ? formatDate(record?.birth_date,'Y-m-d') : null,
+    profession: record?.profession || null,
+    marital_status: record?.marital_status || null,
+    mobile: record?.mobile || null,
     profile_image: null,
 
     password: null,
@@ -335,7 +335,7 @@ function handleSave() {
 
     if (isUpdate.value) {
         intertiaJsRoute.post(
-            route('back-office.user-manager.users.update', { slug: props.record?.slug }),
+            route('back-office.user-manager.users.update', { slug: record?.slug }),
             { ...saveForm.data(), _method: 'patch' },
             requestConfig
         )
@@ -351,7 +351,7 @@ onMounted(async () => {
             detail: [
                 { text: 'Dashboard', href: route('auth-user.dashboard.index') },
                 { text: 'User manager', href: route('back-office.user-manager.index') },
-                { text: (isUpdate.value ? `${props.record?.name}` + " edit" : 'Client create'), active: true }
+                { text: (isUpdate.value ? `${record?.name}` + " edit" : 'Client create'), active: true }
             ],
         })
     )

@@ -39,12 +39,12 @@ defineOptions({ layout: Layout })
 const pageReady = inject("pageReady")
 const textareaReady = ref(false)
 
-const props = defineProps({
-    adsTxt: String,
+const { adsTxt } = defineProps({
+    adsTxt: Object,
 })
 
 const saveForm = useForm({
-    ads_txt: props.adsTxt ?? null,
+    ads_txt: adsTxt ?? null,
 })
 
 function validateForm() {

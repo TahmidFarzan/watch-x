@@ -26,7 +26,7 @@
 <script setup>
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
 
-defineProps({
+const { fileData, caption } = defineProps({
     fileData: { type: Object, default: null },
     caption: { type: String, default: "Uploaded File" }
 })

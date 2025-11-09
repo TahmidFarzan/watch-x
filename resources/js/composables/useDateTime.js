@@ -80,7 +80,6 @@ function parseDateTime(datetime) {
 export const formatDate = (date, formatStr = null) => {
     try {
         formatStr = formatStr || appDateFormat;
-        console.log(date);
         const jsFormat = convertLaravelToDateFns(formatStr);
         const dateToFormat = parseDateTime(date);
         return format(dateToFormat, jsFormat);
@@ -117,4 +116,24 @@ export const formatDateTime = (datetime, formatStr = null) => {
 export const formatUnixTime = (timestamp) => {
     if (!timestamp) return 'N/A'
     return new Date(timestamp * 1000).toLocaleString()
+}
+
+export const formatUnixDateTimeWithHumanReadable = (timestamp) => {
+    const now = Math.floor(Date.now() / 1000)
+    const diff = now - timestamp
+
+    if (diff > 12 * 3600) {
+        return formatDateTime(new Date(timestamp * 1000))
+    }
+
+    const hours = Math.floor(diff / 3600)
+    const minutes = Math.floor((diff % 3600) / 60)
+    const seconds = diff % 60
+
+    let parts = []
+    if (hours > 0) parts.push(`${hours}h`)
+    if (minutes > 0) parts.push(`${minutes}m`)
+    if (seconds > 0 || parts.length === 0) parts.push(`${seconds}s`)
+
+    return parts.join(' ') + ' ago'
 }

@@ -43,15 +43,12 @@ import { formatDateTime } from '@/composables/useDateTime'
 
 FontAwesomeLibrary.add(faInfo)
 
-defineProps({
+const { model, modelSlug } = defineProps({
+    model: { type: Object, required: true },
     modelSlug: {
         type: String,
         required: true,
     },
-    model: {
-        type: Object,
-        required: true,
-    }
 })
 
 const tableFields = [

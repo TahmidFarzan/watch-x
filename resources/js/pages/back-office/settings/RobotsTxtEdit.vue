@@ -40,12 +40,12 @@ defineOptions({ layout: Layout })
 const pageReady = inject("pageReady")
 const textareaReady = ref(false)
 
-const props = defineProps({
-    robotsTxt: String,
+const { robotsTxt } = defineProps({
+    robotsTxt: Object,
 })
 
 const saveForm = useForm({
-    robots_txt: props.robotsTxt ?? null,
+    robots_txt: robotsTxt ?? null,
 })
 
 function validateForm() {

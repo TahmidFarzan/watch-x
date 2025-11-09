@@ -1,8 +1,8 @@
 <template>
 
-    <Head :title="isUpdate ? `${props.record?.name}` + ' edit' : 'Upload create'" />
+    <Head :title="isUpdate ? `${record?.name}` + ' edit' : 'Upload create'" />
     <div class="dynamic-page">
-        <BCard :header="isUpdate ? `${props.record?.name}` + ' edit' : 'Upload create'" header-tag="header">
+        <BCard :header="isUpdate ? `${record?.name}` + ' edit' : 'Upload create'" header-tag="header">
             <BForm @submit.prevent="handleSave" enctype="multipart/form-data" name="saveForm">
                 <BRow class="g-3">
                     <BCol md="6">
@@ -40,7 +40,7 @@
                                 Upload Category <span class="text-danger">*</span>
                             </template>
 
-                            <VSelectInfinityLoadingApi :selectedItem="props.record?.upload_category"
+                            <VSelectInfinityLoadingApi :selectedItem="record?.upload_category"
                                 fieldName="upload_category_id" :form="saveForm"
                                 :apiUrl="route('search.upload-category-tree')"
                                 :error="saveForm.errors.upload_category_id" selectedLabelKey="indentation_name"
@@ -221,21 +221,24 @@ FontAswasomeLibrary.add(faSave, faFile)
 defineOptions({ layout: Layout })
 
 const pageReady = inject("pageReady")
-const props = defineProps({ record: Object })
 
-const isUpdate = computed(() => !!props.record?.slug)
+const { record } = defineProps({
+    record: Object,
+})
+
+const isUpdate = computed(() => !!record?.slug)
 
 const saveForm = useForm({
-    name: props.record?.name || null,
-    brief: props.record?.brief || null,
-    description: props.record?.description || null,
-    is_active: props.record?.is_active ?? true,
-    upload_type: props.record?.upload_type || null,
-    upload_category_id: props.record?.upload_category_id || null,
-    upload_category: props.record?.upload_category || null,
-    seo_brief: props.record?.seo_brief || null,
-    seo_title: props.record?.seo_title || null,
-    seo_keywords: props.record?.seo_keywords?.split(',') || '',
+    name: record?.name || null,
+    brief: record?.brief || null,
+    description: record?.description || null,
+    is_active: record?.is_active ?? true,
+    upload_type: record?.upload_type || null,
+    upload_category_id: record?.upload_category_id || null,
+    upload_category: record?.upload_category || null,
+    seo_brief: record?.seo_brief || null,
+    seo_title: record?.seo_title || null,
+    seo_keywords: record?.seo_keywords?.split(',') || '',
     upload_feature_image: null,
     media_selected_feature_image_url: null,
     upload_feature_video: null,
@@ -328,7 +331,7 @@ function handleSave() {
     }
     if (isUpdate.value) {
         intertiaJsRoute.post(
-            route('back-office.upload-manager.uploads.update', { slug: props.record?.slug }),
+            route('back-office.upload-manager.uploads.update', { slug: record?.slug }),
             { ...saveForm.data(), _method: 'patch' },
             requestConfig
         )
@@ -345,7 +348,7 @@ onMounted(async () => {
                 { text: 'Dashboard', href: route('auth-user.dashboard.index') },
                 { text: 'Upload manager', href: route('back-office.upload-manager.index') },
                 { text: 'Uploads', href: route('back-office.upload-manager.uploads.index') },
-                { text: (isUpdate.value ? `${props.record?.name}` + " edit" : 'Upload create'), active: true }
+                { text: (isUpdate.value ? `${record?.name}` + " edit" : 'Upload create'), active: true }
             ],
         })
     )

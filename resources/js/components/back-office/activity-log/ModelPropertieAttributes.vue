@@ -1,88 +1,62 @@
 <template>
-    <BListGroup flush>
-        <template v-for="(value, key) in property" :key="key">
-            <BListGroupItem>
-                <strong>{{ titleFormat(key) }}</strong>:
-
-                <template v-if="isObject(value)">
-                    <BListGroup flush class="ms-3">
-                        <ModelPropertieAttributes :property="value" />
-                    </BListGroup>
+    <div>
+        <div v-if="model?.activities && model?.activities?.length">
+            <BTable :items="model.activities" :fields="tableFields" striped hover responsive bordered>
+                <template #cell(sl)="{ index }">
+                    {{ index + 1 }}
                 </template>
-
-                <template v-else-if="Array.isArray(value)">
-                    <ul class="ms-3 mb-0">
-                        <li v-for="(item, index) in value" :key="index">
-                            <template v-if="isObject(item)">
-                                <ModelPropertieAttributes :property="item" />
-                            </template>
-                            <template v-else>
-                                {{ formatValue(key, item) }}
-                            </template>
-                        </li>
-                    </ul>
+                <template #cell(causer)="{ item }">
+                    {{ item.causer ? item.causer.name : 'System' }}
                 </template>
-
-                <template v-else-if="isBase64Image(value)">
-                    <div class="my-2">
-                        <img :src="value" alt="Base64 Image"
-                            style="max-width:150px;border:1px solid #ccc;border-radius:8px;" />
-                    </div>
+                <template #cell(created_at)="{ item }">
+                    {{ formatDateTime(item.created_at) }}
                 </template>
-
-                <template v-else>
-                    <span v-if="key === 'content'" v-html="value" />
-                    <span v-else>{{ formatValue(key, value) }}</span>
+                <template #cell(link)="{ item }">
+                    <BButton :href="route('back-office.activity-logs.details', { slug: item.slug })"
+                        variant="outline-info" size="sm" class="m-1">
+                        <FontAwesomeIcon icon="info" /> Details
+                    </BButton>
                 </template>
-            </BListGroupItem>
-        </template>
-    </BListGroup>
+            </BTable>
+
+            <div class="d-flex justify-content-center">
+                <BButton
+                    :href="route('back-office.activity-logs.show-all', { modelSlug: modelSlug, recordSlug: model?.slug })"
+                    variant="outline-secondary" class="d-flex justify-content-center">
+                    Show all
+                </BButton>
+            </div>
+        </div>
+        <div v-else>
+            <BAlert variant="warning" :show="true">Activity log is empty</BAlert>
+        </div>
+    </div>
 </template>
 
 <script setup>
-import ModelPropertieAttributes from '@/components/back-office/activity-log/ModelPropertieAttributes.vue'
 
-import { ref } from 'vue'
-import { BListGroup, BListGroupItem } from 'bootstrap-vue-next'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
+import { faInfo } from '@fortawesome/free-solid-svg-icons'
 
-import { titleFormat } from '@/composables/useUtil'
 import { formatDateTime } from '@/composables/useDateTime'
-import { fetchUser } from '@/composables/useSystemApi'
 
-defineProps({
-    property: {
-        type: [Object, Array],
+FontAwesomeLibrary.add(faInfo)
+
+const { model, modelSlug } = defineProps({
+    model: { type: Object, required: true },
+    modelSlug: {
+        type: String,
         required: true,
     },
 })
 
-const tUser = ref({})
+const tableFields = [
+    { key: 'sl', label: 'SL' },
+    { key: 'description', label: 'Description' },
+    { key: 'causer', label: 'Causer' },
+    { key: 'created_at', label: 'Date' },
+    { key: 'link', label: 'Action' },
+]
 
-function isObject(val) {
-    return typeof val === 'object' && val !== null && !Array.isArray(val)
-}
-
-function isBase64Image(val) {
-    return typeof val === 'string' && val.startsWith('data:image')
-}
-
-function formatValue(key, value) {
-    if (['created_at', 'updated_at', 'deleted_at', 'email_verified_at'].includes(key) && value) {
-        return formatDateTime(value)
-    }
-
-    if ((key === 'user_id' || key === 'created_by_id') && Number.isInteger(Number(value))) {
-        if (!(value in tUser.value)) {
-            tUser.value[value] = null
-            fetchUser(value)
-                .then((rUser) => (tUser.value[value] = rUser || null))
-                .catch(() => (tUser.value[value] = null))
-            return 'Loading...'
-        }
-        return tUser.value[value]?.name || 'Unknown'
-    }
-
-    return value
-}
 </script>
-

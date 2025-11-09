@@ -12,7 +12,7 @@
 
         <audio v-else-if="record.mime_type.startsWith('audio/')" controls class="w-100">
             <source :src="record.media_url" />
-            {{ $t('Browser failed to support audio.') }}
+            {{ Browser failed to support audio. }}
         </audio>
 
         <iframe v-else-if="record.mime_type === 'application/pdf'" :src="record.media_url" class="w-100"
@@ -23,12 +23,12 @@
 
         <div v-else-if="['application/zip', 'application/x-rar-compressed'].includes(record.mime_type)">
             <BButton :href="record.media_url" variant="success" size="sm" download>
-                {{ $t("Download") }}
+                {Download
             </BButton>
         </div>
 
         <div v-else>
-            {{ $t("Browser failed to display file type.") }}
+            Browser failed to display file type.
         </div>
     </div>
 </template>
@@ -36,11 +36,8 @@
 <script setup>
 import { BImg, BButton } from 'bootstrap-vue-next'
 
-const props = defineProps({
-    record: {
-        type: Object,
-        required: true,
-    },
+const { record } = defineProps({
+    record: { type: Object, required: true }
 })
 
 </script>

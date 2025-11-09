@@ -1,37 +1,18 @@
 <template>
     <div>
-        <!-- TinyMCE Editor -->
-        <Editor
-            v-if="pageReady && form"
-            v-model="form[inputField]"
-            :init="editorInit"
-            :license-key="tinymceLicenceKey"
-        />
+        <Editor v-if="pageReady && form" v-model="form[inputField]" :init="editorInit"
+            :license-key="tinymceLicenceKey" />
 
-        <!-- Hidden input to track media IDs -->
-        <BFormInput
-            v-if="pageReady && form"
-            v-model="form['editor_media_ids']"
-            size="sm"
-            type="hidden"
-        />
+        <BFormInput v-if="pageReady && form" v-model="form['editor_media_ids']" size="sm" type="hidden" />
 
-        <!-- Media Library Modal -->
-        <SelectMediaFromMediaLibery
-            ref="mediaLibrary"
-            v-model:showModal="showMediaLibrary"
-            :fetch-url="route('search.medias')"
-            :media-type="'All'"
-            :multiple="true"
-            input-prefix="editor"
-            @media-selected="handleMediaSelected"
-            :hide-default-open-button="true"
-        />
+        <SelectMediaFromMediaLibery ref="mediaLibrary" v-model:showModal="showMediaLibrary"
+            :fetch-url="route('search.medias')" :media-type="'All'" :multiple="true" input-prefix="editor"
+            @media-selected="handleMediaSelected" :hide-default-open-button="true" />
     </div>
 </template>
 
 <script setup>
-import { computed, inject, ref, watch } from 'vue'
+import { computed, inject, ref } from 'vue'
 import Editor from '@tinymce/tinymce-vue'
 import { BFormInput } from 'bootstrap-vue-next'
 import SelectMediaFromMediaLibery from '@/components/back-office/media/SelectFromMediaLibery.vue'
@@ -62,8 +43,15 @@ import 'tinymce/plugins/codesample'
 import 'tinymce/plugins/anchor'
 import 'tinymce/plugins/advlist'
 
-// ---- Props ----
-const props = defineProps({
+const {
+    form,
+    inputField,
+    errorField = '',
+    isSimple = true,
+    textBoxHeight = 450,
+    enableMediaUpload = false,
+    enableSelectFormMediaLibery = false
+} = defineProps({
     form: { type: Object, required: true },
     inputField: { type: String, required: true },
     errorField: { type: String, default: '' },
@@ -73,22 +61,18 @@ const props = defineProps({
     enableSelectFormMediaLibery: { type: Boolean, default: false },
 })
 
-// ---- Inject ----
 const pageReady = inject('pageReady')
 
-// ---- TinyMCE License Key ----
 const tinymceLicenceKey = import.meta.env.VITE_TINY_MCE_TEXT_EDITOR_LICENSE_KEY || 'gpl'
 
-// ---- State ----
 const showMediaLibrary = ref(false)
 const mediaLibrary = ref(null)
 
-// ---- Editor Config ----
 const editorInit = computed(() => {
     const config = {
         base_url: '/vendor/tinymce',
         suffix: '.min',
-        height: props.textBoxHeight,
+        height: textBoxHeight,
         toolbar_sticky: false,
         menubar: false,
         automatic_uploads: false,
@@ -105,11 +89,11 @@ const editorInit = computed(() => {
         toolbar: 'undo redo | blocks | bold italic underline | bullist numlist | table | code',
     }
 
-    if (!props.isSimple) {
+    if (!isSimple) {
         config.menubar = 'file edit view insert format tools table help'
         config.toolbar =
-            (props.enableSelectFormMediaLibery ? 'openMediaLibraryButton | ' : '') +
-            (props.enableMediaUpload
+            (enableSelectFormMediaLibery ? 'openMediaLibraryButton | ' : '') +
+            (enableMediaUpload
                 ? 'insertImageButton insertFileButton insertVideoButton insertAudioButton | '
                 : '') +
             'undo redo | bold italic underline strikethrough | fontfamily fontsize blocks | ' +
@@ -117,23 +101,18 @@ const editorInit = computed(() => {
             'forecolor backcolor removeformat | pagebreak | charmap emoticons | fullscreen preview save print | media link anchor codesample | ltr rtl'
 
         config.setup = (editor) => {
-            // ---- Media Library Button ----
-            if (props.enableSelectFormMediaLibery) {
+            if (enableSelectFormMediaLibery) {
                 editor.ui.registry.addButton('openMediaLibraryButton', {
                     text: 'Open Media Library',
                     onAction: () => {
                         showMediaLibrary.value = true
-                        if (mediaLibrary.value) {
-                            mediaLibrary.value.openModal()
-                        }
+                        if (mediaLibrary.value) mediaLibrary.value.openModal()
                     },
                 })
             }
 
-            // ---- File Upload Buttons ----
-            if (props.enableMediaUpload) {
+            if (enableMediaUpload) {
                 const uploadUrl = '/back-office/medias/quick-save'
-
                 const addButton = (name, text, type, accept) => {
                     editor.ui.registry.addButton(name, {
                         text,
@@ -212,9 +191,9 @@ const editorInit = computed(() => {
                 addButton('insertAudioButton', 'Insert Audio', 'audio', 'audio/*')
 
                 const updateEditorMediaIds = (id) => {
-                    if (!props.form['editor_media_ids']) props.form['editor_media_ids'] = ''
-                    if (props.form['editor_media_ids'].length > 0) props.form['editor_media_ids'] += ','
-                    props.form['editor_media_ids'] += id
+                    if (!form['editor_media_ids']) form['editor_media_ids'] = ''
+                    if (form['editor_media_ids'].length > 0) form['editor_media_ids'] += ','
+                    form['editor_media_ids'] += id
                 }
             }
         }
@@ -223,58 +202,38 @@ const editorInit = computed(() => {
     return config
 })
 
-// ---- Media Library Handler ----
 const handleMediaSelected = (selected) => {
     const editor = tinymce.activeEditor
-    if (!editor) {
-        console.warn('No active TinyMCE editor found.')
-        return
-    }
+    if (!editor) return
 
     const selectedArray = Array.isArray(selected) ? selected : [selected]
 
     selectedArray.forEach((media) => {
-        const type =
-            media.media_type ||
-            media.type ||
-            media.mime_type?.split('/')[0] ||
-            'file'
-
+        const type = media.media_type || media.type || media.mime_type?.split('/')[0] || 'file'
         const id = media.id
         const url = media.url || media.media_url
         const caption = media.caption || media.alt || ''
-
         let html = ''
 
         switch (type) {
             case 'image':
-                html = `<a data-fancybox="content-images" data-src="${url}" data-caption="${caption}" class="mb-2 mt-2">
-                            <img src="${url}" class="img img-fluid object-fit-scale border rounded d-block">
-                        </a>`
+                html = `<a data-fancybox="content-images" data-src="${url}" data-caption="${caption}" class="mb-2 mt-2"><img src="${url}" class="img img-fluid object-fit-scale border rounded d-block"></a>`
                 break
             case 'video':
-                html = `<div class="ratio ratio-16x9 mb-2 mt-2">
-                            <video controls src="${url}" class="file-embed border rounded"></video>
-                        </div>`
+                html = `<div class="ratio ratio-16x9 mb-2 mt-2"><video controls src="${url}" class="file-embed border rounded"></video></div>`
                 break
             case 'audio':
-                html = `<div class="ratio ratio-16x9 mb-2 mt-2">
-                            <audio controls src="${url}" class="file-embed border rounded"></audio>
-                        </div>`
+                html = `<div class="ratio ratio-16x9 mb-2 mt-2"><audio controls src="${url}" class="file-embed border rounded"></audio></div>`
                 break
             default:
-                html = `<div class="w-100 h-auto">
-                            <iframe src="${url}" title="${caption}" width="100%" height="500"></iframe>
-                        </div>`
+                html = `<div class="w-100 h-auto"><iframe src="${url}" title="${caption}" width="100%" height="500"></iframe></div>`
                 break
         }
 
         editor.insertContent(html)
-
-        if (!props.form['editor_media_ids']) props.form['editor_media_ids'] = ''
-        if (props.form['editor_media_ids'].length > 0)
-            props.form['editor_media_ids'] += ','
-        props.form['editor_media_ids'] += id
+        if (!form['editor_media_ids']) form['editor_media_ids'] = ''
+        if (form['editor_media_ids'].length > 0) form['editor_media_ids'] += ','
+        form['editor_media_ids'] += id
     })
 }
 </script>
