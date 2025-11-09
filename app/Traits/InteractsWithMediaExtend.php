@@ -46,6 +46,7 @@ trait InteractsWithMediaExtend
                 $record->name = $this->name;
                 $record->url = $this->directUrl;
                 $record->mime_type = 'text/plain';
+
                 $record->disk = $diskName ?? config("media-library.disk_name") ?? '';
                 $record->conversions_disk = $diskName ?? config("media-library.disk_name") ?? '';
 
@@ -121,9 +122,9 @@ trait InteractsWithMediaExtend
 
                 $subDirectoryPath = '';
                 if(config("media-library.prefix")){
-                    $subDirectoryPath = $subDirectoryPath.config("media-library.prefix")."/";
+                    $subDirectoryPath = config("media-library.prefix");
                 }
-                $subDirectoryPath = $subDirectoryPath."{$record->uuid}";
+                $subDirectoryPath = "{$subDirectoryPath}/{$record->uuid}";
                 $fullPath = "{$subDirectoryPath}/{$record->file_name}";
                 Storage::disk($record->disk)->put($fullPath, file_get_contents($this->uploadfile));
 
