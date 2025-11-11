@@ -19,7 +19,7 @@ return new class extends Migration {
             $table->string('mobile',20)->nullable()->after('religion');
             $table->string('profession', 150)->nullable()->after('mobile');
 
-            $table->foreignId('created_by_id')->nullable()->constrained('users')->onDelete('cascade')->after('profession');
+            $table->foreignId('created_by_id')->nullable()->constrained('users')->cascadeOnDelete()->after('profession');
 
             $table->softDeletes();
         });

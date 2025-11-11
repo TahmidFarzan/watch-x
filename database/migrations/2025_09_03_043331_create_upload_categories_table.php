@@ -14,14 +14,14 @@ return new class extends Migration
             $table->string('slug')->unique();
             $table->text('slug_tree');
             $table->text('name_tree');
-            $table->foreignId('parent_id')->nullable()->constrained('upload_categories')->onDelete('cascade');
+            $table->foreignId('parent_id')->nullable()->constrained('upload_categories')->cascadeOnDelete();
             $table->text('description')->nullable();
             $table->text('brief')->nullable();
             $table->boolean("is_active")->default(false);
             $table->string('seo_title', 255)->nullable();
             $table->text('seo_brief')->nullable();
             $table->text('seo_keywords')->nullable();
-            $table->foreignId('created_by_id')->constrained('users')->onDelete('cascade');
+            $table->foreignId('created_by_id')->constrained('users')->cascadeOnDelete();
             $table->timestamps();
         });
     }

@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->enum('upload_type', ['Video', 'Image', 'Application', 'Document']);
-            $table->foreignId('upload_category_id')->constrained('upload_categories')->onDelete('cascade');
+            $table->foreignId('upload_category_id')->constrained('upload_categories')->cascadeOnDelete();
             $table->string('slug',255)->unique();
             $table->text('description')->nullable();
             $table->text('brief')->nullable();
@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('seo_title', 255)->nullable();
             $table->text('seo_brief')->nullable();
             $table->text('seo_keywords')->nullable();
-            $table->foreignId('created_by_id')->constrained('users')->onDelete('cascade');
+            $table->foreignId('created_by_id')->constrained('users')->cascadeOnDelete();
             $table->timestamps();
         });
     }

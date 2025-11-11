@@ -23,7 +23,7 @@ return new class extends Migration
 
             $table->foreign('created_by_id', 'media_created_by_fk')
                 ->references('id')->on('users')
-                ->onDelete('cascade');
+                ->cascadeOnDelete();
         });
     }
 
