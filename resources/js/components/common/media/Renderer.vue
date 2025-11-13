@@ -12,7 +12,7 @@
 
         <audio v-else-if="record.mime_type.startsWith('audio/')" controls class="w-100">
             <source :src="record.media_url" />
-            {{ Browser failed to support audio. }}
+            Browser failed to support audio.
         </audio>
 
         <iframe v-else-if="record.mime_type === 'application/pdf'" :src="record.media_url" class="w-100"
@@ -23,7 +23,7 @@
 
         <div v-else-if="['application/zip', 'application/x-rar-compressed'].includes(record.mime_type)">
             <BButton :href="record.media_url" variant="success" size="sm" download>
-                {Download
+                Download
             </BButton>
         </div>
 
