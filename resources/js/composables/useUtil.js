@@ -1,7 +1,9 @@
 export const titleFormat = (text) => {
-    if (!text || (text === null) || (text === undefined) ) return '';
+    if (!text) return "";
+
     return String(text)
-        .replace(/[_\-]+/g, ' ')
+        .replace(/([a-z])([A-Z])/g, "$1 $2")
+        .replace(/[_\-]+/g, " ")
         .trim()
         .toLowerCase()
         .replace(/^\w/, (c) => c.toUpperCase());
