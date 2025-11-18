@@ -8,31 +8,35 @@
                 Page <strong>{{ currentPage }}</strong> of <strong>{{ lastPage }}</strong>
             </div>
 
-            <ul class="pagination mb-0">
-                <li v-for="(link, index) in links" :key="index" class="page-item"
-                    :class="{ active: link.active, disabled: !link.url }">
+            <div class="table-responsive">
+                <ul class="pagination mb-0">
+                    <li v-for="(link, index) in links" :key="index" class="page-item"
+                        :class="{ active: link.active, disabled: !link.url }">
 
-                    <a v-if="link.url" href="#" class="page-link" @click.prevent="goTo(link.url)">
-                        <span v-if="isPrevious(link.label)">
-                            <FontAwesomeIcon icon="chevron-left" />
-                        </span>
-                        <span v-else-if="isNext(link.label)">
-                            <FontAwesomeIcon icon="chevron-right" />
-                        </span>
-                        <span v-else v-html="sanitizeLabel(link.label)" />
-                    </a>
+                        <BLink v-if="link.url" href="#" class="page-link"
+                            @click.prevent="goTo(link.url)">
+                            <span v-if="isPrevious(link.label)">
+                                <FontAwesomeIcon icon="chevron-left" />
+                            </span>
+                            <span v-else-if="isNext(link.label)">
+                                <FontAwesomeIcon icon="chevron-right" />
+                            </span>
+                            <span v-else v-html="sanitizeLabel(link.label)" />
+                        </BLink>
 
-                    <span v-else class="page-link">
-                        <span v-if="isPrevious(link.label)">
-                            <FontAwesomeIcon icon="chevron-left" />
+                        <span v-else class="page-link">
+                            <span v-if="isPrevious(link.label)">
+                                <FontAwesomeIcon icon="chevron-left" />
+                            </span>
+                            <span v-else-if="isNext(link.label)">
+                                <FontAwesomeIcon icon="chevron-right" />
+                            </span>
+                            <span v-else v-html="sanitizeLabel(link.label)" />
                         </span>
-                        <span v-else-if="isNext(link.label)">
-                            <FontAwesomeIcon icon="chevron-right" />
-                        </span>
-                        <span v-else v-html="sanitizeLabel(link.label)" />
-                    </span>
-                </li>
-            </ul>
+                    </li>
+                </ul>
+            </div>
+
         </div>
     </nav>
 </template>
