@@ -1,7 +1,6 @@
 <?php
 namespace App\Services\BackOffice;
 
-use App\Contracts\Service\BackOffice\MediaServiceContract;
 use App\Helpers\MediaHelper;
 use App\Http\Requests\MediaRequest;
 use App\Models\Media;
@@ -11,7 +10,7 @@ use Illuminate\Support\Facades\Log;
 use Spatie\Activitylog\Facades\LogBatch;
 use Exception;
 
-class MediaService implements MediaServiceContract
+class MediaService
 {
     public function new(): Media
     {

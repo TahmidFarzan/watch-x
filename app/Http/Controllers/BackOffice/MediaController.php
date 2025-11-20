@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers\BackOffice;
 
-use App\Contracts\Service\BackOffice\MediaServiceContract;
+use App\Services\BackOffice\MediaService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MediaRequest;
 use Illuminate\Http\Request;
@@ -10,9 +10,9 @@ use Inertia\Inertia;
 
 class MediaController extends Controller
 {
-    protected $mediaService;
+    protected MediaService $mediaService;
 
-    public function __construct(MediaServiceContract $mediaService)
+    public function __construct(MediaService $mediaService)
     {
         $this->mediaService = $mediaService;
         $this->middleware(['auth', 'verified']);

@@ -1,7 +1,6 @@
 <?php
 namespace App\Services\BackOffice;
 
-use App\Contracts\Service\BackOffice\SettingServiceContract;
 use App\Helpers\ArtisanCommandHelper;
 use App\Helpers\EnvEditorHelper;
 use App\Helpers\MediaHelper;
@@ -17,7 +16,7 @@ use Illuminate\Support\Fluent;
 use Illuminate\Support\Str;
 use Exception;
 
-class SettingService implements SettingServiceContract
+class SettingService
 {
     public function settings(): Collection
     {

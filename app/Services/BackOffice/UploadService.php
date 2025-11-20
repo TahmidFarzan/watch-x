@@ -1,7 +1,6 @@
 <?php
 namespace App\Services\BackOffice;
 
-use App\Contracts\Service\BackOffice\UploadServiceContract;
 use App\Helpers\MediaHelper;
 use App\Helpers\TagifyHelper;
 use App\Http\Requests\UploadRequest;
@@ -14,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Spatie\Activitylog\Facades\LogBatch;
 
-class UploadService implements UploadServiceContract
+class UploadService
 {
 
     public function new (): Upload

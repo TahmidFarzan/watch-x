@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers\BackOffice;
 
-use App\Contracts\Service\BackOffice\UserServiceContract;
+use App\Services\BackOffice\UserService;
 use App\Http\Requests\UserRequest;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -10,9 +10,9 @@ use Inertia\Inertia;
 
 class UserManagerController extends Controller
 {
-    protected UserServiceContract $userService;
+    protected UserService $userService;
 
-    public function __construct(UserServiceContract $userService)
+    public function __construct(UserService $userService)
     {
         $this->userService = $userService;
         $this->middleware(['auth', 'verified', 'administrator.only']);

@@ -1,7 +1,6 @@
 <?php
 namespace App\Services\BackOffice;
 
-use App\Contracts\Service\BackOffice\ActivityLogServiceContract;
 use App\Models\ActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -10,7 +9,7 @@ use Illuminate\Support\Str;
 use Spatie\Activitylog\Facades\LogBatch;
 use Exception;
 
-class ActivityLogService implements ActivityLogServiceContract
+class ActivityLogService
 {
     public function new(): ActivityLog
     {

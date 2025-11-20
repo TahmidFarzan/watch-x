@@ -2,7 +2,6 @@
 
 namespace App\Services\BackOffice;
 
-use App\Contracts\Service\BackOffice\UploadCategoryServiceContract;
 use App\Helpers\MediaHelper;
 use App\Helpers\TagifyHelper;
 use App\Http\Requests\UploadCategoryRequest;
@@ -14,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Spatie\Activitylog\Facades\LogBatch;
 
-class UploadCategoryService implements UploadCategoryServiceContract
+class UploadCategoryService
 {
     public function treeById($id): array
     {

@@ -1,8 +1,8 @@
 <?php
 namespace App\Http\Controllers\BackOffice;
 
-use App\Contracts\Service\BackOffice\UploadServiceContract;
-use App\Contracts\Service\BackOffice\UploadCategoryServiceContract;
+use App\Services\BackOffice\UploadService;
+use App\Services\BackOffice\UploadCategoryService;
 use App\Http\Controllers\Controller;
 
 use App\Http\Requests\UploadRequest;
@@ -14,12 +14,12 @@ use Inertia\Inertia;
 
 class UploadManagerController extends Controller
 {
-    protected UploadServiceContract $uploadService;
-    protected UploadCategoryServiceContract $uploadCategoryService;
+    protected UploadService $uploadService;
+    protected UploadCategoryService $uploadCategoryService;
 
     public function __construct(
-        UploadServiceContract $uploadService,
-        UploadCategoryServiceContract $uploadCategoryService
+        UploadService $uploadService,
+        UploadCategoryService $uploadCategoryService
     ) {
         $this->uploadService = $uploadService;
         $this->uploadCategoryService = $uploadCategoryService;

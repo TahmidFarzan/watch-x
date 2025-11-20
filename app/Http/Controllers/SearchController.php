@@ -1,14 +1,14 @@
 <?php
 namespace App\Http\Controllers;
 
-use App\Contracts\Service\SearchServiceContract;
+use App\Services\SearchService;
 use Illuminate\Http\Request;
 
 class SearchController extends Controller
 {
-    protected SearchServiceContract $searchService;
+    protected SearchService $searchService;
 
-    public function __construct(SearchServiceContract $searchService)
+    public function __construct(SearchService $searchService)
     {
         $this->searchService = $searchService;
         $this->middleware(['auth', 'verified'])->only(['user']);

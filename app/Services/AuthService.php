@@ -1,7 +1,6 @@
 <?php
 namespace App\Services;
 
-use App\Contracts\Service\AuthServiceContract;
 use App\Helpers\MediaHelper;
 use App\Http\Requests\AuthUserAccountRequest;
 use App\Http\Requests\AuthUserProfileRequest;
@@ -22,7 +21,7 @@ use Illuminate\Support\Facades\Password;
 use Spatie\Activitylog\Facades\LogBatch;
 use Exception;
 
-class AuthService implements AuthServiceContract
+class AuthService
 {
     public function record(): User
     {

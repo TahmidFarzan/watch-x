@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers\BackOffice;
 
-use App\Contracts\Service\BackOffice\SettingServiceContract;
+use App\Services\BackOffice\SettingService;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Http\Requests\SettingRequest;
@@ -10,9 +10,9 @@ use Illuminate\Support\Str;
 
 class SettingController extends Controller
 {
-    protected $settingService;
+    protected SettingService $settingService;
 
-    public function __construct(SettingServiceContract $settingService)
+    public function __construct(SettingService $settingService)
     {
         $this->settingService = $settingService;
         $this->middleware(['auth', 'verified', 'administrator.only']);

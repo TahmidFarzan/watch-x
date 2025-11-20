@@ -1,7 +1,6 @@
 <?php
 namespace App\Services\BackOffice;
 
-use App\Contracts\Service\BackOffice\UserServiceContract;
 use App\Helpers\MediaHelper;
 use App\Http\Requests\UserRequest;
 use App\Models\User;
@@ -13,7 +12,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Spatie\Activitylog\Facades\LogBatch;
 
-class UserService implements UserServiceContract
+class UserService
 {
     public function new (): User
     {

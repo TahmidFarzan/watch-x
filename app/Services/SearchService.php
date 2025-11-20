@@ -1,7 +1,6 @@
 <?php
 namespace App\Services;
 
-use App\Contracts\Service\SearchServiceContract;
 use App\Helpers\MediaHelper;
 use App\Helpers\SystemHelper;
 use App\Models\Media;
@@ -11,7 +10,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 
-class SearchService implements SearchServiceContract
+class SearchService
 {
     // System static
     public function genders(Request $request): array
