@@ -24,13 +24,6 @@ use Spatie\Activitylog\Traits\LogsActivity;
 use App\Policies\MediaPolicy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 
-// Observer
-use App\Observers\MediaObserver;
-use Illuminate\Database\Eloquent\Attributes\ObservedBy;
-
-// Job
-use App\Jobs\MediaResponsiveImageGeneratorJob;
-
 // Helper
 use App\Helpers\MediaHelper;
 
@@ -38,7 +31,6 @@ use App\Helpers\MediaHelper;
 use App\Traits\InteractsWithMediaExtend;
 
 #[UsePolicy(MediaPolicy::class)]
-#[ObservedBy([MediaObserver::class])]
 class Media extends SpatieMedia implements HasMedia
 {
     use HasFactory, HasSlug, LogsActivity, InteractsWithMedia, InteractsWithMediaExtend;
@@ -198,11 +190,6 @@ class Media extends SpatieMedia implements HasMedia
         }
 
         return $ratio;
-    }
-
-    public function generateResponsiveImages(): void
-    {
-        MediaResponsiveImageGeneratorJob::dispatch($this);
     }
 
     public function generateThumbnailImageHTML(string $conversion = '', string $class = '', array $attributes = []): string
