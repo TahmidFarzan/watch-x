@@ -3,48 +3,39 @@ namespace App\Observers;
 
 use App\Models\UploadCategory;
 use Illuminate\Support\Str;
+use App\Jobs\CleanupUploadCategoryRelationsJob;
 
 class UploadCategoryObserver
 {
-    public function creating(UploadCategory $record): void
+    public function creating(UploadCategory $uploadCategory): void
     {
-        $this->treeUpdate($record);
+        $this->treeUpdate($uploadCategory);
     }
 
-    public function updating(UploadCategory $record): void
+    public function updating(UploadCategory $uploadCategory): void
     {
-        $this->treeUpdate($record);
+        $this->treeUpdate($uploadCategory);
     }
 
-    public function deleting(UploadCategory $record): void
+    public function deleting(UploadCategory $uploadCategory): void
     {
-        if ($record->activities()->count() > 0) {
-            $record->activities()->delete();
-        }
-
-        if ($record->getMedia($record->media_collection_name)->count() > 0) {
-            $record->clearMediaCollection($record->media_collection_name);
-        }
-
-        if ($record->descendants()->count() > 0) {
-            $record->descendants()->delete();
-        }
+        CleanupUploadCategoryRelationsJob::dispatchSync($uploadCategory->id);
     }
 
-    private function treeUpdate(UploadCategory $record){
-        $name = $record->name;
-        $slug = Str::slug($record->name);
+    private function treeUpdate(UploadCategory $uploadCategory){
+        $name = $uploadCategory->name;
+        $slug = Str::slug($uploadCategory->name);
 
         $nameTree = $name;
         $slugTree = $slug;
-        if ($record->parent_id) {
-            if (! $record->relationLoaded('parent')) {
-                $record->load('parent');
+        if ($uploadCategory->parent_id) {
+            if (! $uploadCategory->relationLoaded('parent')) {
+                $uploadCategory->load('parent');
             }
-            $slugTree = "{$record->parent->slug_tree}/{$slugTree}";
-            $nameTree = "{$record->parent->name_tree} - {$nameTree}";
+            $slugTree = "{$uploadCategory->parent->slug_tree}/{$slugTree}";
+            $nameTree = "{$uploadCategory->parent->name_tree} - {$nameTree}";
         }
-        $record->slug_tree = $slugTree;
-        $record->name_tree = $nameTree;
+        $uploadCategory->slug_tree = $slugTree;
+        $uploadCategory->name_tree = $nameTree;
     }
 }

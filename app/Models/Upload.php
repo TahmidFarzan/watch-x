@@ -2,9 +2,7 @@
 namespace App\Models;
 
 use App\Helpers\MediaHelper;
-use App\Observers\UploadObserver;
 use App\Policies\UploadPolicy;
-use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -19,7 +17,6 @@ use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
 
 #[UsePolicy(UploadPolicy::class)]
-#[ObservedBy([UploadObserver::class])]
 class Upload extends Model implements HasMedia
 {
     use HasSlug, HasFactory, LogsActivity, InteractsWithMedia;
