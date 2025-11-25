@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers\BackOffice;
 
-use App\Services\BackOffice\MediaService;
+use App\Services\BackOffice\MediaManagementService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MediaRequest;
 use Illuminate\Http\Request;
@@ -10,18 +10,18 @@ use Inertia\Inertia;
 
 class MediaController extends Controller
 {
-    protected MediaService $mediaService;
+    protected MediaManagementService $mediaManagementService;
 
-    public function __construct(MediaService $mediaService)
+    public function __construct(MediaManagementService $mediaManagementService)
     {
-        $this->mediaService = $mediaService;
+        $this->mediaManagementService = $mediaManagementService;
         $this->middleware(['auth', 'verified']);
     }
 
     public function index(Request $request)
     {
-        $record  = $this->mediaService->new();
-        $records = $this->mediaService->search($request);
+        $record  = $this->mediaManagementService->new();
+        $records = $this->mediaManagementService->search($request);
 
         Gate::authorize('viewAny', $record);
 
@@ -32,7 +32,7 @@ class MediaController extends Controller
 
     public function add()
     {
-        $record = $this->mediaService->new();
+        $record = $this->mediaManagementService->new();
         Gate::authorize('create', $record);
         return Inertia::render('back-office/medias/Create', [
             'record' => $record,
@@ -41,8 +41,8 @@ class MediaController extends Controller
 
     public function details(Request $request, $slug)
     {
-        $record = $this->mediaService->record($slug);
-        $record = $this->mediaService->lazyLoad( $record);
+        $record = $this->mediaManagementService->record($slug);
+        $record = $this->mediaManagementService->lazyLoad( $record);
         Gate::authorize('view', $record);
         return Inertia::render('back-office/medias/Details', [
             'record' => $record,
@@ -51,7 +51,7 @@ class MediaController extends Controller
 
     public function edit($slug)
     {
-        $record = $this->mediaService->record($slug);
+        $record = $this->mediaManagementService->record($slug);
         Gate::authorize('update', $record);
         return Inertia::render('back-office/medias/Create', [
             'record' => $record,
@@ -60,9 +60,9 @@ class MediaController extends Controller
 
     public function save(MediaRequest $request)
     {
-        $record = $this->mediaService->new();
+        $record = $this->mediaManagementService->new();
         Gate::authorize('create', $record);
-        $result = $this->mediaService->save($request, $record, false);
+        $result = $this->mediaManagementService->save($request, $record, false);
 
         return to_route('back-office.medias.index')->with('flash_message', [
             'message' => $result['message'],
@@ -72,9 +72,9 @@ class MediaController extends Controller
 
     public function update(MediaRequest $request, $slug)
     {
-        $record = $this->mediaService->record($slug);
+        $record = $this->mediaManagementService->record($slug);
         Gate::authorize('update', $record);
-        $result = $this->mediaService->save($request, $record, true);
+        $result = $this->mediaManagementService->save($request, $record, true);
 
         return to_route('back-office.medias.index')->with('flash_message', [
             'message' => $result['message'],
@@ -84,8 +84,8 @@ class MediaController extends Controller
 
     public function delete($slug)
     {
-        $record  = $this->mediaService->record($slug);
-        $result = $this->mediaService->delete($record);
+        $record  = $this->mediaManagementService->record($slug);
+        $result = $this->mediaManagementService->delete($record);
 
         return to_route('back-office.medias.index')->with('flash_message', [
             'message' => $result['message'],

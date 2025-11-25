@@ -5,27 +5,27 @@ namespace App\Http\Controllers\BackOffice;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Gate;
-use App\Services\BackOffice\ActivityLogService;
+use App\Services\BackOffice\ActivityLogManagementService;
 
 use Inertia\Inertia;
 
 class ActivityLogController extends Controller
 {
-    protected ActivityLogService $activityLogService;
+    protected ActivityLogManagementService $activityLogManagementService;
 
-    public function __construct(ActivityLogService $activityLogService)
+    public function __construct(ActivityLogManagementService $activityLogManagementService)
     {
-        $this->activityLogService = $activityLogService;
+        $this->activityLogManagementService = $activityLogManagementService;
         $this->middleware(['auth', 'verified', 'administrator.only']);
     }
 
     public function index(Request $request)
     {
         $showSubjectType = true;
-        $record = $this->activityLogService->new();
+        $record = $this->activityLogManagementService->new();
 
         Gate::authorize('viewAny', $record);
-        $records = $this->activityLogService->search(null, null ,$request);
+        $records = $this->activityLogManagementService->search(null, null ,$request);
 
         return Inertia::render('back-office/activity-logs/Index', [
             'records' => $records,
@@ -36,10 +36,10 @@ class ActivityLogController extends Controller
     public function indexForModel($modelSlug = null, $recordSlug = null, Request $request)
     {
         $showSubjectType = false;
-        $record = $this->activityLogService->new();
+        $record = $this->activityLogManagementService->new();
 
         Gate::authorize('viewAny', $record);
-        $records = $this->activityLogService->search($modelSlug, $recordSlug, $request);
+        $records = $this->activityLogManagementService->search($modelSlug, $recordSlug, $request);
 
         return Inertia::render('back-office/activity-logs/Index', [
             'records' => $records,
@@ -49,8 +49,8 @@ class ActivityLogController extends Controller
 
     public function details(Request $request, $slug)
     {
-        $record = $this->activityLogService->record($slug);
-        $record = $this->activityLogService->lazyLoad( $record);
+        $record = $this->activityLogManagementService->record($slug);
+        $record = $this->activityLogManagementService->lazyLoad( $record);
         Gate::authorize('view', $record);
 
         return Inertia::render('back-office/activity-logs/Details', [
@@ -60,10 +60,10 @@ class ActivityLogController extends Controller
 
     public function delete($slug)
     {
-        $record = $this->activityLogService->record($slug);
+        $record = $this->activityLogManagementService->record($slug);
         Gate::authorize('delete', $record);
 
-        $result = $this->activityLogService->delete($record);
+        $result = $this->activityLogManagementService->delete($record);
 
         return to_route('back-office.activity-logs.index')->with('flash_message', [
             'message' => $result['message'],

@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 use Spatie\Activitylog\Facades\LogBatch;
 use Exception;
 
-class ActivityLogService
+class ActivityLogManagementService
 {
     public function new(): ActivityLog
     {

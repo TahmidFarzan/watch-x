@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers\BackOffice;
 
-use App\Services\BackOffice\UserService;
+use App\Services\BackOffice\UserManagementService;
 use App\Http\Requests\UserRequest;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -10,11 +10,11 @@ use Inertia\Inertia;
 
 class UserManagerController extends Controller
 {
-    protected UserService $userService;
+    protected UserManagementService $userManagementService;
 
-    public function __construct(UserService $userService)
+    public function __construct(UserManagementService $userManagementService)
     {
-        $this->userService = $userService;
+        $this->userManagementService = $userManagementService;
         $this->middleware(['auth', 'verified', 'administrator.only']);
     }
 
@@ -26,10 +26,10 @@ class UserManagerController extends Controller
     // User
     public function userIndex(Request $request)
     {
-        $record = $this->userService->new();
+        $record = $this->userManagementService->new();
         Gate::authorize('viewAny', $record);
 
-        $records = $this->userService->search($request);
+        $records = $this->userManagementService->search($request);
 
         return Inertia::render('back-office/user-manager/users/Index', [
             'records' => $records,
@@ -38,8 +38,8 @@ class UserManagerController extends Controller
 
     public function details(Request $request, $slug)
     {
-        $record = $this->userService->record($slug);
-        $record = $this->userService->lazyLoad( $record);
+        $record = $this->userManagementService->record($slug);
+        $record = $this->userManagementService->lazyLoad( $record);
 
         Gate::authorize('create', $record);
 
@@ -50,7 +50,7 @@ class UserManagerController extends Controller
 
     public function userCreate()
     {
-        $record = $this->userService->new();
+        $record = $this->userManagementService->new();
         Gate::authorize('create', $record);
 
         return Inertia::render('back-office/user-manager/users/Create', [
@@ -60,8 +60,8 @@ class UserManagerController extends Controller
 
     public function userEdit(Request $request, $slug)
     {
-        $record = $this->userService->record($slug);
-        $record = $this->userService->lazyLoad( $record);
+        $record = $this->userManagementService->record($slug);
+        $record = $this->userManagementService->lazyLoad( $record);
         Gate::authorize('update', $record);
 
         return Inertia::render('back-office/user-manager/users/Create', [
@@ -71,10 +71,10 @@ class UserManagerController extends Controller
 
     public function userSave(UserRequest $request)
     {
-        $record = $this->userService->new();
+        $record = $this->userManagementService->new();
         Gate::authorize('create', $record);
 
-        $result = $this->userService->save($request, $record);
+        $result = $this->userManagementService->save($request, $record);
 
         return to_route('back-office.user-manager.users.index')->with('flash_message', [
             'message' => $result['message'],
@@ -84,10 +84,10 @@ class UserManagerController extends Controller
 
     public function userUpdate(UserRequest $request, $slug)
     {
-        $record = $this->userService->record($slug);
+        $record = $this->userManagementService->record($slug);
         Gate::authorize('update', $record);
 
-        $result = $this->userService->save($request, $record);
+        $result = $this->userManagementService->save($request, $record);
 
         return to_route('back-office.user-manager.users.index')->with('flash_message', [
             'message' => $result['message'],
@@ -97,10 +97,10 @@ class UserManagerController extends Controller
 
     public function userActive($slug)
     {
-        $record = $this->userService->recordOnlyTrash($slug);
+        $record = $this->userManagementService->recordOnlyTrash($slug);
         Gate::authorize('update', $record);
 
-        $result = $this->userService->active($record);
+        $result = $this->userManagementService->active($record);
 
         return to_route('back-office.user-manager.users.index')->with('flash_message', [
             'message' => $result['message'],
@@ -110,10 +110,10 @@ class UserManagerController extends Controller
 
     public function userInactive($slug)
     {
-        $record = $this->userService->record($slug);
+        $record = $this->userManagementService->record($slug);
         Gate::authorize('update', $record);
 
-        $result = $this->userService->inactive($record);
+        $result = $this->userManagementService->inactive($record);
 
         return to_route('back-office.user-manager.users.index')->with('flash_message', [
             'message' => $result['message'],
@@ -123,10 +123,10 @@ class UserManagerController extends Controller
 
     public function userDelete($slug)
     {
-        $record = $this->userService->recordWithTrash($slug);
+        $record = $this->userManagementService->recordWithTrash($slug);
         Gate::authorize('delete', $record);
 
-        $result = $this->userService->delete($record);
+        $result = $this->userManagementService->delete($record);
 
         return to_route('back-office.user-manager.users.index')->with('flash_message', [
             'message' => $result['message'],

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Log;
 use Spatie\Activitylog\Facades\LogBatch;
 use Exception;
 
-class MediaService
+class MediaManagementService
 {
     public function new(): Media
     {

@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Spatie\Activitylog\Facades\LogBatch;
 
-class UploadCategoryService
+class UploadCategoryManagementService
 {
     public function treeById($id): array
     {

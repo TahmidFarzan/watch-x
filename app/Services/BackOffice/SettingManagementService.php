@@ -16,7 +16,7 @@ use Illuminate\Support\Fluent;
 use Illuminate\Support\Str;
 use Exception;
 
-class SettingService
+class SettingManagementService
 {
     public function settings(): Collection
     {
