@@ -8,7 +8,7 @@ use App\Http\Requests\SettingRequest;
 use Inertia\Inertia;
 use Illuminate\Support\Str;
 
-class SettingController extends Controller
+class SettingManagementController extends Controller
 {
     protected SettingManagementService $settingManagementService;
 

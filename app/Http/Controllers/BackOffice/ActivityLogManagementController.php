@@ -9,7 +9,7 @@ use App\Services\BackOffice\ActivityLogManagementService;
 
 use Inertia\Inertia;
 
-class ActivityLogController extends Controller
+class ActivityLogManagementController extends Controller
 {
     protected ActivityLogManagementService $activityLogManagementService;
 

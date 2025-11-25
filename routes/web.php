@@ -3,10 +3,10 @@
 use App\Http\Controllers\AuthController;
 
 // Auth
-use App\Http\Controllers\BackOffice\ActivityLogController;
-use App\Http\Controllers\BackOffice\MediaController;
+use App\Http\Controllers\BackOffice\ActivityLogManagementController;
+use App\Http\Controllers\BackOffice\MediaManagementController;
 use App\Http\Controllers\BackOffice\UserManagerController;
-use App\Http\Controllers\BackOffice\SettingController;
+use App\Http\Controllers\BackOffice\SettingManagementController;
 use App\Http\Controllers\BackOffice\UploadManagerController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\SearchController;
@@ -108,14 +108,14 @@ Route::middleware('auth')->prefix('auth-user')->name('auth-user.')->group(functi
 Route::prefix('back-office')->name('back-office.')->group(function () {
 
     Route::prefix('medias')->name('medias.')->group(function () {
-        Route::get('/', [MediaController::class, 'index'])->name('index');
-        Route::get('add', [MediaController::class, 'add'])->name('add');
-        Route::get('details/{slug}', [MediaController::class, 'details'])->name('details');
-        Route::get('edit/{slug}', [MediaController::class, 'edit'])->name('edit');
+        Route::get('/', [MediaManagementController::class, 'index'])->name('index');
+        Route::get('add', [MediaManagementController::class, 'add'])->name('add');
+        Route::get('details/{slug}', [MediaManagementController::class, 'details'])->name('details');
+        Route::get('edit/{slug}', [MediaManagementController::class, 'edit'])->name('edit');
 
-        Route::post('save', [MediaController::class, 'save'])->name('save');
-        Route::patch('update/{slug}', [MediaController::class, 'update'])->name('update');
-        Route::delete('delete/{slug}', [MediaController::class, 'delete'])->name('delete');
+        Route::post('save', [MediaManagementController::class, 'save'])->name('save');
+        Route::patch('update/{slug}', [MediaManagementController::class, 'update'])->name('update');
+        Route::delete('delete/{slug}', [MediaManagementController::class, 'delete'])->name('delete');
     });
 
     Route::prefix('upload-manager')->name('upload-manager.')->group(function () {
@@ -165,12 +165,12 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
     });
 
     Route::prefix('activity-logs')->name('activity-logs.')->group(function () {
-        Route::get('index', [ActivityLogController::class, 'index'])->name('index');
+        Route::get('index', [ActivityLogManagementController::class, 'index'])->name('index');
 
-        Route::get('details/{slug}', [ActivityLogController::class, 'details'])->name('details');
-        Route::get('{modelSlug}/show-all/{recordSlug}', [ActivityLogController::class, 'indexForModel'])->name('show-all');
+        Route::get('details/{slug}', [ActivityLogManagementController::class, 'details'])->name('details');
+        Route::get('{modelSlug}/show-all/{recordSlug}', [ActivityLogManagementController::class, 'indexForModel'])->name('show-all');
 
-        Route::delete('delete', [ActivityLogController::class, 'delete'])->name('delete');
+        Route::delete('delete', [ActivityLogManagementController::class, 'delete'])->name('delete');
     });
 
     Route::prefix('queue-monitor')->name('queue-monitor.')->middleware('auth')->group(function () {
@@ -178,35 +178,35 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
     });
 
     Route::prefix('settings')->name('settings.')->group(function () {
-        Route::get('/', [SettingController::class, 'index'])->name('index');
+        Route::get('/', [SettingManagementController::class, 'index'])->name('index');
 
-        Route::get('edit/{slug}', [SettingController::class, 'settingEdit'])->name('edit');
-        Route::post('save/{slug}', [SettingController::class, 'settingSave'])->name('save');
+        Route::get('edit/{slug}', [SettingManagementController::class, 'settingEdit'])->name('edit');
+        Route::post('save/{slug}', [SettingManagementController::class, 'settingSave'])->name('save');
 
         Route::prefix('queue')->name('queue.')->group(function () {
-            Route::get('start', [SettingController::class, 'queueStart'])->name('start');
-            Route::get('restarted', [SettingController::class, 'queueReStart'])->name('restart');
-            Route::get('clear', [SettingController::class, 'queueClear'])->name('clear');
-            Route::get('flush', [SettingController::class, 'queueFlush'])->name('flush');
+            Route::get('start', [SettingManagementController::class, 'queueStart'])->name('start');
+            Route::get('restarted', [SettingManagementController::class, 'queueReStart'])->name('restart');
+            Route::get('clear', [SettingManagementController::class, 'queueClear'])->name('clear');
+            Route::get('flush', [SettingManagementController::class, 'queueFlush'])->name('flush');
 
             Route::prefix('monitor')->name('monitor.')->group(function () {
-                Route::get('stale', [SettingController::class, 'queueMonitorStale'])->name('stale');
-                Route::get('purge', [SettingController::class, 'queueMonitorPurge'])->name('purge');
+                Route::get('stale', [SettingManagementController::class, 'queueMonitorStale'])->name('stale');
+                Route::get('purge', [SettingManagementController::class, 'queueMonitorPurge'])->name('purge');
             });
         });
 
         Route::prefix('media')->name('media.')->group(function () {
-            Route::get('storage-link-generate', [SettingController::class, 'storageLinkGenerate'])->name('storage-link-generate');
+            Route::get('storage-link-generate', [SettingManagementController::class, 'storageLinkGenerate'])->name('storage-link-generate');
         });
 
         Route::prefix('robots-txt')->name('robots-txt.')->group(function () {
-            Route::get('edit', [SettingController::class, 'robotsTxtEdit'])->name('edit');
-            Route::post('save', [SettingController::class, 'robotsTxtSave'])->name('save');
+            Route::get('edit', [SettingManagementController::class, 'robotsTxtEdit'])->name('edit');
+            Route::post('save', [SettingManagementController::class, 'robotsTxtSave'])->name('save');
         });
 
         Route::prefix('ads-txt')->name('ads-txt.')->group(function () {
-            Route::get('edit', [SettingController::class, 'adsTxtEdit'])->name('edit');
-            Route::post('save', [SettingController::class, 'adsTxtSave'])->name('save');
+            Route::get('edit', [SettingManagementController::class, 'adsTxtEdit'])->name('edit');
+            Route::post('save', [SettingManagementController::class, 'adsTxtSave'])->name('save');
         });
     });
 });

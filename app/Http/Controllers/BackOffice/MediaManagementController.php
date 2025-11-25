@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 
-class MediaController extends Controller
+class MediaManagementController extends Controller
 {
     protected MediaManagementService $mediaManagementService;
 
