@@ -151,11 +151,11 @@ class UploadCategory extends Model implements HasMedia
 
     public function getIndentationNameAttribute(): ?string
     {
-        if (! $this->tree_name) {
+        if (! $this->name_tree) {
             return null;
         }
 
-        $parts = explode(' - ', $this->tree_name);
+        $parts = explode(' - ', $this->name_tree);
 
         $last        = array_pop($parts);
         $transformed = str_repeat('-- ', count($parts)) . $last;
