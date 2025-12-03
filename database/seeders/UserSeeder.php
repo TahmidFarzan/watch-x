@@ -59,7 +59,7 @@ class UserSeeder extends Seeder
                         Log::info("Image not accessable user: {$user->name->name}");
                     }
                 } catch (Exception $ex) {
-                    Log::info("Failed to fetch Image for user {$user->name->name}: {$ex->getMessage()}");
+                    Log::info("Failed to fetch Image for user {$user->name}: {$ex->getMessage()}");
                 }
             }
         }
