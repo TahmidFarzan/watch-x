@@ -28,6 +28,7 @@ class UploadManagementService
     public function loadRelations(Upload $upload): Upload
     {
         $upload->load([
+            "upload_type",
             'uploadCategory',
             'createdBy',
             'activities' => fn($query) => $query->latest()->take(5),
@@ -43,7 +44,7 @@ class UploadManagementService
     {
         $perPage = $request->input('per_page', 10);
 
-        $query = Upload::query()->with('uploadCategory');
+        $query = Upload::query()->with('uploadCategory',"upload_type");
 
         if ($request->filled('is_active')) {
             $query->where('is_active', $request->boolean('is_active'));
@@ -56,6 +57,10 @@ class UploadManagementService
         if ($request->filled('upload_category_id')) {
             $ids = $this->categoryTree($request->input('upload_category_id'));
             $query->whereIn('upload_category_id', $ids);
+        }
+
+        if ($request->filled('upload_type_id')) {
+            $query->where('upload_type_id',$request->input('upload_type_id'));
         }
 
         if ($request->filled('created_by_id')) {
@@ -100,7 +105,7 @@ class UploadManagementService
             $upload->description = $request->input('description');
             $upload->brief = $request->input('brief');
             $upload->upload_category_id = $request->input('upload_category_id');
-            $upload->upload_type = $request->input('upload_type');
+            $upload->upload_type_id = $request->input('upload_type_id');
             $upload->seo_title = $request->input('seo_title') ?? $request->input('name');
             $upload->seo_brief = $request->input('seo_brief') ?? $request->input('brief');
             $upload->seo_keywords = $request->filled('seo_keywords')

@@ -120,14 +120,4 @@ class SystemHelper {
             (object) ['id' => 'd-M-Y H:i:s', 'name' => '24-Dec-2025 11:30:30'],
         ]);
     }
-
-    public static function uploadTypes()
-    {
-        return collect([
-            (object) ['id' => 'Document', 'name' => 'Document'],
-            (object) ['id' => 'Image', 'name' => 'Image'],
-            (object) ['id' => 'Video', 'name' => 'Video'],
-            (object) ['id' => 'Application', 'name' => 'Application'],
-        ]);
-    }
 }

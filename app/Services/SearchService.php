@@ -5,8 +5,8 @@ namespace App\Services;
 use App\Helpers\SystemHelper;
 use App\Models\Upload;
 use App\Models\UploadCategory;
+use App\Models\UploadType;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
@@ -271,27 +271,28 @@ class SearchService
 
     public function uploadTypes(Request $request): array
     {
-        $options = SystemHelper::uploadTypes();
+        $query = UploadType::query();
 
         if ($request->filled('search')) {
             $search = $request->input('search');
-            $options = $options->filter(
-                fn($row) =>
-                    stripos((string) $row->id, $search) !== false ||
-                    stripos($row->name, $search) !== false
-            );
+            $query->where('name', 'like', "%{$search}%");
         }
 
-        $items = $options->map(fn($row) => [
-            'id'   => $row->id,
-            'name' => $row->name,
+        $query->orderByDesc('id');
+
+        $records = $query->paginate($request->input('per_page', 10));
+
+        $items = $records->map(fn($uploadType) => [
+            'id'              => $uploadType->id,
+            'name'            => $uploadType->name,
+            'slug'            => $uploadType->slug,
         ]);
 
         return [
             'items'        => $items,
-            'total'        => 1,
-            'current_page' => 1,
-            'last_page'    => 1,
+            'total'        => $records->total(),
+            'current_page' => $records->currentPage(),
+            'last_page'    => $records->lastPage(),
         ];
     }
 

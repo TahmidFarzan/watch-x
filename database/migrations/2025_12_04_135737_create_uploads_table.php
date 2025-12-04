@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('uploads', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->enum('upload_type', ['Video', 'Image', 'Application', 'Document']);
+            $table->foreignId('upload_type_id')->constrained('upload_types')->cascadeOnDelete();
             $table->foreignId('upload_category_id')->constrained('upload_categories')->cascadeOnDelete();
             $table->string('slug',255)->unique();
             $table->text('description')->nullable();

@@ -23,13 +23,13 @@
                             <template #label>
                                 Upload type <span class="text-danger">*</span>
                             </template>
-                            <VSelectInfinityLoadingApi :selectedItem="saveForm.upload_type" fieldName="upload_type"
+                            <VSelectInfinityLoadingApi :selectedItem="upload?.upload_type" fieldName="upload_type_id"
                                 :form="saveForm" :apiUrl="route('search.upload-types')"
-                                :error="saveForm.errors.upload_type" selectedLabelKey="name" selectedValueKey="id"
+                                :error="saveForm.errors.upload_type_id" selectedLabelKey="name" selectedValueKey="id"
                                 apiLabelKey="name" apiValueKey="id" :multiple="false" v-if="pageReady" />
 
-                            <BFormInvalidFeedback v-if="saveForm.errors.upload_type">
-                                {{ saveForm.errors.upload_type }}
+                            <BFormInvalidFeedback v-if="saveForm.errors.upload_type_id">
+                                {{ saveForm.errors.upload_type_id }}
                             </BFormInvalidFeedback>
                         </BFormGroup>
                     </BCol>
@@ -228,7 +228,7 @@ const saveForm = useForm({
     brief: upload?.brief || null,
     description: upload?.description || null,
     is_active: upload?.is_active ?? true,
-    upload_type: upload?.upload_type || null,
+    upload_type_id: upload?.upload_type_id || null,
     upload_category_id: upload?.upload_category_id || null,
     upload_category: upload?.upload_category || null,
     seo_brief: upload?.seo_brief || null,
