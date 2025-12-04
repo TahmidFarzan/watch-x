@@ -21,6 +21,7 @@ return new class extends Migration
             $table->string('seo_title', 255)->nullable();
             $table->text('seo_brief')->nullable();
             $table->text('seo_keywords')->nullable();
+            $table->string('thumbnail_url')->nullable();
             $table->foreignId('created_by_id')->constrained('users')->cascadeOnDelete();
             $table->timestamps();
         });

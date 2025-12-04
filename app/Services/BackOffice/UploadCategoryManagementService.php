@@ -2,7 +2,6 @@
 
 namespace App\Services\BackOffice;
 
-use App\Helpers\MediaHelper;
 use App\Helpers\TagifyHelper;
 use App\Http\Requests\UploadCategoryRequest;
 use App\Models\UploadCategory;
@@ -42,7 +41,6 @@ class UploadCategoryManagementService
         ]);
 
         $category->updated_by = $category->updatedBy() ?? null;
-        $category->thumbnailImage = $category->thumbnailImage() ?? null;
 
         return $category;
     }
@@ -116,10 +114,9 @@ class UploadCategoryManagementService
             if ($isNew) {
                 $category->created_by_id = $category->created_by_id ?? Auth::id();
             }
+            $category->thumbnail_url = $request->input('thumbnail_url');
 
             $category->save();
-
-            $this->saveImage($request, $category);
 
             LogBatch::endBatch();
             DB::commit();
@@ -238,51 +235,4 @@ class UploadCategoryManagementService
         }
     }
 
-    private function saveImage(UploadCategoryRequest $request, UploadCategory $category)
-    {
-        if ($request->hasFile('upload_thumbnail_image')) {
-            $this->deleteExistingThumbnailImage($category);
-
-            $file = $request->file('upload_thumbnail_image');
-            $extension = $file->getClientOriginalExtension();
-            $fileName = MediaHelper::generateMediaName($category->name, $extension, 200);
-
-            $category->addMedia($file)
-                ->usingFileName($fileName)
-                ->usingName($category->name)
-                ->withCustomProperties([
-                    'alt' => $category->name,
-                    'caption' => $category->name,
-                    'role' => MediaHelper::MEDIA_ROLE_THUMBNAIL_IMAGE,
-                ])
-                ->toMediaCollection($category->media_collection_name);
-        }
-
-        if ($request->filled('media_selected_thumbnail_image_url')) {
-            $this->deleteExistingThumbnailImage($category);
-
-            $url = $request->input('media_selected_thumbnail_image_url');
-            $extension = pathinfo($url, PATHINFO_EXTENSION);
-            $fileName = MediaHelper::generateMediaName($category->name, $extension, 200);
-
-            $category->addMediaFromUrl($url)
-                ->usingName($category->name)
-                ->usingFileName($fileName)
-                ->withCustomProperties([
-                    'caption' => $category->name,
-                    'alt' => $category->name,
-                    'role' => MediaHelper::MEDIA_ROLE_THUMBNAIL_IMAGE,
-                ])
-                ->toMediaCollection($category->media_collection_name);
-        }
-    }
-
-    private function deleteExistingThumbnailImage(UploadCategory $category)
-    {
-        $existing = $category->thumbnailImage();
-
-        if ($existing) {
-            $existing->delete();
-        }
-    }
 }

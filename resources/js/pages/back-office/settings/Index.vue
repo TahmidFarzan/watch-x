@@ -66,12 +66,6 @@
                                             </span>
 
                                             <span
-                                                v-else-if="record?.id === 'Media' && key === 'media_library_media_disk'"
-                                                class="text-muted">
-                                                {{ titleFormat(value) || "Unknown" }}
-                                            </span>
-
-                                            <span
                                                 v-else-if="record?.id === 'LogViewer' && key === 'log_viewer_datetime_format'"
                                                 class="text-muted">
                                                 {{ formatDate(null, value) || "Unknown" }}
@@ -93,12 +87,7 @@
                                 </BCol>
                             </BRow>
 
-                            <div v-if="record?.id === 'Media'" class="mt-3">
-                                <BLink :href="route('back-office.settings.media.storage-link-generate')"
-                                    class="btn btn-primary">
-                                    <FontAwesomeIcon icon="star" class="me-2" /> Storage link generate
-                                </BLink>
-                            </div>
+
 
                             <div v-if="record?.id === 'Queue'" class="mt-3">
                                 <BLink :href="route('back-office.settings.queue.start')" class="btn btn-primary m-1">

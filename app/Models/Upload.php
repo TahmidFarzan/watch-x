@@ -1,7 +1,6 @@
 <?php
 namespace App\Models;
 
-use App\Helpers\MediaHelper;
 use App\Policies\UploadPolicy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -10,16 +9,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
-use Spatie\MediaLibrary\HasMedia;
-use Spatie\MediaLibrary\InteractsWithMedia;
-use Spatie\MediaLibrary\MediaCollections\Models\Collections\MediaCollection;
 use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
 
 #[UsePolicy(UploadPolicy::class)]
-class Upload extends Model implements HasMedia
+class Upload extends Model
 {
-    use HasSlug, HasFactory, LogsActivity, InteractsWithMedia;
+    use HasSlug, HasFactory, LogsActivity;
 
     protected $table = 'uploads';
 
@@ -36,11 +32,14 @@ class Upload extends Model implements HasMedia
         "seo_brief",
         'seo_title',
         'seo_keywords',
+        "feature_image_url",
+        "feature_video_url",
+        "social_thumbnail_url",
     ];
 
     protected $hidden = [];
 
-    protected $appends = ['media_collection_name'];
+    protected $appends = [];
 
     protected $casts = [
         "is_active"  => 'boolean',
@@ -86,7 +85,7 @@ class Upload extends Model implements HasMedia
                 'seo_title',
                 'seo_keywords',
             ])
-            ->useLogName('Upload Category')
+            ->useLogName('Upload')
             ->setDescriptionForEvent(fn(string $eventName) => "The record has been {$eventName}.")
             ->logOnlyDirty()
             ->logExcept([
@@ -96,26 +95,6 @@ class Upload extends Model implements HasMedia
             ])
             ->dontSubmitEmptyLogs();
     }
-
-    public function registerMediaCollections(): void
-    {
-        $this->addMediaCollection('Upload');
-    }
-
-    public function registerMediaConversions($spatieMedia = null): void
-    {
-        $this->addMediaConversion('webp')
-            ->format('webp')
-            ->quality(80)
-            ->performOnCollections('Upload')
-            ->queued();
-    }
-
-    public function getMediaCollectionNameAttribute(): string
-    {
-        return 'Upload';
-    }
-
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -132,67 +111,6 @@ class Upload extends Model implements HasMedia
         return $latestActivity ? $latestActivity->causer : null;
     }
 
-    public function extraMedias(): ?MediaCollection
-    {
-        $collectionName  = $this->media_collection_name;
-        $customParameter = ['role' => MediaHelper::MEDIA_ROLE_UPLOAD_EXTRA_MEDIA];
-
-        if ($this->hasMedia($collectionName)) {
-            $uploadMedia = $this->getMedia($collectionName, $customParameter);
-
-            return $uploadMedia ?: null;
-        }
-
-        return null;
-    }
-
-    public function featureImage(): ?Media
-    {
-        $collectionName  = $this->media_collection_name;
-        $customParameter = ['role' => MediaHelper::MEDIA_ROLE_UPLOAD_FEATURE_IMAGE];
-
-        if ($this->hasMedia($collectionName)) {
-            $imageMedia = $this->getMedia($collectionName, $customParameter)
-                ->filter(fn($mediaItem) => stripos($mediaItem->mime_type, 'image/') === 0)
-                ->first();
-
-            return $imageMedia ?: null;
-        }
-
-        return null;
-    }
-
-    public function featureVideo(): ?Media
-    {
-        $collectionName  = $this->media_collection_name;
-        $customParameter = ['role' => MediaHelper::MEDIA_ROLE_UPLOAD_FEATURE_VIDEO];
-
-        if ($this->hasMedia($collectionName)) {
-            $videoMedia = $this->getMedia($collectionName, $customParameter)
-                ->filter(fn($mediaItem) => stripos($mediaItem->mime_type, 'video/') === 0)
-                ->first();
-
-            return $videoMedia ?: null;
-        }
-
-        return null;
-    }
-
-    public function mainMedia(): ?Media
-    {
-        $collectionName  = $this->media_collection_name;
-        $customParameter = ['role' => MediaHelper::MEDIA_ROLE_UPLOAD_MAIN_MEDIA];
-
-        if ($this->hasMedia($collectionName)) {
-            $uploadMedia = $this->getMedia($collectionName, $customParameter)
-                ->first();
-
-            return $uploadMedia ?: null;
-        }
-
-        return null;
-    }
-
     public function navBreadcrumbs(): array
     {
         $breadcrumbs = [];
@@ -205,18 +123,5 @@ class Upload extends Model implements HasMedia
         }
 
         return $breadcrumbs;
-    }
-
-    public function socialShareThumbnailUrl(): ?string
-    {
-        $socialThumnailUrl = null;
-
-        $featuredImage = $this->featureImage();
-
-        if ($featuredImage) {
-            $socialThumnailUrl = $featuredImage->getUrl();
-        }
-
-        return $socialThumnailUrl ?? null;
     }
 }

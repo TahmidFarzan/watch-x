@@ -34,15 +34,4 @@ export async function fetchUser(userSlugOrId) {
     }
 }
 
-export async function fetchMediaModel(pModel, pModelSlugOrId) {
-    if (!pModel || !pModelSlugOrId) return null
-    try {
-        const response = await axios.get(route('search.media-model', { model:pModel,  slugOrId:pModelSlugOrId }))
-        const media = response.data || null
-        return media
-    }
-    catch (error) {
-        console.error(`Failed to fetch media.`, error)
-        return null
-    }
-}
+

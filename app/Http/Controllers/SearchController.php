@@ -57,30 +57,9 @@ class SearchController extends Controller
         return response()->json($response);
     }
 
-    public function mediaRoles(Request $request)
-    {
-        $response = $this->searchService->mediaRoles($request);
-
-        return response()->json($response);
-    }
-
-    public function mediaMediaLibraryMediaDisks(Request $request)
-    {
-        $response = $this->searchService->mediaMediaLibraryMediaDisks($request);
-
-        return response()->json($response);
-    }
-
     public function users(Request $request)
     {
         $response = $this->searchService->users($request);
-
-        return response()->json($response);
-    }
-
-    public function medias(Request $request)
-    {
-        $response = $this->searchService->medias($request);
 
         return response()->json($response);
     }
@@ -99,20 +78,6 @@ class SearchController extends Controller
         return response()->json($response);
     }
 
-    public function mediaModels(Request $request)
-    {
-        $response = $this->searchService->mediaModels($request);
-
-        return response()->json($response);
-    }
-
-    public function mediaCollections(Request $request)
-    {
-        $response = $this->searchService->mediaCollections($request);
-
-        return response()->json($response);
-    }
-
     public function uploadTypes(Request $request)
     {
         $response = $this->searchService->uploadTypes($request);
@@ -125,13 +90,6 @@ class SearchController extends Controller
         $response = $this->searchService->uploadCategoryTree($request);
 
         return response()->json($response);
-    }
-
-    public function mediaModel(string $model, string|int $slugOrId)
-    {
-        $record = $this->searchService->mediaModel($model, $slugOrId);
-
-        return response()->json($record);
     }
 
     public function uploadCategory(string|int $slugOrId)

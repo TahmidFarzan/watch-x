@@ -1,7 +1,6 @@
 <?php
 namespace App\Models;
 
-use App\Helpers\MediaHelper;
 use App\Observers\UploadCategoryObserver;
 use App\Policies\UploadCategoryPolicy;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -12,18 +11,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
-use Spatie\MediaLibrary\HasMedia;
-use Spatie\MediaLibrary\InteractsWithMedia;
-use Spatie\MediaLibrary\MediaCollections\Models\Collections\MediaCollection;
 use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
 use Staudenmeir\LaravelAdjacencyList\Eloquent\HasRecursiveRelationships;
 
 #[UsePolicy(UploadCategoryPolicy::class)]
 #[ObservedBy([UploadCategoryObserver::class])]
-class UploadCategory extends Model implements HasMedia
+class UploadCategory extends Model
 {
-    use HasSlug, HasFactory, LogsActivity, HasRecursiveRelationships, InteractsWithMedia;
+    use HasSlug, HasFactory, LogsActivity, HasRecursiveRelationships;
 
     protected $table = 'upload_categories';
 
@@ -42,11 +38,12 @@ class UploadCategory extends Model implements HasMedia
         "seo_brief",
         'seo_title',
         'seo_keywords',
+        "thumbnail_url"
     ];
 
     protected $hidden = [];
 
-    protected $appends = ['media_collection_name', "has_parent", "has_descendants", "indentation_name", "public_url"];
+    protected $appends = ["has_parent", "has_descendants", "indentation_name", "public_url"];
 
     protected $casts = [
         "is_active"  => 'boolean',
@@ -96,6 +93,7 @@ class UploadCategory extends Model implements HasMedia
                 "seo_brief",
                 'seo_title',
                 'seo_keywords',
+                "thumbnail_url"
             ])
             ->useLogName('Upload Category')
             ->setDescriptionForEvent(fn(string $eventName) => "The record has been {$eventName}.")
@@ -111,25 +109,6 @@ class UploadCategory extends Model implements HasMedia
     public function getParentKeyName()
     {
         return 'parent_id';
-    }
-
-    public function registerMediaCollections(): void
-    {
-        $this->addMediaCollection('Upload Category');
-    }
-
-    public function registerMediaConversions($spatieMedia = null): void
-    {
-        $this->addMediaConversion('webp')
-            ->format('webp')
-            ->quality(80)
-            ->performOnCollections('Upload Category')
-            ->queued();
-    }
-
-    public function getMediaCollectionNameAttribute(): string
-    {
-        return 'Upload Category';
     }
 
     public function getHasParentAttribute(): bool
@@ -196,53 +175,6 @@ class UploadCategory extends Model implements HasMedia
         }
 
         return $breadcrumbs;
-    }
-
-    public function thumbnailImage(): ?Media
-    {
-        $collectionName  = $this->media_collection_name;
-        $customParameter = ['role' => MediaHelper::MEDIA_ROLE_THUMBNAIL_IMAGE];
-
-        if ($this->hasMedia($collectionName)) {
-            $imageMedia = $this->getMedia($collectionName, $customParameter)
-                ->filter(fn($mediaItem) => stripos($mediaItem->mime_type, 'image/') === 0)
-                ->first();
-
-            return $imageMedia ?: null;
-        }
-
-        return null;
-    }
-
-    public function socialShareThumbnailUrl(): string
-    {
-        $socialThumnailUrl = null;
-
-        $thumbnailImage = $this->thumbnailImage();
-
-        if ($thumbnailImage) {
-            $socialThumnailUrl = $thumbnailImage->getUrl();
-        }
-
-        return $socialThumnailUrl ?? "";
-    }
-
-    public function images(): ?MediaCollection
-    {
-        $images         = null;
-        $collectionName = $this->media_collection_name;
-
-        if ($this->hasMedia($collectionName)) {
-            $imageMedia = $this->getMedia($collectionName)->filter(function ($mediaItem) {
-                return stripos($mediaItem->mime_type, 'image/') === 0;
-            });
-
-            if ($imageMedia->isNotEmpty()) {
-                $images = $imageMedia;
-            }
-        }
-
-        return $images;
     }
 
     public function selfTreeDepth(): int

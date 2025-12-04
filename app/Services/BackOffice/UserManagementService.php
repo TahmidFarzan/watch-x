@@ -2,7 +2,7 @@
 
 namespace App\Services\BackOffice;
 
-use App\Helpers\MediaHelper;
+
 use App\Http\Requests\UserRequest;
 use App\Models\User;
 use Exception;

@@ -1,7 +1,7 @@
 <?php
 namespace App\Models;
 
-use App\Helpers\MediaHelper;
+
 use App\Observers\UserObserver;
 use App\Policies\UserPolicy;
 use Carbon\Carbon;

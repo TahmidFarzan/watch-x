@@ -76,70 +76,66 @@
                     <BCol md="12">
                         <BRow class="g-3">
                             <BCol md="6">
-                                <BFormGroup label="Upload feature image" class="mb-2">
-                                    <BFormFile v-model="saveForm.upload_feature_image" size="sm" accept="image/*"
-                                        :state="saveForm.errors.upload_feature_image ? false : null"
-                                        @change="onUploadFeatureImageChange" />
+                                <BFormGroup label="Feature image url" class="mb-2">
+                                    <BFormFile v-model="saveForm.feature_image_url" size="sm" accept="image/*"
+                                        :state="saveForm.errors.feature_image_url ? false : null" />
                                     <BFormInvalidFeedback>
-                                        {{ saveForm.errors.upload_feature_image }}
+                                        {{ saveForm.errors.feature_image_url }}
                                     </BFormInvalidFeedback>
                                 </BFormGroup>
-                                <FilePreview :fileData="previewUploadFeatureImage" caption="Uploaded Image" />
+                                Please upload image to a free image server like <b>
+                                    <BLink href="https://imgbb.com/">Imgbb</BLink>
+                                </b>
+                                and add the direct link here.
+                                <BFormInvalidFeedback>
+                                    {{ saveForm.errors.thumbnail_url }}
+                                </BFormInvalidFeedback>
+
+                                <BlurImage v-if="saveForm.feature_image_url" :src="saveForm.feature_image_url"
+                                    :width="165" />
                             </BCol>
 
                             <BCol md="6">
-                                <BFormGroup label="Select from media library"></BFormGroup>
-                                <SelectMediaFromMediaLibery input-prefix="feature_image" :media-type="'image'"
-                                    :fetch-url="route('search.medias')" @media-selected="onFeatureImageMediaSelected" />
-                                <BFormInvalidFeedback>
-                                    {{ saveForm.errors.media_selected_feature_image_url }}
-                                </BFormInvalidFeedback>
-                                <FilePreview
-                                    v-if="saveForm.media_selected_feature_image_url && !previewUploadFeatureImage"
-                                    :fileData="{ type: 'image', url: saveForm.media_selected_feature_image_url }"
-                                    caption="Selected from Media" />
+                                <BFormGroup label="Feature video" class="mb-2">
+                                    <BFormFile v-model="saveForm.feature_video_url" size="sm" accept="video/*"
+                                        :state="saveForm.errors.feature_video_url ? false : null" />
+                                    <p>
+                                        Please upload video to a free video server like <b>
+                                            <BLink href="https://streamtape.to/">Streamtape</BLink>
+                                        </b>
+                                        and add the direct link here.
+                                    </p>
+                                    <BFormInvalidFeedback>
+                                        {{ saveForm.errors.feature_video_url }}
+                                    </BFormInvalidFeedback>
+                                </BFormGroup>
+
+                                <BlurVideo v-if="saveForm.feature_video_url" :src="saveForm.feature_video_url"
+                                    :poster="saveForm.feature_image_url" :width="480" />
                             </BCol>
                         </BRow>
                     </BCol>
+
 
                     <BCol md="12">
                         <BRow class="g-3">
                             <BCol md="6">
-                                <BFormGroup label="Upload feature video" class="mb-2">
-                                    <BFormFile v-model="saveForm.upload_feature_video" size="sm" accept="video/*"
-                                        :state="saveForm.errors.upload_feature_video ? false : null"
-                                        @change="onUploadFeatureVideoChange" />
+                                <BFormGroup label="Social thumbnail url" class="mb-2">
+                                    <BFormFile v-model="saveForm.social_thumbnail_url" size="sm" accept="image/*"
+                                        :state="saveForm.errors.social_thumbnail_url ? false : null" />
+                                    <p>
+                                        Please upload image to a free image server like <b>
+                                            <BLink href="https://imgbb.com/">Imgbb</BLink>
+                                        </b>
+                                        and add the direct link here.
+                                    </p>
                                     <BFormInvalidFeedback>
-                                        {{ saveForm.errors.upload_feature_video }}
+                                        {{ saveForm.errors.social_thumbnail_url }}
                                     </BFormInvalidFeedback>
                                 </BFormGroup>
-                                <FilePreview :fileData="previewUploadFeatureVideo" caption="Uploaded Video" />
-                            </BCol>
-
-                            <BCol md="6">
-                                <BFormGroup label="Select from media library"></BFormGroup>
-                                <SelectMediaFromMediaLibery input-prefix="feature_video" :media-type="'video'"
-                                    :fetch-url="route('search.medias')" @media-selected="onFeatureVideoMediaSelected" />
-                                <BFormInvalidFeedback>
-                                    {{ saveForm.errors.media_selected_feature_video_url }}
-                                </BFormInvalidFeedback>
-                                <FilePreview
-                                    v-if="saveForm.media_selected_feature_video_url && !previewUploadFeatureVideo"
-                                    :fileData="{ type: 'video', url: saveForm.media_selected_feature_video_url }"
-                                    caption="Selected from Media" />
+                                <BlurImage v-if="saveForm.social_thumbnail_url" :src="saveForm.social_thumbnail_url" :width="165" />
                             </BCol>
                         </BRow>
-                    </BCol>
-
-                    <BCol md="6">
-                        <BFormGroup label="Upload main media" class="mb-2">
-                            <BFormFile v-model="saveForm.upload_main_media" size="sm"
-                                :state="saveForm.errors.upload_main_media ? false : null" />
-                            <BFormInvalidFeedback>
-                                {{ saveForm.errors.upload_main_media }}
-                            </BFormInvalidFeedback>
-                        </BFormGroup>
-                        <FilePreview :fileData="previewUploadMainMedia" caption="Uploaded File" />
                     </BCol>
 
                     <BCol md="12">
@@ -204,9 +200,9 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import FilePreview from '@/components/common/upload/FilePreview.vue'
+import BlurVideo from '@/components/common/media/BlurVideo.vue'
+import BlurImage from '@/components/common/media/BlurImage.vue'
 import VSelectInfinityLoadingApi from '@/components/common/v-select/VSelectInfinityLoadingApi.vue'
-import SelectMediaFromMediaLibery from '@/components/back-office/media/SelectFromMediaLibery.vue'
 
 import { computed, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'
@@ -239,50 +235,13 @@ const saveForm = useForm({
     seo_brief: upload?.seo_brief || null,
     seo_title: upload?.seo_title || null,
     seo_keywords: upload?.seo_keywords?.split(',') || '',
-    upload_feature_image: null,
-    media_selected_feature_image_url: null,
-    upload_feature_video: null,
-    media_selected_feature_video_url: null,
-    upload_main_media: null,
+
+    feature_image_url: upload?.feature_image_url,
+    feature_video_url: upload?.feature_video_url,
+    feature_video_url: upload?.feature_video_url,
+    social_thumbnail_url: upload?.social_thumbnail_url || null,
 })
 
-const previewUploadFeatureImage = computed(() => {
-    const file = saveForm.upload_feature_image
-    if (!file) return null
-    return { type: 'image', url: URL.createObjectURL(file), name: file.name }
-})
-
-const previewUploadFeatureVideo = computed(() => {
-    const file = saveForm.upload_feature_video
-    if (!file) return null
-    return { type: 'video', url: URL.createObjectURL(file), name: file.name }
-})
-
-const previewUploadMainMedia = computed(() => {
-    const file = saveForm.upload_main_media
-    if (!file) return null
-    const url = URL.createObjectURL(file)
-    const type = file.type
-    if (type.startsWith('image/')) return { type: 'image', url, name: file.name }
-    if (type.startsWith('video/')) return { type: 'video', url, name: file.name }
-    if (type.startsWith('audio/')) return { type: 'audio', url, name: file.name }
-    return { type: 'file', url, name: file.name }
-})
-
-function onUploadFeatureImageChange() {
-    saveForm.media_selected_feature_image_url = null
-}
-function onFeatureImageMediaSelected(media) {
-    saveForm.media_selected_feature_image_url = media.url
-    saveForm.upload_feature_image = null
-}
-function onUploadFeatureVideoChange() {
-    saveForm.media_selected_feature_video_url = null
-}
-function onFeatureVideoMediaSelected(media) {
-    saveForm.media_selected_feature_video_url = media.url
-    saveForm.upload_feature_video = null
-}
 
 function validateForm() {
     saveForm.clearErrors()
@@ -300,10 +259,6 @@ function validateForm() {
     }
     if (!saveForm.upload_type) {
         saveForm.setError('upload_type', 'Upload type is required.')
-        valid = false
-    }
-    if (!saveForm.upload_main_media) {
-        saveForm.setError('upload_main_media', 'Upload main media is required.')
         valid = false
     }
     return valid

@@ -107,18 +107,6 @@ class Setting
                 ],
             ],
             [
-                'id'          => 'Media',
-                'name'        => 'Media',
-                'slug'        => 'media',
-                'env_options' => [
-                    'media_library_media_disk'    => env('MEDIA_LIBRARY_MEDIA_DISK'),
-                    'aws_access_key_id'           => env('AWS_ACCESS_KEY_ID'),
-                    'aws_secret_access_key'       => env('AWS_SECRET_ACCESS_KEY'),
-                    'aws_bucket'                  => env('AWS_BUCKET'),
-                    'aws_use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT'),
-                ],
-            ],
-            [
                 'id'          => 'LogViewer',
                 'name'        => 'Log Viewer',
                 'slug'        => 'log-viewer',

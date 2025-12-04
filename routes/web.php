@@ -4,7 +4,6 @@ use App\Http\Controllers\AuthController;
 
 // Auth
 use App\Http\Controllers\BackOffice\ActivityLogManagementController;
-use App\Http\Controllers\BackOffice\MediaManagementController;
 use App\Http\Controllers\BackOffice\UserManagerController;
 use App\Http\Controllers\BackOffice\SettingManagementController;
 use App\Http\Controllers\BackOffice\UploadManagerController;
@@ -46,7 +45,7 @@ Route::prefix('search')->name('search.')->group(function () {
     Route::get('genders', [SearchController::class, 'genders'])->name('genders');
     Route::get('religions', [SearchController::class, 'religions'])->name('religions');
     Route::get('marital-statuses', [SearchController::class, 'maritalStatuses'])->name('marital-statuses');
-    Route::get('media-roles', [SearchController::class, 'mediaRoles'])->name('media-roles');
+
 
     Route::get('activity-log-events', [SearchController::class, 'activityLogEvents'])->name('activity-log-events');
     Route::get('activity-log-subject-types', [SearchController::class, 'activityLogSubjectTypes'])->name('activity-log-subject-types');
@@ -57,23 +56,17 @@ Route::prefix('search')->name('search.')->group(function () {
     Route::get('mail-encryptions', [SearchController::class, 'mailEncryptions'])->name('mail-encryptions');
     Route::get('date-time-date-formats', [SearchController::class, 'dateTimeDateFormats'])->name('date-time-date-formats');
     Route::get('date-time-time-formats', [SearchController::class, 'dateTimeTimeFormats'])->name('date-time-time-formats');
-    Route::get('media-media-library-media-disks', [SearchController::class, 'mediaMediaLibraryMediaDisks'])->name('media-media-library-media-disks');
     Route::get('log-viewer-date-time-formats', [SearchController::class, 'logViewerDatetimeFormats'])->name('log-viewer-date-time-formats');
 
     // Model || DB
     Route::get('users', [SearchController::class, 'users'])->name('users');
-    Route::get('medias', [SearchController::class, 'medias'])->name('medias');
+
     Route::get('upload-categories', [SearchController::class, 'uploadCategories'])->name('upload-categories');
     Route::get('uploads', [SearchController::class, 'uploads'])->name('uploads');
-
-    Route::get('media-models', [SearchController::class, 'mediaModels'])->name('media-models');
-    Route::get('media-collections', [SearchController::class, 'mediaCollections'])->name('media-collections');
 
     Route::get('upload-types', [SearchController::class, 'uploadTypes'])->name('upload-types');
 
     Route::get('upload-category-tree', [SearchController::class, 'uploadCategoryTree'])->name('upload-category-tree');
-
-    Route::get('media-model/{model}/{slugOrId}', [SearchController::class, 'mediaModel'])->name('media-model');
 
     Route::get('user/{slugOrId}', [SearchController::class, 'user'])->name('user');
     Route::get('upload-category/{slugOrId}', [SearchController::class, 'uploadCategory'])->name('upload-category');
@@ -106,17 +99,6 @@ Route::middleware('auth')->prefix('auth-user')->name('auth-user.')->group(functi
 });
 
 Route::prefix('back-office')->name('back-office.')->group(function () {
-
-    Route::prefix('medias')->name('medias.')->group(function () {
-        Route::get('/', [MediaManagementController::class, 'index'])->name('index');
-        Route::get('add', [MediaManagementController::class, 'add'])->name('add');
-        Route::get('details/{slug}', [MediaManagementController::class, 'details'])->name('details');
-        Route::get('edit/{slug}', [MediaManagementController::class, 'edit'])->name('edit');
-
-        Route::post('save', [MediaManagementController::class, 'save'])->name('save');
-        Route::patch('update/{slug}', [MediaManagementController::class, 'update'])->name('update');
-        Route::delete('delete/{slug}', [MediaManagementController::class, 'delete'])->name('delete');
-    });
 
     Route::prefix('upload-manager')->name('upload-manager.')->group(function () {
         Route::get('/', [UploadManagerController::class, 'index'])->name('index');
@@ -195,9 +177,6 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
             });
         });
 
-        Route::prefix('media')->name('media.')->group(function () {
-            Route::get('storage-link-generate', [SettingManagementController::class, 'storageLinkGenerate'])->name('storage-link-generate');
-        });
 
         Route::prefix('robots-txt')->name('robots-txt.')->group(function () {
             Route::get('edit', [SettingManagementController::class, 'robotsTxtEdit'])->name('edit');

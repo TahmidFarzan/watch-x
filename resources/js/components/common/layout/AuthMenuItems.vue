@@ -6,11 +6,7 @@
             Dashboard
         </BNavItem>
 
-        <BNavItem :href="route('back-office.medias.index')"
-            :link-class="{ active: isCurrentPage('/back-office/media/*') }" v-if="authUser?.is_administrator">
-            <FontAwesomeIcon icon="photo-film" />
-            Media
-        </BNavItem>
+
 
         <!-- Upload Manager -->
         <BNavItem role="button" @click.prevent="toggleShowSubMenu('UploadManager')"

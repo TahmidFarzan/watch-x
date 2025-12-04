@@ -57,7 +57,6 @@ class SystemHelper {
         return collect([
             (object) ['id' => 'User', 'name' => 'User'],
             (object) ['id' => 'UserRole', 'name' => 'User role'],
-            (object) ['id' => 'Media', 'name' => 'Media'],
         ]);
     }
 
@@ -113,13 +112,6 @@ class SystemHelper {
         ]);
     }
 
-    public static function mediaMediaLibraryMediaDisks()
-    {
-        return collect([
-            (object) ['id' => 'public', 'name' => 'Public'],
-            (object) ['id' => 's3', 'name' => 'AWS'],
-        ]);
-    }
 
     public static function logViewerDatetimeFormats()
     {

@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Helpers\MediaHelper;
 use App\Http\Requests\AuthUserAccountRequest;
 use App\Http\Requests\AuthUserProfileRequest;
 use App\Http\Requests\ForgotPasswordRequest;

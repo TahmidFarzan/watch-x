@@ -2,7 +2,6 @@
 
 namespace App\Services\BackOffice;
 
-use App\Helpers\MediaHelper;
 use App\Helpers\TagifyHelper;
 use App\Http\Requests\UploadRequest;
 use App\Models\Upload;
@@ -37,12 +36,6 @@ class UploadManagementService
         ]);
 
         $upload->updated_by = $upload->updatedBy() ?? null;
-        $upload->feature_image = $upload->featureImage() ?? null;
-        $upload->feature_video = $upload->featureVideo() ?? null;
-        $upload->main_media = $upload->mainMedia() ?? null;
-        $upload->extra_medias = $upload->extraMedias() ?? null;
-        $upload->social_share_thumbnail_url = $upload->socialShareThumbnailUrl() ?? null;
-
         return $upload;
     }
 
@@ -118,11 +111,11 @@ class UploadManagementService
                 $upload->created_by_id = $upload->created_by_id ?? Auth::id();
             }
 
-            $upload->save();
+            $upload->feature_image_url = $request->input('feature_image_url');
+            $upload->feature_video_url = $request->input('feature_video_url');
+            $upload->social_thumbnail_url = $request->input('social_thumbnail_url');
 
-            $this->saveFeatureImage($request, $upload);
-            $this->saveFeatureVideo($request, $upload);
-            $this->saveMainMedia($request, $upload);
+            $upload->save();
 
             LogBatch::endBatch();
             DB::commit();
@@ -238,132 +231,6 @@ class UploadManagementService
                 'status' => 'error',
                 'message' => __('status-messages.upload.delete.failed'),
             ];
-        }
-    }
-
-    private function saveFeatureImage(UploadRequest $request, Upload $upload)
-    {
-        if ($request->hasFile('upload_feature_image')) {
-            $this->deleteFeatureImage($upload);
-
-            $file = $request->file('upload_feature_image');
-            $extension = $file->getClientOriginalExtension();
-            $fileName = MediaHelper::generateMediaName($upload->name, $extension, 200);
-
-            $upload->addMedia($file)
-                ->usingFileName($fileName)
-                ->usingName($upload->name)
-                ->withCustomProperties([
-                    'alt' => $upload->name,
-                    'caption' => $upload->name,
-                    'role' => MediaHelper::MEDIA_ROLE_UPLOAD_FEATURE_IMAGE,
-                ])
-                ->toMediaCollection($upload->media_collection_name);
-        }
-
-        if ($request->filled('media_selected_feature_image_url')) {
-            $this->deleteFeatureImage($upload);
-
-            $url = $request->input('media_selected_feature_image_url');
-            $extension = pathinfo($url, PATHINFO_EXTENSION);
-            $fileName = MediaHelper::generateMediaName($upload->name, $extension, 200);
-
-            $upload->addMediaFromUrl($url)
-                ->usingName($upload->name)
-                ->usingFileName($fileName)
-                ->withCustomProperties([
-                    'caption' => $upload->name,
-                    'alt' => $upload->name,
-                    'role' => MediaHelper::MEDIA_ROLE_UPLOAD_FEATURE_IMAGE,
-                ])
-                ->toMediaCollection($upload->media_collection_name);
-        }
-    }
-
-    private function saveFeatureVideo(UploadRequest $request, Upload $upload)
-    {
-        if ($request->hasFile('upload_feature_video')) {
-            $this->deleteFeatureVideo($upload);
-
-            $file = $request->file('upload_feature_video');
-            $extension = $file->getClientOriginalExtension();
-            $fileName = MediaHelper::generateMediaName($upload->name, $extension, 200);
-
-            $upload->addMedia($file)
-                ->usingFileName($fileName)
-                ->usingName($upload->name)
-                ->withCustomProperties([
-                    'alt' => $upload->name,
-                    'caption' => $upload->name,
-                    'role' => MediaHelper::MEDIA_ROLE_UPLOAD_FEATURE_VIDEO,
-                ])
-                ->toMediaCollection($upload->media_collection_name);
-        }
-
-        if ($request->filled('media_selected_feature_video_url')) {
-            $this->deleteFeatureVideo($upload);
-
-            $url = $request->input('media_selected_feature_video_url');
-            $extension = pathinfo($url, PATHINFO_EXTENSION);
-            $fileName = MediaHelper::generateMediaName($upload->name, $extension, 200);
-
-            $upload->addMediaFromUrl($url)
-                ->usingName($upload->name)
-                ->usingFileName($fileName)
-                ->withCustomProperties([
-                    'caption' => $upload->name,
-                    'alt' => $upload->name,
-                    'role' => MediaHelper::MEDIA_ROLE_UPLOAD_FEATURE_VIDEO,
-                ])
-                ->toMediaCollection($upload->media_collection_name);
-        }
-    }
-
-    private function saveMainMedia(UploadRequest $request, Upload $upload)
-    {
-        if ($request->hasFile('upload_main_media')) {
-            $this->deleteMainMedia($upload);
-
-            $file = $request->file('upload_main_media');
-            $extension = $file->getClientOriginalExtension();
-            $fileName = MediaHelper::generateMediaName($upload->name, $extension, 200);
-
-            $upload->addMedia($file)
-                ->usingFileName($fileName)
-                ->usingName($upload->name)
-                ->withCustomProperties([
-                    'alt' => $upload->name,
-                    'caption' => $upload->name,
-                    'role' => MediaHelper::MEDIA_ROLE_UPLOAD_MAIN_MEDIA,
-                ])
-                ->toMediaCollection($upload->media_collection_name);
-        }
-    }
-
-    private function deleteFeatureImage(Upload $upload)
-    {
-        $existing = $upload->featureImage();
-
-        if ($existing) {
-            $existing->delete();
-        }
-    }
-
-    private function deleteFeatureVideo(Upload $upload)
-    {
-        $existing = $upload->featureVideo();
-
-        if ($existing) {
-            $existing->delete();
-        }
-    }
-
-    private function deleteMainMedia(Upload $upload)
-    {
-        $existing = $upload->mainMedia();
-
-        if ($existing) {
-            $existing->delete();
         }
     }
 

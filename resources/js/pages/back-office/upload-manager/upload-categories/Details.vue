@@ -1,5 +1,6 @@
 <template>
-    <Head :title="`${uploadCategory?.name}`+ ' details'" />
+
+    <Head :title="`${uploadCategory?.name}` + ' details'" />
     <div class="dynamic-page">
         <BCard>
             <BRow class="g-3">
@@ -11,24 +12,29 @@
                                 <BCard>
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>Name</strong>: {{ uploadCategory?.name || 'N/A' }}
+                                            <strong>Name</strong>:
+                                            {{ uploadCategory?.name || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Parent</strong>: {{ uploadCategory?.parent?.name || 'N/A' }}
+                                            <strong>Parent</strong>:
+                                            {{ uploadCategory?.parent?.name || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Active</strong>: {{ uploadCategory?.is_active ? 'Yes' : 'No' }}
+                                            <strong>Active</strong>:
+                                            {{ uploadCategory?.is_active ? 'Yes' : 'No' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </BCard>
                             </BCol>
 
-                            <BCol md="6" v-if="uploadCategory?.thumbnailImage">
+                            <BCol md="6" v-if="uploadCategory?.thumbnail_url">
                                 <BCard>
                                     <div class="d-flex justify-content-center">
                                         <figure class="figure">
-                                            <img :src="uploadCategory?.thumbnailImage?.media_url" class="img-fluid img-thumbnail" width="325" height="325" />
-                                            <figcaption class="figure-caption text-center">{{ uploadCategory?.name }}</figcaption>
+                                            <BlurImage :src="uploadCategory.thumbnail_url" :width="325" />
+                                            <figcaption class="figure-caption text-center">
+                                                {{ uploadCategory?.name }}
+                                            </figcaption>
                                         </figure>
                                     </div>
                                 </BCard>
@@ -51,7 +57,8 @@
                             <BCol md="6">
                                 <BCard>
                                     <h5>Tree</h5>
-                                    <div v-for="node in uploadCategory?.bloodline || []" :key="node.id" class="badge bg-primary p-2 m-2">
+                                    <div v-for="node in uploadCategory?.bloodline || []" :key="node.id"
+                                        class="badge bg-primary p-2 m-2">
                                         {{ node.name }}
                                     </div>
                                 </BCard>
@@ -61,13 +68,16 @@
                                 <BCard>
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>SEO Title</strong>: {{ uploadCategory?.seo_title || 'N/A' }}
+                                            <strong>SEO Title</strong>:
+                                            {{ uploadCategory?.seo_title || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>SEO Brief</strong>: {{ uploadCategory?.seo_brief || 'N/A' }}
+                                            <strong>SEO Brief</strong>:
+                                            {{ uploadCategory?.seo_brief || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>SEO Keywords</strong>: {{ uploadCategory?.seo_keywords || 'N/A' }}
+                                            <strong>SEO Keywords</strong>:
+                                            {{ uploadCategory?.seo_keywords || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </BCard>
@@ -83,10 +93,12 @@
                                 <div class="p-2 border border-1 rounded-2">
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>Created At</strong>: {{ uploadCategory?.created_at ? formatDateTime(uploadCategory.created_at) : 'N/A' }}
+                                            <strong>Created At</strong>:
+                                            {{ uploadCategory?.created_at ? formatDateTime(uploadCategory.created_at) : 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Created By</strong>: {{ uploadCategory?.created_by?.name || 'N/A' }}
+                                            <strong>Created By</strong>:
+                                            {{ uploadCategory?.created_by?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
@@ -96,10 +108,12 @@
                                 <div class="p-2 border border-1 rounded-2">
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>Updated At</strong>: {{ uploadCategory?.updated_at ? formatDateTime(uploadCategory.updated_at) : 'N/A' }}
+                                            <strong>Updated At</strong>:
+                                            {{ uploadCategory?.updated_at ? formatDateTime(uploadCategory.updated_at) : 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Updated By</strong>: {{ uploadCategory?.updated_by?.name || 'N/A' }}
+                                            <strong>Updated By</strong>:
+                                            {{ uploadCategory?.updated_by?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
@@ -127,7 +141,8 @@
                                 <FontAwesomeIcon icon="eye-slash" class="me-2" />
                                 <BSpinner small v-if="inactiveProcessing" class="me-2" /> Inactive
                             </BButton>
-                            <BButton v-else variant="outline-success" @click="handleActive" :disabled="activeProcessing">
+                            <BButton v-else variant="outline-success" @click="handleActive"
+                                :disabled="activeProcessing">
                                 <FontAwesomeIcon icon="eye" class="me-2" />
                                 <BSpinner small v-if="activeProcessing" class="me-2" /> Active
                             </BButton>
@@ -145,7 +160,6 @@
                             </template>
                             <p>You are about to delete this category. This action cannot be undone.</p>
                             <BListGroup flush>
-                                <BListGroupItem>Sync medias will be deleted.</BListGroupItem>
                                 <BListGroupItem>Sync activity logs will be deleted.</BListGroupItem>
                                 <BListGroupItem>Sync descendants will be deleted.</BListGroupItem>
                             </BListGroup>
@@ -160,7 +174,9 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
+import BlurImage from '@/components/common/media/BlurImage.vue'
 import RecentActivities from '@/components/back-office/activity-log/RecentModelActivities.vue'
+
 
 import { ref, onMounted, nextTick, inject } from 'vue'
 import { Head, router as intertiaJsRoute } from '@inertiajs/vue3'
@@ -222,7 +238,7 @@ onMounted(async () => {
                 { text: 'Dashboard', href: route('auth-user.dashboard.index') },
                 { text: 'Upload manager', href: route('back-office.upload-manager.index') },
                 { text: 'Categories', href: route('back-office.upload-manager.categories.index') },
-                { text: `${uploadCategory?.name}`+ " details" , active: true }
+                { text: `${uploadCategory?.name}` + " details", active: true }
             ],
         })
     )

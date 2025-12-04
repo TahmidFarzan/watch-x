@@ -54,11 +54,12 @@
                                         Parent <span class="text-danger">*</span>
                                     </template>
 
-                                    <VSelectInfinityLoadingApi :selectedItem="uploadCategory?.parent" fieldName="parent_id"
-                                        :form="saveForm" :apiUrl="route('search.upload-category-tree')"
+                                    <VSelectInfinityLoadingApi :selectedItem="uploadCategory?.parent"
+                                        fieldName="parent_id" :form="saveForm"
+                                        :apiUrl="route('search.upload-category-tree')"
                                         :error="saveForm.errors.parent_id" selectedLabelKey="indentation_name"
-                                        selectedValueKey="id" apiLabelKey="indentation_name" apiValueKey="id" :multiple="false"
-                                        v-if="pageReady"/>
+                                        selectedValueKey="id" apiLabelKey="indentation_name" apiValueKey="id"
+                                        :multiple="false" v-if="pageReady" />
 
                                     <BFormInvalidFeedback v-if="saveForm.errors.parent_id">
                                         {{ saveForm.errors.parent_id }}
@@ -71,48 +72,20 @@
                     <BCol md="12">
                         <BRow class="g-3">
                             <BCol md="6">
-                                <BFormGroup label="Upload Thumbnail Image">
-                                    <BFormFile v-model="saveForm.upload_thumbnail_image" size="sm" accept="image/*"
-                                        :state="saveForm.errors.upload_thumbnail_image ? false : null"
-                                        @change="onUploadImageChange" />
+                                <BFormGroup label="Thumbnail Image Url">
+                                    <BFormInput v-model="saveForm.thumbnail_url"
+                                        :state="saveForm.errors.thumbnail_url ? false : null"
+                                        placeholder="Enter thumbnail image url" size="sm" />
+                                    Please upload image to a free image server like <b>
+                                        <BLink href="https://imgbb.com/">Imgbb</BLink>
+                                    </b>
+                                    and add the direct link here.
                                     <BFormInvalidFeedback>
-                                        {{ saveForm.errors.upload_thumbnail_image }}
+                                        {{ saveForm.errors.thumbnail_url }}
                                     </BFormInvalidFeedback>
                                 </BFormGroup>
-
-                                <BCard class="mb-2" v-if="previewUploadThumbnailImage">
-                                    <div class="d-flex justify-content-center">
-                                        <figure class="figure m-0">
-                                            <img :src="previewUploadThumbnailImage" class="img-fluid img-thumbnail"
-                                                width="325" height="325" />
-                                            <figcaption class="figure-caption text-center">Uploaded Image</figcaption>
-                                        </figure>
-                                    </div>
-                                </BCard>
+                                <BlurImage v-if="saveForm.thumbnail_url" :src="saveForm.thumbnail_url" :width="200" />
                             </BCol>
-
-                            <BCol md="6">
-                                <BFormGroup label="Select form media libery"></BFormGroup>
-                                <SelectMediaFromMediaLibery input-prefix="thumbnail_image" :media-type="'image'"
-                                    :fetch-url="route('search.medias')" @media-selected="onMediaSelected" />
-                                <BFormInvalidFeedback>
-                                    {{ saveForm.errors.media_selected_thumbnail_image_url }}
-                                </BFormInvalidFeedback>
-
-                                <BCard
-                                    v-if="saveForm.media_selected_thumbnail_image_url && !previewUploadThumbnailImage"
-                                    class="mt-2">
-                                    <div class="d-flex justify-content-center">
-                                        <figure class="figure">
-                                            <img :src="saveForm.media_selected_thumbnail_image_url"
-                                                class="img-fluid img-thumbnail" width="325" height="325" />
-                                            <figcaption class="figure-caption text-center">Selected from Media
-                                            </figcaption>
-                                        </figure>
-                                    </div>
-                                </BCard>
-                            </BCol>
-
                         </BRow>
                     </BCol>
 
@@ -178,10 +151,10 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
+import BlurImage from '@/components/common/media/BlurImage.vue'
 import VSelectInfinityLoadingApi from '@/components/common/v-select/VSelectInfinityLoadingApi.vue'
-import SelectMediaFromMediaLibery from '@/components/back-office/media/SelectFromMediaLibery.vue'
 
-import { computed, onMounted, nextTick, inject} from 'vue'
+import { computed, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'
 
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
@@ -210,24 +183,8 @@ const saveForm = useForm({
     seo_brief: uploadCategory?.seo_brief || null,
     seo_title: uploadCategory?.seo_title || null,
     seo_keywords: uploadCategory?.seo_keywords?.split(',') || '',
-    upload_thumbnail_image: null,
-    media_selected_thumbnail_image_url: null,
+    thumbnail_url: uploadCategory?.thumbnail_url || null,
 })
-
-const previewUploadThumbnailImage = computed(() =>
-    saveForm.upload_thumbnail_image
-        ? URL.createObjectURL(saveForm.upload_thumbnail_image)
-        : null
-)
-
-function onUploadImageChange() {
-    saveForm.media_selected_thumbnail_image_url = null
-}
-
-function onMediaSelected(media) {
-    saveForm.media_selected_thumbnail_image_url = media.url
-    saveForm.upload_thumbnail_image = null
-}
 
 function validateForm() {
     saveForm.clearErrors()
@@ -296,7 +253,7 @@ onMounted(async () => {
         })
     )
 
-        await nextTick()
+    await nextTick()
     pageReady.value = true
 })
 </script>

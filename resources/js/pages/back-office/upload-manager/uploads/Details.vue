@@ -12,24 +12,28 @@
                                 <BCard>
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>Name</strong>: {{ upload?.name || 'N/A' }}
+                                            <strong>Name</strong>:
+                                            {{ upload?.name || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Upload category</strong>: {{ upload?.upload_category?.name ||  'N/A'}}
+                                            <strong>Upload category</strong>:
+                                            {{ upload?.upload_category?.name || 'N/A' }}
                                         </BListGroupItem>
 
                                         <BListGroupItem>
-                                            <strong>Upload category(Tree)</strong>:<br/>
+                                            <strong>Upload category(Tree)</strong>:<br />
                                             <div v-for="node in upload?.upload_category?.bloodline || []" :key="node.id"
                                                 class="badge bg-primary p-2 m-2">
                                                 {{ node.name }}
                                             </div>
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Upload type</strong>: {{ upload?.upload_type || 'N/A' }}
+                                            <strong>Upload type</strong>:
+                                            {{ upload?.upload_type || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Active</strong>: {{ upload?.is_active ? 'Yes' : 'No' }}
+                                            <strong>Active</strong>:
+                                            {{ upload?.is_active ? 'Yes' : 'No' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </BCard>
@@ -37,29 +41,47 @@
 
                             <BCol md="12">
                                 <BRow class="g-3">
-                                    <BCol md="6" v-if="upload?.feature_image">
+                                    <BCol md="6" v-if="upload?.feature_image_url">
                                         <BCard>
                                             <h3>Feature image</h3>
+
                                             <div class="d-flex justify-content-center">
-                                                <MediaPreview :media="upload?.feature_image" />
+                                                <figure class="figure">
+                                                    <BlurImage :src="upload?.feature_image_url" :width="325" />
+
+                                                    <figcaption class="figure-caption text-center">
+                                                        {{ upload?.name }}
+                                                    </figcaption>
+                                                </figure>
                                             </div>
                                         </BCard>
                                     </BCol>
 
-                                    <BCol md="6" v-if="upload?.feature_video">
+                                    <BCol md="6" v-if="upload?.feature_video_url">
                                         <BCard>
                                             <h3>Feature video</h3>
                                             <div class="d-flex justify-content-center">
-                                                <MediaPreview :media="upload?.feature_video" />
+                                                <figure class="figure">
+                                                    <BlurVideo :src="upload?.feature_video_url"
+                                                        :poster="upload?.feature_image_url" :width="480" />
+                                                    <figcaption class="figure-caption text-center">
+                                                        {{ upload?.name }}
+                                                    </figcaption>
+                                                </figure>
                                             </div>
                                         </BCard>
                                     </BCol>
 
-                                    <BCol md="6" v-if="upload?.main_media">
+                                    <BCol md="6" v-if="upload?.social_thumbnail_url">
                                         <BCard>
-                                            <h3>Main media</h3>
+                                            <h3>Social thumbnail</h3>
                                             <div class="d-flex justify-content-center">
-                                                <MediaPreview :media="upload?.main_media" />
+                                                <figure class="figure">
+                                                    <BlurVideo :src="upload?.feature_video_url" :poster="upload?.feature_image_url" :width="480" />
+                                                    <figcaption class="figure-caption text-center">
+                                                        {{ upload?.name }}
+                                                    </figcaption>
+                                                </figure>
                                             </div>
                                         </BCard>
                                     </BCol>
@@ -81,18 +103,20 @@
                                 </BCard>
                             </BCol>
 
-
                             <BCol md="6">
                                 <BCard>
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>SEO Title</strong>: {{ upload?.seo_title || 'N/A' }}
+                                            <strong>SEO Title</strong>:
+                                            {{ upload?.seo_title || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>SEO Brief</strong>: {{ upload?.seo_brief || 'N/A' }}
+                                            <strong>SEO Brief</strong>:
+                                            {{ upload?.seo_brief || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>SEO Keywords</strong>: {{ upload?.seo_keywords || 'N/A' }}
+                                            <strong>SEO Keywords</strong>:
+                                            {{ upload?.seo_keywords || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </BCard>
@@ -108,11 +132,12 @@
                                 <div class="p-2 border border-1 rounded-2">
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>Created At</strong>: {{ upload?.created_at ?
-                                                formatDateTime(upload.created_at) : 'N/A' }}
+                                            <strong>Created At</strong>:
+                                            {{ upload?.created_at ? formatDateTime(upload.created_at) : 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Created By</strong>: {{ upload?.created_by?.name || 'N/A' }}
+                                            <strong>Created By</strong>:
+                                            {{ upload?.created_by?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
@@ -122,11 +147,12 @@
                                 <div class="p-2 border border-1 rounded-2">
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>Updated At</strong>: {{ upload?.updated_at ?
-                                                formatDateTime(upload.updated_at) : 'N/A' }}
+                                            <strong>Updated At</strong>:
+                                            {{ upload?.updated_at ? formatDateTime(upload.updated_at) : 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Updated By</strong>: {{ upload?.updated_by?.name || 'N/A' }}
+                                            <strong>Updated By</strong>:
+                                            {{ upload?.updated_by?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
@@ -173,7 +199,6 @@
                             </template>
                             <p>You are about to delete this category. This action cannot be undone.</p>
                             <BListGroup flush>
-                                <BListGroupItem>Sync medias will be deleted.</BListGroupItem>
                                 <BListGroupItem>Sync activity logs will be deleted.</BListGroupItem>
                                 <BListGroupItem>Sync descendants will be deleted.</BListGroupItem>
                             </BListGroup>
@@ -188,7 +213,8 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import MediaPreview from '@/components/back-office/media/Preview.vue'
+import BlurImage from '@/components/common/media/BlurImage.vue'
+import BlurVideo from '@/components/common/media/BlurVideo.vue'
 import RecentActivities from '@/components/back-office/activity-log/RecentModelActivities.vue'
 
 import { ref, onMounted, nextTick, inject } from 'vue'

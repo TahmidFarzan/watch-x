@@ -1,16 +1,7 @@
 <?php
 
 return [
-    'media'           => [
-        'save'   => [
-            'success' => 'Media saved successfully.',
-            'failed'  => 'Failed to save media.',
-        ],
-        'delete' => [
-            'success' => 'Media deleted successfully.',
-            'failed'  => 'Failed to delete media.',
-        ],
-    ],
+
 
     'activity_log'    => [
         'delete' => [

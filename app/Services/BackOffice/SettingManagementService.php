@@ -4,9 +4,7 @@ namespace App\Services\BackOffice;
 
 use App\Helpers\ArtisanCommandHelper;
 use App\Helpers\EnvEditorHelper;
-use App\Helpers\MediaHelper;
-use App\Http\Requests\SettingRequest;
-use App\Models\Media;
+
 use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -185,67 +183,7 @@ class SettingManagementService
             ];
         }
     }
-
-    public function updateSetting(string $slug, SettingRequest $request): array
-    {
-        try {
-            $setting = $this->findSetting($slug);
-
-            $envOptions = $setting->env_options->toArray() ?? [];
-            $inputs = $request->except(['_method', '_token']);
-
-            foreach ($inputs as $key => $value) {
-                if (array_key_exists($key, $envOptions)) {
-                    $envOptions[$key] = $value;
-                }
-            }
-
-            if ($setting->id === 'App') {
-                foreach (['logo', 'favicon'] as $item) {
-                    if ($request->hasFile($item)) {
-                        $name = Str::replace('_', ' ', Str::title($item));
-
-                        $role = $item === 'logo'
-                            ? MediaHelper::MEDIA_ROLE_APP_LOGO_IMAGE
-                            : MediaHelper::MEDIA_ROLE_APP_FAVICON_IMAGE;
-
-                        $media = (new Media())
-                            ->addNullModelMedia($request[$item])
-                            ->usingName($name)
-                            ->usingFileName($name)
-                            ->withCustomProperties([
-                                'caption' => env('APP_NAME'),
-                                'alt' => env('APP_NAME'),
-                                'role' => $role,
-                            ])
-                            ->toMediaCollection();
-
-                        $envOptions["app_{$item}"] = $media->getUrl();
-                    }
-                }
-            }
-
-            if (! empty($envOptions)) {
-                EnvEditorHelper::updateEnv($envOptions);
-            }
-
-            return [
-                'status' => 'success',
-                'message' => __('status-messages.setting.setting.success'),
-            ];
-        } catch (Exception $exception) {
-            Log::error('Failed to update setting.', [
-                'exception' => $exception->getMessage(),
-                'request_data' => $request->all(),
-            ]);
-
-            return [
-                'status' => 'error',
-                'message' => __('status-messages.setting.setting.failed'),
-            ];
-        }
-    }
-
+    
     public function saveAdsTxt(Request $request): array
     {
         try {

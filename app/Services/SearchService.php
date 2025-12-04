@@ -2,9 +2,7 @@
 
 namespace App\Services;
 
-use App\Helpers\MediaHelper;
 use App\Helpers\SystemHelper;
-use App\Models\Media;
 use App\Models\Upload;
 use App\Models\UploadCategory;
 use App\Models\User;
@@ -170,58 +168,6 @@ class SearchService
         ];
     }
 
-    public function mediaRoles(Request $request): array
-    {
-        $options = MediaHelper::mediaRoles();
-
-        if ($request->filled('search')) {
-            $search = strtolower($request->input('search'));
-            $options = $options->filter(
-                fn($row) =>
-                    stripos((string) $row->id, $search) !== false ||
-                    stripos($row->name, $search) !== false
-            );
-        }
-
-        $items = $options->map(fn($row) => [
-            'id'   => $row->id,
-            'name' => $row->name,
-        ]);
-
-        return [
-            'items'        => $items,
-            'total'        => 1,
-            'current_page' => 1,
-            'last_page'    => 1,
-        ];
-    }
-
-    public function mediaMediaLibraryMediaDisks(Request $request): array
-    {
-        $options = SystemHelper::mediaMediaLibraryMediaDisks();
-
-        if ($request->filled('search')) {
-            $search = $request->input('search');
-            $options = $options->filter(
-                fn($row) =>
-                    stripos((string) $row->id, $search) !== false ||
-                    stripos($row->name, $search) !== false
-            );
-        }
-
-        $items = $options->map(fn($row) => [
-            'id'   => $row->id,
-            'name' => $row->name,
-        ]);
-
-        return [
-            'items'        => $items,
-            'total'        => 1,
-            'current_page' => 1,
-            'last_page'    => 1,
-        ];
-    }
-
     public function users(Request $request): array
     {
         $query = User::query()
@@ -251,64 +197,6 @@ class SearchService
             'total'        => $records->total(),
             'current_page' => $records->currentPage(),
             'last_page'    => $records->lastPage(),
-        ];
-    }
-
-    public function medias(Request $request): array
-    {
-        $query = Media::query();
-
-        if ($request->filled('search')) {
-            $search = $request->input('search');
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('custom_properties->alt', 'like', "%{$search}%")
-                    ->orWhere('custom_properties->caption', 'like', "%{$search}%");
-            });
-        }
-
-        if ($request->filled('media_type')) {
-            $query->where('mime_type', 'like', $request->input('media_type') . '%');
-        }
-
-        $records = $query
-            ->orderByDesc('id')
-            ->paginate($request->input('per_page', 25));
-
-        $items = $records->map(fn($media) => [
-            'id'              => $media->id,
-            'name'            => $media->name,
-            'slug'            => $media->slug,
-            'caption'         => $media->getCustomProperty('caption'),
-            'alt'             => $media->getCustomProperty('alt'),
-            'media_type'      => $media->getTypeFromMime(),
-            'media_mime_type' => $media->mime_type,
-            'url'             => $media->getUrl(),
-        ]);
-
-        return [
-            'items'        => $items,
-            'total'        => $records->total(),
-            'current_page' => $records->currentPage(),
-            'last_page'    => $records->lastPage(),
-        ];
-    }
-
-    public function mediaModels(Request $request): array
-    {
-        $items = Media::distinct()
-            ->pluck('model_type')
-            ->map(fn($type) => [
-                'name' => class_basename($type),
-                'id'   => $type,
-            ])
-            ->toArray();
-
-        return [
-            'items'        => $items,
-            'total'        => count($items),
-            'current_page' => 1,
-            'last_page'    => 1,
         ];
     }
 
@@ -381,24 +269,6 @@ class SearchService
         ];
     }
 
-    public function mediaCollections(Request $request): array
-    {
-        $items = Media::distinct()
-            ->pluck('collection_name')
-            ->map(fn($name) => [
-                'name' => $name,
-                'id'   => $name,
-            ])
-            ->toArray();
-
-        return [
-            'items'        => $items,
-            'total'        => count($items),
-            'current_page' => 1,
-            'last_page'    => 1,
-        ];
-    }
-
     public function uploadTypes(Request $request): array
     {
         $options = SystemHelper::uploadTypes();
@@ -464,19 +334,6 @@ class SearchService
     public function uploadCategory(int|string $slugOrId): UploadCategory
     {
         return UploadCategory::where('id', $slugOrId)
-            ->orWhere('slug', $slugOrId)
-            ->firstOrFail();
-    }
-
-    public function mediaModel(string $model, int|string $slugOrId): Model
-    {
-        $modelClass = str_replace('\\\\', '\\', $model);
-
-        if (! class_exists($modelClass) || ! is_subclass_of($modelClass, Model::class)) {
-            abort(400, 'Invalid model class.');
-        }
-
-        return $modelClass::where('id', $slugOrId)
             ->orWhere('slug', $slugOrId)
             ->firstOrFail();
     }

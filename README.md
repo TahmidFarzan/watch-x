@@ -15,7 +15,6 @@ This is the backend for the Ecommerce System built with **Laravel**, using:
 
 ## 📦 Laravel Package
 - ***Laravel-activitylog*** by **Spatie**
-- ***Laravel-medialibrary*** by **Spatie**
 - ***Laravel-sluggable*** by **Spatie**
 - ***Inertia-laravel*** by **Inertiajs**
 - ***Ziggy*** by **Tightenco**    
