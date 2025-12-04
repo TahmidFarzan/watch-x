@@ -64,9 +64,7 @@
 
                     <BCol md="12">
                         <BFormGroup label="Description">
-                            <BFormTextarea v-if="pageReady" v-model="saveForm.description" size="sm"
-                                placeholder="Enter description" rows="8"
-                                :state="saveForm.errors.description ? false : null" />
+                            <TinyMCEEditor inputField="description" :form="saveForm" erroField="description" :isSimple="false" />
                             <BFormInvalidFeedback v-if="saveForm.errors.description">
                                 {{ saveForm.errors.description }}
                             </BFormInvalidFeedback>
@@ -202,6 +200,7 @@
 import Layout from '@/pages/layouts/AuthLayout.vue'
 import BlurVideo from '@/components/common/media/BlurVideo.vue'
 import BlurImage from '@/components/common/media/BlurImage.vue'
+import TinyMCEEditor from '@/components/common/tinymce/TinyMCEEditor.vue'
 import VSelectInfinityLoadingApi from '@/components/common/v-select/VSelectInfinityLoadingApi.vue'
 
 import { computed, onMounted, nextTick, inject } from 'vue'
