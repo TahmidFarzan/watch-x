@@ -38,7 +38,7 @@ class HandleInertiaMiddleware extends Middleware
                     'email'              => $requestUser->email,
                     'email_verified_at'  => $requestUser->email_verified_at,
                     'slug'               => $requestUser->slug,
-                    'profile_image'  => $requestUser->profileImage() ?? null,
+                    'profile_image_url'  => $requestUser->profile_image_url ?? null,
                 ]
                 : null,
             ],

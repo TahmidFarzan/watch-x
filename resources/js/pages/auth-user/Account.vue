@@ -8,7 +8,7 @@
                     <div class="p-3">
                         <BRow class="g-3">
                             <BCol md="3">
-                                <BImg :src="user?.profile_image?.media_urll || '/uploads/icons/auth/user.png'" fluid
+                                <BImg :src="user?.profile_image_url || '/uploads/icons/auth/user.png'" fluid
                                     rounded />
                             </BCol>
                             <BCol md="9">
@@ -23,9 +23,9 @@
 
                                 <BRow class="mb-2">
                                     <BCol sm="4"><strong>Email verify at:</strong></BCol>
-                                    <BCol sm="8">{{ user?.email_verified_at ? formatDateTime(user.email_verified_at)
-                                        :
-                                        'Not verify' }}</BCol>
+                                    <BCol sm="8">
+                                        {{ user?.email_verified_at ? formatDateTime(user.email_verified_at) :'Not verify' }}
+                                    </BCol>
                                 </BRow>
                             </BCol>
                         </BRow>

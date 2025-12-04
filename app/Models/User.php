@@ -1,7 +1,6 @@
 <?php
 namespace App\Models;
 
-// Laravel
 use App\Helpers\MediaHelper;
 use App\Observers\UserObserver;
 use App\Policies\UserPolicy;
@@ -12,34 +11,25 @@ use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-// Activity log
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-// Slugable
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-// Media
 use Illuminate\Support\Str;
 use Spatie\Activitylog\LogOptions;
-
-// Policy
 use Spatie\Activitylog\Traits\LogsActivity;
-use Spatie\MediaLibrary\HasMedia;
 
-// Observer
-use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\Sluggable\HasSlug;
 
-// Helper
 use Spatie\Sluggable\SlugOptions;
 
 #[UsePolicy(UserPolicy::class)]
 #[ObservedBy([UserObserver::class])]
-class User extends Authenticatable implements MustVerifyEmail, HasMedia
+class User extends Authenticatable implements MustVerifyEmail
 {
-    use HasFactory, Notifiable, SoftDeletes, LogsActivity, HasSlug, InteractsWithMedia;
+    use HasFactory, Notifiable, SoftDeletes, LogsActivity, HasSlug;
 
     protected $table = 'users';
 
@@ -57,6 +47,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasMedia
         'profession',
         'birth_date',
         'created_by_id',
+        "profile_image_url"
     ];
 
     protected $hidden = [
@@ -100,6 +91,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasMedia
                 'profession',
                 'marital_status',
                 'is_administrator',
+                "profile_image_url"
 
             ])
             ->useLogName('User')
@@ -134,25 +126,6 @@ class User extends Authenticatable implements MustVerifyEmail, HasMedia
         return 'slug';
     }
 
-    public function registerMediaCollections(): void
-    {
-        $this->addMediaCollection("User");
-    }
-
-    public function registerMediaConversions($spatieMedia = null): void
-    {
-        $this->addMediaConversion('webp')
-            ->format('webp')
-            ->quality(80)
-            ->performOnCollections("User")
-            ->queued();
-    }
-
-    public function getMediaCollectionNameAttribute(): string
-    {
-        return "User";
-    }
-
     public function getAgeAttribute(): ?int
     {
         return $this->birth_date ? Carbon::parse($this->birth_date)->age : null;
@@ -177,24 +150,5 @@ class User extends Authenticatable implements MustVerifyEmail, HasMedia
     {
         $latestActivity = $this->activities()->latest()->first();
         return $latestActivity ? $latestActivity->causer : null;
-    }
-
-    public function profileImage(): ?Media
-    {
-        $image          = null;
-        $collectionName = $this->media_collection_name;
-        $roleParameter  = ["role" => MediaHelper::MEDIA_ROLE_PROFILE_IMAGE];
-
-        if ($this->hasMedia($collectionName, $roleParameter)) {
-            $imageMedia = $this->getMedia($collectionName, $roleParameter)
-                ->filter(fn($mediaItem) => stripos($mediaItem->mime_type, 'image/') === 0)
-                ->first();
-
-            if (isset($imageMedia)) {
-                $image = $imageMedia;
-            }
-        }
-
-        return $image;
     }
 }

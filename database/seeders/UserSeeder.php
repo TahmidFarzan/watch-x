@@ -37,6 +37,7 @@ class UserSeeder extends Seeder
             'is_administrator'  => true,
             "is_default"        => true,
             "created_by_id"     => null,
+            "profile_image_url" => "https://i.ibb.co.com/whpjWPcp/user.png",
         ])->create();
 
         // Assign profile image

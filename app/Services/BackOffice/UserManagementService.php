@@ -44,7 +44,6 @@ class UserManagementService
         ]);
 
         $user->updatedBy = $user->updatedBy() ?? null;
-        $user->profile_image = $user->profileImage();
 
         return $user;
     }
@@ -108,6 +107,7 @@ class UserManagementService
             $user->email_verified_at = null;
             $user->profession = $request->input('profession');
             $user->password = Hash::make($request->password);
+            $user->profile_image_url = $request->input('profile_image_url');
 
             if ($request->boolean('set_as_verify_email')) {
                 $user->email_verified_at = now();
@@ -121,8 +121,6 @@ class UserManagementService
             }
 
             $user->save();
-
-            $this->saveImage($request, $user);
 
             LogBatch::endBatch();
             DB::commit();
@@ -236,54 +234,6 @@ class UserManagementService
                 'status' => 'error',
                 'message' => __('status-messages.user.delete.failed'),
             ];
-        }
-    }
-
-    private function saveImage(UserRequest $request, User $user)
-    {
-        if ($request->hasFile('upload_thumbnail_image')) {
-            $this->deleteProfileImage($user);
-
-            $file = $request->file('upload_thumbnail_image');
-            $extension = $file->getClientOriginalExtension();
-            $fileName = MediaHelper::generateMediaName($user->name, $extension, 200);
-
-            $user->addMedia($file)
-                ->usingFileName($fileName)
-                ->usingName($user->name)
-                ->withCustomProperties([
-                    'alt' => $user->name,
-                    'caption' => $user->name,
-                    'role' => MediaHelper::MEDIA_ROLE_PROFILE_IMAGE,
-                ])
-                ->toMediaCollection($user->media_collection_name);
-        }
-
-        if ($request->filled('media_selected_thumbnail_image_url')) {
-            $this->deleteProfileImage($user);
-
-            $url = $request->input('media_selected_thumbnail_image_url');
-            $extension = pathinfo($url, PATHINFO_EXTENSION);
-            $fileName = MediaHelper::generateMediaName($user->name, $extension, 200);
-
-            $user->addMediaFromUrl($url)
-                ->usingName($user->name)
-                ->usingFileName($fileName)
-                ->withCustomProperties([
-                    'caption' => $user->name,
-                    'alt' => $user->name,
-                    'role' => MediaHelper::MEDIA_ROLE_PROFILE_IMAGE,
-                ])
-                ->toMediaCollection($user->media_collection_name);
-        }
-    }
-
-    private function deleteProfileImage(User $user)
-    {
-        $existing = $user->profileImage();
-
-        if ($existing) {
-            $existing->delete();
         }
     }
 }

@@ -84,9 +84,9 @@ class AuthController extends Controller
         abort(401, __('form-requests.auth.register.is_not_allow'));
     }
 
-    public function logout(Request $request)
+    public function logout()
     {
-        $result = $this->authService->logout($request);
+        $result = $this->authService->logout();
 
         return to_route('login')->with('flash_message', [
             'message' => $result['message'],

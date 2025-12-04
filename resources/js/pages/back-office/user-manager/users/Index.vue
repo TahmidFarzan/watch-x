@@ -64,7 +64,7 @@
 
                 <BCol md="12">
                     <div class="table-container">
-                        <BTable :items="records?.data" :fields="tableFields" bordered responsive hover small>
+                        <BTable :items="users?.data" :fields="tableFields" bordered responsive hover small>
                             <template #cell(sl)="data">
                                 {{ data.index + 1 }}
                             </template>
@@ -180,8 +180,8 @@ const deleteProcessing = ref(false)
 const activeProcessing = ref(null)
 const inactiveProcessing = ref(null)
 
-const { records } = defineProps({
-    records: Object,
+const { users } = defineProps({
+    users: Object,
 })
 
 const tableFields = [
@@ -193,8 +193,8 @@ const tableFields = [
 ]
 
 const paginationOnly = computed(() => {
-    if (!records) return {}
-    const { data, ...rest } = records
+    if (!users) return {}
+    const { data, ...rest } = users
     return rest
 })
 
@@ -221,16 +221,16 @@ const applyFilter = () => {
     })
 }
 
-const confirmDelete = (record) => {
-    deletingRow.value = record
+const confirmDelete = (user) => {
+    deletingRow.value = user
     showDeleteModal.value = true
 }
 
-const handleDelete = (record) => {
-    if (!record || deleteProcessing.value) return
+const handleDelete = (user) => {
+    if (!user || deleteProcessing.value) return
 
     deleteProcessing.value = true
-    intertiaJsRoute.delete(route('back-office.user-manager.users.delete', {slug: record?.slug }), {
+    intertiaJsRoute.delete(route('back-office.user-manager.users.delete', {slug: user?.slug }), {
         onFinish: () => {
             showDeleteModal.value = false
             deletingRow.value = null
@@ -239,22 +239,22 @@ const handleDelete = (record) => {
     })
 }
 
-const handleInactive = (record) => {
+const handleInactive = (user) => {
     if (inactiveProcessing.value) return
     inactiveProcessing.value = true
 
-    intertiaJsRoute.patch(route('back-office.user-manager.users.inactive', { slug: record?.slug }), {
+    intertiaJsRoute.patch(route('back-office.user-manager.users.inactive', { slug: user?.slug }), {
         onFinish: () => {
             inactiveProcessing.value = false
         },
     })
 }
 
-const handleActive = (record) => {
+const handleActive = (user) => {
     if (activeProcessing.value) return
     activeProcessing.value = true
 
-    intertiaJsRoute.patch(route('back-office.user-manager.users.active', { slug: record?.slug }), {
+    intertiaJsRoute.patch(route('back-office.user-manager.users.active', { slug: user?.slug }), {
         onFinish: () => {
             activeProcessing.value = false
         },

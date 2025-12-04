@@ -1,6 +1,6 @@
 <template>
 
-    <Head :title="`${record?.name}` + ' details'" />
+    <Head :title="`${user?.name}` + ' details'" />
     <div class="dynamic-page">
         <BCard>
             <BRow class="g-3">
@@ -12,18 +12,25 @@
                                 <BCard>
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>Name</strong>: {{ record?.name || 'N/A' }}
+                                            <strong>Name</strong>: {{ user?.name || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Email</strong>: {{ record?.email || "N/A" }}
+                                            <strong>Email</strong>: {{ user?.email || "N/A" }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Mobile</strong>: {{ record?.mobile || "N/A" }}
+                                            <strong>Mobile</strong>: {{ user?.mobile || "N/A" }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Active</strong>: {{ record?.is_active ? 'Yes' : 'No' }}
+                                            <strong>Active</strong>: {{ user?.is_active ? 'Yes' : 'No' }}
                                         </BListGroupItem>
                                     </BListGroup>
+                                </BCard>
+                            </BCol>
+
+                            <BCol md="6">
+                                <BCard>
+                                    <BImg :src="user?.profile_image_url || '/uploads/icons/auth/user.png'" fluid rounded
+                                        width="165" />
                                 </BCard>
                             </BCol>
 
@@ -31,22 +38,22 @@
                                 <BCard>
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>Birth date</strong>: {{ record?.birth_date || 'N/A' }}
+                                            <strong>Birth date</strong>: {{ user?.birth_date || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Gender</strong>: {{ record?.gender || 'N/A' }}
+                                            <strong>Gender</strong>: {{ user?.gender || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Religion</strong>: {{ record?.religion || "N/A" }}
+                                            <strong>Religion</strong>: {{ user?.religion || "N/A" }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Marital status</strong>: {{ record?.marital_status || "N/A" }}
+                                            <strong>Marital status</strong>: {{ user?.marital_status || "N/A" }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Age</strong>: {{ record?.age || "N/A" }}
+                                            <strong>Age</strong>: {{ user?.age || "N/A" }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Profession</strong>: {{ record?.profession || "N/A" }}
+                                            <strong>Profession</strong>: {{ user?.profession || "N/A" }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </BCard>
@@ -63,11 +70,11 @@
                                     <BListGroup flush>
                                         <BListGroupItem>
                                             <strong>Created At</strong>:
-                                            {{ record?.created_at ? formatDateTime(record.created_at) : 'N/A' }}
+                                            {{ user?.created_at ? formatDateTime(user.created_at) : 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
                                             <strong>Created By</strong>:
-                                            {{ record?.created_by?.name || 'N/A' }}
+                                            {{ user?.created_by?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
@@ -78,11 +85,11 @@
                                     <BListGroup flush>
                                         <BListGroupItem>
                                             <strong>Updated At</strong>:
-                                            {{ record?.updated_at ? formatDateTime(record.updated_at) : 'N/A' }}
+                                            {{ user?.updated_at ? formatDateTime(user.updated_at) : 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
                                             <strong>Updated By</strong>:
-                                            {{ record?.updated_by?.name || 'N/A' }}
+                                            {{ user?.updated_by?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
@@ -93,7 +100,7 @@
 
                 <BCol md="12">
                     <BCard header="Activity Logs" header-tag="header">
-                        <RecentActivities :model-slug="'client'" :model="record" />
+                        <RecentActivities :model-slug="'user'" :model="user" />
                     </BCard>
                 </BCol>
 
@@ -101,11 +108,11 @@
                     <BCard>
                         <BButtonGroup>
                             <BButton variant="outline-primary"
-                                :href="route('back-office.user-manager.users.edit', { slug: record?.slug })">
+                                :href="route('back-office.user-manager.users.edit', { slug: user?.slug })">
                                 <FontAwesomeIcon icon="pen" class="me-2" /> Edit
                             </BButton>
 
-                            <BButton v-if="record?.is_active" variant="outline-secondary" @click="handleInactive"
+                            <BButton v-if="user?.is_active" variant="outline-secondary" @click="handleInactive"
                                 :disabled="inactiveProcessing">
                                 <FontAwesomeIcon icon="eye-slash" class="me-2" />
                                 <BSpinner small v-if="inactiveProcessing" class="me-2" /> Inactive
@@ -165,13 +172,13 @@ const deleteProcessing = ref(false)
 const activeProcessing = ref(false)
 const inactiveProcessing = ref(false)
 
-const { record } = defineProps({
-    record: Object,
+const { user } = defineProps({
+    user: Object,
 })
 
 const handleDelete = () => {
     deleteProcessing.value = true
-    intertiaJsRoute.delete(route('back-office.user-manager.users.delete', { slug, slug: record?.slug }), {
+    intertiaJsRoute.delete(route('back-office.user-manager.users.delete', { slug, slug: user?.slug }), {
         onFinish: () => {
             deleteProcessing.value = false
         }
@@ -180,7 +187,7 @@ const handleDelete = () => {
 
 const handleActive = () => {
     activeProcessing.value = true
-    intertiaJsRoute.patch(route('back-office.user-manager.users.active', { slug: record?.slug }), {
+    intertiaJsRoute.patch(route('back-office.user-manager.users.active', { slug: user?.slug }), {
         onFinish: () => {
             activeProcessing.value = false
         }
@@ -189,7 +196,7 @@ const handleActive = () => {
 
 const handleInactive = () => {
     inactiveProcessing.value = true
-    intertiaJsRoute.patch(route('back-office.user-manager.users.inactive', { slug: record?.slug }), {
+    intertiaJsRoute.patch(route('back-office.user-manager.users.inactive', { slug: user?.slug }), {
         onFinish: () => {
             inactiveProcessing.value = false
         }
@@ -204,8 +211,8 @@ onMounted(async () => {
             detail: [
                 { text: 'Dashboard', href: route('auth-user.dashboard.index') },
                 { text: 'User manager', href: route('back-office.user-manager.index') },
-                { text: "Clients", href: route('back-office.user-manager.users.index') },
-                { text: `${record?.name}` + " details", active: true }
+                { text: "Users", href: route('back-office.user-manager.users.index') },
+                { text: `${user?.name}` + " details", active: true }
             ],
         })
     )

@@ -22,7 +22,7 @@
 
                         <BDropdown variant="link" class="nav-item dropdown" toggle-class="nav-link">
                             <template #button-content>
-                                <img :src="authUser.profile_image?.media_url || '/uploads/icons/auth/user.png'" alt="profile"
+                                <img :src="authUser.profile_image_url || '/uploads/icons/auth/user.png'" alt="profile"
                                     class="rounded-circle me-2" width="25" />
                             </template>
 

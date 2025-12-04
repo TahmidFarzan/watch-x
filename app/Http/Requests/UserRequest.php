@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Requests;
 
-use App\Models\User as User;
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UserRequest extends FormRequest
@@ -59,13 +59,10 @@ class UserRequest extends FormRequest
             'profession.string'                 => __('form-requests.user.profession.string'),
             'profession.max'                    => __('form-requests.user.profession.max'),
 
-            'profile_image.image'               => __('form-requests.user.profile_image.image'),
-            'profile_image.mimes'               => __('form-requests.user.profile_image.mimes'),
-            'profile_image.dimensions'          => __('form-requests.user.profile_image.dimensions'),
+            'profile_image_url.url'             => __('form-requests.user.profile_image_url.url'),
 
             'change_password.required'          => __('form-requests.user.change_password.required'),
             'change_password.boolean'           => __('form-requests.user.change_password.boolean'),
-
 
             'set_as_verify_email.required'      => __('form-requests.user.set_as_verify_email.required'),
             'set_as_verify_email.boolean'       => __('form-requests.user.set_as_verify_email.boolean'),

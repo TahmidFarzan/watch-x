@@ -21,7 +21,7 @@ class AuthUserProfileRequest extends FormRequest
             'mobile'         => ["nullable", "max:20", "regex:/^[+0-9 ]+$/"],
 
             'profession'    => ["nullable", "max:255"],
-            'profile_image'  => ["nullable", "image", "mimes:jpg,jpeg,png,webp"],
+            'profile_image_url'  => ["nullable", "url"],
         ];
     }
 
@@ -44,9 +44,7 @@ class AuthUserProfileRequest extends FormRequest
             'profession.string'       => __('form-requests.auth.user_profile.profession.string'),
             'profession.max'          => __('form-requests.auth.user_profile.profession.max'),
 
-            'profile_image.image'      => __('form-requests.auth.user_profile.profile_image.image'),
-            'profile_image.mimes'      => __('form-requests.auth.user_profile.profile_image.mimes'),
-            'profile_image.dimensions' => __('form-requests.auth.user_profile.profile_image.dimensions'),
+            'profile_image_url.image'      => __('form-requests.auth.user_profile.profile_image_url.url'),
         ];
     }
 }

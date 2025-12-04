@@ -29,14 +29,14 @@ class UserManagerController extends Controller
         $user = $this->service->new();
         Gate::authorize('viewAny', $user);
 
-        $records = $this->service->search($request);
+        $users = $this->service->search($request);
 
         return Inertia::render('back-office/user-manager/users/Index', [
-            'records' => $records,
+            'users' => $users,
         ]);
     }
 
-    public function details(Request $request, string $slug)
+    public function userDetails(string $slug)
     {
         $user = $this->service->findBySlug($slug);
         $user = $this->service->loadRelations($user);
@@ -44,7 +44,7 @@ class UserManagerController extends Controller
         Gate::authorize('create', $user);
 
         return Inertia::render('back-office/user-manager/users/Details', [
-            'record' => $user,
+            'user' => $user,
         ]);
     }
 
@@ -54,11 +54,11 @@ class UserManagerController extends Controller
         Gate::authorize('create', $user);
 
         return Inertia::render('back-office/user-manager/users/Create', [
-            'record' => $user,
+            'user' => $user,
         ]);
     }
 
-    public function userEdit(Request $request, string $slug)
+    public function userEdit(string $slug)
     {
         $user = $this->service->findBySlug($slug);
         $user = $this->service->loadRelations($user);
@@ -66,7 +66,7 @@ class UserManagerController extends Controller
         Gate::authorize('update', $user);
 
         return Inertia::render('back-office/user-manager/users/Create', [
-            'record' => $user,
+            'user' => $user,
         ]);
     }
 

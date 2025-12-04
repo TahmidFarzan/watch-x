@@ -1,9 +1,9 @@
 <template>
 
-    <Head :title="isUpdate ? `${record?.name}` + ' edit' : 'Client create'" />
+    <Head :title="isUpdate ? `${user?.name}` + ' edit' : 'Client create'" />
 
     <div class="dynamic-page">
-        <BCard :header="isUpdate ? `${record?.name}` + ' edit' : 'Client create'" header-tag="header">
+        <BCard :header="isUpdate ? `${user?.name}` + ' edit' : 'Client create'" header-tag="header">
             <BForm @submit.prevent="handleSave" enctype="multipart/form-data" name="saveForm">
                 <BRow class="g-3">
                     <BCol md="6">
@@ -184,10 +184,18 @@
 
                     <BCol md="12">
                         <BFormGroup label="Profile Image">
-                            <BFormFile accept="image/*" @change="e => saveForm.profile_image = e.target.files[0]"
-                                :state="saveForm.errors.profile_image ? false : null" />
-                            <BFormInvalidFeedback v-if="saveForm.errors.profile_image">
-                                {{ saveForm.errors.profile_image }}
+                            <BFormInput v-model="saveForm.profile_image_url" type="email"
+                                :state="saveForm.errors.profile_image_url ? false : null" />
+
+                            <p class=" text-sm text-muted">
+                                Please upload image to a free image server like <b>
+                                    <BLink href="https://imgbb.com/">Imgbb</BLink>
+                                </b>
+                                and add the direct link here.
+                            </p>
+
+                            <BFormInvalidFeedback v-if="saveForm.errors.profile_image_url">
+                                {{ saveForm.errors.profile_image_url }}
                             </BFormInvalidFeedback>
                         </BFormGroup>
                     </BCol>
@@ -234,28 +242,27 @@ defineOptions({ layout: Layout })
 
 const pageReady = inject("pageReady")
 
-const { record } = defineProps({
-    record: Object,
+const { user } = defineProps({
+    user: Object,
 })
 
-const isUpdate = computed(() => !!record?.slug)
+const isUpdate = computed(() => !!user?.slug)
 
 const saveForm = useForm({
-    name: record?.name || null,
-    email: record?.email || '',
-    gender: record?.gender || null,
-    religion: record?.religion || null,
-    birth_date: record?.birth_date ? formatDate(record?.birth_date,'Y-m-d') : null,
-    profession: record?.profession || null,
-    marital_status: record?.marital_status || null,
-    mobile: record?.mobile || null,
-    profile_image: null,
+    name: user?.name || null,
+    email: user?.email || '',
+    gender: user?.gender || null,
+    religion: user?.religion || null,
+    birth_date: user?.birth_date ? formatDate(user?.birth_date, 'Y-m-d') : null,
+    profession: user?.profession || null,
+    marital_status: user?.marital_status || null,
+    mobile: user?.mobile || null,
+    profile_image_url: user?.profile_image_url,
 
     password: null,
     password_confirmation: null,
     change_password: false,
     set_as_verify_email: false,
-
 })
 
 function validateForm() {
@@ -335,7 +342,7 @@ function handleSave() {
 
     if (isUpdate.value) {
         intertiaJsRoute.post(
-            route('back-office.user-manager.users.update', { slug: record?.slug }),
+            route('back-office.user-manager.users.update', { slug: user?.slug }),
             { ...saveForm.data(), _method: 'patch' },
             requestConfig
         )
@@ -351,7 +358,7 @@ onMounted(async () => {
             detail: [
                 { text: 'Dashboard', href: route('auth-user.dashboard.index') },
                 { text: 'User manager', href: route('back-office.user-manager.index') },
-                { text: (isUpdate.value ? `${record?.name}` + " edit" : 'Client create'), active: true }
+                { text: (isUpdate.value ? `${user?.name}` + " edit" : 'Client create'), active: true }
             ],
         })
     )

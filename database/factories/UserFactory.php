@@ -31,6 +31,7 @@ class UserFactory extends Factory
             "created_by_id"     => $user?->id ?? "1",
             'is_administrator'  => false,
             'is_default'        => false,
+            "profile_image_url" => "https://i.ibb.co.com/whpjWPcp/user.png",
         ];
     }
 

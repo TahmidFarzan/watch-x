@@ -8,8 +8,7 @@
                     <div class="p-3">
                         <BRow class="g-3">
                             <BCol md="3">
-                                <BImg :src="user?.profile_image?.media_url || '/uploads/icons/auth/user.png'" fluid
-                                    rounded />
+                                <BImg :src="user?.profile_image_url || '/uploads/icons/auth/user.png'" fluid rounded />
                             </BCol>
                             <BCol md="9">
                                 <BRow class="mb-2">
@@ -155,12 +154,18 @@
 
                                 <BCol md="12">
                                     <BFormGroup label="Profile Image">
-                                        <BFormFile accept="image/*"
-                                            @change="e => profileUpdateForm.profile_image = e.target.files[0]"
-                                            :state="profileUpdateForm.errors.profile_image ? false : null" />
-                                        <BFormInvalidFeedback v-if="profileUpdateForm.errors.profile_image">
-                                            {{ profileUpdateForm.errors.profile_image }}
+                                        <BFormInput v-model="profileUpdateForm.profile_image_url"
+                                            :state="profileUpdateForm.errors.profile_image_url ? false : null"
+                                            placeholder="Enter profile image url" />
+                                        <BFormInvalidFeedback v-if="profileUpdateForm.errors.profile_image_url">
+                                            {{ profileUpdateForm.errors.profile_image_url }}
                                         </BFormInvalidFeedback>
+                                        <p class=" text-sm text-muted">
+                                            Please upload image to a free image server like <b>
+                                                <BLink href="https://imgbb.com/">Imgbb</BLink>
+                                            </b>
+                                            and add the direct link here.
+                                        </p>
                                     </BFormGroup>
                                 </BCol>
 
@@ -215,7 +220,7 @@ const profileUpdateForm = useForm({
     profession: user?.profession || null,
     marital_status: user?.marital_status || null,
     mobile: user?.mobile || null,
-    profile_image: null,
+    profile_image_url: user?.profile_image_url,
 })
 
 function validateForm() {

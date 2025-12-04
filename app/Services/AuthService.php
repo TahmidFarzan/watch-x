@@ -45,7 +45,6 @@ class AuthService
         ]);
 
         $user->updated_by = $user->updatedBy() ?? null;
-        $user->profile_image = $user->profileImage() ?? null;
 
         return $user;
     }
@@ -92,7 +91,7 @@ class AuthService
         }
     }
 
-    public function logout(Request $request): array
+    public function logout(): array
     {
         try {
             if (Auth::check()) {
@@ -194,9 +193,8 @@ class AuthService
             $user->marital_status = $request->input('marital_status');
             $user->mobile = $request->input('mobile');
             $user->profession = $request->input('profession');
+            $user->profile_image_url = $request->input('profile_image_url');
             $user->save();
-
-            $this->saveUserProfileImage($request, $user);
 
             LogBatch::endBatch();
             DB::commit();
@@ -242,30 +240,6 @@ class AuthService
 
             Log::error('Auth account update fail.', ['exception' => $exception, 'request_data' => $request->input()]);
             return ['status' => 'error', 'message' => __('status-messages.auth.account.save.fail')];
-        }
-    }
-
-    private function saveUserProfileImage(AuthUserProfileRequest $request, User $user)
-    {
-        if ($request->hasFile('profile_image')) {
-            $existing = $user->profileImage();
-
-            if ($existing) {
-                $existing->delete();
-            }
-
-            $file = $request->file('profile_image');
-            $extension = $file->getClientOriginalExtension();
-            $fileName = MediaHelper::generateMediaName($user->name, $extension, 200);
-
-            $user->addMedia($file)
-                ->usingFileName($fileName)
-                ->withCustomProperties([
-                    'alt' => $user->name,
-                    'caption' => $user->name,
-                    'role' => MediaHelper::MEDIA_ROLE_PROFILE_IMAGE,
-                ])
-                ->toMediaCollection($user->media_collection_name);
         }
     }
 }
