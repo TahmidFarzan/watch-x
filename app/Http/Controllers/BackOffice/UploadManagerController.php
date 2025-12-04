@@ -1,27 +1,26 @@
 <?php
+
 namespace App\Http\Controllers\BackOffice;
 
 use App\Services\BackOffice\UploadManagementService;
 use App\Services\BackOffice\UploadCategoryManagementService;
 use App\Http\Controllers\Controller;
-
 use App\Http\Requests\UploadRequest;
 use App\Http\Requests\UploadCategoryRequest;
-
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 
 class UploadManagerController extends Controller
 {
-    protected UploadManagementService $uploadManagementService;
+    protected UploadManagementService $uploadService;
     protected UploadCategoryManagementService $uploadCategoryManagementService;
 
     public function __construct(
-        UploadManagementService $uploadManagementService,
+        UploadManagementService $uploadService,
         UploadCategoryManagementService $uploadCategoryManagementService
     ) {
-        $this->uploadManagementService = $uploadManagementService;
+        $this->uploadService = $uploadService;
         $this->uploadCategoryManagementService = $uploadCategoryManagementService;
 
         $this->middleware(['auth', 'verified', 'administrator.only']);
@@ -32,229 +31,195 @@ class UploadManagerController extends Controller
         return Inertia::render('back-office/upload-manager/Index');
     }
 
-    // UploadCategory
     public function uploadCategoryIndex(Request $request)
     {
-        $record = $this->uploadCategoryManagementService->new();
-        Gate::authorize('viewAny', $record);
+        $uploadCategory = $this->uploadCategoryManagementService->new();
+        Gate::authorize('viewAny', $uploadCategory);
 
-        $records = $this->uploadCategoryManagementService->search($request);
+        $uploadCategories = $this->uploadCategoryManagementService->search($request);
 
         return Inertia::render('back-office/upload-manager/upload-categories/Index', [
-            'records' => $records,
+            'uploadCategories' => $uploadCategories,
         ]);
     }
 
-    public function uploadCategoryDetails(Request $request, $slug)
+    public function uploadCategoryDetails(string $slug)
     {
-        $record = $this->uploadCategoryManagementService->record($slug);
+        $uploadCategory = $this->uploadCategoryManagementService->findBySlug($slug);
+        $uploadCategory = $this->uploadCategoryManagementService->loadRelations($uploadCategory);
 
-        $record = $this->uploadCategoryManagementService->lazyLoad( $record);
-
-        Gate::authorize('create', $record);
+        Gate::authorize('view', $uploadCategory);
 
         return Inertia::render('back-office/upload-manager/upload-categories/Details', [
-            'record' => $record,
+            'uploadCategory' => $uploadCategory,
         ]);
     }
 
     public function uploadCategoryCreate()
     {
-        $record = $this->uploadCategoryManagementService->new();
-        Gate::authorize('create', $record);
+        $uploadCategory = $this->uploadCategoryManagementService->new();
+        Gate::authorize('create', $uploadCategory);
 
         return Inertia::render('back-office/upload-manager/upload-categories/Create', [
-            'record' => $record,
+            'uploadCategory' => $uploadCategory,
         ]);
     }
 
-    public function uploadCategoryEdit(Request $request, $slug)
+    public function uploadCategoryEdit(string $slug)
     {
-        $record = $this->uploadCategoryManagementService->record($slug);
-        $record = $this->uploadCategoryManagementService->lazyLoad( $record);
-        Gate::authorize('update', $record);
+        $uploadCategory = $this->uploadCategoryManagementService->findBySlug($slug);
+        $uploadCategory = $this->uploadCategoryManagementService->loadRelations($uploadCategory);
+
+        Gate::authorize('update', $uploadCategory);
 
         return Inertia::render('back-office/upload-manager/upload-categories/Create', [
-            'record' => $record,
+            'uploadCategory' => $uploadCategory,
         ]);
     }
 
     public function uploadCategorySave(UploadCategoryRequest $request)
     {
-        $record = $this->uploadCategoryManagementService->new();
-        Gate::authorize('create', $record);
+        $uploadCategory = $this->uploadCategoryManagementService->new();
+        Gate::authorize('create', $uploadCategory);
 
-        $result = $this->uploadCategoryManagementService->save($request, $record);
+        $result = $this->uploadCategoryManagementService->save($request, $uploadCategory);
 
-        return to_route('back-office.upload-manager.categories.index')->with('flash_message', [
-            'message' => $result['message'],
-            'status'  => $result['status'],
-        ]);
+        return to_route('back-office.upload-manager.categories.index')->with('flash_message', $result);
     }
 
-    public function uploadCategoryUpdate(UploadCategoryRequest $request, $slug)
+    public function uploadCategoryUpdate(UploadCategoryRequest $request, string $slug)
     {
-        $record = $this->uploadCategoryManagementService->record($slug);
-        Gate::authorize('update', $record);
+        $uploadCategory = $this->uploadCategoryManagementService->findBySlug($slug);
+        Gate::authorize('update', $uploadCategory);
 
-        $result = $this->uploadCategoryManagementService->save($request, $record);
+        $result = $this->uploadCategoryManagementService->save($request, $uploadCategory);
 
-        return to_route('back-office.upload-manager.categories.index')->with('flash_message', [
-            'message' => $result['message'],
-            'status'  => $result['status'],
-        ]);
+        return to_route('back-office.upload-manager.categories.index')->with('flash_message', $result);
     }
 
-    public function uploadCategoryActive($slug)
+    public function uploadCategoryActive(string $slug)
     {
-        $record = $this->uploadCategoryManagementService->record($slug);
-        Gate::authorize('update', $record);
+        $uploadCategory = $this->uploadCategoryManagementService->findBySlug($slug);
+        Gate::authorize('update', $uploadCategory);
 
-        $result = $this->uploadCategoryManagementService->active($record);
+        $result = $this->uploadCategoryManagementService->activate($uploadCategory);
 
-        return to_route('back-office.upload-manager.categories.index')->with('flash_message', [
-            'message' => $result['message'],
-            'status'  => $result['status'],
-        ]);
+        return to_route('back-office.upload-manager.categories.index')->with('flash_message', $result);
     }
 
-    public function uploadCategoryInactive($slug)
+    public function uploadCategoryInactive(string $slug)
     {
-        $record = $this->uploadCategoryManagementService->record($slug);
-        Gate::authorize('update', $record);
+        $uploadCategory = $this->uploadCategoryManagementService->findBySlug($slug);
+        Gate::authorize('update', $uploadCategory);
 
-        $result = $this->uploadCategoryManagementService->inactive($record);
+        $result = $this->uploadCategoryManagementService->deactivate($uploadCategory);
 
-        return to_route('back-office.upload-manager.categories.index')->with('flash_message', [
-            'message' => $result['message'],
-            'status'  => $result['status'],
-        ]);
+        return to_route('back-office.upload-manager.categories.index')->with('flash_message', $result);
     }
 
-    public function uploadCategoryDelete($slug)
+    public function uploadCategoryDelete(string $slug)
     {
-        $record = $this->uploadCategoryManagementService->record($slug);
-        Gate::authorize('delete', $record);
+        $uploadCategory = $this->uploadCategoryManagementService->findBySlug($slug);
+        Gate::authorize('delete', $uploadCategory);
 
-        $result = $this->uploadCategoryManagementService->delete($record);
+        $result = $this->uploadCategoryManagementService->delete($uploadCategory);
 
-        return to_route('back-office.upload-manager.categories.index')->with('flash_message', [
-            'message' => $result['message'],
-            'status'  => $result['status'],
-        ]);
+        return to_route('back-office.upload-manager.categories.index')->with('flash_message', $result);
     }
 
-    // Upload
     public function uploadIndex(Request $request)
     {
-        $record = $this->uploadManagementService->new();
-        Gate::authorize('viewAny', $record);
+        $upload = $this->uploadService->new();
+        Gate::authorize('viewAny', $upload);
 
-        $records = $this->uploadManagementService->search($request);
+        $uploads = $this->uploadService->search($request);
 
         return Inertia::render('back-office/upload-manager/uploads/Index', [
-            'records' => $records,
+            'uploads' => $uploads,
         ]);
     }
 
-    public function uploadDetails(Request $request, $slug)
+    public function uploadDetails(Request $request, string $slug)
     {
-        $record = $this->uploadManagementService->record($slug);
+        $upload = $this->uploadService->findBySlug($slug);
+        $upload = $this->uploadService->loadRelations($upload);
 
-        $record = $this->uploadManagementService->lazyLoad( $record);
-
-        Gate::authorize('create', $record);
+        Gate::authorize('view', $upload);
 
         return Inertia::render('back-office/upload-manager/uploads/Details', [
-            'record' => $record,
+            'upload' => $upload,
         ]);
     }
 
     public function uploadCreate()
     {
-        $record = $this->uploadManagementService->new();
-        Gate::authorize('create', $record);
+        $upload = $this->uploadService->new();
+        Gate::authorize('create', $upload);
 
         return Inertia::render('back-office/upload-manager/uploads/Create', [
-            'record' => $record,
+            'upload' => $upload,
         ]);
     }
 
-    public function uploadEdit(Request $request, $slug)
+    public function uploadEdit(Request $request, string $slug)
     {
-        $record = $this->uploadManagementService->record($slug);
-        $record = $this->uploadManagementService->lazyLoad( $record);
-        Gate::authorize('update', $record);
+        $upload = $this->uploadService->findBySlug($slug);
+        $upload = $this->uploadService->loadRelations($upload);
+
+        Gate::authorize('update', $upload);
 
         return Inertia::render('back-office/upload-manager/uploads/Create', [
-            'record' => $record,
+            'upload' => $upload,
         ]);
     }
 
     public function uploadSave(UploadRequest $request)
     {
-        $record = $this->uploadManagementService->new();
-        Gate::authorize('create', $record);
+        $upload = $this->uploadService->new();
+        Gate::authorize('create', $upload);
 
-        $result = $this->uploadManagementService->save($request, $record);
+        $result = $this->uploadService->save($request, $upload);
 
-        return to_route('back-office.upload-manager.uploads.index')->with('flash_message', [
-            'message' => $result['message'],
-            'status'  => $result['status'],
-        ]);
+        return to_route('back-office.upload-manager.uploads.index')->with('flash_message', $result);
     }
 
-    public function uploadUpdate(UploadRequest $request, $slug)
+    public function uploadUpdate(UploadRequest $request, string $slug)
     {
-        $record = $this->uploadManagementService->record($slug);
-        Gate::authorize('update', $record);
+        $upload = $this->uploadService->findBySlug($slug);
+        Gate::authorize('update', $upload);
 
-        $result = $this->uploadManagementService->save($request, $record);
+        $result = $this->uploadService->save($request, $upload);
 
-        return to_route('back-office.upload-manager.uploads.index')->with('flash_message', [
-            'message' => $result['message'],
-            'status'  => $result['status'],
-        ]);
+        return to_route('back-office.upload-manager.uploads.index')->with('flash_message', $result);
     }
 
-    public function uploadActive($slug)
+    public function uploadActive(string $slug)
     {
-        $record = $this->uploadManagementService->record($slug);
-        Gate::authorize('update', $record);
+        $upload = $this->uploadService->findBySlug($slug);
+        Gate::authorize('update', $upload);
 
-        $result = $this->uploadManagementService->active($record);
+        $result = $this->uploadService->activate($upload);
 
-        return to_route('back-office.upload-manager.uploads.index')->with('flash_message', [
-            'message' => $result['message'],
-            'status'  => $result['status'],
-        ]);
+        return to_route('back-office.upload-manager.uploads.index')->with('flash_message', $result);
     }
 
-    public function uploadInactive($slug)
+    public function uploadInactive(string $slug)
     {
-        $record = $this->uploadManagementService->record($slug);
-        Gate::authorize('update', $record);
+        $upload = $this->uploadService->findBySlug($slug);
+        Gate::authorize('update', $upload);
 
-        $result = $this->uploadManagementService->inactive($record);
+        $result = $this->uploadService->deactivate($upload);
 
-        return to_route('back-office.upload-manager.uploads.index')->with('flash_message', [
-            'message' => $result['message'],
-            'status'  => $result['status'],
-        ]);
+        return to_route('back-office.upload-manager.uploads.index')->with('flash_message', $result);
     }
 
-    public function uploadDelete($slug)
+    public function uploadDelete(string $slug)
     {
-        $record = $this->uploadManagementService->record($slug);
-        Gate::authorize('delete', $record);
+        $upload = $this->uploadService->findBySlug($slug);
+        Gate::authorize('delete', $upload);
 
-        $result = $this->uploadManagementService->delete($record);
+        $result = $this->uploadService->delete($upload);
 
-        return to_route('back-office.upload-manager.uploads.index')->with('flash_message', [
-            'message' => $result['message'],
-            'status'  => $result['status'],
-        ]);
+        return to_route('back-office.upload-manager.uploads.index')->with('flash_message', $result);
     }
-
-
 }

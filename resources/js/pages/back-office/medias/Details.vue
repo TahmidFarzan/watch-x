@@ -1,6 +1,6 @@
 <template>
 
-    <Head :title="`${record?.name}` + ' details'" />
+    <Head :title="`${media?.name}` + ' details'" />
     <div class="dynamic-page">
         <BCard>
             <BRow class="g-3">
@@ -12,15 +12,15 @@
                                     <BListGroup flush class="mb-2">
                                         <BListGroupItem>
                                             <strong>Name</strong> :
-                                            {{ record?.name || 'N/A' }}
+                                            {{ media?.name || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
                                             <strong>Collection name</strong> :
-                                            {{ record?.collection_name || 'N/A' }}
+                                            {{ media?.collection_name || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
                                             <strong>Media type</strong> :
-                                            {{ record?.media_type || 'N/A' }}
+                                            {{ media?.media_type || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
@@ -31,15 +31,15 @@
                                     <BListGroup flush class="mb-2">
                                         <BListGroupItem>
                                             <strong>Disk</strong> :
-                                            {{ record?.disk || 'N/A' }}
+                                            {{ media?.disk || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
                                             <strong>Mime type</strong> :
-                                            {{ record?.mime_type || 'N/A' }}
+                                            {{ media?.mime_type || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
                                             <strong>File name</strong> :
-                                            {{ (record?.media_type == "Upload") ? (record?.file_name || 'N/A') :
+                                            {{ (media?.media_type == "Upload") ? (media?.file_name || 'N/A') :
                                                 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
@@ -51,12 +51,12 @@
                                     <BListGroup flush class="mb-2">
                                         <BListGroupItem>
                                             <strong>Size</strong> :
-                                            {{ record?.size || 'N/A' }}
+                                            {{ media?.size || 'N/A' }}
                                         </BListGroupItem>
 
                                         <BListGroupItem>
                                             <strong>Order column</strong> :
-                                            {{ record?.order_column || 'N/A' }}
+                                            {{ media?.order_column || 'N/A' }}
                                         </BListGroupItem>
 
                                     </BListGroup>
@@ -68,11 +68,11 @@
                                     <BListGroup flush class="mb-2">
                                         <BListGroupItem>
                                             <strong>Model</strong> :
-                                            {{ extractModelName(record?.model_type) || 'N/A' }}
+                                            {{ extractModelName(media?.model_type) || 'N/A' }}
                                         </BListGroupItem>
 
                                         <BListGroupItem>
-                                            <strong>Model record</strong> :
+                                            <strong>Model media</strong> :
                                             <b v-if="modelData?.name" class="fw-normal">
                                                 {{ modelData.name }}
                                             </b>
@@ -87,20 +87,20 @@
                                     <BListGroup flush class="mb-2">
                                         <BListGroupItem>
                                             <strong>Conversions disk</strong> :
-                                            {{ record?.conversions_disk || 'N/A' }}
+                                            {{ media?.conversions_disk || 'N/A' }}
                                         </BListGroupItem>
 
                                         <BListGroupItem>
                                             <strong>Generated conversions: </strong>
 
                                             <BListGroup flush class="mb-2"
-                                                v-if="record?.generated_conversions && Object.keys(record.generated_conversions).length">
+                                                v-if="media?.generated_conversions && Object.keys(media.generated_conversions).length">
                                                 <template
-                                                    v-if="record?.generated_conversions && Object.keys(record.generated_conversions).length">
-                                                    <BListGroupItem v-for="(value, key) in record.generated_conversions"
+                                                    v-if="media?.generated_conversions && Object.keys(media.generated_conversions).length">
+                                                    <BListGroupItem v-for="(value, key) in media.generated_conversions"
                                                         :key="key">
-                                                        <strong>{{ titleFormat(key) }}</strong>: {{ value ? 'Yes' : 'No'
-                                                        }}
+                                                        <strong>{{ titleFormat(key) }}</strong>:
+                                                        {{ value ? 'Yes' : 'No' }}
                                                     </BListGroupItem>
                                                 </template>
                                             </BListGroup>
@@ -118,8 +118,8 @@
                                             <strong>Custom properties: </strong>
 
                                             <BListGroup flush class="mb-2"
-                                                v-if="record?.custom_properties && Object.keys(record.custom_properties).length">
-                                                <BListGroupItem v-for="(value, key) in record.custom_properties"
+                                                v-if="media?.custom_properties && Object.keys(media.custom_properties).length">
+                                                <BListGroupItem v-for="(value, key) in media.custom_properties"
                                                     :key="key">
                                                     <strong>{{ titleFormat(key) }}</strong>:
                                                     <span>
@@ -135,22 +135,22 @@
 
                             </BCol>
 
-                            <BCol md="6" v-if="record?.media_type == 'Url'">
+                            <BCol md="6" v-if="media?.media_type == 'Url'">
                                 <div class="p-2 border border-1 rounded-2 h-100">
                                     <BListGroup flush class="mb-2">
                                         <BListGroupItem>
                                             <strong>Media Url</strong> :
-                                            {{ record?.url || 'N/A' }}
+                                            {{ media?.url || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
                             </BCol>
 
 
-                            <BCol md="12" v-if="record?.media_type == 'Upload'">
+                            <BCol md="12" v-if="media?.media_type == 'Upload'">
                                 <div class="p-2 border border-1 rounded-2 h-100">
                                     <strong>Media</strong> :
-                                    <MediaRenderer :record="record" />
+                                    <MediaRenderer :media="media" />
                                 </div>
                             </BCol>
                         </BRow>
@@ -165,12 +165,12 @@
                                     <BListGroup flush>
                                         <BListGroupItem>
                                             <strong>Created at</strong> :
-                                            {{ record?.created_at ? formatDateTime(record?.created_at) : 'N/A' }}
+                                            {{ media?.created_at ? formatDateTime(media?.created_at) : 'N/A' }}
                                         </BListGroupItem>
 
                                         <BListGroupItem>
                                             <strong>Created by</strong> :
-                                            {{ record?.created_by?.name || 'N/A' }}
+                                            {{ media?.created_by?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
@@ -181,12 +181,12 @@
                                     <BListGroup flush>
                                         <BListGroupItem>
                                             <strong>Updated at</strong> :
-                                            {{ record?.updated_at ? formatDateTime(record?.updated_at) : 'N/A' }}
+                                            {{ media?.updated_at ? formatDateTime(media?.updated_at) : 'N/A' }}
                                         </BListGroupItem>
 
                                         <BListGroupItem>
                                             <strong>Created by</strong> :
-                                            {{ record?.updated_by?.name || 'N/A' }}
+                                            {{ media?.updated_by?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
@@ -197,7 +197,7 @@
 
                 <BCol md="12">
                     <BCard header="Activity logs" header-tag="header">
-                        <RecentActivities :model-slug="'media'" :model="record" />
+                        <RecentActivities :model-slug="'media'" :model="media" />
                     </BCard>
                 </BCol>
 
@@ -247,8 +247,8 @@ FontAwesomeLibrary.add(faTrash)
 
 defineOptions({ layout: Layout })
 
-const { record } = defineProps({
-    record: Object,
+const { media } = defineProps({
+    media: Object,
 })
 
 const pageReady = inject("pageReady")
@@ -281,7 +281,7 @@ onMounted(async () => {
             detail: [
                 { text: 'Dashboard', href: route('auth-user.dashboard.index') },
                 { text: 'Medias', href: route('back-office.medias.index') },
-                { text: `${record?.name}` + " details", active: true }
+                { text: `${media?.name}` + " details", active: true }
             ],
         })
     )

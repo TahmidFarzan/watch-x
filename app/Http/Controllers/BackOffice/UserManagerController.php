@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\BackOffice;
 
 use App\Services\BackOffice\UserManagementService;
@@ -10,11 +11,11 @@ use Inertia\Inertia;
 
 class UserManagerController extends Controller
 {
-    protected UserManagementService $userManagementService;
+    protected UserManagementService $service;
 
-    public function __construct(UserManagementService $userManagementService)
+    public function __construct(UserManagementService $service)
     {
-        $this->userManagementService = $userManagementService;
+        $this->service = $service;
         $this->middleware(['auth', 'verified', 'administrator.only']);
     }
 
@@ -23,114 +24,118 @@ class UserManagerController extends Controller
         return Inertia::render('back-office/user-manager/Index');
     }
 
-    // User
     public function userIndex(Request $request)
     {
-        $record = $this->userManagementService->new();
-        Gate::authorize('viewAny', $record);
+        $user = $this->service->new();
+        Gate::authorize('viewAny', $user);
 
-        $records = $this->userManagementService->search($request);
+        $records = $this->service->search($request);
 
         return Inertia::render('back-office/user-manager/users/Index', [
             'records' => $records,
         ]);
     }
 
-    public function details(Request $request, $slug)
+    public function details(Request $request, string $slug)
     {
-        $record = $this->userManagementService->record($slug);
-        $record = $this->userManagementService->lazyLoad( $record);
+        $user = $this->service->findBySlug($slug);
+        $user = $this->service->loadRelations($user);
 
-        Gate::authorize('create', $record);
+        Gate::authorize('create', $user);
 
         return Inertia::render('back-office/user-manager/users/Details', [
-            'record' => $record,
+            'record' => $user,
         ]);
     }
 
     public function userCreate()
     {
-        $record = $this->userManagementService->new();
-        Gate::authorize('create', $record);
+        $user = $this->service->new();
+        Gate::authorize('create', $user);
 
         return Inertia::render('back-office/user-manager/users/Create', [
-            'record' => $record,
+            'record' => $user,
         ]);
     }
 
-    public function userEdit(Request $request, $slug)
+    public function userEdit(Request $request, string $slug)
     {
-        $record = $this->userManagementService->record($slug);
-        $record = $this->userManagementService->lazyLoad( $record);
-        Gate::authorize('update', $record);
+        $user = $this->service->findBySlug($slug);
+        $user = $this->service->loadRelations($user);
+
+        Gate::authorize('update', $user);
 
         return Inertia::render('back-office/user-manager/users/Create', [
-            'record' => $record,
+            'record' => $user,
         ]);
     }
 
     public function userSave(UserRequest $request)
     {
-        $record = $this->userManagementService->new();
-        Gate::authorize('create', $record);
+        $user = $this->service->new();
+        Gate::authorize('create', $user);
 
-        $result = $this->userManagementService->save($request, $record);
+        $result = $this->service->save($request, $user);
 
         return to_route('back-office.user-manager.users.index')->with('flash_message', [
             'message' => $result['message'],
-            'status'  => $result['status'],
+            'status' => $result['status'],
         ]);
     }
 
-    public function userUpdate(UserRequest $request, $slug)
+    public function userUpdate(UserRequest $request, string $slug)
     {
-        $record = $this->userManagementService->record($slug);
-        Gate::authorize('update', $record);
+        $user = $this->service->findBySlug($slug);
 
-        $result = $this->userManagementService->save($request, $record);
+        Gate::authorize('update', $user);
+
+        $result = $this->service->save($request, $user);
 
         return to_route('back-office.user-manager.users.index')->with('flash_message', [
             'message' => $result['message'],
-            'status'  => $result['status'],
+            'status' => $result['status'],
         ]);
     }
 
-    public function userActive($slug)
+    public function userActive(string $slug)
     {
-        $record = $this->userManagementService->recordOnlyTrash($slug);
-        Gate::authorize('update', $record);
+        $user = $this->service->findTrashedBySlug($slug);
 
-        $result = $this->userManagementService->active($record);
+        Gate::authorize('update', $user);
+
+        $result = $this->service->activate($user);
 
         return to_route('back-office.user-manager.users.index')->with('flash_message', [
             'message' => $result['message'],
-            'status'  => $result['status'],
+            'status' => $result['status'],
         ]);
     }
 
-    public function userInactive($slug)
+    public function userInactive(string $slug)
     {
-        $record = $this->userManagementService->record($slug);
-        Gate::authorize('update', $record);
+        $user = $this->service->findBySlug($slug);
 
-        $result = $this->userManagementService->inactive($record);
+        Gate::authorize('update', $user);
+
+        $result = $this->service->deactivate($user);
 
         return to_route('back-office.user-manager.users.index')->with('flash_message', [
             'message' => $result['message'],
-            'status'  => $result['status'],
+            'status' => $result['status'],
         ]);
     }
 
-    public function userDelete($slug)
+    public function userDelete(string $slug)
     {
-        $record = $this->userManagementService->recordWithTrash($slug);
-        Gate::authorize('delete', $record);
+        $user = $this->service->findWithTrashedBySlug($slug);
 
-        $result = $this->userManagementService->delete($record);
+        Gate::authorize('delete', $user);
+
+        $result = $this->service->delete($user);
 
         return to_route('back-office.user-manager.users.index')->with('flash_message', [
             'message' => $result['message'],
-            'status'  => $result['status'],
+            'status' => $result['status'],
         ]);
     }
 }

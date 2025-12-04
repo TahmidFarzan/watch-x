@@ -1,8 +1,8 @@
 <template>
 
-    <Head :title="isUpdate ? `${record?.name}` + ' edit' : 'Media create'" />
+    <Head :title="isUpdate ? `${media?.name}` + ' edit' : 'Media create'" />
     <div class="dynamic-page">
-        <BCard :header="isUpdate ? `${record?.name}` + ' edit' : 'Media create'" header-tag="header">
+        <BCard :header="isUpdate ? `${media?.name}` + ' edit' : 'Media create'" header-tag="header">
             <BForm @submit.prevent="handleMediaSave" enctype="multipart/form-data" name="saveForm">
                 <BRow class="g-3">
 
@@ -96,22 +96,22 @@ import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'
 
 defineOptions({ layout: Layout })
 
-const { record } = defineProps({
-    record: Object,
+const { media } = defineProps({
+    media: Object,
 })
 
 const pageReady = inject("pageReady")
 
-const isUpdate = computed(() => !!record?.id)
+const isUpdate = computed(() => !!media?.id)
 const isUploadRequired = computed(() => saveForm.media_type === 'Upload' && !isUpdate.value)
 
 const saveForm = useForm({
-    name: record?.name || '',
-    alt: record?.alt || '',
-    caption: record?.caption || '',
-    media_type: record?.media_type || 'Upload',
+    name: media?.name || '',
+    alt: media?.alt || '',
+    caption: media?.caption || '',
+    media_type: media?.media_type || 'Upload',
     media: null,
-    media_url: record?.url || '',
+    media_url: media?.url || '',
 })
 
 const mediaTypeOptions = [
@@ -165,7 +165,7 @@ function handleMediaSave() {
 
     if (isUpdate.value) {
         intertiaJsRoute.post(
-            route('back-office.medias.update', { slug: record?.slug }),
+            route('back-office.medias.update', { slug: media?.slug }),
             { ...saveForm.data(), _method: 'patch' },
             requestConfig
         )
@@ -181,7 +181,7 @@ onMounted(async () => {
             detail: [
                 { text: 'Dashboard', href: route('auth-user.dashboard.index') },
                 { text: 'Medias', href: route('back-office.medias.index') },
-                { text: (isUpdate.value ? `${record?.name}` + " edit" : 'Media create'), active: true }
+                { text: (isUpdate.value ? `${media?.name}` + " edit" : 'Media create'), active: true }
             ],
         })
     )

@@ -81,15 +81,15 @@ class UserRequest extends FormRequest
 
     public function withValidator($validator)
     {
-        $record = User::where('slug', $this->route('slug'))->first();
+        $user = User::where('slug', $this->route('slug'))->first();
 
-        $validator->after(function ($validator) use ($record) {
+        $validator->after(function ($validator) use ($user) {
             $aVData = $validator->getData();
 
             if (isset($aVData["email"])) {
                 $sameCount = User::where("email", $aVData["email"]);
-                if ($record) {
-                    $sameCount = $sameCount->where("id", "!=", $record->id);
+                if ($user) {
+                    $sameCount = $sameCount->where("id", "!=", $user->id);
                 }
 
                 $sameCount = $sameCount->count();

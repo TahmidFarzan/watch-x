@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Services\BackOffice;
 
 use App\Helpers\MediaHelper;
@@ -15,363 +16,360 @@ use Spatie\Activitylog\Facades\LogBatch;
 
 class UploadManagementService
 {
-
-    public function new (): Upload
+    public function new(): Upload
     {
         return new Upload();
     }
 
-    public function record($slug): Upload
+    public function findBySlug(string $slug): Upload
     {
-        return Upload::where("slug", $slug)->firstOrFail();
+        return Upload::where('slug', $slug)->firstOrFail();
     }
 
-    public function lazyLoad( Upload $record): Upload
+    public function loadRelations(Upload $upload): Upload
     {
-        $record->load([
+        $upload->load([
             'uploadCategory',
             'createdBy',
             'activities' => fn($query) => $query->latest()->take(5),
             'activities.causer',
             'uploadCategory.bloodline',
         ]);
-        $record->updated_by                  = $record->updatedBy() ?? null;
-        $record->feature_image               = $record->featureImage() ?? null;
-        $record->feature_video               = $record->featureVideo() ?? null;
-        $record->main_media                  = $record->mainMedia() ?? null;
-        $record->extra_medias                = $record->extraMedias() ?? null;
-        $record->social_share_thumbnail_url = $record->socialShareThumbnailUrl() ?? null;
-        return $record;
+
+        $upload->updated_by = $upload->updatedBy() ?? null;
+        $upload->feature_image = $upload->featureImage() ?? null;
+        $upload->feature_video = $upload->featureVideo() ?? null;
+        $upload->main_media = $upload->mainMedia() ?? null;
+        $upload->extra_medias = $upload->extraMedias() ?? null;
+        $upload->social_share_thumbnail_url = $upload->socialShareThumbnailUrl() ?? null;
+
+        return $upload;
     }
 
     public function search(Request $request)
     {
-        $perPage = 10;
+        $perPage = $request->input('per_page', 10);
 
-        $records = Upload::query()->with("uploadCategory");
-        if ($request->filled("per_page")) {
-            $perPage = $request->input('per_page', $perPage);
+        $query = Upload::query()->with('uploadCategory');
+
+        if ($request->filled('is_active')) {
+            $query->where('is_active', $request->boolean('is_active'));
         }
 
-        if ($request->filled("is_active")) {
-            $records = $records->where("is_active", $request->input('is_active') ? true : false);
+        if ($request->filled('is_inactive')) {
+            $query->where('is_active', ! $request->boolean('is_inactive'));
         }
 
-        if ($request->filled("is_inactive")) {
-            $records = $records->where("is_active", $request->input('is_inactive') ? false : true);
+        if ($request->filled('upload_category_id')) {
+            $ids = $this->categoryTree($request->input('upload_category_id'));
+            $query->whereIn('upload_category_id', $ids);
         }
 
-        if ($request->filled("upload_category_id")) {
-            $records = $records->whereIn('upload_category_id', self::uploadCategoryTreeByUploadCategoryId($request->input('upload_category_id')));
+        if ($request->filled('created_by_id')) {
+            $query->where('created_by_id', $request->input('created_by_id'));
         }
 
-        if ($request->filled("created_by_id")) {
-            $records = $records->where("created_by_id", $request->input('created_by_id'));
+        if ($request->filled('date')) {
+            $date = $request->input('date');
+            $date = is_string($date) ? new \DateTime($date) : $date;
+            $query->whereDate('created_at', '<=', $date);
         }
 
-        if ($request->filled("date")) {
-            $date    = $request->input('date');
-            $date    = is_string($date) ? new \DateTime($date) : $date;
-            $records = $records->whereDate("created_at", '<=', $date);
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('brief', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhere('seo_brief', 'like', "%{$search}%")
+                    ->orWhere('seo_description', 'like', "%{$search}%")
+                    ->orWhere('seo_title', 'like', "%{$search}%");
+            });
         }
 
-        if ($request->filled("search")) {
-            $records = $records->where('name', 'like', '%' . $request->input('search') . '%')
-                ->orWhere('brief', 'like', '%' . $request->input('search') . '%')
-                ->orWhere('description', 'like', '%' . $request->input('search') . '%')
-                ->orWhere('seo_brief', 'like', '%' . $request->input('search') . '%')
-                ->orWhere('seo_description', 'like', '%' . $request->input('search') . '%')
-                ->orWhere('seo_title', 'like', '%' . $request->input('search') . '%');
-        }
-        $records = $records->orderBy("id", "desc")->paginate($perPage)->appends($request->all());
-
-        return $records;
+        return $query->orderByDesc('id')
+            ->paginate($perPage)
+            ->appends($request->all());
     }
 
-    public function save(UploadRequest $request, Upload $record): array
+    public function save(UploadRequest $request, Upload $upload): array
     {
         DB::beginTransaction();
+
         try {
-            $isCreate = isset($record->id) ? false : true;
+            $isNew = empty($upload->id);
 
             LogBatch::startBatch();
 
-            $record->name               = $request->input('name');
-            $record->is_active          = $request->input("is_active") ? true : false;
-            $record->description        = $request->input('description');
-            $record->brief              = $request->input('brief');
-            $record->upload_category_id = $request->input('upload_category_id');
-            $record->upload_type        = $request->input('upload_type');
-            $record->seo_title          = $request->input('seo_title') ?? $request->input('name');
-            $record->seo_brief          = $request->input('seo_brief') ?? $request->input('brief');
-            $record->seo_keywords       = $request->input('seo_keywords') ? TagifyHelper::dataStringFormatFull($request->input('seo_keywords')) : null;
-            if ($isCreate) {
-                $record->created_by_id = $record->created_by_id ?? Auth::id();
-            }
-            $record->save();
+            $upload->name = $request->input('name');
+            $upload->is_active = $request->boolean('is_active');
+            $upload->description = $request->input('description');
+            $upload->brief = $request->input('brief');
+            $upload->upload_category_id = $request->input('upload_category_id');
+            $upload->upload_type = $request->input('upload_type');
+            $upload->seo_title = $request->input('seo_title') ?? $request->input('name');
+            $upload->seo_brief = $request->input('seo_brief') ?? $request->input('brief');
+            $upload->seo_keywords = $request->filled('seo_keywords')
+                ? TagifyHelper::dataStringFormatFull($request->input('seo_keywords'))
+                : null;
 
-            self::saveFeatureImage($request, $record);
-            self::saveFeatureVideo($request, $record);
-            self::saveMainMedia($request, $record);
+            if ($isNew) {
+                $upload->created_by_id = $upload->created_by_id ?? Auth::id();
+            }
+
+            $upload->save();
+
+            $this->saveFeatureImage($request, $upload);
+            $this->saveFeatureVideo($request, $upload);
+            $this->saveMainMedia($request, $upload);
 
             LogBatch::endBatch();
             DB::commit();
 
             return [
-                "status"  => "success",
-                "message" => __("status-messages.upload.save.success"),
+                'status' => 'success',
+                'message' => __('status-messages.upload.save.success'),
             ];
-        } catch (Exception $ex) {
+        } catch (Exception $exception) {
             DB::rollback();
 
-            Log::error("Upload Category save failed.", [
-                'exception'    => $ex,
+            Log::error('Upload save failed.', [
+                'exception' => $exception,
                 'request_data' => $request->input(),
             ]);
 
             return [
-                "status"  => "error",
-                "message" => __("status-messages.upload.save.failed"),
+                'status' => 'error',
+                'message' => __('status-messages.upload.save.failed'),
             ];
         }
     }
 
-    public function active(Upload $record): array
+    public function activate(Upload $upload): array
     {
         DB::beginTransaction();
+
         try {
             LogBatch::startBatch();
 
-            $record->is_active = true;
-            $record->save();
+            $upload->is_active = true;
+            $upload->save();
 
             LogBatch::endBatch();
             DB::commit();
 
             return [
-                "status"  => "success",
-                "message" => __("status-messages.upload.active.success"),
+                'status' => 'success',
+                'message' => __('status-messages.upload.active.success'),
             ];
-        } catch (Exception $ex) {
+        } catch (Exception $exception) {
             DB::rollback();
 
-            Log::error("Upload Category active failed.", [
-                'exception'    => $ex,
-                'request_data' => $record,
+            Log::error('Upload activate failed.', [
+                'exception' => $exception,
+                'request_data' => $upload,
             ]);
 
             return [
-                "status"  => "error",
-                "message" => __("status-messages.upload.active.failed"),
+                'status' => 'error',
+                'message' => __('status-messages.upload.active.failed'),
             ];
         }
     }
 
-    public function inactive(Upload $record): array
+    public function deactivate(Upload $upload): array
     {
         DB::beginTransaction();
+
         try {
             LogBatch::startBatch();
 
-            $record->is_active = false;
-            $record->save();
+            $upload->is_active = false;
+            $upload->save();
 
             LogBatch::endBatch();
             DB::commit();
 
             return [
-                "status"  => "success",
-                "message" => __("status-messages.upload.inactive.success"),
+                'status' => 'success',
+                'message' => __('status-messages.upload.inactive.success'),
             ];
-        } catch (Exception $ex) {
+        } catch (Exception $exception) {
             DB::rollback();
 
-            Log::error("Upload Category inactive failed.", [
-                'exception'    => $ex,
-                'request_data' => $record,
+            Log::error('Upload deactivate failed.', [
+                'exception' => $exception,
+                'request_data' => $upload,
             ]);
 
             return [
-                "status"  => "error",
-                "message" => __("status-messages.upload.inactive.failed"),
+                'status' => 'error',
+                'message' => __('status-messages.upload.inactive.failed'),
             ];
         }
     }
 
-    public function delete(Upload $record): array
+    public function delete(Upload $upload): array
     {
         DB::beginTransaction();
+
         try {
             LogBatch::startBatch();
 
-            $record->delete();
+            $upload->delete();
 
             LogBatch::endBatch();
             DB::commit();
 
             return [
-                "status"  => "success",
-                "message" => __("status-messages.upload.delete.success"),
+                'status' => 'success',
+                'message' => __('status-messages.upload.delete.success'),
             ];
-        } catch (Exception $ex) {
+        } catch (Exception $exception) {
             DB::rollback();
 
-            Log::error("Upload Category delete failed.", [
-                'exception'    => $ex,
-                'request_data' => $record,
+            Log::error('Upload delete failed.', [
+                'exception' => $exception,
+                'request_data' => $upload,
             ]);
 
             return [
-                "status"  => "error",
-                "message" => __("status-messages.upload.delete.failed"),
+                'status' => 'error',
+                'message' => __('status-messages.upload.delete.failed'),
             ];
         }
     }
 
-    private static function saveFeatureImage(UploadRequest $request, Upload $record)
+    private function saveFeatureImage(UploadRequest $request, Upload $upload)
     {
         if ($request->hasFile('upload_feature_image')) {
-            self::deleteExtingFeatureImage($record);
+            $this->deleteFeatureImage($upload);
 
-            $featureImage = $request->file('upload_feature_image');
+            $file = $request->file('upload_feature_image');
+            $extension = $file->getClientOriginalExtension();
+            $fileName = MediaHelper::generateMediaName($upload->name, $extension, 200);
 
-            if ($featureImage) {
-                $extension = $featureImage->getClientOriginalExtension();
-                $fileName  = MediaHelper::generateMediaName($record->name, $extension, 200);
-
-                $record->addMedia($featureImage)
-                    ->usingFileName($fileName)
-                    ->usingName($record->name)
-                    ->withCustomProperties(
-                        [
-                            "alt"     => $record->name,
-                            "caption" => $record->name,
-                            "role"    => MediaHelper::MEDIA_ROLE_UPLOAD_FEATURE_IMAGE,
-                        ]
-                    )
-                    ->toMediaCollection($record->media_collection_name);
-            }
+            $upload->addMedia($file)
+                ->usingFileName($fileName)
+                ->usingName($upload->name)
+                ->withCustomProperties([
+                    'alt' => $upload->name,
+                    'caption' => $upload->name,
+                    'role' => MediaHelper::MEDIA_ROLE_UPLOAD_FEATURE_IMAGE,
+                ])
+                ->toMediaCollection($upload->media_collection_name);
         }
 
-        if ($request->input('media_selected_feature_image_url')) {
-            self::deleteExtingFeatureImage($record);
-            $mediaFeatureImageUrl       = $request->input('media_selected_feature_image_url');
-            $mediaFeatureImageExtension = pathinfo($mediaFeatureImageUrl, PATHINFO_EXTENSION);
-            $mediaFeatureImageFileName  = MediaHelper::generateMediaName($record->name, $mediaFeatureImageExtension, 200);
+        if ($request->filled('media_selected_feature_image_url')) {
+            $this->deleteFeatureImage($upload);
 
-            $record->addMediaFromUrl($mediaFeatureImageUrl)
-                ->usingName($record->name)
-                ->usingFileName($mediaFeatureImageFileName)
-                ->withCustomProperties(
-                    [
-                        "caption" => $record->name,
-                        "alt"     => $record->name,
-                        "role"    => MediaHelper::MEDIA_ROLE_UPLOAD_FEATURE_IMAGE,
-                    ]
-                )
-                ->toMediaCollection($record->media_collection_name);
+            $url = $request->input('media_selected_feature_image_url');
+            $extension = pathinfo($url, PATHINFO_EXTENSION);
+            $fileName = MediaHelper::generateMediaName($upload->name, $extension, 200);
+
+            $upload->addMediaFromUrl($url)
+                ->usingName($upload->name)
+                ->usingFileName($fileName)
+                ->withCustomProperties([
+                    'caption' => $upload->name,
+                    'alt' => $upload->name,
+                    'role' => MediaHelper::MEDIA_ROLE_UPLOAD_FEATURE_IMAGE,
+                ])
+                ->toMediaCollection($upload->media_collection_name);
         }
     }
 
-    private static function saveFeatureVideo(UploadRequest $request, Upload $record)
+    private function saveFeatureVideo(UploadRequest $request, Upload $upload)
     {
         if ($request->hasFile('upload_feature_video')) {
-            self::deleteExtingFeatureVideo($record);
+            $this->deleteFeatureVideo($upload);
 
-            $featureVideo = $request->file('upload_feature_video');
+            $file = $request->file('upload_feature_video');
+            $extension = $file->getClientOriginalExtension();
+            $fileName = MediaHelper::generateMediaName($upload->name, $extension, 200);
 
-            if ($featureVideo) {
-                $extension = $featureVideo->getClientOriginalExtension();
-                $fileName  = MediaHelper::generateMediaName($record->name, $extension, 200);
-
-                $record->addMedia($featureVideo)
-                    ->usingFileName($fileName)
-                    ->usingName($record->name)
-                    ->withCustomProperties(
-                        [
-                            "alt"     => $record->name,
-                            "caption" => $record->name,
-                            "role"    => MediaHelper::MEDIA_ROLE_UPLOAD_FEATURE_VIDEO,
-                        ]
-                    )
-                    ->toMediaCollection($record->media_collection_name);
-            }
+            $upload->addMedia($file)
+                ->usingFileName($fileName)
+                ->usingName($upload->name)
+                ->withCustomProperties([
+                    'alt' => $upload->name,
+                    'caption' => $upload->name,
+                    'role' => MediaHelper::MEDIA_ROLE_UPLOAD_FEATURE_VIDEO,
+                ])
+                ->toMediaCollection($upload->media_collection_name);
         }
 
-        if ($request->input('media_selected_feature_video_url')) {
-            self::deleteExtingFeatureVideo($record);
-            $mediaFeatureVideoUrl       = $request->input('media_selected_feature_video_url');
-            $mediaFeatureVideoExtension = pathinfo($mediaFeatureVideoUrl, PATHINFO_EXTENSION);
-            $mediaFeatureVideoFileName  = MediaHelper::generateMediaName($record->name, $mediaFeatureVideoExtension, 200);
+        if ($request->filled('media_selected_feature_video_url')) {
+            $this->deleteFeatureVideo($upload);
 
-            $record->addMediaFromUrl($mediaFeatureVideoUrl)
-                ->usingName($record->name)
-                ->usingFileName($mediaFeatureVideoFileName)
-                ->withCustomProperties(
-                    [
-                        "caption" => $record->name,
-                        "alt"     => $record->name,
-                        "role"    => MediaHelper::MEDIA_ROLE_UPLOAD_FEATURE_VIDEO,
-                    ]
-                )
-                ->toMediaCollection($record->media_collection_name);
+            $url = $request->input('media_selected_feature_video_url');
+            $extension = pathinfo($url, PATHINFO_EXTENSION);
+            $fileName = MediaHelper::generateMediaName($upload->name, $extension, 200);
+
+            $upload->addMediaFromUrl($url)
+                ->usingName($upload->name)
+                ->usingFileName($fileName)
+                ->withCustomProperties([
+                    'caption' => $upload->name,
+                    'alt' => $upload->name,
+                    'role' => MediaHelper::MEDIA_ROLE_UPLOAD_FEATURE_VIDEO,
+                ])
+                ->toMediaCollection($upload->media_collection_name);
         }
     }
 
-    private static function saveMainMedia(UploadRequest $request, Upload $record)
+    private function saveMainMedia(UploadRequest $request, Upload $upload)
     {
         if ($request->hasFile('upload_main_media')) {
-            self::deleteExtingMainMedia($record);
+            $this->deleteMainMedia($upload);
 
-            $mainMedia = $request->file('upload_main_media');
+            $file = $request->file('upload_main_media');
+            $extension = $file->getClientOriginalExtension();
+            $fileName = MediaHelper::generateMediaName($upload->name, $extension, 200);
 
-            if ($mainMedia) {
-                $extension = $mainMedia->getClientOriginalExtension();
-                $fileName  = MediaHelper::generateMediaName($record->name, $extension, 200);
-
-                $record->addMedia($mainMedia)
-                    ->usingFileName($fileName)
-                    ->usingName($record->name)
-                    ->withCustomProperties(
-                        [
-                            "alt"     => $record->name,
-                            "caption" => $record->name,
-                            "role"    => MediaHelper::MEDIA_ROLE_UPLOAD_MAIN_MEDIA,
-                        ]
-                    )
-                    ->toMediaCollection($record->media_collection_name);
-            }
+            $upload->addMedia($file)
+                ->usingFileName($fileName)
+                ->usingName($upload->name)
+                ->withCustomProperties([
+                    'alt' => $upload->name,
+                    'caption' => $upload->name,
+                    'role' => MediaHelper::MEDIA_ROLE_UPLOAD_MAIN_MEDIA,
+                ])
+                ->toMediaCollection($upload->media_collection_name);
         }
     }
 
-    private static function deleteExtingFeatureImage(Upload $record)
+    private function deleteFeatureImage(Upload $upload)
     {
-        $extingFeatureImage = $record->featureImage();
-        if ($extingFeatureImage) {
-            $extingFeatureImage->delete();
+        $existing = $upload->featureImage();
+
+        if ($existing) {
+            $existing->delete();
         }
     }
 
-    private static function deleteExtingFeatureVideo(Upload $record)
+    private function deleteFeatureVideo(Upload $upload)
     {
-        $extingFeatureVideo = $record->featureVideo();
-        if ($extingFeatureVideo) {
-            $extingFeatureVideo->delete();
+        $existing = $upload->featureVideo();
+
+        if ($existing) {
+            $existing->delete();
         }
     }
 
-    private static function deleteExtingMainMedia(Upload $record)
+    private function deleteMainMedia(Upload $upload)
     {
-        $extingMainMedia = $record->mainMedia();
-        if ($extingMainMedia) {
-            $extingMainMedia->delete();
+        $existing = $upload->mainMedia();
+
+        if ($existing) {
+            $existing->delete();
         }
     }
 
-    private function uploadCategoryTreeByUploadCategoryId($id): array
+    private function categoryTree(int $id): array
     {
-        $uploadCategory = UploadCategory::where('id', $id)->firstOrFail();
-        return $uploadCategory->bloodline()->pluck('id')->toArray();
+        $category = UploadCategory::where('id', $id)->firstOrFail();
+        return $category->bloodline()->pluck('id')->toArray();
     }
-
 }

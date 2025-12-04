@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Services\BackOffice;
 
 use App\Helpers\ArtisanCommandHelper;
@@ -18,57 +19,54 @@ use Exception;
 
 class SettingManagementService
 {
-    public function settings(): Collection
+    public function allSettings(): Collection
     {
         return Setting::all();
     }
 
-    public function setting(string $slug): Fluent
+    public function findSetting(string $slug): Fluent
     {
-        return Setting::firstOrFail("slug", $slug);
+        return Setting::firstOrFail('slug', $slug);
     }
 
     public function queueStart(): array
     {
         try {
-
             ArtisanCommandHelper::queueWorkStartCMD();
 
             return [
-                "status"  => "success",
-                "message" => __("status-messages.setting.flush_monitor.start.success"),
+                'status' => 'success',
+                'message' => __('status-messages.setting.flush_monitor.start.success'),
             ];
-
-        } catch (Exception $ex) {
-            Log::error("Failed to start queue monitor.", [
-                'exception' => $ex->getMessage(),
+        } catch (Exception $exception) {
+            Log::error('Failed to start queue monitor.', [
+                'exception' => $exception->getMessage(),
             ]);
 
             return [
-                "status"  => "error",
-                "message" => __("status-messages.setting.flush_monitor.start.failed"),
+                'status' => 'error',
+                'message' => __('status-messages.setting.flush_monitor.start.failed'),
             ];
         }
     }
 
-    public function queueReStart(): array
+    public function queueRestart(): array
     {
         try {
             ArtisanCommandHelper::queueWorkReStartCMD();
 
             return [
-                "status"  => "success",
-                "message" => __("status-messages.setting.flush_monitor.restart.success"),
+                'status' => 'success',
+                'message' => __('status-messages.setting.flush_monitor.restart.success'),
             ];
-
-        } catch (Exception $ex) {
-            Log::error("Failed to restart queue monitor.", [
-                'exception' => $ex->getMessage(),
+        } catch (Exception $exception) {
+            Log::error('Failed to restart queue monitor.', [
+                'exception' => $exception->getMessage(),
             ]);
 
             return [
-                "status"  => "error",
-                "message" => __("status-messages.setting.flush_monitor.restart.failed"),
+                'status' => 'error',
+                'message' => __('status-messages.setting.flush_monitor.restart.failed'),
             ];
         }
     }
@@ -76,22 +74,20 @@ class SettingManagementService
     public function queueClear(): array
     {
         try {
-
             ArtisanCommandHelper::queueClearCMD();
 
             return [
-                "status"  => "success",
-                "message" => __("status-messages.setting.flush_monitor.clear.success"),
+                'status' => 'success',
+                'message' => __('status-messages.setting.flush_monitor.clear.success'),
             ];
-
-        } catch (Exception $ex) {
-            Log::error("Failed to clear queue monitor.", [
-                'exception' => $ex->getMessage(),
+        } catch (Exception $exception) {
+            Log::error('Failed to clear queue monitor.', [
+                'exception' => $exception->getMessage(),
             ]);
 
             return [
-                "status"  => "error",
-                "message" => __("status-messages.setting.flush_monitor.clear.failed"),
+                'status' => 'error',
+                'message' => __('status-messages.setting.flush_monitor.clear.failed'),
             ];
         }
     }
@@ -99,22 +95,20 @@ class SettingManagementService
     public function queueFlush(): array
     {
         try {
-
             ArtisanCommandHelper::queueFlushCMD();
 
             return [
-                "status"  => "success",
-                "message" => __("status-messages.setting.flush_monitor.purge.success"),
+                'status' => 'success',
+                'message' => __('status-messages.setting.flush_monitor.purge.success'),
             ];
-
-        } catch (Exception $ex) {
-            Log::error("Failed to flush queue monitor.", [
-                'exception' => $ex->getMessage(),
+        } catch (Exception $exception) {
+            Log::error('Failed to flush queue monitor.', [
+                'exception' => $exception->getMessage(),
             ]);
 
             return [
-                "status"  => "error",
-                "message" => __("status-messages.setting.flush_monitor.purge.failed"),
+                'status' => 'error',
+                'message' => __('status-messages.setting.flush_monitor.purge.failed'),
             ];
         }
     }
@@ -122,22 +116,20 @@ class SettingManagementService
     public function queueMonitorPurge(): array
     {
         try {
-
             ArtisanCommandHelper::queueMonitorPurgeCMD();
 
             return [
-                "status"  => "success",
-                "message" => __("status-messages.setting.queue_monitor.purge.success"),
+                'status' => 'success',
+                'message' => __('status-messages.setting.queue_monitor.purge.success'),
             ];
-
-        } catch (Exception $ex) {
-            Log::error("Failed to purge queue monitor.", [
-                'exception' => $ex->getMessage(),
+        } catch (Exception $exception) {
+            Log::error('Failed to purge queue monitor.', [
+                'exception' => $exception->getMessage(),
             ]);
 
             return [
-                "status"  => "error",
-                "message" => __("status-messages.setting.queue_monitor.purge.failed"),
+                'status' => 'error',
+                'message' => __('status-messages.setting.queue_monitor.purge.failed'),
             ];
         }
     }
@@ -145,27 +137,25 @@ class SettingManagementService
     public function queueMonitorStale(): array
     {
         try {
-
             ArtisanCommandHelper::queueMonitorStaleCMD();
 
             return [
-                "status"  => "success",
-                "message" => __("status-messages.setting.queue_monitor.stale.success"),
+                'status' => 'success',
+                'message' => __('status-messages.setting.queue_monitor.stale.success'),
             ];
-
-        } catch (Exception $ex) {
-            Log::error("Failed to stale queue monitor.", [
-                'exception' => $ex->getMessage(),
+        } catch (Exception $exception) {
+            Log::error('Failed to stale queue monitor.', [
+                'exception' => $exception->getMessage(),
             ]);
 
             return [
-                "status"  => "error",
-                "message" => __("status-messages.setting.queue_monitor.stale.failed"),
+                'status' => 'error',
+                'message' => __('status-messages.setting.queue_monitor.stale.failed'),
             ];
         }
     }
 
-    public function storageLinkGenerate(): array
+    public function generateStorageLink(): array
     {
         try {
             $publicStoragePath = public_path('storage');
@@ -181,193 +171,178 @@ class SettingManagementService
             ArtisanCommandHelper::storageLinkGenerateCMD();
 
             return [
-                "status"  => "success",
-                "message" => __("status-messages.setting.storage_link.success"),
+                'status' => 'success',
+                'message' => __('status-messages.setting.storage_link.success'),
             ];
-
-        } catch (Exception $ex) {
-            Log::error("Failed to generate storage link.", [
-                'exception' => $ex->getMessage(),
+        } catch (Exception $exception) {
+            Log::error('Failed to generate storage link.', [
+                'exception' => $exception->getMessage(),
             ]);
 
             return [
-                "status"  => "error",
-                "message" => __("status-messages.setting.storage_link.failed"),
+                'status' => 'error',
+                'message' => __('status-messages.setting.storage_link.failed'),
             ];
         }
     }
 
-    public function settingSave(string $slug, SettingRequest $request): array
+    public function updateSetting(string $slug, SettingRequest $request): array
     {
         try {
-            $setting = $this->setting($slug);
+            $setting = $this->findSetting($slug);
 
             $envOptions = $setting->env_options->toArray() ?? [];
-
             $inputs = $request->except(['_method', '_token']);
 
-            foreach ($inputs as $input => $value) {
-                if (array_key_exists($input, $envOptions)) {
-                    $envOptions[$input] = $value;
+            foreach ($inputs as $key => $value) {
+                if (array_key_exists($key, $envOptions)) {
+                    $envOptions[$key] = $value;
                 }
             }
 
-            if ($setting->id === "App") {
-                foreach (["logo", "favicon"] as $perItem) {
-                    if ($request->hasFile($perItem)) {
-                        $name = Str::replace('_', ' ', Str::title($perItem));
-                        $role = ($perItem == "logo") ? MediaHelper::MEDIA_ROLE_APP_LOGO_IMAGE : MediaHelper::MEDIA_ROLE_APP_FAVICON_IMAGE;
+            if ($setting->id === 'App') {
+                foreach (['logo', 'favicon'] as $item) {
+                    if ($request->hasFile($item)) {
+                        $name = Str::replace('_', ' ', Str::title($item));
+
+                        $role = $item === 'logo'
+                            ? MediaHelper::MEDIA_ROLE_APP_LOGO_IMAGE
+                            : MediaHelper::MEDIA_ROLE_APP_FAVICON_IMAGE;
 
                         $media = (new Media())
-                            ->addNullModelMedia($request[$perItem])
+                            ->addNullModelMedia($request[$item])
                             ->usingName($name)
                             ->usingFileName($name)
                             ->withCustomProperties([
-                                'caption' => env("APP_NAME"),
-                                'alt'     => env("APP_NAME"),
-                                'role'    => $role,
+                                'caption' => env('APP_NAME'),
+                                'alt' => env('APP_NAME'),
+                                'role' => $role,
                             ])
                             ->toMediaCollection();
 
-                        $envOptions["app_{$perItem}"] = $media->getUrl();
+                        $envOptions["app_{$item}"] = $media->getUrl();
                     }
                 }
             }
 
-            if ((! ($envOptions == null) || ! empty($envOptions)) && (count($envOptions) > 0)) {
+            if (! empty($envOptions)) {
                 EnvEditorHelper::updateEnv($envOptions);
             }
 
             return [
-                "status"  => "success",
-                "message" => __("status-messages.setting.setting.success"),
+                'status' => 'success',
+                'message' => __('status-messages.setting.setting.success'),
             ];
-
-        } catch (Exception $ex) {
-            Log::error("Failed to update setting.", [
-                'exception'    => $ex->getMessage(),
+        } catch (Exception $exception) {
+            Log::error('Failed to update setting.', [
+                'exception' => $exception->getMessage(),
                 'request_data' => $request->all(),
             ]);
 
             return [
-                "status"  => "error",
-                "message" => __("status-messages.setting.setting.failed"),
+                'status' => 'error',
+                'message' => __('status-messages.setting.setting.failed'),
             ];
         }
     }
 
-    public function adsTxtSave(Request $request): array
+    public function saveAdsTxt(Request $request): array
     {
-
         try {
-            $filePath  = 'public/ads.txt';
+            $filePath = 'public/ads.txt';
             $directory = dirname(storage_path('app/' . $filePath));
 
             if (! File::isDirectory($directory)) {
                 if (! File::makeDirectory($directory, 0755, true)) {
                     return [
-                        "status"  => "error",
-                        "message" => __("status-messages.setting.ads_txt.failed_directory_not_writable"),
+                        'status' => 'error',
+                        'message' => __('status-messages.setting.ads_txt.failed_directory_not_writable'),
                     ];
                 }
             }
 
             if (! File::isWritable($directory)) {
                 return [
-                    "status"  => "error",
-                    "message" => "Fail: Directory is not writable.",
-                    "message" => __("status-messages.setting.ads_txt.failed_directory"),
+                    'status' => 'error',
+                    'message' => __('status-messages.setting.ads_txt.failed_directory'),
                 ];
             }
 
             if ($request->filled('ads_txt')) {
-                $newContent = $request->input('ads_txt');
-                Storage::put($filePath, $newContent);
+                Storage::put($filePath, $request->input('ads_txt'));
             }
 
             return [
-                "status"  => "success",
-                "message" => __("status-messages.setting.ads_txt.success"),
+                'status' => 'success',
+                'message' => __('status-messages.setting.ads_txt.success'),
             ];
-
-        } catch (Exception $ex) {
-            Log::error("Failed to save ads.txt.", [
-                'exception'    => $ex->getMessage(),
+        } catch (Exception $exception) {
+            Log::error('Failed to save ads.txt.', [
+                'exception' => $exception->getMessage(),
                 'request_data' => $request->all(),
             ]);
 
             return [
-                "status"  => "error",
-                "message" => __("status-messages.setting.ads_txt.failed"),
+                'status' => 'error',
+                'message' => __('status-messages.setting.ads_txt.failed'),
             ];
         }
     }
 
-    public function robotsTxtSave(Request $request): array
+    public function saveRobotsTxt(Request $request): array
     {
         try {
-            $filePath  = 'public/robots.txt';
+            $filePath = 'public/robots.txt';
             $directory = dirname(storage_path('app/' . $filePath));
 
             if (! File::isDirectory($directory)) {
                 if (! File::makeDirectory($directory, 0755, true)) {
                     return [
-                        "status"  => "error",
-                        "message" => __("status-messages.setting.robots_txt.failed_directory_not_writable"),
+                        'status' => 'error',
+                        'message' => __('status-messages.setting.robots_txt.failed_directory_not_writable'),
                     ];
                 }
             }
 
             if (! File::isWritable($directory)) {
                 return [
-                    "status"  => "error",
-                    "message" => "Fail: Directory is not writable.",
-                    "message" => __("status-messages.setting.robots_txt.failed_directory"),
+                    'status' => 'error',
+                    'message' => __('status-messages.setting.robots_txt.failed_directory'),
                 ];
             }
 
             if ($request->filled('robots_txt')) {
-                $newContent = $request->input('robots_txt');
-                Storage::put($filePath, $newContent);
+                Storage::put($filePath, $request->input('robots_txt'));
             }
 
             return [
-                "status"  => "success",
-                "message" => __("status-messages.setting.robots_txt.success"),
+                'status' => 'success',
+                'message' => __('status-messages.setting.robots_txt.success'),
             ];
-
-        } catch (Exception $ex) {
-            Log::error("Failed to save robots.txt.", [
-                'exception'    => $ex->getMessage(),
+        } catch (Exception $exception) {
+            Log::error('Failed to save robots.txt.', [
+                'exception' => $exception->getMessage(),
                 'request_data' => $request->all(),
             ]);
 
             return [
-                "status"  => "error",
-                "message" => __("status-messages.setting.robots_txt.failed"),
+                'status' => 'error',
+                'message' => __('status-messages.setting.robots_txt.failed'),
             ];
         }
     }
 
-    public function adsTxtFromAdsTxtFile(): string
+    public function getAdsTxt(): string
     {
-        $adsTxt = "";
-
-        if (Storage::exists('public/ads.txt')) {
-            $adsTxt = Storage::get('public/ads.txt');
-        }
-
-        return $adsTxt;
+        return Storage::exists('public/ads.txt')
+            ? Storage::get('public/ads.txt')
+            : '';
     }
 
-    public function robotsTxtFromRobotsTxtFile(): string
+    public function getRobotsTxt(): string
     {
-        $robotsTxt = "";
-
-        if (Storage::exists('public/robots.txt')) {
-            $robotsTxt = Storage::get('public/robots.txt');
-        }
-
-        return $robotsTxt;
+        return Storage::exists('public/robots.txt')
+            ? Storage::get('public/robots.txt')
+            : '';
     }
 }

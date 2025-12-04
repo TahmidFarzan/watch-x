@@ -13,12 +13,12 @@ class ActivityLogPolicy
         return Response::allow();
     }
 
-    public function view(User $user, ActivityLog $record): Response
+    public function view(User $user, ActivityLog $activityLog): Response
     {
         return Response::allow();
     }
 
-    public function delete(User $user, ActivityLog $record): Response
+    public function delete(User $user, ActivityLog $activityLog): Response
     {
         return Response::allow();
     }

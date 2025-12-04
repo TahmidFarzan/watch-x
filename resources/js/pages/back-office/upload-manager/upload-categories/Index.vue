@@ -72,7 +72,7 @@
 
                 <BCol md="12">
                     <div class="table-container">
-                        <BTable :items="records?.data" :fields="tableFields" bordered responsive hover small>
+                        <BTable :items="uploadCategories?.data" :fields="tableFields" bordered responsive hover small>
                             <template #cell(sl)="data">
                                 {{ data.index + 1 }}
                             </template>
@@ -190,8 +190,8 @@ const deleteProcessing = ref(false)
 const activeProcessing = ref(null)
 const inactiveProcessing = ref(null)
 
-const { records } = defineProps({
-    records: Object,
+const { uploadCategories } = defineProps({
+    uploadCategories: Object,
 })
 
 const tableFields = [
@@ -204,8 +204,8 @@ const tableFields = [
 ]
 
 const paginationOnly = computed(() => {
-    if (!records) return {}
-    const { data, ...rest } = records
+    if (!uploadCategories) return {}
+    const { data, ...rest } = uploadCategories
     return rest
 })
 

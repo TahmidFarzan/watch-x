@@ -1,13 +1,14 @@
 <?php
+
 namespace App\Services\BackOffice;
 
 use App\Models\ActivityLog;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\Facades\LogBatch;
-use Exception;
 
 class ActivityLogManagementService
 {
@@ -16,91 +17,88 @@ class ActivityLogManagementService
         return new ActivityLog();
     }
 
-    public function record($slug): ActivityLog
+    public function findBySlug(string $slug): ActivityLog
     {
-        return ActivityLog::where("slug", $slug)->firstOrFail();
+        return ActivityLog::where('slug', $slug)->firstOrFail();
     }
 
-    public function lazyLoad( ActivityLog $record): ActivityLog
+    public function loadRelations(ActivityLog $activityLog): ActivityLog
     {
-        $record->load(
-            [
-                'causer',
-                'subject'
-            ]
-        );
-        return $record;
+        $activityLog->load([
+            'causer',
+            'subject',
+        ]);
+
+        return $activityLog;
     }
 
-    public function search($modelSlug = null, $recordSlug = null, Request $request)
+    public function search(?string $modelSlug, ?string $recordSlug, Request $request)
     {
-        $perPage = $request->input('per_page', 10) ?? 10;
+        $perPage = (int) $request->input('per_page', 10);
 
-        $filters = array_filter($request->only([
-            'user',
-            'subject_type',
-            'date',
-            'search',
-        ]), fn($value) => $value !== null && $value !== '');
+        $query = ActivityLog::query();
 
-        $records = ActivityLog::query();
+        if ($modelSlug !== null && $recordSlug !== null) {
+            $subjectModel = 'App\\Models\\' . Str::studly($modelSlug);
 
-        if ( (isset($modelSlug) && isset($recordSlug) ) || $request->filled('subject_type')) {
-            $fullModel = 'App\Models\\' . Str::studly($modelSlug);
-            $records->where('subject_type', $fullModel)
-                ->whereHas('subject', function ($query) use ($recordSlug) {
-                    $query->where('slug', $recordSlug);
+            $query->where('subject_type', $subjectModel)
+                ->whereHas('subject', function ($subjectQuery) use ($recordSlug) {
+                    $subjectQuery->where('slug', $recordSlug);
                 });
         }
 
+        if ($request->filled('subject_type')) {
+            $query->where('subject_type', $request->input('subject_type'));
+        }
+
         if ($request->filled('causer_id')) {
-            $records->where('causer_id', $request->input('causer_id'));
+            $query->where('causer_id', $request->input('causer_id'));
         }
 
         if ($request->filled('event')) {
-            $records->where('event', $request->input('event'));
+            $query->where('event', $request->input('event'));
         }
 
         if ($request->filled('log_name')) {
-            $records->where('log_name', 'like', '%' . $request->input('log_name') . '%');
+            $query->where('log_name', 'like', '%' . $request->input('log_name') . '%');
         }
 
         if ($request->filled('search')) {
-            $records->where('name', 'like', '%' . $request->input('search') . '%');
+            $query->where('name', 'like', '%' . $request->input('search') . '%');
         }
 
-        $records = $records->orderBy("id", "desc")->orderBy("id", "desc")->paginate($perPage)->appends($request->all());
-
-        return $records;
+        return $query->orderByDesc('id')
+            ->paginate($perPage)
+            ->appends($request->all());
     }
 
-    public function delete(ActivityLog $record): array
+    public function delete(ActivityLog $activityLog): array
     {
         DB::beginTransaction();
 
         try {
             LogBatch::startBatch();
 
-            $record->delete();
+            $activityLog->delete();
 
             LogBatch::endBatch();
             DB::commit();
 
             return [
-                "status" => "success",
-                "message" => __("status-messages.activity_log.delete.success")
+                'status'  => 'success',
+                'message' => __('status-messages.activity_log.delete.success'),
             ];
-        } catch (Exception $ex) {
+        } catch (Exception $exception) {
             DB::rollBack();
 
-            Log::error("Activity log delete failed.", [
-                'exception'    => $ex,
-                'request_data' => $record
+            Log::error('Activity log delete failed.', [
+                'exception'    => $exception,
+                'activity_log' => $activityLog,
             ]);
 
             return [
-                "status"  => "error",
-                "message" => __("status-messages.activity_log.delete.failed"),
+                'status'  => 'error',
+                'message' => __('status-messages.activity_log.delete.failed'),
             ];
         }
     }

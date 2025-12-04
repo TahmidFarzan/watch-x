@@ -80,7 +80,7 @@
 
                 <BCol md="12">
                     <div class="table-container">
-                        <BTable :items="records?.data" :fields="tableFields" bordered responsive hover>
+                        <BTable :items="medias?.data" :fields="tableFields" bordered responsive hover>
                             <template #cell(sl)="data">
                                 {{ data.index + 1 }}
                             </template>
@@ -137,8 +137,8 @@ FontAwesomeLibrary.add(faTrash, faFilter, faInfo, faPlus)
 
 defineOptions({ layout: Layout })
 
-const { records } = defineProps({
-    records: Object,
+const { medias } = defineProps({
+    medias: Object,
 })
 
 const pageReady = inject("pageReady")
@@ -167,8 +167,8 @@ const tableFields = [
 ]
 
 const paginationOnly = computed(() => {
-    if (!records) return {}
-    const { data, ...rest } = records
+    if (!medias) return {}
+    const { data, ...rest } = medias
     return rest
 })
 
@@ -186,16 +186,16 @@ const applyFilter = () => {
     })
 }
 
-const confirmDelete = (record) => {
-    deletingRow.value = record
+const confirmDelete = (media) => {
+    deletingRow.value = media
     showDeleteModal.value = true
 }
 
-const handleDelete = (record) => {
-    if (!record || deleteProcessing.value) return
+const handleDelete = (media) => {
+    if (!media || deleteProcessing.value) return
 
     deleteProcessing.value = true
-    intertiaJsRoute.delete(route('back-office.medias.delete', { slug: record?.slug }), {
+    intertiaJsRoute.delete(route('back-office.medias.delete', { slug: media?.slug }), {
         onFinish: () => {
             deleteProcessing.value = false
             showDeleteModal.value = false

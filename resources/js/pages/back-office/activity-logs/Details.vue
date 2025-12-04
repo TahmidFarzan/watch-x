@@ -9,28 +9,29 @@
                         <BListGroup flush class="mb-2">
                             <BListGroupItem>
                                 <strong>Log name</strong> :
-                                {{ record?.log_name || 'N/A' }}
+                                {{ activityLog?.log_name || 'N/A' }}
                             </BListGroupItem>
                             <BListGroupItem>
                                 <strong>Description</strong> :
-                                {{ record?.description || 'N/A' }}
+                                {{ activityLog?.description || 'N/A' }}
                             </BListGroupItem>
                             <BListGroupItem>
                                 <strong>Causer</strong> :
-                                {{ record?.causer?.name || 'System' }}
+                                {{ activityLog?.causer?.name || 'System' }}
                             </BListGroupItem>
                             <BListGroupItem>
                                 <strong>Batch uuid</strong> :
-                                {{ record?.batch_uuid || 'N/A' }}
+                                {{ activityLog?.batch_uuid || 'N/A' }}
                             </BListGroupItem>
                         </BListGroup>
 
                         <BRow class="g-3">
                             <BCol md="6" v-for="(property, propertyIndex) in parsedProperties" :key="propertyIndex">
                                 <div class="border border-1 p-2 rounded-2 h-100">
-                                    <h4 class=" text-center border-bottom border-bottom-1">{{ titleFormat(propertyIndex)
-                                        }}</h4>
-                                    <ModelPropertieAttributes :property="property" :record="record" />
+                                    <h4 class=" text-center border-bottom border-bottom-1">
+                                        {{ titleFormat(propertyIndex) }}
+                                    </h4>
+                                    <ModelPropertieAttributes :property="property" :activityLog="activityLog" />
                                 </div>
                             </BCol>
                         </BRow>
@@ -45,7 +46,7 @@
                             <BListGroup flush>
                                 <BListGroupItem>
                                     <strong>Created at</strong> :
-                                    {{ record?.created_at ? formatDateTime(record?.created_at) : 'N/A' }}
+                                    {{ activityLog?.created_at ? formatDateTime(activityLog?.created_at) : 'N/A' }}
                                 </BListGroupItem>
                             </BListGroup>
 
@@ -97,8 +98,8 @@ FontAwesomeLibrary.add(faTrash)
 
 defineOptions({ layout: Layout })
 
-const { record } = defineProps({
-    record: Object,
+const { activityLog } = defineProps({
+    activityLog: Object,
 })
 
 const deleting = ref(false)
@@ -107,7 +108,7 @@ const pageReady = inject("pageReady")
 
 const parsedProperties = computed(() => {
     try {
-        return JSON.parse(record?.properties ?? '{}')
+        return JSON.parse(activityLog?.properties ?? '{}')
     } catch {
         return {}
     }
@@ -118,7 +119,7 @@ function handleDelete() {
 
     deleting.value = true
 
-    intertiaJsRoute.delete(route('back-office.activity-logs.delete', { slug: record?.slug }), {
+    intertiaJsRoute.delete(route('back-office.activity-logs.delete', { slug: activityLog?.slug }), {
         onFinish: () => {
             deleting.value = false
             showDeleteModal.value = false

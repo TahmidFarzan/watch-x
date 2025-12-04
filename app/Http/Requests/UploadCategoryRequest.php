@@ -63,9 +63,9 @@ class UploadCategoryRequest extends FormRequest
     public function withValidator($validator)
     {
 
-        $record = UploadCategory::where('slug', $this->route('slug'))->first();
+        $uploadCategory = UploadCategory::where('slug', $this->route('slug'))->first();
 
-        $validator->after(function ($validator) use ($record) {
+        $validator->after(function ($validator) use ($uploadCategory) {
             $aVData = $validator->getData();
 
             if (isset($aVData["has_parent"]) && ($aVData["has_parent"] == 1)) {
@@ -75,8 +75,8 @@ class UploadCategoryRequest extends FormRequest
                     );
                 } else {
                     $parentCount = UploadCategory::where("id", $aVData["parent_id"]);
-                    if ($record) {
-                        $parentCount = $parentCount->where("id", "!=", $record->id);
+                    if ($uploadCategory) {
+                        $parentCount = $parentCount->where("id", "!=", $uploadCategory->id);
                     }
                     $parentCount = $parentCount->count();
                     if ($parentCount == 0) {
@@ -89,8 +89,8 @@ class UploadCategoryRequest extends FormRequest
 
             if (isset($aVData["name"])) {
                 $sameCount = UploadCategory::where("name", $aVData["name"]);
-                if ($record) {
-                    $sameCount = $sameCount->where("id", "!=", $record->id);
+                if ($uploadCategory) {
+                    $sameCount = $sameCount->where("id", "!=", $uploadCategory->id);
                 }
                 if (isset($aVData["has_parent"])) {
                     $sameCount = $sameCount->where("parent_id", $aVData["parent_id"]);

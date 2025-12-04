@@ -56,7 +56,7 @@
                 <!-- Table -->
                 <BCol md="12">
                     <div class="table-container">
-                        <BTable :items="records?.data" :fields="tableFields" bordered responsive hover>
+                        <BTable :items="activityLogs?.data" :fields="tableFields" bordered responsive hover>
                             <template #cell(sl)="data">
                                 {{ data.index + 1 }}
                             </template>
@@ -117,8 +117,8 @@ library.add(faTrash, faFilter, faInfo)
 
 defineOptions({ layout: Layout })
 
-const { records,showSubjectType } = defineProps({
-    records: Object,
+const { activityLogs,showSubjectType } = defineProps({
+    activityLogs: Object,
     showSubjectType: Boolean,
 })
 
@@ -145,8 +145,8 @@ const tableFields = [
 ]
 
 const paginationOnly = computed(() => {
-    if (!records) return {}
-    const { data, ...rest } = records
+    if (!activityLogs) return {}
+    const { data, ...rest } = activityLogs
     return rest
 })
 
@@ -164,16 +164,16 @@ const applyFilter = () => {
     })
 }
 
-const confirmDelete = (record) => {
-    deletingRow.value = record
+const confirmDelete = (activityLog) => {
+    deletingRow.value = activityLog
     showDeleteModal.value = true
 }
 
-const handleDelete = (record) => {
-    if (!record || deleteProcessing.value) return
+const handleDelete = (activityLog) => {
+    if (!activityLog || deleteProcessing.value) return
 
     deleteProcessing.value = true
-    intertiaJsRoute.delete(route('back-office.activity-logs.delete', { slug : record?.slug }), {
+    intertiaJsRoute.delete(route('back-office.activity-logs.delete', { slug : activityLog?.slug }), {
         onFinish: () => {
             deleteProcessing.value = false
             showDeleteModal.value = false

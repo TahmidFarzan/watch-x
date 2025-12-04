@@ -8,37 +8,37 @@
                     <div class="p-3">
                         <BRow class="g-3">
                             <BCol md="3">
-                                <BImg :src="record?.profile_image?.media_url || '/uploads/icons/auth/user.png'" fluid
+                                <BImg :src="user?.profile_image?.media_url || '/uploads/icons/auth/user.png'" fluid
                                     rounded />
                             </BCol>
                             <BCol md="9">
                                 <BRow class="mb-2">
                                     <BCol sm="4"><strong>Name:</strong></BCol>
-                                    <BCol sm="8">{{ record?.name }}</BCol>
+                                    <BCol sm="8">{{ user?.name }}</BCol>
                                 </BRow>
                                 <BRow class="mb-2">
                                     <BCol sm="4"><strong>Gender:</strong></BCol>
-                                    <BCol sm="8">{{ record?.gender || 'N/A' }}</BCol>
+                                    <BCol sm="8">{{ user?.gender || 'N/A' }}</BCol>
                                 </BRow>
                                 <BRow class="mb-2">
                                     <BCol sm="4"><strong>Marital Status:</strong></BCol>
-                                    <BCol sm="8">{{ record?.marital_status || 'N/A' }}</BCol>
+                                    <BCol sm="8">{{ user?.marital_status || 'N/A' }}</BCol>
                                 </BRow>
                                 <BRow class="mb-2">
                                     <BCol sm="4"><strong>Mobile:</strong></BCol>
-                                    <BCol sm="8">{{ record?.mobile || 'N/A' }}</BCol>
+                                    <BCol sm="8">{{ user?.mobile || 'N/A' }}</BCol>
                                 </BRow>
                                 <BRow class="mb-2">
                                     <BCol sm="4"><strong>Birth Date:</strong></BCol>
-                                    <BCol sm="8">{{ record?.birth_date || 'N/A' }}</BCol>
+                                    <BCol sm="8">{{ user?.birth_date || 'N/A' }}</BCol>
                                 </BRow>
-                                <BRow v-if="record?.birth_date" class="mb-2">
+                                <BRow v-if="user?.birth_date" class="mb-2">
                                     <BCol sm="4"><strong>Age:</strong></BCol>
-                                    <BCol sm="8">{{ record?.age }}</BCol>
+                                    <BCol sm="8">{{ user?.age }}</BCol>
                                 </BRow>
                                 <BRow class="mb-2">
                                     <BCol sm="4"><strong>Profession:</strong></BCol>
-                                    <BCol sm="8">{{ record?.profession || 'N/A' }}</BCol>
+                                    <BCol sm="8">{{ user?.profession || 'N/A' }}</BCol>
                                 </BRow>
                             </BCol>
                         </BRow>
@@ -177,7 +177,7 @@
 
                 <BTab title="Activity Log">
                     <div class="p-2">
-                        <RecentActivities :model-slug="'user'" :model="record" />
+                        <RecentActivities :model-slug="'user'" :model="user" />
                     </div>
                 </BTab>
             </BTabs>
@@ -203,18 +203,18 @@ defineOptions({ layout: Layout })
 
 const pageReady = inject("pageReady")
 
-const { record } = defineProps({
-    record: Object,
+const { user } = defineProps({
+    user: Object,
 })
 
 const profileUpdateForm = useForm({
-    name: record?.name || null,
-    gender: record?.gender || null,
-    religion: record?.religion || null,
-    birth_date: record?.birth_date ? formatDate(record?.birth_date,'Y-m-d') : null,
-    profession: record?.profession || null,
-    marital_status: record?.marital_status || null,
-    mobile: record?.mobile || null,
+    name: user?.name || null,
+    gender: user?.gender || null,
+    religion: user?.religion || null,
+    birth_date: user?.birth_date ? formatDate(user?.birth_date,'Y-m-d') : null,
+    profession: user?.profession || null,
+    marital_status: user?.marital_status || null,
+    mobile: user?.mobile || null,
     profile_image: null,
 })
 

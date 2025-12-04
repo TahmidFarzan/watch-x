@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Services;
 
 use App\Helpers\MediaHelper;
@@ -9,29 +10,30 @@ use App\Models\UploadCategory;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class SearchService
 {
-    // System static
     public function genders(Request $request): array
     {
-        $records = SystemHelper::genders();
+        $options = SystemHelper::genders();
 
         if ($request->filled('search')) {
-            $search  = strtolower($request->input('search'));
-            $records = $records->filter(
+            $search = strtolower($request->input('search'));
+            $options = $options->filter(
                 fn($row) =>
-                stripos($row->id, $search) !== false || stripos($row->name, $search) !== false
+                    stripos((string) $row->id, $search) !== false ||
+                    stripos($row->name, $search) !== false
             );
         }
 
-        $recordItems = $records->map(fn($row) => [
+        $items = $options->map(fn($row) => [
             'id'   => $row->id,
             'name' => $row->name,
         ]);
 
         return [
-            'items'        => $recordItems,
+            'items'        => $items,
             'total'        => 1,
             'current_page' => 1,
             'last_page'    => 1,
@@ -40,23 +42,24 @@ class SearchService
 
     public function perPages(Request $request): array
     {
-        $records = SystemHelper::perPages();
+        $options = SystemHelper::perPages();
 
         if ($request->filled('search')) {
-            $search  = strtolower($request->input('search'));
-            $records = $records->filter(
+            $search = strtolower($request->input('search'));
+            $options = $options->filter(
                 fn($row) =>
-                stripos($row->id, $search) !== false || stripos($row->name, $search) !== false
+                    stripos((string) $row->id, $search) !== false ||
+                    stripos($row->name, $search) !== false
             );
         }
 
-        $recordItems = $records->map(fn($row) => [
+        $items = $options->map(fn($row) => [
             'id'   => $row->id,
             'name' => $row->name,
         ]);
 
         return [
-            'items'        => $recordItems,
+            'items'        => $items,
             'total'        => 1,
             'current_page' => 1,
             'last_page'    => 1,
@@ -65,23 +68,24 @@ class SearchService
 
     public function religions(Request $request): array
     {
-        $religions = SystemHelper::religions();
+        $options = SystemHelper::religions();
 
         if ($request->filled('search')) {
-            $search    = $request->input('search');
-            $religions = $religions->filter(
+            $search = $request->input('search');
+            $options = $options->filter(
                 fn($row) =>
-                stripos($row->id, $search) !== false || stripos($row->name, $search) !== false
+                    stripos((string) $row->id, $search) !== false ||
+                    stripos($row->name, $search) !== false
             );
         }
 
-        $religionItems = $religions->map(fn($row) => [
+        $items = $options->map(fn($row) => [
             'id'   => $row->id,
             'name' => $row->name,
         ]);
 
         return [
-            'items'        => $religionItems,
+            'items'        => $items,
             'total'        => 1,
             'current_page' => 1,
             'last_page'    => 1,
@@ -90,23 +94,24 @@ class SearchService
 
     public function maritalStatuses(Request $request): array
     {
-        $records = SystemHelper::maritalStatuses();
+        $options = SystemHelper::maritalStatuses();
 
         if ($request->filled('search')) {
-            $search  = $request->input('search');
-            $records = $records->filter(
+            $search = $request->input('search');
+            $options = $options->filter(
                 fn($row) =>
-                stripos($row->id, $search) !== false || stripos($row->name, $search) !== false
+                    stripos((string) $row->id, $search) !== false ||
+                    stripos($row->name, $search) !== false
             );
         }
 
-        $recordItems = $records->map(fn($row) => [
+        $items = $options->map(fn($row) => [
             'id'   => $row->id,
             'name' => $row->name,
         ]);
 
         return [
-            'items'        => $recordItems,
+            'items'        => $items,
             'total'        => 1,
             'current_page' => 1,
             'last_page'    => 1,
@@ -115,23 +120,24 @@ class SearchService
 
     public function activityLogEvents(Request $request): array
     {
-        $records = SystemHelper::activityLogEvents();
+        $options = SystemHelper::activityLogEvents();
 
         if ($request->filled('search')) {
-            $search  = $request->input('search');
-            $records = $records->filter(
+            $search = $request->input('search');
+            $options = $options->filter(
                 fn($row) =>
-                stripos($row->id, $search) !== false || stripos($row->name, $search) !== false
+                    stripos((string) $row->id, $search) !== false ||
+                    stripos($row->name, $search) !== false
             );
         }
 
-        $recordItems = $records->map(fn($row) => [
+        $items = $options->map(fn($row) => [
             'id'   => $row->id,
             'name' => $row->name,
         ]);
 
         return [
-            'items'        => $recordItems,
+            'items'        => $items,
             'total'        => 1,
             'current_page' => 1,
             'last_page'    => 1,
@@ -140,23 +146,24 @@ class SearchService
 
     public function activityLogSubjectTypes(Request $request): array
     {
-        $records = SystemHelper::activityLogSubjectTypes();
+        $options = SystemHelper::activityLogSubjectTypes();
 
         if ($request->filled('search')) {
-            $search  = $request->input('search');
-            $records = $records->filter(
+            $search = $request->input('search');
+            $options = $options->filter(
                 fn($row) =>
-                stripos($row->id, $search) !== false || stripos($row->name, $search) !== false
+                    stripos((string) $row->id, $search) !== false ||
+                    stripos($row->name, $search) !== false
             );
         }
 
-        $recordItems = $records->map(fn($row) => [
+        $items = $options->map(fn($row) => [
             'id'   => $row->id,
             'name' => $row->name,
         ]);
 
         return [
-            'items'        => $recordItems,
+            'items'        => $items,
             'total'        => 1,
             'current_page' => 1,
             'last_page'    => 1,
@@ -165,173 +172,24 @@ class SearchService
 
     public function mediaRoles(Request $request): array
     {
-        $records = MediaHelper::mediaRoles();
+        $options = MediaHelper::mediaRoles();
 
         if ($request->filled('search')) {
-            $search  = strtolower($request->input('search'));
-            $records = $records->filter(
+            $search = strtolower($request->input('search'));
+            $options = $options->filter(
                 fn($row) =>
-                stripos($row->id, $search) !== false || stripos($row->name, $search) !== false
+                    stripos((string) $row->id, $search) !== false ||
+                    stripos($row->name, $search) !== false
             );
         }
 
-        $recordItems = $records->map(fn($row) => [
+        $items = $options->map(fn($row) => [
             'id'   => $row->id,
             'name' => $row->name,
         ]);
 
         return [
-            'items'        => $recordItems,
-            'total'        => 1,
-            'current_page' => 1,
-            'last_page'    => 1,
-        ];
-    }
-
-    public function appEnvironments(Request $request): array
-    {
-        $records = SystemHelper::appEnvironments();
-
-        if ($request->filled('search')) {
-            $search  = $request->input('search');
-            $records = $records->filter(
-                fn($row) =>
-                stripos($row->id, $search) !== false || stripos($row->name, $search) !== false
-            );
-        }
-
-        $recordItems = $records->map(fn($row) => [
-            'id'   => $row->id,
-            'name' => $row->name,
-        ]);
-
-        return [
-            'items'        => $recordItems,
-            'total'        => 1,
-            'current_page' => 1,
-            'last_page'    => 1,
-        ];
-    }
-
-    public function sessionDrivers(Request $request): array
-    {
-        $records = SystemHelper::sessionDrivers();
-
-        if ($request->filled('search')) {
-            $search  = $request->input('search');
-            $records = $records->filter(
-                fn($row) =>
-                stripos($row->id, $search) !== false || stripos($row->name, $search) !== false
-            );
-        }
-
-        $recordItems = $records->map(fn($row) => [
-            'id'   => $row->id,
-            'name' => $row->name,
-        ]);
-
-        return [
-            'items'        => $recordItems,
-            'total'        => 1,
-            'current_page' => 1,
-            'last_page'    => 1,
-        ];
-    }
-
-    public function mailMailers(Request $request): array
-    {
-        $records = SystemHelper::mailMailers();
-
-        if ($request->filled('search')) {
-            $search  = $request->input('search');
-            $records = $records->filter(
-                fn($row) =>
-                stripos($row->id, $search) !== false || stripos($row->name, $search) !== false
-            );
-        }
-
-        $recordItems = $records->map(fn($row) => [
-            'id'   => $row->id,
-            'name' => $row->name,
-        ]);
-
-        return [
-            'items'        => $recordItems,
-            'total'        => 1,
-            'current_page' => 1,
-            'last_page'    => 1,
-        ];
-    }
-
-    public function mailEncryptions(Request $request): array
-    {
-        $records = SystemHelper::mailEncryptions();
-
-        if ($request->filled('search')) {
-            $search  = $request->input('search');
-            $records = $records->filter(
-                fn($row) =>
-                stripos($row->id, $search) !== false || stripos($row->name, $search) !== false
-            );
-        }
-
-        $recordItems = $records->map(fn($row) => [
-            'id'   => $row->id,
-            'name' => $row->name,
-        ]);
-
-        return [
-            'items'        => $recordItems,
-            'total'        => 1,
-            'current_page' => 1,
-            'last_page'    => 1,
-        ];
-    }
-
-    public function dateTimeDateFormats(Request $request): array
-    {
-        $records = SystemHelper::dateTimeDateFormats();
-
-        if ($request->filled('search')) {
-            $search  = $request->input('search');
-            $records = $records->filter(
-                fn($row) =>
-                stripos($row->id, $search) !== false || stripos($row->name, $search) !== false
-            );
-        }
-
-        $recordItems = $records->map(fn($row) => [
-            'id'   => $row->id,
-            'name' => $row->name,
-        ]);
-
-        return [
-            'items'        => $recordItems,
-            'total'        => 1,
-            'current_page' => 1,
-            'last_page'    => 1,
-        ];
-    }
-
-    public function dateTimeTimeFormats(Request $request): array
-    {
-        $records = SystemHelper::dateTimeTimeFormats();
-
-        if ($request->filled('search')) {
-            $search  = $request->input('search');
-            $records = $records->filter(
-                fn($row) =>
-                stripos($row->id, $search) !== false || stripos($row->name, $search) !== false
-            );
-        }
-
-        $recordItems = $records->map(fn($row) => [
-            'id'   => $row->id,
-            'name' => $row->name,
-        ]);
-
-        return [
-            'items'        => $recordItems,
+            'items'        => $items,
             'total'        => 1,
             'current_page' => 1,
             'last_page'    => 1,
@@ -340,78 +198,56 @@ class SearchService
 
     public function mediaMediaLibraryMediaDisks(Request $request): array
     {
-        $records = SystemHelper::mediaMediaLibraryMediaDisks();
+        $options = SystemHelper::mediaMediaLibraryMediaDisks();
 
         if ($request->filled('search')) {
-            $search  = $request->input('search');
-            $records = $records->filter(
+            $search = $request->input('search');
+            $options = $options->filter(
                 fn($row) =>
-                stripos($row->id, $search) !== false || stripos($row->name, $search) !== false
+                    stripos((string) $row->id, $search) !== false ||
+                    stripos($row->name, $search) !== false
             );
         }
 
-        $recordItems = $records->map(fn($row) => [
+        $items = $options->map(fn($row) => [
             'id'   => $row->id,
             'name' => $row->name,
         ]);
 
         return [
-            'items'        => $recordItems,
+            'items'        => $items,
             'total'        => 1,
             'current_page' => 1,
             'last_page'    => 1,
         ];
     }
 
-    public function logViewerDatetimeFormats(Request $request): array
-    {
-        $records = SystemHelper::logViewerDatetimeFormats();
-
-        if ($request->filled('search')) {
-            $search  = $request->input('search');
-            $records = $records->filter(
-                fn($row) =>
-                stripos($row->id, $search) !== false || stripos($row->name, $search) !== false
-            );
-        }
-
-        $recordItems = $records->map(fn($row) => [
-            'id'   => $row->id,
-            'name' => $row->name,
-        ]);
-
-        return [
-            'items'        => $recordItems,
-            'total'        => 1,
-            'current_page' => 1,
-            'last_page'    => 1,
-        ];
-    }
-
-    // Non System model
     public function users(Request $request): array
     {
-        $records = User::query()
+        $query = User::query()
             ->where('is_administrator', true)
             ->whereNull('deleted_at');
 
         if ($request->filled('search')) {
-            $records->where(function ($q) use ($request) {
-                $q->where('name', 'like', '%' . $request->input('search') . '%')
-                    ->orWhere('email', 'like', '%' . $request->input('search') . '%');
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
             });
         }
 
-        $records = $records->orderBy('id', 'desc')->paginate($request->input('per_page', 25));
+        $records = $query
+            ->orderByDesc('id')
+            ->paginate($request->input('per_page', 25));
 
-        $recordItems = $records->map(fn($record) => [
-            'id'   => $record->id,
-            'name' => $record->name,
-            'slug' => $record->slug,
+        $items = $records->map(fn($user) => [
+            'id'   => $user->id,
+            'name' => $user->name,
+            'slug' => $user->slug,
         ]);
 
         return [
-            'items'        => $recordItems,
+            'items'        => $items,
             'total'        => $records->total(),
             'current_page' => $records->currentPage(),
             'last_page'    => $records->lastPage(),
@@ -420,35 +256,38 @@ class SearchService
 
     public function medias(Request $request): array
     {
-        $records = Media::query();
+        $query = Media::query();
 
         if ($request->filled('search')) {
-            $records->where(function ($q) use ($request) {
-                $q->where('name', 'like', '%' . $request->input('search') . '%')
-                    ->orWhere('custom_properties->alt', 'like', '%' . $request->input('search') . '%')
-                    ->orWhere('custom_properties->caption', 'like', '%' . $request->input('search') . '%');
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('custom_properties->alt', 'like', "%{$search}%")
+                    ->orWhere('custom_properties->caption', 'like', "%{$search}%");
             });
         }
 
         if ($request->filled('media_type')) {
-            $records->where('mime_type', 'like', $request->input('media_type') . '%');
+            $query->where('mime_type', 'like', $request->input('media_type') . '%');
         }
 
-        $records = $records->orderBy('id', 'desc')->paginate($request->get('per_page', 25));
+        $records = $query
+            ->orderByDesc('id')
+            ->paginate($request->input('per_page', 25));
 
-        $recordItems = $records->map(fn($record) => [
-            'id'              => $record->id,
-            'name'            => $record->name,
-            'slug'            => $record->slug,
-            'caption'         => $record->getCustomProperty('caption'),
-            'alt'             => $record->getCustomProperty('alt'),
-            'media_type'      => $record->getTypeFromMime(),
-            'media_mime_type' => $record->mime_type,
-            'url'             => $record->getUrl(),
+        $items = $records->map(fn($media) => [
+            'id'              => $media->id,
+            'name'            => $media->name,
+            'slug'            => $media->slug,
+            'caption'         => $media->getCustomProperty('caption'),
+            'alt'             => $media->getCustomProperty('alt'),
+            'media_type'      => $media->getTypeFromMime(),
+            'media_mime_type' => $media->mime_type,
+            'url'             => $media->getUrl(),
         ]);
 
         return [
-            'items'        => $recordItems,
+            'items'        => $items,
             'total'        => $records->total(),
             'current_page' => $records->currentPage(),
             'last_page'    => $records->lastPage(),
@@ -457,14 +296,17 @@ class SearchService
 
     public function mediaModels(Request $request): array
     {
-        $recordItems = Media::distinct()->pluck('model_type')->map(fn($type) => [
-            'name' => class_basename($type),
-            'id'   => $type,
-        ])->toArray();
+        $items = Media::distinct()
+            ->pluck('model_type')
+            ->map(fn($type) => [
+                'name' => class_basename($type),
+                'id'   => $type,
+            ])
+            ->toArray();
 
         return [
-            'items'        => $recordItems,
-            'total'        => count($recordItems),
+            'items'        => $items,
+            'total'        => count($items),
             'current_page' => 1,
             'last_page'    => 1,
         ];
@@ -472,33 +314,35 @@ class SearchService
 
     public function uploadCategories(Request $request): array
     {
-        $records = UploadCategory::query();
+        $query = UploadCategory::query();
 
-        if ($request->filled("search")) {
-            $records = $records->where('name', 'like', '%' . $request->input('search') . '%');
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where('name', 'like', "%{$search}%");
         }
 
-        if ($request->filled("only_main") && ($request->input('only_main') == true) && ! $request->filled("parent_id")) {
-            $records = $records->whereNull('parent_id');
+        if ($request->filled('only_main') && $request->boolean('only_main') && ! $request->filled('parent_id')) {
+            $query->whereNull('parent_id');
         }
 
-        if ($request->filled("parent_id")) {
-            $records = $records->where('parent_id', $request->input('parent_id'));
+        if ($request->filled('parent_id')) {
+            $query->where('parent_id', $request->input('parent_id'));
         }
 
-        $records     = $records->where("is_active", true)->orderBy("id", "desc");
-        $records     = $records->paginate($request->input('per_page', 10));
-        $recordItems = $records->map(function ($item) {
-            return [
-                'id'              => $item->id,
-                'name'            => $item->name,
-                'slug'            => $item->slug,
-                'parent'          => $item->parent,
-                'has_descendants' => $item->has_descendants,
-            ];
-        });
+        $query->where('is_active', true)->orderByDesc('id');
+
+        $records = $query->paginate($request->input('per_page', 10));
+
+        $items = $records->map(fn($category) => [
+            'id'              => $category->id,
+            'name'            => $category->name,
+            'slug'            => $category->slug,
+            'parent'          => $category->parent,
+            'has_descendants' => $category->has_descendants,
+        ]);
+
         return [
-            'items'        => $recordItems,
+            'items'        => $items,
             'total'        => $records->total(),
             'current_page' => $records->currentPage(),
             'last_page'    => $records->lastPage(),
@@ -507,28 +351,30 @@ class SearchService
 
     public function uploads(Request $request): array
     {
-        $records = Upload::query();
+        $query = Upload::query();
 
-        if ($request->filled("search")) {
-            $records = $records->where('name', 'like', '%' . $request->input('search') . '%');
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where('name', 'like', "%{$search}%");
         }
 
-        if ($request->filled("upload_category_id")) {
-            $uploadCategoryTreeByIds = self::uploadCategoryTreeById($request->input('upload_category_id'));
-            $records                 = $records->whereIn('upload_category_id', $uploadCategoryTreeByIds);
+        if ($request->filled('upload_category_id')) {
+            $categoryIds = self::uploadCategoryTreeById($request->input('upload_category_id'));
+            $query->whereIn('upload_category_id', $categoryIds);
         }
 
-        $records     = $records->where("is_active", true)->orderBy("id", "desc");
-        $records     = $records->paginate($request->input('per_page', 10));
-        $recordItems = $records->map(function ($item) {
-            return [
-                'id'   => $item->id,
-                'name' => $item->name,
-                'slug' => $item->slug,
-            ];
-        });
+        $query->where('is_active', true)->orderByDesc('id');
+
+        $records = $query->paginate($request->input('per_page', 10));
+
+        $items = $records->map(fn($upload) => [
+            'id'   => $upload->id,
+            'name' => $upload->name,
+            'slug' => $upload->slug,
+        ]);
+
         return [
-            'items'        => $recordItems,
+            'items'        => $items,
             'total'        => $records->total(),
             'current_page' => $records->currentPage(),
             'last_page'    => $records->lastPage(),
@@ -537,14 +383,17 @@ class SearchService
 
     public function mediaCollections(Request $request): array
     {
-        $recordItems = Media::distinct()->pluck('collection_name')->map(fn($name) => [
-            'name' => $name,
-            'id'   => $name,
-        ])->toArray();
+        $items = Media::distinct()
+            ->pluck('collection_name')
+            ->map(fn($name) => [
+                'name' => $name,
+                'id'   => $name,
+            ])
+            ->toArray();
 
         return [
-            'items'        => $recordItems,
-            'total'        => count($recordItems),
+            'items'        => $items,
+            'total'        => count($items),
             'current_page' => 1,
             'last_page'    => 1,
         ];
@@ -552,23 +401,24 @@ class SearchService
 
     public function uploadTypes(Request $request): array
     {
-        $records = SystemHelper::uploadTypes();
+        $options = SystemHelper::uploadTypes();
 
         if ($request->filled('search')) {
-            $search  = $request->input('search');
-            $records = $records->filter(
+            $search = $request->input('search');
+            $options = $options->filter(
                 fn($row) =>
-                stripos($row->id, $search) !== false || stripos($row->name, $search) !== false
+                    stripos((string) $row->id, $search) !== false ||
+                    stripos($row->name, $search) !== false
             );
         }
 
-        $recordItems = $records->map(fn($row) => [
+        $items = $options->map(fn($row) => [
             'id'   => $row->id,
             'name' => $row->name,
         ]);
 
         return [
-            'items'        => $recordItems,
+            'items'        => $items,
             'total'        => 1,
             'current_page' => 1,
             'last_page'    => 1,
@@ -577,72 +427,88 @@ class SearchService
 
     public function uploadCategoryTree(Request $request): array
     {
-        $records = UploadCategory::whereNull('parent_id')->where("is_active", true);
+        $query = UploadCategory::whereNull('parent_id')
+            ->where('is_active', true);
 
-        if ($request->filled("search")) {
-            $records = $records->where('name', 'like', '%' . $request->input('search') . '%');
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where('name', 'like', "%{$search}%");
         }
-        $records = $records->orderBy("id", "asc");
-        $records = $records->with(['children' => function ($records) {
-            $records->where("is_active", true);
-        }])->orderBy('id', 'desc')
+
+        $query->orderBy('id', 'asc');
+
+        $paginator = $query
+            ->with(['children' => function ($childrenQuery) {
+                $childrenQuery->where('is_active', true);
+            }])
+            ->orderByDesc('id')
             ->paginate($request->input('per_page', 2));
 
-        $recordItems = self::formatCategoryTree($records->getCollection());
+        $items = self::formatCategoryTree($paginator->getCollection());
 
         return [
-            'items'        => $recordItems,
-            // 'total'        => $records->total(),
-            'current_page' => $records->currentPage(),
-            'last_page'    => $records->lastPage(),
-            'per_page'     => $records->perPage(),
+            'items'        => $items,
+            'current_page' => $paginator->currentPage(),
+            'last_page'    => $paginator->lastPage(),
+            'per_page'     => $paginator->perPage(),
         ];
     }
 
-    // Auth
-    public function user($slugOrId): User
+    public function user(int|string $slugOrId): User
     {
-        return User::where("id", $slugOrId)->orWhere("slug", $slugOrId)->firstOrFail();
+        return User::where('id', $slugOrId)
+            ->orWhere('slug', $slugOrId)
+            ->firstOrFail();
     }
 
-    public function uploadCategory($slugOrId): UploadCategory
+    public function uploadCategory(int|string $slugOrId): UploadCategory
     {
-        return UploadCategory::where("id", $slugOrId)->orWhere("slug", $slugOrId)->firstOrFail();
+        return UploadCategory::where('id', $slugOrId)
+            ->orWhere('slug', $slugOrId)
+            ->firstOrFail();
     }
 
-    public function mediaModel($model, $slugOrId)
+    public function mediaModel(string $model, int|string $slugOrId): Model
     {
-        $model = str_replace('\\\\', '\\', $model);
+        $modelClass = str_replace('\\\\', '\\', $model);
 
-        if (! class_exists($model) || ! is_subclass_of($model, Model::class)) {
+        if (! class_exists($modelClass) || ! is_subclass_of($modelClass, Model::class)) {
             abort(400, 'Invalid model class.');
         }
 
-        return $model::where('id', $slugOrId)->orWhere('slug', $slugOrId)->firstOrFail();
+        return $modelClass::where('id', $slugOrId)
+            ->orWhere('slug', $slugOrId)
+            ->firstOrFail();
     }
 
-    // Private
-    private static function formatCategoryTree($records, $level = 0)
+    private static function formatCategoryTree(Collection $records, int $level = 0): array
     {
-        $recordItems = [];
+        $items = [];
+
         foreach ($records as $record) {
-            $indentation   = str_repeat('-- ', $level);
-            $recordItems[] = [
-                'id'   => $record->id,
-                'name' => $record->name,
+            $items[] = [
+                'id'               => $record->id,
+                'name'             => $record->name,
                 'indentation_name' => $record->indentation_name,
             ];
 
             if ($record->children->isNotEmpty()) {
-                $recordItems = array_merge($recordItems, self::formatCategoryTree($record->children, $level + 1));
+                $items = array_merge(
+                    $items,
+                    self::formatCategoryTree($record->children, $level + 1)
+                );
             }
         }
-        return $recordItems;
+
+        return $items;
     }
 
-    private static function uploadCategoryTreeById($id): array
+    private static function uploadCategoryTreeById(int $id): array
     {
-        $uploadCategory = UploadCategory::where('id', $id)->firstOrFail();
-        return $uploadCategory->bloodline()->pluck('id')->toArray();
+        $category = UploadCategory::where('id', $id)->firstOrFail();
+
+        return $category->bloodline()
+            ->pluck('id')
+            ->toArray();
     }
 }

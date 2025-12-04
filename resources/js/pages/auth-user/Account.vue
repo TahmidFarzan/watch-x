@@ -8,22 +8,22 @@
                     <div class="p-3">
                         <BRow class="g-3">
                             <BCol md="3">
-                                <BImg :src="record?.profile_image?.media_urll || '/uploads/icons/auth/user.png'" fluid
+                                <BImg :src="user?.profile_image?.media_urll || '/uploads/icons/auth/user.png'" fluid
                                     rounded />
                             </BCol>
                             <BCol md="9">
                                 <BRow class="mb-2">
                                     <BCol sm="4"><strong>Name:</strong></BCol>
-                                    <BCol sm="8">{{ record?.name }}</BCol>
+                                    <BCol sm="8">{{ user?.name }}</BCol>
                                 </BRow>
                                 <BRow class="mb-2">
                                     <BCol sm="4"><strong>Email:</strong></BCol>
-                                    <BCol sm="8">{{ record?.email || 'N/A' }}</BCol>
+                                    <BCol sm="8">{{ user?.email || 'N/A' }}</BCol>
                                 </BRow>
 
                                 <BRow class="mb-2">
                                     <BCol sm="4"><strong>Email verify at:</strong></BCol>
-                                    <BCol sm="8">{{ record?.email_verified_at ? formatDateTime(record.email_verified_at)
+                                    <BCol sm="8">{{ user?.email_verified_at ? formatDateTime(user.email_verified_at)
                                         :
                                         'Not verify' }}</BCol>
                                 </BRow>
@@ -167,7 +167,7 @@
 
                 <BTab title="Activity Log">
                     <div class="p-2">
-                        <RecentActivities :model-slug="'user'" :model="record" />
+                        <RecentActivities :model-slug="'user'" :model="user" />
                     </div>
                 </BTab>
             </BTabs>
@@ -205,13 +205,13 @@ defineOptions({ layout: Layout })
 
 const pageReady = inject("pageReady")
 
-const { record } = defineProps({
-    record: Object,
+const { user } = defineProps({
+    user: Object,
 })
 
 const accountUpdateForm = useForm({
-    name: record?.name || '',
-    email: record?.email || '',
+    name: user?.name || '',
+    email: user?.email || '',
     password: '',
     current_password: '',
     password_confirmation: '',
@@ -264,7 +264,7 @@ function handleAccountUpdate() {
         ...{ _method: 'patch' },
     };
 
-    intertiaJsRoute.post(route('auth-record.account.update'), payload, {
+    intertiaJsRoute.post(route('auth-user.account.update'), payload, {
         forceFormData: true,
         preserveScroll: true,
         preserveState: true,

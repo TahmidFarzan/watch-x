@@ -6,68 +6,71 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Gate;
 use App\Services\BackOffice\ActivityLogManagementService;
-
 use Inertia\Inertia;
 
 class ActivityLogManagementController extends Controller
 {
-    protected ActivityLogManagementService $activityLogManagementService;
+    protected ActivityLogManagementService $service;
 
-    public function __construct(ActivityLogManagementService $activityLogManagementService)
+    public function __construct(ActivityLogManagementService $service)
     {
-        $this->activityLogManagementService = $activityLogManagementService;
+        $this->service = $service;
         $this->middleware(['auth', 'verified', 'administrator.only']);
     }
 
     public function index(Request $request)
     {
         $showSubjectType = true;
-        $record = $this->activityLogManagementService->new();
+        $activityLog = $this->service->new();
 
-        Gate::authorize('viewAny', $record);
-        $records = $this->activityLogManagementService->search(null, null ,$request);
+        Gate::authorize('viewAny', $activityLog);
+
+        $activityLogs = $this->service->search(null, null, $request);
 
         return Inertia::render('back-office/activity-logs/Index', [
-            'records' => $records,
-            'showSubjectType' => $showSubjectType
+            'activityLogs' => $activityLogs,
+            'showSubjectType' => $showSubjectType,
         ]);
     }
 
-    public function indexForModel($modelSlug = null, $recordSlug = null, Request $request)
+    public function indexForModel(?string $modelSlug = null, ?string $recordSlug = null, Request $request)
     {
         $showSubjectType = false;
-        $record = $this->activityLogManagementService->new();
+        $activityLog = $this->service->new();
 
-        Gate::authorize('viewAny', $record);
-        $records = $this->activityLogManagementService->search($modelSlug, $recordSlug, $request);
+        Gate::authorize('viewAny', $activityLog);
+
+        $activityLogs = $this->service->search($modelSlug, $recordSlug, $request);
 
         return Inertia::render('back-office/activity-logs/Index', [
-            'records' => $records,
-            'showSubjectType' => $showSubjectType
+            'activityLogs' => $activityLogs,
+            'showSubjectType' => $showSubjectType,
         ]);
     }
 
-    public function details(Request $request, $slug)
+    public function details(Request $request, string $slug)
     {
-        $record = $this->activityLogManagementService->record($slug);
-        $record = $this->activityLogManagementService->lazyLoad( $record);
-        Gate::authorize('view', $record);
+        $activityLog = $this->service->findBySlug($slug);
+        $activityLog = $this->service->loadRelations($activityLog);
+
+        Gate::authorize('view', $activityLog);
 
         return Inertia::render('back-office/activity-logs/Details', [
-            'record' => $record,
+            'activityLog' => $activityLog,
         ]);
     }
 
-    public function delete($slug)
+    public function delete(string $slug)
     {
-        $record = $this->activityLogManagementService->record($slug);
-        Gate::authorize('delete', $record);
+        $activityLog = $this->service->findBySlug($slug);
 
-        $result = $this->activityLogManagementService->delete($record);
+        Gate::authorize('delete', $activityLog);
+
+        $result = $this->service->delete($activityLog);
 
         return to_route('back-office.activity-logs.index')->with('flash_message', [
             'message' => $result['message'],
-            'status'  => $result['status'],
+            'status' => $result['status'],
         ]);
     }
 }

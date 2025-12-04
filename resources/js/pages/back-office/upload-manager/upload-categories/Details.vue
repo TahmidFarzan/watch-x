@@ -1,5 +1,5 @@
 <template>
-    <Head :title="`${record?.name}`+ ' details'" />
+    <Head :title="`${uploadCategory?.name}`+ ' details'" />
     <div class="dynamic-page">
         <BCard>
             <BRow class="g-3">
@@ -11,24 +11,24 @@
                                 <BCard>
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>Name</strong>: {{ record?.name || 'N/A' }}
+                                            <strong>Name</strong>: {{ uploadCategory?.name || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Parent</strong>: {{ record?.parent?.name || 'N/A' }}
+                                            <strong>Parent</strong>: {{ uploadCategory?.parent?.name || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Active</strong>: {{ record?.is_active ? 'Yes' : 'No' }}
+                                            <strong>Active</strong>: {{ uploadCategory?.is_active ? 'Yes' : 'No' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </BCard>
                             </BCol>
 
-                            <BCol md="6" v-if="record?.thumbnailImage">
+                            <BCol md="6" v-if="uploadCategory?.thumbnailImage">
                                 <BCard>
                                     <div class="d-flex justify-content-center">
                                         <figure class="figure">
-                                            <img :src="record?.thumbnailImage?.media_url" class="img-fluid img-thumbnail" width="325" height="325" />
-                                            <figcaption class="figure-caption text-center">{{ record?.name }}</figcaption>
+                                            <img :src="uploadCategory?.thumbnailImage?.media_url" class="img-fluid img-thumbnail" width="325" height="325" />
+                                            <figcaption class="figure-caption text-center">{{ uploadCategory?.name }}</figcaption>
                                         </figure>
                                     </div>
                                 </BCard>
@@ -37,21 +37,21 @@
                             <BCol md="6">
                                 <BCard>
                                     <h5>Brief</h5>
-                                    {{ record?.brief || 'N/A' }}
+                                    {{ uploadCategory?.brief || 'N/A' }}
                                 </BCard>
                             </BCol>
 
                             <BCol md="6">
                                 <BCard>
                                     <h5>Description</h5>
-                                    {{ record?.description || 'N/A' }}
+                                    {{ uploadCategory?.description || 'N/A' }}
                                 </BCard>
                             </BCol>
 
                             <BCol md="6">
                                 <BCard>
                                     <h5>Tree</h5>
-                                    <div v-for="node in record?.bloodline || []" :key="node.id" class="badge bg-primary p-2 m-2">
+                                    <div v-for="node in uploadCategory?.bloodline || []" :key="node.id" class="badge bg-primary p-2 m-2">
                                         {{ node.name }}
                                     </div>
                                 </BCard>
@@ -61,13 +61,13 @@
                                 <BCard>
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>SEO Title</strong>: {{ record?.seo_title || 'N/A' }}
+                                            <strong>SEO Title</strong>: {{ uploadCategory?.seo_title || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>SEO Brief</strong>: {{ record?.seo_brief || 'N/A' }}
+                                            <strong>SEO Brief</strong>: {{ uploadCategory?.seo_brief || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>SEO Keywords</strong>: {{ record?.seo_keywords || 'N/A' }}
+                                            <strong>SEO Keywords</strong>: {{ uploadCategory?.seo_keywords || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </BCard>
@@ -83,10 +83,10 @@
                                 <div class="p-2 border border-1 rounded-2">
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>Created At</strong>: {{ record?.created_at ? formatDateTime(record.created_at) : 'N/A' }}
+                                            <strong>Created At</strong>: {{ uploadCategory?.created_at ? formatDateTime(uploadCategory.created_at) : 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Created By</strong>: {{ record?.created_by?.name || 'N/A' }}
+                                            <strong>Created By</strong>: {{ uploadCategory?.created_by?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
@@ -96,10 +96,10 @@
                                 <div class="p-2 border border-1 rounded-2">
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>Updated At</strong>: {{ record?.updated_at ? formatDateTime(record.updated_at) : 'N/A' }}
+                                            <strong>Updated At</strong>: {{ uploadCategory?.updated_at ? formatDateTime(uploadCategory.updated_at) : 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Updated By</strong>: {{ record?.updated_by?.name || 'N/A' }}
+                                            <strong>Updated By</strong>: {{ uploadCategory?.updated_by?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
@@ -110,7 +110,7 @@
 
                 <BCol md="12">
                     <BCard header="Activity Logs" header-tag="header">
-                        <RecentActivities :model-slug="'upload-category'" :model="record" />
+                        <RecentActivities :model-slug="'upload-category'" :model="uploadCategory" />
                     </BCard>
                 </BCol>
 
@@ -118,11 +118,11 @@
                     <BCard>
                         <BButtonGroup>
                             <BButton variant="outline-primary"
-                                :href="route('back-office.upload-manager.categories.edit', { slug: record?.slug })">
+                                :href="route('back-office.upload-manager.categories.edit', { slug: uploadCategory?.slug })">
                                 <FontAwesomeIcon icon="pen" class="me-2" /> Edit
                             </BButton>
 
-                            <BButton v-if="record?.is_active" variant="outline-secondary"
+                            <BButton v-if="uploadCategory?.is_active" variant="outline-secondary"
                                 @click="handleInactive" :disabled="inactiveProcessing">
                                 <FontAwesomeIcon icon="eye-slash" class="me-2" />
                                 <BSpinner small v-if="inactiveProcessing" class="me-2" /> Inactive
@@ -182,13 +182,13 @@ const deleteProcessing = ref(false)
 const activeProcessing = ref(false)
 const inactiveProcessing = ref(false)
 
-const { record } = defineProps({
-    record: Object,
+const { uploadCategory } = defineProps({
+    uploadCategory: Object,
 })
 
 const handleDelete = () => {
     deleteProcessing.value = true
-    intertiaJsRoute.delete(route('back-office.upload-manager.categories.delete', { slug: record?.slug }), {
+    intertiaJsRoute.delete(route('back-office.upload-manager.categories.delete', { slug: uploadCategory?.slug }), {
         onFinish: () => {
             deleteProcessing.value = false
         }
@@ -197,7 +197,7 @@ const handleDelete = () => {
 
 const handleActive = () => {
     activeProcessing.value = true
-    intertiaJsRoute.patch(route('back-office.upload-manager.categories.active', { slug: record?.slug }), {
+    intertiaJsRoute.patch(route('back-office.upload-manager.categories.active', { slug: uploadCategory?.slug }), {
         onFinish: () => {
             activeProcessing.value = false
         }
@@ -206,7 +206,7 @@ const handleActive = () => {
 
 const handleInactive = () => {
     inactiveProcessing.value = true
-    intertiaJsRoute.patch(route('back-office.upload-manager.categories.inactive', { slug: record?.slug }), {
+    intertiaJsRoute.patch(route('back-office.upload-manager.categories.inactive', { slug: uploadCategory?.slug }), {
         onFinish: () => {
             inactiveProcessing.value = false
         }
@@ -222,7 +222,7 @@ onMounted(async () => {
                 { text: 'Dashboard', href: route('auth-user.dashboard.index') },
                 { text: 'Upload manager', href: route('back-office.upload-manager.index') },
                 { text: 'Categories', href: route('back-office.upload-manager.categories.index') },
-                { text: `${record?.name}`+ " details" , active: true }
+                { text: `${uploadCategory?.name}`+ " details" , active: true }
             ],
         })
     )

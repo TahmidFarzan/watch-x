@@ -13,7 +13,7 @@ class MediaPolicy
         return Response::allow();
     }
 
-    public function view(User $user, Media $record): Response
+    public function view(User $user, Media $media): Response
     {
         return Response::allow();
     }
@@ -23,12 +23,12 @@ class MediaPolicy
         return Response::allow();
     }
 
-    public function update(User $user, Media $record): Response
+    public function update(User $user, Media $media): Response
     {
         return Response::allow();
     }
 
-    public function delete(User $user, Media $record): Response
+    public function delete(User $user, Media $media): Response
     {
         return Response::allow();
     }

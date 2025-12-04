@@ -72,7 +72,7 @@
 
                 <BCol md="12">
                     <div class="table-container">
-                        <BTable :items="records?.data" :fields="tableFields" bordered responsive hover small>
+                        <BTable :items="uploads?.data" :fields="tableFields" bordered responsive hover small>
                             <template #cell(sl)="data">
                                 {{ data.index + 1 }}
                             </template>
@@ -191,8 +191,8 @@ const deleteProcessing = ref(false)
 const activeProcessing = ref(null)
 const inactiveProcessing = ref(null)
 
-const { records } = defineProps({
-    records: Object,
+const { uploads } = defineProps({
+    uploads: Object,
 })
 
 const tableFields = [
@@ -205,8 +205,8 @@ const tableFields = [
 ]
 
 const paginationOnly = computed(() => {
-    if (!records) return {}
-    const { data, ...rest } = records
+    if (!uploads) return {}
+    const { data, ...rest } = uploads
     return rest
 })
 
@@ -234,16 +234,16 @@ const applyFilter = () => {
     })
 }
 
-const confirmDelete = (record) => {
-    deletingRow.value = record
+const confirmDelete = (upload) => {
+    deletingRow.value = upload
     showDeleteModal.value = true
 }
 
-const handleDelete = (record) => {
-    if (!record || deleteProcessing.value) return
+const handleDelete = (upload) => {
+    if (!upload || deleteProcessing.value) return
 
     deleteProcessing.value = true
-    intertiaJsRoute.delete(route('back-office.upload-manager.uploads.delete', { slug: record?.slug }), {
+    intertiaJsRoute.delete(route('back-office.upload-manager.uploads.delete', { slug: upload?.slug }), {
         onFinish: () => {
             showDeleteModal.value = false
             deletingRow.value = null
@@ -252,22 +252,22 @@ const handleDelete = (record) => {
     })
 }
 
-const handleInactive = (record) => {
+const handleInactive = (upload) => {
     if (inactiveProcessing.value) return
     inactiveProcessing.value = true
 
-    intertiaJsRoute.patch(route('back-office.upload-manager.uploads.inactive', { slug: record?.slug }), {
+    intertiaJsRoute.patch(route('back-office.upload-manager.uploads.inactive', { slug: upload?.slug }), {
         onFinish: () => {
             inactiveProcessing.value = false
         },
     })
 }
 
-const handleActive = (record) => {
+const handleActive = (upload) => {
     if (activeProcessing.value) return
     activeProcessing.value = true
 
-    intertiaJsRoute.patch(route('back-office.upload-manager.uploads.active', { slug: record?.slug }), {
+    intertiaJsRoute.patch(route('back-office.upload-manager.uploads.active', { slug: upload?.slug }), {
         onFinish: () => {
             activeProcessing.value = false
         },

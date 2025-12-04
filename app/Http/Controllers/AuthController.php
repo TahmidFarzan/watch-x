@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Services\AuthService;
@@ -19,15 +20,20 @@ class AuthController extends Controller
 
     public function __construct(AuthService $authService, DashboardService $dashboardService)
     {
-        $this->middleware('guest')->only(['login', 'register', 'forgotPassword', 'resetPassword']);
-        $this->middleware('guest')->only(['loginForm', 'registerForm', 'forgetPasswordForm', 'resetPasswordIndex']);
-        $this->middleware('auth')->only(['logout', 'emailVerificationResend']);
-        $this->middleware(['auth', 'signed'])->only(['emailVerification']);
+        $this->middleware('guest')->only([
+            'login', 'register', 'forgotPassword', 'resetPassword',
+            'loginForm', 'registerForm', 'forgetPasswordForm', 'resetPasswordForm'
+        ]);
 
-        $this->middleware('auth')->only(['dashboard']);
+        $this->middleware('auth')->only([
+            'logout', 'emailVerificationResend', 'dashboard',
+            'profileIndex', 'accountIndex', 'profileUpdate', 'accountUpdate'
+        ]);
+
+        $this->middleware(['auth', 'signed'])->only(['emailVerification']);
         $this->middleware('throttle:3,1')->only(['login']);
 
-        $this->authService      = $authService;
+        $this->authService = $authService;
         $this->dashboardService = $dashboardService;
     }
 
@@ -38,8 +44,7 @@ class AuthController extends Controller
 
     public function registerForm()
     {
-        abort(401, __("form-requests.auth.register.is_not_allow"));
-        return Inertia::render('auth/Register');
+        abort(401, __('form-requests.auth.register.is_not_allow'));
     }
 
     public function forgetPasswordForm()
@@ -64,30 +69,19 @@ class AuthController extends Controller
     {
         $result = $this->authService->login($request);
 
-        $redirect = back();
-        if ($result['status'] == "success") {
-            $redirect = session()->pull('url.intended', route('auth-user.dashboard.index'));
-        }
+        $redirect = $result['status'] === 'success'
+            ? session()->pull('url.intended', route('auth-user.dashboard.index'))
+            : back();
+
         return redirect($redirect)->with('flash_message', [
             'message' => $result['message'],
-            'status'  => $result['status'],
+            'status' => $result['status'],
         ]);
     }
 
     public function register(RegisterRequest $request)
     {
-        abort(401, __("form-requests.auth.register.is_not_allow"));
-        $result = $this->authService->register($request);
-
-        $redirect = back();
-        if ($result['status'] == "success") {
-            $redirect = session()->pull('url.intended', route('auth-user.dashboard.index'));
-        }
-
-        return redirect($redirect)->with('flash_message', [
-            'message' => $result['message'],
-            'status'  => $result['status'],
-        ]);
+        abort(401, __('form-requests.auth.register.is_not_allow'));
     }
 
     public function logout(Request $request)
@@ -96,7 +90,7 @@ class AuthController extends Controller
 
         return to_route('login')->with('flash_message', [
             'message' => $result['message'],
-            'status'  => $result['status'],
+            'status' => $result['status'],
         ]);
     }
 
@@ -106,7 +100,7 @@ class AuthController extends Controller
 
         return back()->with('flash_message', [
             'message' => $result['message'],
-            'status'  => $result['status'],
+            'status' => $result['status'],
         ]);
     }
 
@@ -116,7 +110,7 @@ class AuthController extends Controller
 
         return to_route('login')->with('flash_message', [
             'message' => $result['message'],
-            'status'  => $result['status'],
+            'status' => $result['status'],
         ]);
     }
 
@@ -124,16 +118,13 @@ class AuthController extends Controller
     {
         $result = $this->authService->emailVerification($request, $id, $hash);
 
-        if ($result['status'] == "success") {
-            return to_route('auth-user.dashboard.index')->with('flash_message', [
-                'message' => $result['message'],
-                'status'  => $result['status'],
-            ]);
-        }
+        $route = $result['status'] === 'success'
+            ? 'auth-user.dashboard.index'
+            : 'login';
 
-        return to_route('login')->with('flash_message', [
+        return to_route($route)->with('flash_message', [
             'message' => $result['message'],
-            'status'  => $result['status'],
+            'status' => $result['status'],
         ]);
     }
 
@@ -144,50 +135,46 @@ class AuthController extends Controller
         return back()->with('status', $result['message']);
     }
 
-    public function profileIndex(Request $request)
+    public function profileIndex()
     {
-        $record = $this->authService->record();
+        $user = $this->authService->authUser();
+        $user = $this->authService->loadRelations($user);
 
-        $record = $this->authService->lazyLoad($record);
-
-        return Inertia::render('auth-user/Profile', [
-            'record' => $record,
-        ]);
+        return Inertia::render('auth-user/Profile', ['user' => $user]);
     }
 
-    public function accountIndex(Request $request)
+    public function accountIndex()
     {
-        $record = $this->authService->record();
+        $user = $this->authService->authUser();
+        $user = $this->authService->loadRelations($user);
 
-        $record = $this->authService->lazyLoad($record);
-        return Inertia::render('auth-user/Account', [
-            'record' => $record,
-        ]);
+        return Inertia::render('auth-user/Account', ['user' => $user]);
     }
 
-    public function dashboard(Request $request)
+    public function dashboard()
     {
         return Inertia::render('auth-user/Dashboard');
     }
 
     public function profileUpdate(AuthUserProfileRequest $request)
     {
-        $record = $this->authService->record();
-        $result = $this->authService->profileUpdate($request, $record);
+        $user = $this->authService->authUser();
+        $result = $this->authService->profileUpdate($request, $user);
+
         return to_route('auth-user.profile.index')->with('flash_message', [
             'message' => $result['message'],
-            'status'  => $result['status'],
+            'status' => $result['status'],
         ]);
     }
 
     public function accountUpdate(AuthUserAccountRequest $request)
     {
-        $record = $this->authService->record();
-        $result = $this->authService->accountUpdate($request, $record);
+        $user = $this->authService->authUser();
+        $result = $this->authService->accountUpdate($request, $user);
 
         return to_route('auth-user.account.index')->with('flash_message', [
             'message' => $result['message'],
-            'status'  => $result['status'],
+            'status' => $result['status'],
         ]);
     }
 }

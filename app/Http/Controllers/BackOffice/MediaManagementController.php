@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\BackOffice;
 
 use App\Services\BackOffice\MediaManagementService;
@@ -10,86 +11,99 @@ use Inertia\Inertia;
 
 class MediaManagementController extends Controller
 {
-    protected MediaManagementService $mediaManagementService;
+    protected MediaManagementService $service;
 
-    public function __construct(MediaManagementService $mediaManagementService)
+    public function __construct(MediaManagementService $service)
     {
-        $this->mediaManagementService = $mediaManagementService;
+        $this->service = $service;
         $this->middleware(['auth', 'verified']);
     }
 
     public function index(Request $request)
     {
-        $record  = $this->mediaManagementService->new();
-        $records = $this->mediaManagementService->search($request);
+        $media = $this->service->new();
+        $medias = $this->service->search($request);
 
-        Gate::authorize('viewAny', $record);
+        Gate::authorize('viewAny', $media);
 
         return Inertia::render('back-office/medias/Index', [
-            'records' => $records,
+            'medias' => $medias,
         ]);
     }
 
     public function add()
     {
-        $record = $this->mediaManagementService->new();
-        Gate::authorize('create', $record);
+        $media = $this->service->new();
+
+        Gate::authorize('create', $media);
+
         return Inertia::render('back-office/medias/Create', [
-            'record' => $record,
+            'media' => $media,
         ]);
     }
 
-    public function details(Request $request, $slug)
+    public function details(Request $request, string $slug)
     {
-        $record = $this->mediaManagementService->record($slug);
-        $record = $this->mediaManagementService->lazyLoad( $record);
-        Gate::authorize('view', $record);
+        $media = $this->service->findBySlug($slug);
+        $media = $this->service->loadRelations($media);
+
+        Gate::authorize('view', $media);
+
         return Inertia::render('back-office/medias/Details', [
-            'record' => $record,
+            'media' => $media,
         ]);
     }
 
-    public function edit($slug)
+    public function edit(string $slug)
     {
-        $record = $this->mediaManagementService->record($slug);
-        Gate::authorize('update', $record);
+        $media = $this->service->findBySlug($slug);
+
+        Gate::authorize('update', $media);
+
         return Inertia::render('back-office/medias/Create', [
-            'record' => $record,
+            'media' => $media,
         ]);
     }
 
     public function save(MediaRequest $request)
     {
-        $record = $this->mediaManagementService->new();
-        Gate::authorize('create', $record);
-        $result = $this->mediaManagementService->save($request, $record, false);
+        $media = $this->service->new();
+
+        Gate::authorize('create', $media);
+
+        $result = $this->service->save($request, $media, false);
 
         return to_route('back-office.medias.index')->with('flash_message', [
             'message' => $result['message'],
-            'status'  => $result['status'],
+            'status' => $result['status'],
         ]);
     }
 
-    public function update(MediaRequest $request, $slug)
+    public function update(MediaRequest $request, string $slug)
     {
-        $record = $this->mediaManagementService->record($slug);
-        Gate::authorize('update', $record);
-        $result = $this->mediaManagementService->save($request, $record, true);
+        $media = $this->service->findBySlug($slug);
+
+        Gate::authorize('update', $media);
+
+        $result = $this->service->save($request, $media, true);
 
         return to_route('back-office.medias.index')->with('flash_message', [
             'message' => $result['message'],
-            'status'  => $result['status'],
+            'status' => $result['status'],
         ]);
     }
 
-    public function delete($slug)
+    public function delete(string $slug)
     {
-        $record  = $this->mediaManagementService->record($slug);
-        $result = $this->mediaManagementService->delete($record);
+        $media = $this->service->findBySlug($slug);
+
+        Gate::authorize('delete', $media);
+
+        $result = $this->service->delete($media);
 
         return to_route('back-office.medias.index')->with('flash_message', [
             'message' => $result['message'],
-            'status'  => $result['status'],
+            'status' => $result['status'],
         ]);
     }
 }
