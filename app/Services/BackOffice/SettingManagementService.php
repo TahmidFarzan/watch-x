@@ -183,7 +183,7 @@ class SettingManagementService
             ];
         }
     }
-    
+
     public function saveAdsTxt(Request $request): array
     {
         try {
@@ -217,7 +217,6 @@ class SettingManagementService
         } catch (Exception $exception) {
             Log::error('Failed to save ads.txt.', [
                 'exception' => $exception->getMessage(),
-                'request_data' => $request->all(),
             ]);
 
             return [
@@ -260,7 +259,6 @@ class SettingManagementService
         } catch (Exception $exception) {
             Log::error('Failed to save robots.txt.', [
                 'exception' => $exception->getMessage(),
-                'request_data' => $request->all(),
             ]);
 
             return [

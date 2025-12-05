@@ -16,8 +16,8 @@ class UploadCategoryManagementService
 {
     public function treeById(int $id): array
     {
-        $category = UploadCategory::where('id', $id)->firstOrFail();
-        return $category->bloodline()->pluck('id')->toArray();
+        $uploadCategory = UploadCategory::where('id', $id)->firstOrFail();
+        return $uploadCategory->bloodline()->pluck('id')->toArray();
     }
 
     public function new(): UploadCategory
@@ -30,9 +30,9 @@ class UploadCategoryManagementService
         return UploadCategory::where('slug', $slug)->firstOrFail();
     }
 
-    public function loadRelations(UploadCategory $category): UploadCategory
+    public function loadRelations(UploadCategory $uploadCategory): UploadCategory
     {
-        $category->load([
+        $uploadCategory->load([
             'parent',
             'bloodline',
             'createdBy',
@@ -40,9 +40,9 @@ class UploadCategoryManagementService
             'activities.causer',
         ]);
 
-        $category->updated_by = $category->updatedBy() ?? null;
+        $uploadCategory->updated_by = $uploadCategory->updatedBy() ?? null;
 
-        return $category;
+        return $uploadCategory;
     }
 
     public function search(Request $request)
@@ -91,32 +91,32 @@ class UploadCategoryManagementService
             ->appends($request->all());
     }
 
-    public function save(UploadCategoryRequest $request, UploadCategory $category): array
+    public function save(UploadCategoryRequest $request, UploadCategory $uploadCategory): array
     {
         DB::beginTransaction();
 
         try {
-            $isNew = empty($category->id);
+            $isNew = empty($uploadCategory->id);
 
             LogBatch::startBatch();
 
-            $category->name = $request->input('name');
-            $category->is_active = $request->boolean('is_active');
-            $category->description = $request->input('description');
-            $category->brief = $request->input('brief');
-            $category->parent_id = $request->boolean('has_parent') ? $request->input('parent_id') : null;
-            $category->seo_title = $request->input('seo_title') ?? $request->input('name');
-            $category->seo_brief = $request->input('seo_brief') ?? $request->input('brief');
-            $category->seo_keywords = $request->filled('seo_keywords')
+            $uploadCategory->name = $request->input('name');
+            $uploadCategory->is_active = $request->boolean('is_active');
+            $uploadCategory->description = $request->input('description');
+            $uploadCategory->brief = $request->input('brief');
+            $uploadCategory->parent_id = $request->boolean('has_parent') ? $request->input('parent_id') : null;
+            $uploadCategory->seo_title = $request->input('seo_title') ?? $request->input('name');
+            $uploadCategory->seo_brief = $request->input('seo_brief') ?? $request->input('brief');
+            $uploadCategory->seo_keywords = $request->filled('seo_keywords')
                 ? TagifyHelper::dataStringFormatFull($request->input('seo_keywords'))
                 : null;
 
             if ($isNew) {
-                $category->created_by_id = $category->created_by_id ?? Auth::id();
+                $uploadCategory->created_by_id = $uploadCategory->created_by_id ?? Auth::id();
             }
-            $category->thumbnail_url = $request->input('thumbnail_url');
+            $uploadCategory->thumbnail_url = $request->input('thumbnail_url');
 
-            $category->save();
+            $uploadCategory->save();
 
             LogBatch::endBatch();
             DB::commit();
@@ -130,7 +130,6 @@ class UploadCategoryManagementService
 
             Log::error('Upload Category save failed.', [
                 'exception' => $exception,
-                'request_data' => $request->input(),
             ]);
 
             return [
@@ -140,15 +139,15 @@ class UploadCategoryManagementService
         }
     }
 
-    public function activate(UploadCategory $category): array
+    public function activate(UploadCategory $uploadCategory): array
     {
         DB::beginTransaction();
 
         try {
             LogBatch::startBatch();
 
-            $category->is_active = true;
-            $category->save();
+            $uploadCategory->is_active = true;
+            $uploadCategory->save();
 
             LogBatch::endBatch();
             DB::commit();
@@ -162,7 +161,6 @@ class UploadCategoryManagementService
 
             Log::error('Upload Category active failed.', [
                 'exception' => $exception,
-                'request_data' => $category,
             ]);
 
             return [
@@ -172,15 +170,15 @@ class UploadCategoryManagementService
         }
     }
 
-    public function deactivate(UploadCategory $category): array
+    public function deactivate(UploadCategory $uploadCategory): array
     {
         DB::beginTransaction();
 
         try {
             LogBatch::startBatch();
 
-            $category->is_active = false;
-            $category->save();
+            $uploadCategory->is_active = false;
+            $uploadCategory->save();
 
             LogBatch::endBatch();
             DB::commit();
@@ -194,7 +192,6 @@ class UploadCategoryManagementService
 
             Log::error('Upload Category inactive failed.', [
                 'exception' => $exception,
-                'request_data' => $category,
             ]);
 
             return [
@@ -204,14 +201,14 @@ class UploadCategoryManagementService
         }
     }
 
-    public function delete(UploadCategory $category): array
+    public function delete(UploadCategory $uploadCategory): array
     {
         DB::beginTransaction();
 
         try {
             LogBatch::startBatch();
 
-            $category->delete();
+            $uploadCategory->delete();
 
             LogBatch::endBatch();
             DB::commit();
@@ -225,7 +222,6 @@ class UploadCategoryManagementService
 
             Log::error('Upload Category delete failed.', [
                 'exception' => $exception,
-                'request_data' => $category,
             ]);
 
             return [

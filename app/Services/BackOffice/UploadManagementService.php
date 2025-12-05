@@ -134,7 +134,6 @@ class UploadManagementService
 
             Log::error('Upload save failed.', [
                 'exception' => $exception,
-                'request_data' => $request->input(),
             ]);
 
             return [
@@ -166,7 +165,6 @@ class UploadManagementService
 
             Log::error('Upload activate failed.', [
                 'exception' => $exception,
-                'request_data' => $upload,
             ]);
 
             return [
@@ -198,7 +196,6 @@ class UploadManagementService
 
             Log::error('Upload deactivate failed.', [
                 'exception' => $exception,
-                'request_data' => $upload,
             ]);
 
             return [
@@ -229,7 +226,6 @@ class UploadManagementService
 
             Log::error('Upload delete failed.', [
                 'exception' => $exception,
-                'request_data' => $upload,
             ]);
 
             return [

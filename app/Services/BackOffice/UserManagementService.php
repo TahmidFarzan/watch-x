@@ -134,7 +134,6 @@ class UserManagementService
 
             Log::error('User save failed.', [
                 'exception' => $exception,
-                'request_data' => $request->input(),
             ]);
 
             return [
@@ -165,7 +164,6 @@ class UserManagementService
 
             Log::error('User activate failed.', [
                 'exception' => $exception,
-                'request_data' => $user,
             ]);
 
             return [
@@ -196,7 +194,6 @@ class UserManagementService
 
             Log::error('User deactivate failed.', [
                 'exception' => $exception,
-                'request_data' => $user,
             ]);
 
             return [
@@ -227,7 +224,6 @@ class UserManagementService
 
             Log::error('User delete failed.', [
                 'exception' => $exception,
-                'request_data' => $user,
             ]);
 
             return [
