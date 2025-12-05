@@ -1,6 +1,10 @@
 <?php
+
 namespace App\Models;
 
+use App\Observers\UploadObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Policies\UploadPolicy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,6 +17,7 @@ use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
 
 #[UsePolicy(UploadPolicy::class)]
+#[ObservedBy([UploadObserver::class])]
 class Upload extends Model
 {
     use HasSlug, HasFactory, LogsActivity;
@@ -107,7 +112,12 @@ class Upload extends Model
 
     public function uploadType(): BelongsTo
     {
-        return $this->belongsTo(UploadType::class,);
+        return $this->belongsTo(UploadType::class);
+    }
+
+    public function uploadServers(): HasMany
+    {
+        return $this->hasMany(UploadServer::class);
     }
 
     public function updatedBy(): ?User

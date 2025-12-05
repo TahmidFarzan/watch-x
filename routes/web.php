@@ -127,6 +127,17 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
             Route::delete('delete/{slug}', [UploadManagerController::class, 'uploadDelete'])->name('delete');
             Route::patch('active/{slug}', [UploadManagerController::class, 'uploadActive'])->name('active');
             Route::patch('inactive/{slug}', [UploadManagerController::class, 'uploadInactive'])->name('inactive');
+
+            Route::prefix('{uploadSlug}/servers')->name('servers.')->group(function () {
+                Route::get('/', [UploadManagerController::class, 'uploadServerIndex'])->name('index');
+                Route::get('create', [UploadManagerController::class, 'uploadServerCreate'])->name('create');
+                Route::get('edit/{slug}', [UploadManagerController::class, 'uploadServerEdit'])->name('edit');
+                Route::get('details/{slug}', [UploadManagerController::class, 'uploadServerDetails'])->name('details');
+
+                Route::post('save', [UploadManagerController::class, 'uploadServerSave'])->name('save');
+                Route::patch('update/{slug}', [UploadManagerController::class, 'uploadServerUpdate'])->name('update');
+                Route::delete('delete/{slug}', [UploadManagerController::class, 'uploadServerDelete'])->name('delete');
+            });
         });
     });
 

@@ -48,6 +48,25 @@ return [
         ],
     ],
 
+    'upload_server' => [
+        'save'     => [
+            'success' => 'Upload Server saved successfully.',
+            'failed'  => 'Failed to save upload server.',
+        ],
+        'active'   => [
+            'success' => 'Upload Server active successfully.',
+            'failed'  => 'Failed to active upload server.',
+        ],
+        'inactive' => [
+            'success' => 'Upload Server inactive successfully.',
+            'failed'  => 'Failed to inactive upload server.',
+        ],
+        'delete'   => [
+            'success' => 'Upload Server deleted successfully.',
+            'failed'  => 'Failed to delete upload server.',
+        ],
+    ],
+
     'setting'         => [
         'robots_txt'    => [
             'success'                       => 'Robots.txt saved successfully.',
