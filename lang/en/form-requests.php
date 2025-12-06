@@ -243,4 +243,81 @@ return [
         ],
     ],
 
+        'menu'                      => [
+        'name' => [
+            'required' => 'Name is required.',
+            'string'   => 'Name must be string.',
+            'max'      => 'Name max chars is 200.',
+            'unique'   => 'Name must be unique.',
+        ],
+    ],
+
+    'menu_item'                 => [
+        'name'                => [
+            'required' => 'Name is required.',
+            'string'   => 'Name must be string.',
+            'max'      => 'Name max chars is 200.',
+            'unique'   => 'Name must be unique.',
+        ],
+
+        'url'                 => [
+            'required_if_accepted' => 'Url is required.',
+            'string'               => 'Url must be string.',
+        ],
+
+        'parent_id'           => [
+            'required_if_accepted' => 'Parent is required.',
+            "not_found"            => 'Parent is not exit.',
+        ],
+
+        'menu_model'          => [
+            'required_without' => 'Menu model is required.',
+            "not_found"        => 'Menu model is not exit.',
+            'in'               => 'Model must be one out of two [ProuctCategory, ProuctTag,ProuctBrand]',
+        ],
+
+        'product_category_id' => [
+            'required_if'         => 'Product category is required.',
+            "product_category_id" => 'Product category is not exit.',
+        ],
+
+        'product_brand_id'    => [
+            'required_if'      => 'Product brand is required.',
+            "product_brand_id" => 'Product brand is not exit.',
+        ],
+
+        'product_tag_id'      => [
+            'required_if'    => 'Product tag is required.',
+            "product_tag_id" => 'Product tag is not exit.',
+        ],
+
+        'position'            => [
+            'numeric' => 'Position must be numeric.',
+            'unique'  => 'Position must be unique.',
+        ],
+    ],
+
+    'theme'                     => [
+        'name'           => [
+            'required' => 'Name is required.',
+            'string'   => 'Name must be string.',
+            'max'      => 'Name max chars is 200.',
+        ],
+
+        'topbar_menu_id' => [
+            'required'  => 'Topbar menu is required.',
+            'not_found' => 'Topbar menu is not found.',
+        ],
+
+        'header_menu_id' => [
+            'required'  => 'Header menu is required.',
+            'not_found' => 'Header menu is not found.',
+        ],
+
+        'footer_menu_id' => [
+            'required'  => 'Footer menu is required.',
+            'not_found' => 'Footer menu is not found.',
+        ],
+    ],
+
 ];

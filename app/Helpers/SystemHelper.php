@@ -60,64 +60,23 @@ class SystemHelper {
         ]);
     }
 
-    public static function appEnvironments()
+    public static function menuModels()
     {
         return collect([
-            (object) ['id' => 'production', 'name' => 'Production'],
-            (object) ['id' => 'local', 'name' => 'Local'],
+            (object) [
+                'id'   => 'UploadCategory',
+                'name' => 'Upload Category',
+            ],
         ]);
     }
 
-    public static function sessionDrivers()
+    public static function recordStatuses()
     {
         return collect([
-            (object) ['id' => 'database', 'name' => 'Database'],
-            (object) ['id' => 'file', 'name' => 'File'],
-            (object) ['id' => 'cookie', 'name' => 'Cookie'],
-            (object) ['id' => 'memcached', 'name' => 'Memcached'],
-            (object) ['id' => 'redis', 'name' => 'Redis'],
-            (object) ['id' => 'array', 'name' => 'Array'],
-        ]);
-    }
-
-    public static function mailMailers()
-    {
-        return collect([
-            (object) ['id' => 'smtp', 'name' => 'SMTP'],
-        ]);
-    }
-
-    public static function mailEncryptions()
-    {
-        return collect([
-            (object) ['id' => 'STARTTLS', 'name' => 'STARTTLS'],
-            (object) ['id' => 'tls', 'name' => 'Tls'],
-            (object) ['id' => 'ssl', 'name' => 'SSl'],
-        ]);
-    }
-
-    public static function dateTimeDateFormats()
-    {
-        return collect([
-            (object) ['id' => 'd-M-Y', 'name' => '12-Dec-2025'],
-            (object) ['id' => 'Y-M-D', 'name' => '2025-Dec-12'],
-        ]);
-    }
-
-    public static function dateTimeTimeFormats()
-    {
-        return collect([
-            (object) ['id' => 'g:i:s a', 'name' => '11:30:30 am'],
-            (object) ['id' => 'g:i:s A', 'name' => '11:30:30 AM'],
+            (object) ['id' => 'Active', 'name' => 'Active'],
+            (object) ['id' => 'Inactive', 'name' => 'Inactive'],
         ]);
     }
 
 
-    public static function logViewerDatetimeFormats()
-    {
-        return collect([
-            (object) ['id' => 'd-m-Y H:i:s', 'name' => '24-12-2025 11:30:30'],
-            (object) ['id' => 'd-M-Y H:i:s', 'name' => '24-Dec-2025 11:30:30'],
-        ]);
-    }
 }

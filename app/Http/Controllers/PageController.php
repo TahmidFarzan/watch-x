@@ -12,4 +12,9 @@ class PageController extends Controller
     {
         return Inertia::render('Home');
     }
+
+    public function upload(Request $Request)
+    {
+        return "upload";
+    }
 }

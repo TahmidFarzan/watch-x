@@ -57,6 +57,16 @@ class SearchController extends Controller
         return response()->json($response);
     }
 
+    public function menuModels(Request $request)
+    {
+        return response()->json($this->searchService->menuModels($request));
+    }
+
+        public function recordStatuses(Request $request)
+    {
+        return response()->json($this->searchService->recordStatuses($request));
+    }
+
     public function users(Request $request)
     {
         $response = $this->searchService->users($request);
@@ -85,13 +95,6 @@ class SearchController extends Controller
         return response()->json($response);
     }
 
-    public function uploadCategoryTree(Request $request)
-    {
-        $response = $this->searchService->uploadCategoryTree($request);
-
-        return response()->json($response);
-    }
-
     public function uploadCategory(string|int $slugOrId)
     {
         $record = $this->searchService->uploadCategory($slugOrId);
@@ -99,10 +102,22 @@ class SearchController extends Controller
         return response()->json($record);
     }
 
+    public function uploadCategoryTree(Request $request)
+    {
+        $response = $this->searchService->uploadCategoryTree($request);
+
+        return response()->json($response);
+    }
+
     public function user(string|int $slugOrId)
     {
         $record = $this->searchService->user($slugOrId);
 
         return response()->json($record);
+    }
+
+    public function menuItemTree(Request $request)
+    {
+        return response()->json($this->searchService->menuItemTree($request));
     }
 }

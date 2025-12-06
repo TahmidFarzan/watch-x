@@ -6,6 +6,7 @@ use App\Helpers\SystemHelper;
 use App\Models\Upload;
 use App\Models\UploadCategory;
 use App\Models\UploadType;
+use App\Models\MenuItem;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -167,6 +168,57 @@ class SearchService
             'last_page'    => 1,
         ];
     }
+
+    public function menuModels(Request $request): array
+    {
+        $items = SystemHelper::menuModels();
+
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $items = $items->filter(fn($row) =>
+                stripos($row->id, $search) !== false ||
+                stripos($row->name, $search) !== false
+            );
+        }
+
+        $list = $items->map(fn($row) => [
+            'id' => $row->id,
+            'name' => $row->name,
+        ]);
+
+        return [
+            'items' => $list,
+            'total' => 1,
+            'current_page' => 1,
+            'last_page' => 1,
+        ];
+    }
+
+    public function recordStatuses(Request $request): array
+    {
+        $items = SystemHelper::recordStatuses();
+
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $items = $items->filter(fn($row) =>
+                stripos($row->id, $search) !== false ||
+                stripos($row->name, $search) !== false
+            );
+        }
+
+        $list = $items->map(fn($row) => [
+            'id' => $row->id,
+            'name' => $row->name,
+        ]);
+
+        return [
+            'items' => $list,
+            'total' => 1,
+            'current_page' => 1,
+            'last_page' => 1,
+        ];
+    }
+
 
     public function users(Request $request): array
     {
@@ -339,6 +391,34 @@ class SearchService
             ->firstOrFail();
     }
 
+    public function menuItemTree(Request $request): array
+    {
+        $query = MenuItem::whereNull('parent_id')->where('is_active', true);
+
+        if ($request->filled('search')) {
+            $query->where('name', 'like', '%' . $request->input('search') . '%');
+        }
+
+        if ($request->filled('menu_id')) {
+            $query->where('menu_id', $request->input('menu_id'));
+        }
+
+        $records = $query->orderBy('id', 'asc')
+            ->with(['children' => fn($q) => $q->where('is_active', true)])
+            ->orderBy('id', 'desc')
+            ->paginate($request->input('per_page', 25));
+
+        $list = self::formatMenuItemTree($records->getCollection());
+
+        return [
+            'items' => $list,
+            'total' => $records->total(),
+            'current_page' => $records->currentPage(),
+            'last_page' => $records->lastPage(),
+            'per_page' => $records->perPage(),
+        ];
+    }
+
     private static function formatCategoryTree(Collection $records, int $level = 0): array
     {
         $items = [];
@@ -369,4 +449,28 @@ class SearchService
             ->pluck('id')
             ->toArray();
     }
+
+    private static function formatMenuItemTree($records, $level = 0)
+    {
+        $list = [];
+
+        foreach ($records as $record) {
+            $list[] = [
+                'id' => $record->id,
+                'name' => $record->name,
+                'name_tree' => $record->name_tree,
+                'indentation_name' => $record->indentation_name,
+            ];
+
+            if ($record->children->isNotEmpty()) {
+                $list = array_merge(
+                    $list,
+                    self::formatMenuItemTree($record->children, $level + 1)
+                );
+            }
+        }
+
+        return $list;
+    }
+
 }

@@ -9,16 +9,19 @@ use App\Http\Controllers\BackOffice\SettingManagementController;
 use App\Http\Controllers\BackOffice\UploadManagerController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\SiteController;
+use App\Http\Controllers\BackOffice\MenuManagementController;
+use App\Http\Controllers\BackOffice\ThemeManagementController;
 
 // Public
 use Illuminate\Support\Facades\Route;
 use romanzipp\QueueMonitor\Controllers\ShowQueueMonitorController;
 
-Route::get('/', [PageController::class, 'home']);
-Route::get('home', [PageController::class, 'home'])->name('home');
-
-Route::get('{uploadCatSlugTree}/{slug}', [PageController::class, 'product'])->where(['uploadCatSlugTree' => '.*', 'slug' => '.*'])->name('upload');
-Route::get('{slugTree}', [PageController::class, 'uploadCategoryUploadsIndex'])->where('slugTree', '.*')->name('upload-categories');
+Route::prefix('site')->name('site.')->group(function () {
+    Route::get('theme', [SiteController::class, 'theme'])->name('theme');
+    Route::get('nav-menus', [SiteController::class, 'navMenus'])->name('nav-menus');
+    Route::get('nav-menu-tree', [SiteController::class, 'navMenuTree'])->name('nav-menu-tree');
+});
 
 Route::middleware('guest')->group(function () {
     Route::prefix('login')->group(function () {
@@ -53,13 +56,8 @@ Route::prefix('search')->name('search.')->group(function () {
     Route::get('activity-log-events', [SearchController::class, 'activityLogEvents'])->name('activity-log-events');
     Route::get('activity-log-subject-types', [SearchController::class, 'activityLogSubjectTypes'])->name('activity-log-subject-types');
 
-    Route::get('app-environments', [SearchController::class, 'appEnvironments'])->name('app-environments');
-    Route::get('sesion-drivers', [SearchController::class, 'sessionDrivers'])->name('session-drivers');
-    Route::get('mail-mailers', [SearchController::class, 'mailMailers'])->name('mail-mailers');
-    Route::get('mail-encryptions', [SearchController::class, 'mailEncryptions'])->name('mail-encryptions');
-    Route::get('date-time-date-formats', [SearchController::class, 'dateTimeDateFormats'])->name('date-time-date-formats');
-    Route::get('date-time-time-formats', [SearchController::class, 'dateTimeTimeFormats'])->name('date-time-time-formats');
-    Route::get('log-viewer-date-time-formats', [SearchController::class, 'logViewerDatetimeFormats'])->name('log-viewer-date-time-formats');
+    Route::get('menu-models', [SearchController::class, 'menuModels'])->name('menu-models');
+    Route::get('record-statuses', [SearchController::class, 'recordStatuses'])->name('record-statuses');
 
     // Model || DB
     Route::get('users', [SearchController::class, 'users'])->name('users');
@@ -70,6 +68,7 @@ Route::prefix('search')->name('search.')->group(function () {
     Route::get('upload-types', [SearchController::class, 'uploadTypes'])->name('upload-types');
 
     Route::get('upload-category-tree', [SearchController::class, 'uploadCategoryTree'])->name('upload-category-tree');
+    Route::get('menu-item-tree', [SearchController::class, 'menuItemTree'])->name('menu-item-tree');
 
     Route::get('user/{slugOrId}', [SearchController::class, 'user'])->name('user');
     Route::get('upload-category/{slugOrId}', [SearchController::class, 'uploadCategory'])->name('upload-category');
@@ -160,6 +159,42 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
         });
     });
 
+        Route::prefix('menus')->name('menus.')->group(function () {
+        Route::get('/', [MenuManagementController::class, 'index'])->name('index');
+        Route::get('create', [MenuManagementController::class, 'create'])->name('create');
+        Route::get('edit/{slug}', [MenuManagementController::class, 'edit'])->name('edit');
+        Route::get('details/{slug}', [MenuManagementController::class, 'details'])->name('details');
+
+        Route::post('save', [MenuManagementController::class, 'save'])->name('save');
+        Route::patch('update/{slug}', [MenuManagementController::class, 'update'])->name('update');
+        Route::delete('delete/{slug}', [MenuManagementController::class, 'delete'])->name('delete');
+        Route::patch('active/{slug}', [MenuManagementController::class, 'active'])->name('active');
+        Route::patch('inactive/{slug}', [MenuManagementController::class, 'inactive'])->name('inactive');
+
+        Route::prefix('{menuSlug}/menu-items')->name('menu-items.')->group(function () {
+            Route::get('/', [MenuManagementController::class, 'menuItemIndex'])->name('index');
+            Route::get('create', [MenuManagementController::class, 'menuItemCreate'])->name('create');
+            Route::get('edit/{slug}', [MenuManagementController::class, 'menuItemEdit'])->name('edit');
+            Route::get('details/{slug}', [MenuManagementController::class, 'menuItemDetails'])->name('details');
+
+            Route::post('save', [MenuManagementController::class, 'menuItemSave'])->name('save');
+            Route::patch('update/{slug}', [MenuManagementController::class, 'menuItemUpdate'])->name('update');
+            Route::delete('delete/{slug}', [MenuManagementController::class, 'menuItemDelete'])->name('delete');
+        });
+    });
+
+    Route::prefix('themes')->name('themes.')->group(function () {
+        Route::get('/', [ThemeManagementController::class, 'index'])->name('index');
+        Route::get('create', [ThemeManagementController::class, 'create'])->name('create');
+        Route::get('edit/{slug}', [ThemeManagementController::class, 'edit'])->name('edit');
+        Route::get('details/{slug}', [ThemeManagementController::class, 'details'])->name('details');
+
+        Route::post('save', [ThemeManagementController::class, 'save'])->name('save');
+        Route::patch('update/{slug}', [ThemeManagementController::class, 'update'])->name('update');
+        Route::patch('active/{slug}', [ThemeManagementController::class, 'active'])->name('active');
+        Route::patch('inactive/{slug}', [ThemeManagementController::class, 'inactive'])->name('inactive');
+    });
+
     Route::prefix('activity-logs')->name('activity-logs.')->group(function () {
         Route::get('index', [ActivityLogManagementController::class, 'index'])->name('index');
 
@@ -203,3 +238,9 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
         });
     });
 });
+
+Route::get('/', [PageController::class, 'home']);
+Route::get('home', [PageController::class, 'home'])->name('home');
+
+Route::get('{uploadCatSlugTree}/{slug}', [PageController::class, 'upload'])->where(['uploadCatSlugTree' => '.*', 'slug' => '.*'])->name('upload');
+Route::get('{slugTree}', [PageController::class, 'uploadCategoryUploadsIndex'])->where('slugTree', '.*')->name('upload-categories');

@@ -6,8 +6,6 @@
             Dashboard
         </BNavItem>
 
-
-
         <!-- Upload Manager -->
         <BNavItem role="button" @click.prevent="toggleShowSubMenu('UploadManager')"
             class="d-flex justify-content-between align-items-center" v-if="authUser?.is_administrator">
@@ -30,6 +28,18 @@
                 </BNavItem>
             </BNav>
         </BCollapse>
+
+        <BNavItem :href="route('back-office.menus.index')"
+            :link-class="{ active: isCurrentPage('/back-office/menus/*') }" v-if="authUser?.is_administrator">
+            <FontAwesomeIcon icon="bars" />
+            Menus
+        </BNavItem>
+
+        <BNavItem :href="route('back-office.themes.index')"
+            :link-class="{ active: isCurrentPage('/back-office/themes/*') }" v-if="authUser?.is_administrator">
+            <FontAwesomeIcon icon="layer-group" />
+            Themes
+        </BNavItem>
 
         <!-- User Manager -->
         <BNavItem role="button" @click.prevent="toggleShowSubMenu('UserManager')"

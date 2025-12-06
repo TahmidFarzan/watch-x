@@ -143,6 +143,68 @@ return [
         ],
     ],
 
+
+    'menu'             => [
+        'save'     => [
+            'success' => 'Menu saved successfully.',
+            'failed'  => 'Failed to save menu.',
+        ],
+        'active'   => [
+            'success' => 'Menu active successfully.',
+            'failed'  => 'Failed to active menu.',
+        ],
+        'inactive' => [
+            'success' => 'Menu inactive successfully.',
+            'failed'  => 'Failed to inactive menu.',
+        ],
+        'delete'   => [
+            'success' => 'Menu deleted successfully.',
+            'failed'  => 'Failed to delete menu.',
+        ],
+    ],
+
+    'menu_item'        => [
+        'save'     => [
+            'success' => 'Menu item saved successfully.',
+            'failed'  => 'Failed to save menu item.',
+        ],
+        'active'   => [
+            'success' => 'Menu item active successfully.',
+            'failed'  => 'Failed to active menu item.',
+        ],
+        'inactive' => [
+            'success' => 'Menu item inactive successfully.',
+            'failed'  => 'Failed to inactive menu item.',
+        ],
+        'delete'   => [
+            'success' => 'Menu item deleted successfully.',
+            'failed'  => 'Failed to delete menu item.',
+        ],
+    ],
+
+    'theme'            => [
+        'warning'  => [
+            "theme_is_active"     => "Theme is active. Active theme can not delete.",
+            'at_least_one_active' => 'At leaset one theme need to be active.',
+        ],
+        'save'     => [
+            'success' => 'Theme saved successfully.',
+            'failed'  => 'Failed to save theme.',
+        ],
+        'active'   => [
+            'success' => 'Theme active successfully.',
+            'failed'  => 'Failed to active theme.',
+        ],
+        'inactive' => [
+            'success' => 'Theme inactive successfully.',
+            'failed'  => 'Failed to inactive theme.',
+        ],
+        'delete'   => [
+            'success' => 'Theme deleted successfully.',
+            'failed'  => 'Failed to delete theme.',
+        ],
+    ],
+
     // Auth
     'auth'            => [
         'login'              => [
