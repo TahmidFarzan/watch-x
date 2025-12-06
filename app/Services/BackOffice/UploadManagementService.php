@@ -28,12 +28,12 @@ class UploadManagementService
     public function loadRelations(Upload $upload): Upload
     {
         $upload->load([
-            "upload_type",
+            "uploadType",
             'uploadCategory',
             'createdBy',
             'activities' => fn($query) => $query->latest()->take(5),
             'activities.causer',
-            'uploadCategory.bloodline',
+            'uploadServers' => fn($query) => $query->latest()->take(5),
         ]);
 
         $upload->updated_by = $upload->updatedBy() ?? null;
@@ -44,7 +44,7 @@ class UploadManagementService
     {
         $perPage = $request->input('per_page', 10);
 
-        $query = Upload::query()->with('uploadCategory',"upload_type");
+        $query = Upload::query()->with('uploadCategory',"uploadType");
 
         if ($request->filled('is_active')) {
             $query->where('is_active', $request->boolean('is_active'));

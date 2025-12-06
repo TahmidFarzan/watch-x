@@ -82,7 +82,7 @@
                             </template>
 
                             <template #cell(uploadCategory)="data">
-                                {{ data.item?.uploadCategory?.name || "N/A" }}
+                                {{ data.item?.upload_category?.name_tree || "N/A" }}
                             </template>
 
                             <template #cell(is_active)="data">
@@ -102,6 +102,13 @@
                                         <BButton size="sm" variant="primary"
                                             :href="route('back-office.upload-manager.uploads.edit', { slug: data.item.slug })">
                                             <FontAwesomeIcon icon="pen" class="me-1" /> Edit
+                                        </BButton>
+                                    </BDropdownItem>
+
+                                    <BDropdownItem>
+                                        <BButton size="sm" variant="primary"
+                                            :href="route('back-office.upload-manager.uploads.servers.index', { uploadSlug: data.item.slug })">
+                                            <FontAwesomeIcon icon="list" class="me-1" /> Upload servers
                                         </BButton>
                                     </BDropdownItem>
 
@@ -169,7 +176,8 @@ import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
 import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
 import {
     faTrash, faFilter, faInfo,
-    faPlus, faPen, faEye, faEyeSlash
+    faPlus, faPen, faEye, faEyeSlash,
+    faList
 } from '@fortawesome/free-solid-svg-icons'
 
 import { formatDateTime } from '@/composables/useDateTime'
@@ -178,7 +186,7 @@ import {
     fetchFromApi,
 } from '@/composables/useSystemApi'
 
-FontAwesomeLibrary.add(faTrash, faFilter, faInfo, faPlus, faPen, faEye, faEyeSlash)
+FontAwesomeLibrary.add(faTrash, faFilter, faInfo, faPlus, faPen, faEye, faEyeSlash, faList)
 
 defineOptions({ layout: Layout })
 
@@ -198,7 +206,7 @@ const { uploads } = defineProps({
 const tableFields = [
     { key: 'sl', label: 'SL' },
     { key: 'name', label: 'Name' },
-    { key: 'uploadCategory', label: 'Upload caegory' },
+    { key: 'uploadCategory', label: 'Upload category' },
     { key: 'created_at', label: 'Created At' },
     { key: 'is_active', label: 'Active' },
     { key: 'actions', label: '' },

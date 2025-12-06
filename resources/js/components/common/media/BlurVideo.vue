@@ -32,7 +32,6 @@ const loaded = ref(false);
 .blur {
     position: absolute;
     inset: 0;
-    width: 100%;
     object-fit: cover;
     filter: blur(20px);
     opacity: 1;
@@ -43,7 +42,6 @@ const loaded = ref(false);
 /* Actual video starts hidden */
 .real {
     opacity: 0;
-    width: 100%;
     transition: opacity 0.4s ease;
 }
 

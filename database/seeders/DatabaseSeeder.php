@@ -11,5 +11,8 @@ class DatabaseSeeder extends Seeder
         $this->call(UserSeeder::class);
         $this->call(UploadTypeSeeder::class);
         $this->call(UploadCategorySeeder::class);
+
+        $this->call(UploadSeeder::class);
+        $this->call(UploadServerSeeder::class);
     }
 }

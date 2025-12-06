@@ -75,7 +75,7 @@
                         <BRow class="g-3">
                             <BCol md="6">
                                 <BFormGroup label="Feature image url" class="mb-2">
-                                    <BFormFile v-model="saveForm.feature_image_url" size="sm" accept="image/*"
+                                    <BFormInput v-model="saveForm.feature_image_url" size="sm" type="url"
                                         :state="saveForm.errors.feature_image_url ? false : null" />
                                     <BFormInvalidFeedback>
                                         {{ saveForm.errors.feature_image_url }}
@@ -90,12 +90,12 @@
                                 </BFormInvalidFeedback>
 
                                 <BlurImage v-if="saveForm.feature_image_url" :src="saveForm.feature_image_url"
-                                    :width="165" />
+                                    :width="200" />
                             </BCol>
 
                             <BCol md="6">
                                 <BFormGroup label="Feature video" class="mb-2">
-                                    <BFormFile v-model="saveForm.feature_video_url" size="sm" accept="video/*"
+                                    <BFormInput v-model="saveForm.feature_video_url" size="sm" type="url"
                                         :state="saveForm.errors.feature_video_url ? false : null" />
                                     <p>
                                         Please upload video to a free video server like <b>
@@ -109,7 +109,7 @@
                                 </BFormGroup>
 
                                 <BlurVideo v-if="saveForm.feature_video_url" :src="saveForm.feature_video_url"
-                                    :poster="saveForm.feature_image_url" :width="480" />
+                                    :poster="saveForm.feature_image_url" :width="200" />
                             </BCol>
                         </BRow>
                     </BCol>
@@ -119,8 +119,8 @@
                         <BRow class="g-3">
                             <BCol md="6">
                                 <BFormGroup label="Social thumbnail url" class="mb-2">
-                                    <BFormFile v-model="saveForm.social_thumbnail_url" size="sm" accept="image/*"
-                                        :state="saveForm.errors.social_thumbnail_url ? false : null" />
+                                    <BFormInput v-model="saveForm.social_thumbnail_url" size="sm"
+                                        :state="saveForm.errors.social_thumbnail_url ? false : null" type="url" />
                                     <p>
                                         Please upload image to a free image server like <b>
                                             <BLink href="https://imgbb.com/">Imgbb</BLink>
@@ -131,7 +131,7 @@
                                         {{ saveForm.errors.social_thumbnail_url }}
                                     </BFormInvalidFeedback>
                                 </BFormGroup>
-                                <BlurImage v-if="saveForm.social_thumbnail_url" :src="saveForm.social_thumbnail_url" :width="165" />
+                                <BlurImage v-if="saveForm.social_thumbnail_url" :src="saveForm.social_thumbnail_url" :width="200" />
                             </BCol>
                         </BRow>
                     </BCol>
@@ -241,7 +241,6 @@ const saveForm = useForm({
     social_thumbnail_url: upload?.social_thumbnail_url || null,
 })
 
-
 function validateForm() {
     saveForm.clearErrors()
     let valid = true
@@ -256,8 +255,8 @@ function validateForm() {
         saveForm.setError('upload_category_id', 'Upload category is required.')
         valid = false
     }
-    if (!saveForm.upload_type) {
-        saveForm.setError('upload_type', 'Upload type is required.')
+    if (!saveForm.upload_type_id) {
+        saveForm.setError('upload_type_id', 'Upload type is required.')
         valid = false
     }
     return valid

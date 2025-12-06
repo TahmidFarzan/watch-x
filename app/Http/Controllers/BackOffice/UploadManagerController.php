@@ -144,7 +144,7 @@ class UploadManagerController extends Controller
         ]);
     }
 
-    public function uploadDetails(Request $request, string $slug)
+    public function uploadDetails(string $slug)
     {
         $upload = $this->uploadManagementService->findBySlug($slug);
         $upload = $this->uploadManagementService->loadRelations($upload);
@@ -166,7 +166,7 @@ class UploadManagerController extends Controller
         ]);
     }
 
-    public function uploadEdit(Request $request, string $slug)
+    public function uploadEdit(string $slug)
     {
         $upload = $this->uploadManagementService->findBySlug($slug);
         $upload = $this->uploadManagementService->loadRelations($upload);
@@ -228,12 +228,12 @@ class UploadManagerController extends Controller
         return to_route('back-office.upload-manager.uploads.index')->with('flash_message', $result);
     }
 
-    public function uploadServerIndex(Request $request, $slug)
+    public function uploadServerIndex(Request $request, $uploadSlug)
     {
         $uploadServer = $this->uploadServerManagementService->new();
         Gate::authorize('viewAny', $uploadServer);
 
-        $upload = $this->uploadManagementService->findBySlug($slug);
+        $upload = $this->uploadManagementService->findBySlug($uploadSlug);
         $uploadServers = $this->uploadServerManagementService->search($request, $upload);
 
         return Inertia::render('back-office/upload-manager/uploads/upload-servers/Index', [
@@ -290,7 +290,7 @@ class UploadManagerController extends Controller
 
         $result = $this->uploadServerManagementService->save($request, $upload, $uploadServer);
 
-        return to_route('back-office.upload-manager.uploads.servers.index')->with('flash_message', $result);
+        return to_route('back-office.upload-manager.uploads.servers.index', ["uploadSlug"=>$upload->slug])->with('flash_message', $result);
     }
 
     public function uploadServerUpdate(UploadServerRequest $request, string $uploadSlug, string $slug)
@@ -301,7 +301,7 @@ class UploadManagerController extends Controller
 
         $result = $this->uploadServerManagementService->save($request, $upload, $uploadServer);
 
-        return to_route('back-office.upload-manager.uploads.servers.index')->with('flash_message', $result);
+        return to_route('back-office.upload-manager.uploads.servers.index', ["uploadSlug"=>$upload->slug])->with('flash_message', $result);
     }
 
     public function uploadServerDelete(string $uploadSlug, string $slug)
@@ -313,7 +313,7 @@ class UploadManagerController extends Controller
 
         $result = $this->uploadServerManagementService->delete($uploadServer);
 
-        return to_route('back-office.upload-manager.uploads.servers.index')->with('flash_message', $result);
+        return to_route('back-office.upload-manager.uploads.servers.index', ["uploadSlug"=>$upload->slug])->with('flash_message', $result);
     }
 
 }

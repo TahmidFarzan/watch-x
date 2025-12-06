@@ -151,9 +151,9 @@ return [
             'exists'   => 'Unknown upload category is selected.',
         ],
 
-        'upload_type'          => [
+        'upload_type_id'          => [
             'required' => 'Upload type is required.',
-            "in"       => 'Upload type must be on out of  [Video,Image,Application,Document]',
+            'exists'   => 'Unknown upload type is selected.',
         ],
 
         'feature_image_url'    => [
