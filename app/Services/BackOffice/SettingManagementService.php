@@ -3,30 +3,14 @@
 namespace App\Services\BackOffice;
 
 use App\Helpers\ArtisanCommandHelper;
-use App\Helpers\EnvEditorHelper;
-
-use App\Models\Setting;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Fluent;
-use Illuminate\Support\Str;
 use Exception;
 
 class SettingManagementService
 {
-    public function allSettings(): Collection
-    {
-        return Setting::all();
-    }
-
-    public function findSetting(string $slug): Fluent
-    {
-        return Setting::firstOrFail('slug', $slug);
-    }
-
     public function queueStart(): array
     {
         try {
@@ -153,33 +137,44 @@ class SettingManagementService
         }
     }
 
-    public function generateStorageLink(): array
+    public function scheduleStart(): array
     {
         try {
-            $publicStoragePath = public_path('storage');
-
-            if (file_exists($publicStoragePath)) {
-                if (is_link($publicStoragePath)) {
-                    unlink($publicStoragePath);
-                } elseif (is_dir($publicStoragePath)) {
-                    File::deleteDirectory($publicStoragePath);
-                }
-            }
-
-            ArtisanCommandHelper::storageLinkGenerateCMD();
+            ArtisanCommandHelper::scheduleWorkCMD();
 
             return [
                 'status' => 'success',
-                'message' => __('status-messages.setting.storage_link.success'),
+                'message' => __('status-messages.setting.schedule.start.success'),
             ];
-        } catch (Exception $exception) {
-            Log::error('Failed to generate storage link.', [
-                'exception' => $exception->getMessage(),
+        } catch (Exception $ex) {
+            Log::error('Failed to start schedule.', [
+                'exception' => $ex->getMessage(),
             ]);
 
             return [
                 'status' => 'error',
-                'message' => __('status-messages.setting.storage_link.failed'),
+                'message' => __('status-messages.setting.schedule.start.failed'),
+            ];
+        }
+    }
+
+    public function scheduleStop(): array
+    {
+        try {
+            ArtisanCommandHelper::scheduleInterruptCMD();
+
+            return [
+                'status' => 'success',
+                'message' => __('status-messages.setting.schedule.stop.success'),
+            ];
+        } catch (Exception $ex) {
+            Log::error('Failed to stop schedule.', [
+                'exception' => $ex->getMessage(),
+            ]);
+
+            return [
+                'status' => 'error',
+                'message' => __('status-messages.setting.schedule.stop.failed'),
             ];
         }
     }

@@ -246,6 +246,12 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
             });
         });
 
+        Route::prefix('schedule')->name('schedule.')->group(function () {
+            Route::get('start', [SettingManagementController::class, 'scheduleStart'])->name('start');
+            Route::get('stop', [SettingManagementController::class, 'scheduleStop'])->name('stop');
+        });
+
+
         Route::prefix('robots-txt')->name('robots-txt.')->group(function () {
             Route::get('edit', [SettingManagementController::class, 'robotsTxtEdit'])->name('edit');
             Route::post('save', [SettingManagementController::class, 'robotsTxtSave'])->name('save');

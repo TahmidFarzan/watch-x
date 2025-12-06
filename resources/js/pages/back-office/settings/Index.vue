@@ -4,140 +4,142 @@
     <div class="dynamic-page">
         <BCard>
             <BTabs>
-                <BTab v-for="record in records" :key="record?.id" :title="record?.name" :active="record?.id === 'App'"
-                    :lazy="record?.id != 'App'">
+                <!-- Queue Tab -->
+                <BTab title="Queue">
                     <BCardText class="p-2">
-                        <div v-if="Object.keys(record?.env_options).length">
-                            <BRow class="g-3">
-                                <BCol v-for="([key, value], index) in Object.entries(record?.env_options)" :key="index"
-                                    cols="12" md="6">
-                                    <div
-                                        class="d-flex align-items-center justify-content-between border rounded bg-light p-3">
-                                        <strong>{{ titleFormat(key) }} : </strong>
+                        <BLink :href="route('back-office.settings.queue.start')" class="btn btn-primary m-1">
+                            <FontAwesomeIcon icon="play" class="me-2" /> Start
+                        </BLink>
 
-                                        <div class="text-end ms-2">
-                                            <span
-                                                v-if="(value === null) || (!value && value.length === 0) || (value === 'null')">
-                                                <em class="text-muted">N/A</em>
-                                            </span>
+                        <BLink :href="route('back-office.settings.queue.restart')" class="btn btn-primary m-1">
+                            <FontAwesomeIcon icon="rotate-left" class="me-2" /> Restart
+                        </BLink>
 
-                                            <BImg v-else-if="['app_logo', 'app_favicon'].includes(key)" :src="value"
-                                                fluid alt="Image" width="35" height="35" class="rounded border" />
+                        <BLink :href="route('back-office.settings.queue.clear')" class="btn btn-primary m-1">
+                            <FontAwesomeIcon icon="broom" class="me-2" /> Clear
+                        </BLink>
 
-                                            <span v-else-if="value === true || value === 'true'"
-                                                class="badge bg-success">
-                                                Yes
-                                            </span>
+                        <BLink :href="route('back-office.settings.queue.flush')" class="btn btn-primary m-1">
+                            <FontAwesomeIcon icon="bolt" class="me-2" /> Flush
+                        </BLink>
 
-                                            <span v-else-if="value === false || value === 'false'"
-                                                class="badge bg-danger">
-                                                No
-                                            </span>
+                        <BLink :href="route('back-office.settings.queue.monitor.stale')" class="btn btn-primary m-1">
+                            <FontAwesomeIcon icon="star" class="me-2" /> Stale
+                        </BLink>
 
-                                            <span v-else-if="isSensitiveKey(key)" class="text-muted">
-                                                ***
-                                            </span>
-
-                                            <span
-                                                v-else-if="record?.id === 'App' && (key === 'app_locale' || key === 'app_fallback_locale' || key === 'app_content_locale')"
-                                                class="text-muted">
-                                                {{ getLanguageByCode(value)?.name || "Unknown" }}
-                                            </span>
-
-                                            <span v-else-if="record?.id === 'App' && key === 'app_facker_locale'"
-                                                class="text-muted">
-                                                {{ getLanguageByLocale(value)?.name || "Unknown" }}
-                                                ({{ getLanguageByLocale(value)?.location || "Unknown" }})
-                                            </span>
-
-                                            <span v-else-if="record?.id === 'Session' && key === 'session_driver'"
-                                                class="text-muted">
-                                                {{ titleFormat(value) || "Unknown" }}
-                                            </span>
-
-                                            <span v-else-if="record?.id === 'DateTime' && key === 'date_format'"
-                                                class="text-muted">
-                                                {{ formatDate(null, value) || "Unknown" }}
-                                            </span>
-
-                                            <span v-else-if="record?.id === 'DateTime' && key === 'time_format'"
-                                                class="text-muted">
-                                                {{ formatTime(null, value) || "Unknown" }}
-                                            </span>
-
-                                            <span
-                                                v-else-if="record?.id === 'LogViewer' && key === 'log_viewer_datetime_format'"
-                                                class="text-muted">
-                                                {{ formatDate(null, value) || "Unknown" }}
-                                            </span>
-
-                                            <span v-else>
-                                                {{ value }}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </BCol>
-                                <BCol md="12">
-                                    <div class="d-flex justify-content-center">
-                                        <BLink :href="route('back-office.settings.edit', { slug: record?.slug })"
-                                            class="btn btn-primary d-flex justify-content-center">
-                                            <FontAwesomeIcon icon="pen" class="me-2" /> Edit
-                                        </BLink>
-                                    </div>
-                                </BCol>
-                            </BRow>
-
-
-
-                            <div v-if="record?.id === 'Queue'" class="mt-3">
-                                <BLink :href="route('back-office.settings.queue.start')" class="btn btn-primary m-1">
-                                    <FontAwesomeIcon icon="play" class="me-2" /> Start
-                                </BLink>
-
-                                <BLink :href="route('back-office.settings.queue.restart')" class="btn btn-primary m-1">
-                                    <FontAwesomeIcon icon="rotate-left" class="me-2" /> Restart
-                                </BLink>
-
-                                <BLink :href="route('back-office.settings.queue.clear')" class="btn btn-primary m-1">
-                                    <FontAwesomeIcon icon="broom" class="me-2" /> Clear
-                                </BLink>
-
-                                <BLink :href="route('back-office.settings.queue.flush')" class="btn btn-primary m-1">
-                                    <FontAwesomeIcon icon="bolt" class="me-2" /> Flush
-                                </BLink>
-
-                                <BLink :href="route('back-office.settings.queue.monitor.stale')"
-                                    class="btn btn-primary m-1">
-                                    <FontAwesomeIcon icon="star" class="me-2" /> Stale
-                                </BLink>
-
-                                <BLink :href="route('back-office.settings.queue.monitor.purge')"
-                                    class="btn btn-primary m-1">
-                                    <FontAwesomeIcon icon="broom" class="me-2" /> Purge
-                                </BLink>
-                            </div>
-                        </div>
-                        <div v-else>
-                            <p>No {{ record?.name.toLowerCase() }} settings found.</p>
-                        </div>
-                    </BCardText>
-                </BTab>
-
-                <BTab title="Robots Txt">
-                    <BCardText>
-                        <p>{{ robotsTxt || "N/A" }}</p>
-                        <BLink :href="route('back-office.settings.robots-txt.edit')" class="btn btn-primary">
-                            <FontAwesomeIcon icon="pen" class="me-2" /> Edit
+                        <BLink :href="route('back-office.settings.queue.monitor.purge')" class="btn btn-primary m-1">
+                            <FontAwesomeIcon icon="broom" class="me-2" /> Purge
                         </BLink>
                     </BCardText>
                 </BTab>
 
-                <BTab title="Ads Txt">
-                    <BCardText>
-                        <p>{{ adsTxt || "N/A" }}</p>
-                        <BLink :href="route('back-office.settings.ads-txt.edit')" class="btn btn-primary">
-                            <FontAwesomeIcon icon="pen" class="me-2" /> Edit
+                <!-- Schedule -->
+                <BTab title="Schedule">
+                    <BCardText class="p-2">
+                        <BLink :href="route('back-office.settings.schedule.start')" class="btn btn-primary m-2">
+                            <FontAwesomeIcon icon="check" class="me-2" /> Start
                         </BLink>
+
+                        <BLink :href="route('back-office.settings.schedule.stop')" class="btn btn-warning m-2">
+                            <FontAwesomeIcon icon="xmark" class="me-2" /> Stop
+                        </BLink>
+                    </BCardText>
+                </BTab>
+
+                <!-- Sitemaps -->
+                <BTab title="Sitemaps">
+                    <BCardText class="p-2">
+                        <BListGroup>
+                            <BListGroupItem>
+                                <b>All Sitemaps:</b>
+                                <div>
+                                    <BLink :href="route('sitemaps.index')" target="_blank">
+                                        {{ route('sitemaps.index') }}
+                                    </BLink>
+                                </div>
+                            </BListGroupItem>
+
+                            <BListGroupItem>
+                                <b>Upload Categories Sitemap:</b>
+                                <div>
+                                    <BLink :href="route('sitemaps.upload-categories')" target="_blank">
+                                        {{ route('sitemaps.upload-categories') }}
+                                    </BLink>
+                                </div>
+                            </BListGroupItem>
+
+                            <BListGroupItem>
+                                <b>All Uploads Sitemap:</b>
+                                <div>
+                                    <BLink :href="route('sitemaps.uploads')" target="_blank">
+                                        {{ route('sitemaps.uploads') }}
+                                    </BLink>
+                                </div>
+                            </BListGroupItem>
+
+                            <BListGroupItem>
+                                <b>Latest Uploads Sitemap:</b>
+                                <div>
+                                    <BLink :href="route('sitemaps.latest-uploads')" target="_blank">
+                                        {{ route('sitemaps.latest-uploads') }}
+                                    </BLink>
+                                </div>
+                            </BListGroupItem>
+                        </BListGroup>
+                    </BCardText>
+                </BTab>
+
+                <!-- Feeds -->
+                <BTab title="Feeds">
+                    <BCardText class="p-2">
+                        <BListGroup>
+                            <!-- All Uploads Feeds -->
+                            <BListGroupItem>
+                                <b>All Uploads Feeds (RSS):</b>
+                                <div>
+                                    <BLink :href="route('feeds.uploads', 'rss')" target="_blank">
+                                        {{ route('feeds.uploads', 'rss') }}
+                                    </BLink>
+                                </div>
+                            </BListGroupItem>
+
+                            <BListGroupItem>
+                                <b>All Uploads Feeds (Atom):</b>
+                                <div>
+                                    <BLink :href="route('feeds.uploads', 'atom')" target="_blank">
+                                        {{ route('feeds.uploads', 'atom') }}
+                                    </BLink>
+                                </div>
+                            </BListGroupItem>
+
+                            <!-- Latest Uploads Feeds -->
+                            <BListGroupItem>
+                                <b>Latest Uploads Feeds (RSS):</b>
+                                <div>
+                                    <BLink :href="route('feeds.latest-uploads', 'rss')" target="_blank">
+                                        {{ route('feeds.latest-uploads', 'rss') }}
+                                    </BLink>
+                                </div>
+                            </BListGroupItem>
+
+                            <BListGroupItem>
+                                <b>Latest Uploads Feeds (Atom):</b>
+                                <div>
+                                    <BLink :href="route('feeds.latest-uploads', 'atom')" target="_blank">
+                                        {{ route('feeds.latest-uploads', 'atom') }}
+                                    </BLink>
+                                </div>
+                            </BListGroupItem>
+
+                            <!-- Upload Category Feeds -->
+                            <BListGroupItem>
+                                <b>Upload Category Feeds:(siteUrl:SiteUrl, feedType:[atom,rss], slug:CategorySlug)</b>
+                                <div>
+                                    <code>{siteUrl}/{feedType}/upload-categories/{slug}/uploads</code>
+                                </div>
+                            </BListGroupItem>
+
+                        </BListGroup>
                     </BCardText>
                 </BTab>
             </BTabs>
@@ -168,37 +170,6 @@ FontAwesomeLibrary.add(faPen, faStar, faPlay, faBroom, faBolt, faRotateLeft)
 defineOptions({ layout: Layout })
 
 const pageReady = inject("pageReady")
-
-const props = defineProps({
-    robotsTxt: String,
-    adsTxt: String,
-
-    records: {
-        type: Array,
-        default: () => []
-    },
-})
-
-const isSensitiveKey = (key) => {
-    const sensitiveKeys = [
-        'mail_password',
-        'aws_access_key_id',
-        'aws_secret_access_key'
-    ]
-    return sensitiveKeys.includes(key)
-}
-
-function getLanguageByCode(code) {
-    if (!code) return null;
-    const normalizedCode = code
-    return by639_1[normalizedCode] || null;
-}
-
-function getLanguageByLocale(locale) {
-    locale = replaceAllOccurrences(locale, '_', '-')
-    const localeInfo = localeCodes.getByTag(locale);
-    return localeInfo;
-}
 
 onMounted(async () => {
     await nextTick()

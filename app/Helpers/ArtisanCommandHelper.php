@@ -55,8 +55,13 @@ class ArtisanCommandHelper
         Artisan::call('queue-monitor:stale');
     }
 
-    public static function storageLinkGenerateCMD()
+    public static function scheduleWorkCMD()
     {
-        Artisan::call('storage:link');
+        Artisan::call('schedule:work');
+    }
+
+    public static function scheduleInterruptCMD()
+    {
+        Artisan::call('schedule:interrupt');
     }
 }
