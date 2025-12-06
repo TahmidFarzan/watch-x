@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Observers\UploadServerObserver;
 use App\Policies\UploadServerPolicy;
+use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -45,7 +46,13 @@ class UploadServer extends Model
     public function getSlugOptions(): SlugOptions
     {
         return SlugOptions::create()
-            ->generateSlugsFrom("name")
+            ->generateSlugsFrom(function ($model) {
+                $mainSlug     = $model->name;
+                $randomString = Str::random(11);
+                $createdAt    = $model->created_at ?? now();
+                $createdAt    = $createdAt->format('HisdmY');
+                return "{$mainSlug}-{$createdAt}-{$randomString}";
+            })
             ->saveSlugsTo('slug')
             ->doNotGenerateSlugsOnUpdate()
             ->slugsShouldBeNoLongerThan(255)
