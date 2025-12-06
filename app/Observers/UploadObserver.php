@@ -4,6 +4,8 @@ namespace App\Observers;
 
 use App\Models\Upload;
 use Illuminate\Support\Str;
+use App\Jobs\SyncLatestUploadCachedJob;
+use App\Jobs\SyncUploadSitemapJob;
 use App\Jobs\CleanupUploadRelationsJob;
 
 class UploadObserver
@@ -12,4 +14,19 @@ class UploadObserver
     {
         CleanupUploadRelationsJob::dispatchSync($upload->id);
     }
+
+    public function created(Upload $upload): void {
+		SyncUploadSitemapJob::dispatch();
+		SyncLatestUploadCachedJob::dispatch();
+	}
+
+	public function updated(Upload $upload): void {
+		SyncUploadSitemapJob::dispatch();
+		SyncLatestUploadCachedJob::dispatch();
+	}
+
+	public function deleted(Upload $upload): void {
+		SyncUploadSitemapJob::dispatch();
+		SyncLatestUploadCachedJob::dispatch();
+	}
 }

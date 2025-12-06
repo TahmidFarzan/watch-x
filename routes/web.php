@@ -4,18 +4,39 @@ use App\Http\Controllers\AuthController;
 
 // Auth
 use App\Http\Controllers\BackOffice\ActivityLogManagementController;
-use App\Http\Controllers\BackOffice\UserManagerController;
+use App\Http\Controllers\BackOffice\MenuManagementController;
 use App\Http\Controllers\BackOffice\SettingManagementController;
+use App\Http\Controllers\BackOffice\ThemeManagementController;
 use App\Http\Controllers\BackOffice\UploadManagerController;
+use App\Http\Controllers\BackOffice\UserManagerController;
+use App\Http\Controllers\FeedsController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SiteController;
-use App\Http\Controllers\BackOffice\MenuManagementController;
-use App\Http\Controllers\BackOffice\ThemeManagementController;
+use App\Http\Controllers\SitemapController;
 
 // Public
 use Illuminate\Support\Facades\Route;
 use romanzipp\QueueMonitor\Controllers\ShowQueueMonitorController;
+
+Route::prefix('sitemaps')->name('sitemaps.')->group(function () {
+    Route::get('index.xml', [SitemapController::class, 'index'])->name('index');
+    Route::get('upload-categories.xml', [SitemapController::class, 'uploadCategories'])->name('upload-categories');
+
+    Route::get('uploads.xml', [SitemapController::class, 'uploads'])->name('uploads');
+    Route::get('latest-uploads.xml', [SitemapController::class, 'latestUploads'])->name('latest-uploads');
+});
+
+Route::prefix('feeds')->name('feeds.')->group(function () {
+    Route::prefix('{feedType}')->group(function () {
+        Route::prefix('upload-categories')->name('upload-categories.')->group(function () {
+            Route::get('{slug}/uploads', [FeedsController::class, 'uploadCategoryUploads'])->name('uploads');
+        });
+
+        Route::get('uploads', [FeedsController::class, 'uploads'])->name('uploads');
+        Route::get('latest-uploads', [FeedsController::class, 'latestUploads'])->name('latest-uploads');
+    });
+});
 
 Route::prefix('site')->name('site.')->group(function () {
     Route::get('theme', [SiteController::class, 'theme'])->name('theme');
@@ -51,7 +72,6 @@ Route::prefix('search')->name('search.')->group(function () {
     Route::get('genders', [SearchController::class, 'genders'])->name('genders');
     Route::get('religions', [SearchController::class, 'religions'])->name('religions');
     Route::get('marital-statuses', [SearchController::class, 'maritalStatuses'])->name('marital-statuses');
-
 
     Route::get('activity-log-events', [SearchController::class, 'activityLogEvents'])->name('activity-log-events');
     Route::get('activity-log-subject-types', [SearchController::class, 'activityLogSubjectTypes'])->name('activity-log-subject-types');
@@ -159,7 +179,7 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
         });
     });
 
-        Route::prefix('menus')->name('menus.')->group(function () {
+    Route::prefix('menus')->name('menus.')->group(function () {
         Route::get('/', [MenuManagementController::class, 'index'])->name('index');
         Route::get('create', [MenuManagementController::class, 'create'])->name('create');
         Route::get('edit/{slug}', [MenuManagementController::class, 'edit'])->name('edit');
@@ -225,7 +245,6 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
                 Route::get('purge', [SettingManagementController::class, 'queueMonitorPurge'])->name('purge');
             });
         });
-
 
         Route::prefix('robots-txt')->name('robots-txt.')->group(function () {
             Route::get('edit', [SettingManagementController::class, 'robotsTxtEdit'])->name('edit');

@@ -43,7 +43,7 @@ class UploadCategory extends Model
 
     protected $hidden = [];
 
-    protected $appends = ["has_parent", "has_descendants", "indentation_name", "public_url"];
+    protected $appends = ["has_parent", "has_descendants", "indentation_name", "public_url","is_recent_created"];
 
     protected $casts = [
         "is_active"  => 'boolean',
@@ -144,6 +144,14 @@ class UploadCategory extends Model
         $transformed = str_repeat('-- ', count($parts)) . $last;
 
         return trim($transformed);
+    }
+
+    public function getIsRecentCreatedAttribute(): bool
+    {
+        $current         = now();
+        $publishedAt     = $this->created_at;
+        $intervalInHours = $current->diffInHours($publishedAt);
+        return $intervalInHours < 72;
     }
 
     public function createdBy(): BelongsTo
