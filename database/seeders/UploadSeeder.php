@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Upload;
+use App\Models\UploadTag;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -28,5 +29,18 @@ class UploadSeeder extends Seeder
             Upload::truncate();
         }
         Upload::factory(115)->create();
+
+        $records = Upload::orderBy("id", "desc")->get();
+
+        foreach ($records as $record) {
+            $this->synTagsJob($record);
+        }
+    }
+
+    private function synTagsJob($record,)
+    {
+        $tagIds = UploadTag::query();
+        $tagIds = $tagIds->inRandomOrder()->take(5)->get()->pluck('id')->toArray();
+        $record->uploadTags()->sync($tagIds);
     }
 }

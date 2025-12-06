@@ -2,20 +2,23 @@
 namespace App\Services;
 
 use App\Services\Cache\UploadCacheService;
-
 use App\Services\Cache\UploadCategoryCacheService;
+use App\Services\Cache\UploadTagCacheService;
 use Illuminate\Http\Request;
 
 class SitemapService
 {
     protected UploadCacheService $uploadCacheService;
+    protected UploadTagCacheService $uploadTagCacheService;
     protected UploadCategoryCacheService $uploadCategoryCacheService;
 
     public function __construct(
         UploadCategoryCacheService $uploadCategoryCacheService,
+        UploadTagCacheService $uploadTagCacheService,
         UploadCacheService $uploadCacheService
     ) {
         $this->uploadCategoryCacheService = $uploadCategoryCacheService;
+        $this->uploadTagCacheService = $uploadTagCacheService;
         $this->uploadCacheService = $uploadCacheService;
     }
 
@@ -28,6 +31,17 @@ class SitemapService
     public function getUploadCategoriesLastPageNo()
     {
         return $this->uploadCategoryCacheService->lastPageNo('sitemap');
+    }
+
+    public function getUploadTags(Request $request)
+    {
+        $page = $request->query('page', 1);
+        return $this->uploadTagCacheService->records('sitemap', null, $page);
+    }
+
+    public function getUploadTagsLastPageNo()
+    {
+        return $this->uploadTagCacheService->lastPageNo('sitemap');
     }
 
     public function getUploads(Request $request)

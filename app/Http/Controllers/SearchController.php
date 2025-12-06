@@ -81,6 +81,13 @@ class SearchController extends Controller
         return response()->json($response);
     }
 
+    public function uploadTags(Request $request)
+    {
+        $response = $this->searchService->uploadTags($request);
+
+        return response()->json($response);
+    }
+
     public function uploads(Request $request)
     {
         $response = $this->searchService->uploads($request);

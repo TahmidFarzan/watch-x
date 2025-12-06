@@ -34,22 +34,40 @@
                         </BFormGroup>
                     </BCol>
 
-                    <BCol md="6">
-                        <BFormGroup>
-                            <template #label>
-                                Upload Category <span class="text-danger">*</span>
-                            </template>
+                    <BCol md="12">
+                        <BRow class="g-3">
+                            <BCol md="6">
+                                <BFormGroup>
+                                    <template #label>
+                                        Upload Category <span class="text-danger">*</span>
+                                    </template>
 
-                            <VSelectInfinityLoadingApi :selectedItem="upload?.upload_category"
-                                fieldName="upload_category_id" :form="saveForm"
-                                :apiUrl="route('search.upload-category-tree')"
-                                :error="saveForm.errors.upload_category_id" selectedLabelKey="indentation_name"
-                                selectedValueKey="id" apiLabelKey="indentation_name" apiValueKey="id" :multiple="false"
-                                v-if="pageReady" />
-                            <BFormInvalidFeedback v-if="saveForm.errors.upload_category_id">
-                                {{ saveForm.errors.upload_category_id }}
-                            </BFormInvalidFeedback>
-                        </BFormGroup>
+                                    <VSelectInfinityLoadingApi :selectedItem="upload?.upload_category"
+                                        fieldName="upload_category_id" :form="saveForm"
+                                        :apiUrl="route('search.upload-category-tree')"
+                                        :error="saveForm.errors.upload_category_id" selectedLabelKey="indentation_name"
+                                        selectedValueKey="id" apiLabelKey="indentation_name" apiValueKey="id"
+                                        :multiple="false" v-if="pageReady" />
+                                    <BFormInvalidFeedback v-if="saveForm.errors.upload_category_id">
+                                        {{ saveForm.errors.upload_category_id }}
+                                    </BFormInvalidFeedback>
+                                </BFormGroup>
+                            </BCol>
+
+                            <BCol md="6">
+                                <BFormGroup label="Tags">
+                                    <VSelectInfinityLoadingApi :selectedItem="upload?.upload_tags"
+                                        fieldName="upload_tag_ids" :form="saveForm"
+                                        :apiUrl="route('search.upload-tags')" :error="saveForm.errors.upload_tag_ids"
+                                        selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name"
+                                        apiValueKey="id" :multiple="true" v-if="pageReady" />
+
+                                    <BFormInvalidFeedback v-if="saveForm.errors.upload_tag_ids">
+                                        {{ saveForm.errors.upload_tag_ids }}
+                                    </BFormInvalidFeedback>
+                                </BFormGroup>
+                            </BCol>
+                        </BRow>
                     </BCol>
 
                     <BCol md="6">
@@ -64,7 +82,8 @@
 
                     <BCol md="12">
                         <BFormGroup label="Description">
-                            <TinyMCEEditor inputField="description" :form="saveForm" erroField="description" :isSimple="false" />
+                            <TinyMCEEditor inputField="description" :form="saveForm" erroField="description"
+                                :isSimple="false" />
                             <BFormInvalidFeedback v-if="saveForm.errors.description">
                                 {{ saveForm.errors.description }}
                             </BFormInvalidFeedback>
@@ -131,7 +150,8 @@
                                         {{ saveForm.errors.social_thumbnail_url }}
                                     </BFormInvalidFeedback>
                                 </BFormGroup>
-                                <BlurImage v-if="saveForm.social_thumbnail_url" :src="saveForm.social_thumbnail_url" :width="200" />
+                                <BlurImage v-if="saveForm.social_thumbnail_url" :src="saveForm.social_thumbnail_url"
+                                    :width="200" />
                             </BCol>
                         </BRow>
                     </BCol>
@@ -230,6 +250,7 @@ const saveForm = useForm({
     is_active: upload?.is_active ?? true,
     upload_type_id: upload?.upload_type_id || null,
     upload_category_id: upload?.upload_category_id || null,
+    upload_tag_ids: upload?.upload_tag_ids || null,
     upload_category: upload?.upload_category || null,
     seo_brief: upload?.seo_brief || null,
     seo_title: upload?.seo_title || null,

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Observers\UploadObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use App\Policies\UploadPolicy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -130,6 +131,11 @@ class Upload extends Model
     public function uploadServers(): HasMany
     {
         return $this->hasMany(UploadServer::class);
+    }
+
+    public function uploadTags(): BelongsToMany
+    {
+        return $this->belongsToMany(UploadTag::class)->withTimestamps();
     }
 
     public function updatedBy(): ?User

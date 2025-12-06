@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Requests;
 
+use App\Models\UploadTag;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UploadRequest extends FormRequest
@@ -49,4 +50,20 @@ class UploadRequest extends FormRequest
             "social_thumbnail_url.url"    => __("form-requests.upload_category.social_thumbnail_url.url"),
         ];
     }
+
+    public function withValidator($validator)
+    {
+        $validator->after(function ($validator) {
+            $aVData = $validator->getData();
+
+            if (isset($aVData['upload_tag_ids'])) {
+                foreach ($aVData['upload_tag_ids'] as $tagId) {
+                    if (! UploadTag::where('id', $tagId)->where("is_active", true)->exists()) {
+                        $validator->errors()->add('upload_tags_ids', __("form-requests.upload.upload_brand_ids.unknown"));
+                    }
+                }
+            }
+        });
+    }
+
 }

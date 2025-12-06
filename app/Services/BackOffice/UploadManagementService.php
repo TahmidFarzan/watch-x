@@ -29,6 +29,7 @@ class UploadManagementService
     {
         $upload->load([
             "uploadType",
+            "uploadTags",
             'uploadCategory',
             'createdBy',
             'activities' => fn($query) => $query->latest()->take(5),
@@ -121,6 +122,8 @@ class UploadManagementService
             $upload->social_thumbnail_url = $request->input('social_thumbnail_url');
 
             $upload->save();
+
+            self::syncUploadTags($request, $upload);
 
             LogBatch::endBatch();
             DB::commit();
@@ -239,5 +242,10 @@ class UploadManagementService
     {
         $category = UploadCategory::where('id', $id)->firstOrFail();
         return $category->bloodline()->pluck('id')->toArray();
+    }
+
+    private static function syncUploadTags(UploadRequest $request, Upload $upload): void
+    {
+        $upload->uploadTags()->sync($request->input('upload_tag_ids', []));
     }
 }

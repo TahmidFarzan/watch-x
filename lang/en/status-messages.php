@@ -29,6 +29,26 @@ return [
         ],
     ],
 
+    'upload_tag'      => [
+        'save'     => [
+            'success' => 'Upload tag saved successfully.',
+            'failed'  => 'Failed to save upload tag.',
+        ],
+        'active'   => [
+            'success' => 'Upload tag active successfully.',
+            'failed'  => 'Failed to active upload tag.',
+        ],
+        'inactive' => [
+            'success' => 'Upload tag inactive successfully.',
+            'failed'  => 'Failed to inactive upload tag.',
+        ],
+        'delete'   => [
+            'success' => 'Upload tag deleted successfully.',
+            'failed'  => 'Failed to delete upload tag.',
+        ],
+    ],
+
+
     'upload'          => [
         'save'     => [
             'success' => 'Upload saved successfully.',

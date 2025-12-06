@@ -126,7 +126,7 @@ class UploadCategory extends Model
         $publicUrl = null;
 
         if($this->slug_tree){
-            $publicUrl = route("upload-categories",["slugTree" => $this->slug_tree]);
+            $publicUrl = route("upload-category-uploads",["slugTree" => $this->slug_tree]);
         }
 
         return $publicUrl;

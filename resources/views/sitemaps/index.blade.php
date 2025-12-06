@@ -6,8 +6,14 @@
 	</sitemap>
 
     <sitemap>
+        <loc>{{ route('sitemaps.upload-tags') }}</loc>
+        <lastmod>{{ now()->format('Y-m-d\TH:i:sP') }}</lastmod>
+	</sitemap>
+
+    <sitemap>
         <loc>{{ route('sitemaps.uploads') }}</loc>
         <lastmod>{{ now()->format('Y-m-d\TH:i:sP') }}</lastmod>
 	</sitemap>
+
 
 </sitemapindex>

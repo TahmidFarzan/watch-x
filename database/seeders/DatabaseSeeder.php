@@ -9,6 +9,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(UserSeeder::class);
         $this->call(UploadTypeSeeder::class);
+        $this->call(UploadTagSeeder::class);
         $this->call(UploadCategorySeeder::class);
 
         $this->call(MenuSeeder::class);

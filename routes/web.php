@@ -22,6 +22,7 @@ use romanzipp\QueueMonitor\Controllers\ShowQueueMonitorController;
 Route::prefix('sitemaps')->name('sitemaps.')->group(function () {
     Route::get('index.xml', [SitemapController::class, 'index'])->name('index');
     Route::get('upload-categories.xml', [SitemapController::class, 'uploadCategories'])->name('upload-categories');
+    Route::get('upload-tags.xml', [SitemapController::class, 'uploadTags'])->name('upload-tags');
 
     Route::get('uploads.xml', [SitemapController::class, 'uploads'])->name('uploads');
     Route::get('latest-uploads.xml', [SitemapController::class, 'latestUploads'])->name('latest-uploads');
@@ -31,6 +32,10 @@ Route::prefix('feeds')->name('feeds.')->group(function () {
     Route::prefix('{feedType}')->group(function () {
         Route::prefix('upload-categories')->name('upload-categories.')->group(function () {
             Route::get('{slug}/uploads', [FeedsController::class, 'uploadCategoryUploads'])->name('uploads');
+        });
+
+        Route::prefix('upload-tags')->name('upload-tags.')->group(function () {
+            Route::get('{slug}/uploads', [FeedsController::class, 'uploadTagUploads'])->name('uploads');
         });
 
         Route::get('uploads', [FeedsController::class, 'uploads'])->name('uploads');
@@ -83,6 +88,7 @@ Route::prefix('search')->name('search.')->group(function () {
     Route::get('users', [SearchController::class, 'users'])->name('users');
 
     Route::get('upload-categories', [SearchController::class, 'uploadCategories'])->name('upload-categories');
+    Route::get('upload-tags', [SearchController::class, 'uploadTags'])->name('upload-tags');
     Route::get('uploads', [SearchController::class, 'uploads'])->name('uploads');
 
     Route::get('upload-types', [SearchController::class, 'uploadTypes'])->name('upload-types');
@@ -136,6 +142,19 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
             Route::delete('delete/{slug}', [UploadManagerController::class, 'uploadCategoryDelete'])->name('delete');
             Route::patch('active/{slug}', [UploadManagerController::class, 'uploadCategoryActive'])->name('active');
             Route::patch('inactive/{slug}', [UploadManagerController::class, 'uploadCategoryInactive'])->name('inactive');
+        });
+
+        Route::prefix('tags')->name('tags.')->group(function () {
+            Route::get('/', [UploadManagerController::class, 'uploadTagIndex'])->name('index');
+            Route::get('create', [UploadManagerController::class, 'uploadTagCreate'])->name('create');
+            Route::get('edit/{slug}', [UploadManagerController::class, 'uploadTagEdit'])->name('edit');
+            Route::get('details/{slug}', [UploadManagerController::class, 'uploadTagDetails'])->name('details');
+
+            Route::post('save', [UploadManagerController::class, 'uploadTagSave'])->name('save');
+            Route::patch('update/{slug}', [UploadManagerController::class, 'uploadTagUpdate'])->name('update');
+            Route::delete('delete/{slug}', [UploadManagerController::class, 'uploadTagDelete'])->name('delete');
+            Route::patch('active/{slug}', [UploadManagerController::class, 'uploadTagActive'])->name('active');
+            Route::patch('inactive/{slug}', [UploadManagerController::class, 'uploadTagInactive'])->name('inactive');
         });
 
         Route::prefix('uploads')->name('uploads.')->group(function () {
@@ -266,6 +285,9 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
 
 Route::get('/', [PageController::class, 'home']);
 Route::get('home', [PageController::class, 'home'])->name('home');
+Route::get('tags/{slug}', [PageController::class, 'uploadTagUploadsIndex'])->name('upload-tag-uploads');
 
 Route::get('{uploadCatSlugTree}/{slug}', [PageController::class, 'upload'])->where(['uploadCatSlugTree' => '.*', 'slug' => '.*'])->name('upload');
-Route::get('{slugTree}', [PageController::class, 'uploadCategoryUploadsIndex'])->where('slugTree', '.*')->name('upload-categories');
+Route::get('{slugTree}', [PageController::class, 'uploadCategoryUploadsIndex'])->where('slugTree', '.*')->name('upload-category-uploads');
+
+

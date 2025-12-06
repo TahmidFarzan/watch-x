@@ -9,6 +9,10 @@
                 $url = route("sitemaps.upload-categories");
             break;
 
+            case 'UploadTag':
+                $url = route("sitemaps.upload-tags");
+            break;
+
             case 'Upload':
                 $url = route("sitemaps.uploads");
             break;

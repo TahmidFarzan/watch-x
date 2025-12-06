@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Helpers\SystemHelper;
 use App\Models\Upload;
 use App\Models\UploadCategory;
+use App\Models\UploadTag;
 use App\Models\UploadType;
 use App\Models\MenuItem;
 use App\Models\User;
@@ -279,6 +280,33 @@ class SearchService
             'slug'            => $category->slug,
             'parent'          => $category->parent,
             'has_descendants' => $category->has_descendants,
+        ]);
+
+        return [
+            'items'        => $items,
+            'total'        => $records->total(),
+            'current_page' => $records->currentPage(),
+            'last_page'    => $records->lastPage(),
+        ];
+    }
+
+    public function uploadTags(Request $request): array
+    {
+        $query = UploadTag::query();
+
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where('name', 'like', "%{$search}%");
+        }
+
+        $query->where('is_active', true)->orderByDesc('id');
+
+        $records = $query->paginate($request->input('per_page', 10));
+
+        $items = $records->map(fn($tag) => [
+            'id'              => $tag->id,
+            'name'            => $tag->name,
+            'slug'            => $tag->slug,
         ]);
 
         return [

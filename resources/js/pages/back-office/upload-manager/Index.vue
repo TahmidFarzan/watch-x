@@ -15,6 +15,17 @@
                     </div>
                 </BCol>
 
+                <BCol md="4">
+                    <div class="d-flex justify-content-center">
+                        <BLink :href="route('back-office.upload-manager.tags.index')" rel="noopener" class="btn btn-link">
+                            <figure class="figure">
+                                <img src="/public/uploads/icons/upload/upload-tags.png" class="img-fluid img-thumbnail"
+                                    width="225" height="225" />
+                                <figcaption class="figure-caption text-center">Tag</figcaption>
+                            </figure>
+                        </BLink>
+                    </div>
+                </BCol>
 
                 <BCol md="4">
                     <div class="d-flex justify-content-center">

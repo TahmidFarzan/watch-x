@@ -21,6 +21,12 @@
                     <FontAwesomeIcon icon="layer-group" />Categories
                 </BNavItem>
 
+                <BNavItem :href="route('back-office.upload-manager.tags.index')"
+                    :link-class="{ active: isCurrentPage('/back-office/upload-manager/tags/*') }"
+                    v-if="authUser?.is_administrator">
+                    <FontAwesomeIcon icon="layer-group" />Tags
+                </BNavItem>
+
                 <BNavItem :href="route('back-office.upload-manager.uploads.index')"
                     :link-class="{ active: isCurrentPage('/back-office/upload-manager/uploads/*') }"
                     v-if="authUser?.is_administrator">

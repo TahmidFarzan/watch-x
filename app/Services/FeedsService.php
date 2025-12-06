@@ -23,9 +23,12 @@ class FeedsService
 
     public function category(string $slug): UploadCategory
     {
-        return UploadCategory::where('is_active', true)
-            ->where('slug', $slug)
-            ->firstOrFail();
+        return UploadCategory::where('is_active', true)->where('slug', $slug)->firstOrFail();
+    }
+
+    public function uploadTag(string $slug): UploadTag
+    {
+        return UploadTag::where('is_active', true)->where('slug', $slug)->firstOrFail();
     }
 
     public function latest()

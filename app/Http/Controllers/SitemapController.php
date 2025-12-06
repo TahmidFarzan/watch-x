@@ -34,6 +34,20 @@ class SitemapController extends Controller
             ->header('Content-Type', 'application/xml');
     }
 
+    public function uploadTags(Request $request)
+    {
+        if ($request->filled('page')) {
+            $records = $this->sitemapService->getUploadTags($request);
+            return response()->view('sitemaps.attributes', compact('records'))
+                ->header('Content-Type', 'application/xml');
+        }
+
+        $routeFor = 'UploadTag';
+        $lastPage = $this->sitemapService->getUploadTagsLastPageNo();
+
+        return response()->view('sitemaps.paginable-index', compact('lastPage', 'routeFor'))
+            ->header('Content-Type', 'application/xml');
+    }
 
     public function uploads(Request $request)
     {

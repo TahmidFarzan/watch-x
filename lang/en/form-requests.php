@@ -138,6 +138,19 @@ return [
         ],
     ],
 
+    'upload_tag'               => [
+        'name'  => [
+            'required' => 'Name is required.',
+            'string'   => 'Name must be string.',
+            'max'      => 'Name max chars is 200.',
+            'unique'   => 'Name must be unique.',
+        ],
+
+        'brief' => [
+            'required' => 'Brief is required.',
+        ],
+    ],
+
     'upload'          => [
         'name'                 => [
             'required' => 'Name is required.',
@@ -149,6 +162,10 @@ return [
         'upload_category_id'   => [
             'required' => 'Upload category is required.',
             'exists'   => 'Unknown upload category is selected.',
+        ],
+
+        'upload_tag_ids'   => [
+            'unknown'   => 'Unknown upload tag is selected.',
         ],
 
         'upload_type_id'          => [
@@ -243,7 +260,7 @@ return [
         ],
     ],
 
-        'menu'                      => [
+    'menu'                      => [
         'name' => [
             'required' => 'Name is required.',
             'string'   => 'Name must be string.',
@@ -276,19 +293,19 @@ return [
             'in'               => 'Model must be one out of two [ProuctCategory, ProuctTag,ProuctBrand]',
         ],
 
-        'product_category_id' => [
-            'required_if'         => 'Product category is required.',
-            "product_category_id" => 'Product category is not exit.',
+        'upload_category_id' => [
+            'required_if'         => 'Upload category is required.',
+            "upload_category_id" => 'Upload category is not exit.',
         ],
 
-        'product_brand_id'    => [
-            'required_if'      => 'Product brand is required.',
-            "product_brand_id" => 'Product brand is not exit.',
+        'upload_brand_id'    => [
+            'required_if'      => 'Upload brand is required.',
+            "upload_brand_id" => 'Upload brand is not exit.',
         ],
 
-        'product_tag_id'      => [
-            'required_if'    => 'Product tag is required.',
-            "product_tag_id" => 'Product tag is not exit.',
+        'upload_tag_id'      => [
+            'required_if'    => 'Upload tag is required.',
+            "upload_tag_id" => 'Upload tag is not exit.',
         ],
 
         'position'            => [

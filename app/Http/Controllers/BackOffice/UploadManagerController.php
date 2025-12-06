@@ -5,8 +5,10 @@ namespace App\Http\Controllers\BackOffice;
 use App\Services\BackOffice\UploadManagementService;
 use App\Services\BackOffice\UploadServerManagementService;
 use App\Services\BackOffice\UploadCategoryManagementService;
+use App\Services\BackOffice\UploadTagManagementService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UploadRequest;
+use App\Http\Requests\UploadTagRequest;
 use App\Http\Requests\UploadCategoryRequest;
 use App\Http\Requests\UploadServerRequest;
 use Illuminate\Http\Request;
@@ -16,16 +18,20 @@ use Inertia\Inertia;
 class UploadManagerController extends Controller
 {
     protected UploadManagementService $uploadManagementService;
+    protected UploadTagManagementService $uploadTagManagementService;
     protected UploadServerManagementService $uploadServerManagementService;
     protected UploadCategoryManagementService $uploadCategoryManagementService;
 
     public function __construct(
         UploadManagementService $uploadManagementService,
+        UploadTagManagementService $uploadTagManagementService,
         UploadServerManagementService $uploadServerManagementService,
         UploadCategoryManagementService $uploadCategoryManagementService
     ) {
         $this->uploadManagementService = $uploadManagementService;
+        $this->uploadTagManagementService = $uploadTagManagementService;
         $this->uploadCategoryManagementService = $uploadCategoryManagementService;
+
         $this->uploadServerManagementService = $uploadServerManagementService;
 
         $this->middleware(['auth', 'verified', 'administrator.only']);
@@ -130,6 +136,123 @@ class UploadManagerController extends Controller
         $result = $this->uploadCategoryManagementService->delete($uploadCategory);
 
         return to_route('back-office.upload-manager.categories.index')->with('flash_message', $result);
+    }
+
+    public function uploadTagIndex(Request $request)
+    {
+        $uploadTag = $this->uploadTagManagementService->new();
+
+        Gate::authorize('viewAny', $uploadTag);
+
+        $uploadTags = $this->uploadTagManagementService->search($request);
+
+        return Inertia::render('back-office/upload-manager/upload-tags/Index', [
+            'uploadTags' => $uploadTags,
+        ]);
+    }
+
+    public function uploadTagDetails(string $slug)
+    {
+        $uploadTag = $this->uploadTagManagementService->findBySlug($slug);
+        $uploadTag = $this->uploadTagManagementService->loadRelations($uploadTag);
+
+        Gate::authorize('create', $uploadTag);
+
+        return Inertia::render('back-office/upload-manager/upload-tags/Details', [
+            'uploadTag' => $uploadTag,
+        ]);
+    }
+
+    public function uploadTagCreate()
+    {
+        $uploadTag = $this->uploadTagManagementService->new();
+
+        Gate::authorize('create', $uploadTag);
+
+        return Inertia::render('back-office/upload-manager/upload-tags/Create', [
+            'uploadTag' => $uploadTag,
+        ]);
+    }
+
+    public function uploadTagEdit(string $slug)
+    {
+        $uploadTag = $this->uploadTagManagementService->findBySlug($slug);
+
+        Gate::authorize('update', $uploadTag);
+
+        return Inertia::render('back-office/upload-manager/upload-tags/Create', [
+            'uploadTag' => $uploadTag,
+        ]);
+    }
+
+    public function uploadTagSave(UploadTagRequest $request)
+    {
+        $uploadTag = $this->uploadTagManagementService->new();
+
+        Gate::authorize('create', $uploadTag);
+
+        $result = $this->uploadTagManagementService->save($request, $uploadTag);
+
+        return to_route('back-office.upload-manager.tags.index')->with('flash_message', [
+            'message' => $result['message'],
+            'status'  => $result['status'],
+        ]);
+    }
+
+    public function uploadTagUpdate(UploadTagRequest $request, string $slug)
+    {
+        $uploadTag = $this->uploadTagManagementService->findBySlug($slug);
+
+        Gate::authorize('update', $uploadTag);
+
+        $result = $this->uploadTagManagementService->save($request, $uploadTag);
+
+        return to_route('back-office.upload-manager.tags.index')->with('flash_message', [
+            'message' => $result['message'],
+            'status'  => $result['status'],
+        ]);
+    }
+
+    public function uploadTagActive(string $slug)
+    {
+        $uploadTag = $this->uploadTagManagementService->findBySlug($slug);
+
+        Gate::authorize('update', $uploadTag);
+
+        $result = $this->uploadTagManagementService->active($uploadTag);
+
+        return to_route('back-office.upload-manager.tags.index')->with('flash_message', [
+            'message' => $result['message'],
+            'status'  => $result['status'],
+        ]);
+    }
+
+    public function uploadTagInactive(string $slug)
+    {
+        $uploadTag = $this->uploadTagManagementService->findBySlug($slug);
+
+        Gate::authorize('update', $uploadTag);
+
+        $result = $this->uploadTagManagementService->inactive($uploadTag);
+
+        return to_route('back-office.upload-manager.tags.index')->with('flash_message', [
+            'message' => $result['message'],
+            'status'  => $result['status'],
+        ]);
+    }
+
+    public function uploadTagDelete(string $slug)
+    {
+        $uploadTag = $this->uploadTagManagementService->findBySlug($slug);
+
+        Gate::authorize('delete', $uploadTag);
+
+        $result = $this->uploadTagManagementService->delete($uploadTag);
+
+        return to_route('back-office.upload-manager.tags.index')->with('flash_message', [
+            'message' => $result['message'],
+            'status'  => $result['status'],
+        ]);
     }
 
     public function uploadIndex(Request $request)

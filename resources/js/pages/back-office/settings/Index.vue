@@ -69,6 +69,15 @@
                             </BListGroupItem>
 
                             <BListGroupItem>
+                                <b>Upload Tags Sitemap:</b>
+                                <div>
+                                    <BLink :href="route('sitemaps.upload-tags')" target="_blank">
+                                        {{ route('sitemaps.upload-tags') }}
+                                    </BLink>
+                                </div>
+                            </BListGroupItem>
+
+                            <BListGroupItem>
                                 <b>All Uploads Sitemap:</b>
                                 <div>
                                     <BLink :href="route('sitemaps.uploads')" target="_blank">
@@ -135,7 +144,15 @@
                             <BListGroupItem>
                                 <b>Upload Category Feeds:(siteUrl:SiteUrl, feedType:[atom,rss], slug:CategorySlug)</b>
                                 <div>
-                                    <code>{siteUrl}/{feedType}/upload-categories/{slug}/uploads</code>
+                                    <code>{siteUrl}/feeds/{feedType}/upload-categories/{slug}/uploads</code>
+                                </div>
+                            </BListGroupItem>
+
+                            <!-- Upload Tag Feeds -->
+                            <BListGroupItem>
+                                <b>Upload Tag Feeds:(siteUrl:SiteUrl, feedType:[atom,rss], slug:TagSlug)</b>
+                                <div>
+                                    <code>{siteUrl}/feeds/{feedType}/upload-tags/{slug}/uploads</code>
                                 </div>
                             </BListGroupItem>
 
@@ -156,16 +173,9 @@ import { Head } from '@inertiajs/vue3'
 
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
 import { library as FontAwesomeLibrary  } from '@fortawesome/fontawesome-svg-core'
-import { faPen, faStar, faPlay, faBroom, faBolt, faRotateLeft } from '@fortawesome/free-solid-svg-icons'
+import { faPen, faStar, faPlay, faBroom, faBolt, faRotateLeft, faCheck } from '@fortawesome/free-solid-svg-icons'
 
-import localeCodes from 'locale-codes'
-import { by639_1 } from 'iso-language-codes';
-
-
-import { formatDate, formatTime } from '@/composables/useDateTime'
-import { titleFormat, replaceAllOccurrences } from '@/composables/useUtil'
-
-FontAwesomeLibrary.add(faPen, faStar, faPlay, faBroom, faBolt, faRotateLeft)
+FontAwesomeLibrary.add(faPen, faStar, faPlay, faBroom, faBolt, faRotateLeft, faCheck)
 
 defineOptions({ layout: Layout })
 
