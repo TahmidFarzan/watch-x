@@ -17,6 +17,9 @@ use romanzipp\QueueMonitor\Controllers\ShowQueueMonitorController;
 Route::get('/', [PageController::class, 'home']);
 Route::get('home', [PageController::class, 'home'])->name('home');
 
+Route::get('{uploadCatSlugTree}/{slug}', [PageController::class, 'product'])->where(['uploadCatSlugTree' => '.*', 'slug' => '.*'])->name('upload');
+Route::get('{slugTree}', [PageController::class, 'uploadCategoryUploadsIndex'])->where('slugTree', '.*')->name('upload-categories');
+
 Route::middleware('guest')->group(function () {
     Route::prefix('login')->group(function () {
         Route::get('/', [AuthController::class, 'loginForm'])->name('login'); // Default route name

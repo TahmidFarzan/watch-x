@@ -44,7 +44,7 @@ class Upload extends Model
 
     protected $hidden = [];
 
-    protected $appends = [];
+    protected $appends = ["public_url"];
 
     protected $casts = [
         "is_active"  => 'boolean',
@@ -100,6 +100,18 @@ class Upload extends Model
             ])
             ->dontSubmitEmptyLogs();
     }
+
+    public function getPublicUrlAttribute(): ?string
+    {
+        $publicUrl = null;
+
+        if($this->uploadCategory && $this->uploadCategory->slug_tree && $this->slug){
+            $publicUrl = route("upload",["uploadCatSlugTree" => $this->uploadCategory->slug_tree,'slug' => $this->slug]);
+        }
+
+        return $publicUrl;
+    }
+
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class);
