@@ -1,10 +1,4 @@
 <template>
-    <div class="text-muted small mb-1" v-if="upload?.upload_type">
-        <BBadge class="p-2 m-0 bg-secondary" v-if="upload?.upload_type">
-            <strong>Type : </strong>
-            {{ upload?.upload_type?.name }}
-        </BBadge>
-    </div>
 
     <div class="text-muted small mb-1" v-if="upload?.upload_category">
         <p class="p-2 m-0" v-if="upload?.upload_category">

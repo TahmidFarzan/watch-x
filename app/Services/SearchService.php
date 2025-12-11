@@ -6,7 +6,6 @@ use App\Helpers\SystemHelper;
 use App\Models\Upload;
 use App\Models\UploadCategory;
 use App\Models\UploadTag;
-use App\Models\UploadType;
 use App\Models\MenuItem;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -220,7 +219,6 @@ class SearchService
         ];
     }
 
-
     public function users(Request $request): array
     {
         $query = User::query()
@@ -339,33 +337,6 @@ class SearchService
             'id'   => $upload->id,
             'name' => $upload->name,
             'slug' => $upload->slug,
-        ]);
-
-        return [
-            'items'        => $items,
-            'total'        => $records->total(),
-            'current_page' => $records->currentPage(),
-            'last_page'    => $records->lastPage(),
-        ];
-    }
-
-    public function uploadTypes(Request $request): array
-    {
-        $query = UploadType::query();
-
-        if ($request->filled('search')) {
-            $search = $request->input('search');
-            $query->where('name', 'like', "%{$search}%");
-        }
-
-        $query->orderByDesc('id');
-
-        $records = $query->paginate($request->input('per_page', 10));
-
-        $items = $records->map(fn($uploadType) => [
-            'id'              => $uploadType->id,
-            'name'            => $uploadType->name,
-            'slug'            => $uploadType->slug,
         ]);
 
         return [

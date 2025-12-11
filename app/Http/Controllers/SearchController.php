@@ -95,13 +95,6 @@ class SearchController extends Controller
         return response()->json($response);
     }
 
-    public function uploadTypes(Request $request)
-    {
-        $response = $this->searchService->uploadTypes($request);
-
-        return response()->json($response);
-    }
-
     public function uploadCategory(string|int $slugOrId)
     {
         $record = $this->searchService->uploadCategory($slugOrId);

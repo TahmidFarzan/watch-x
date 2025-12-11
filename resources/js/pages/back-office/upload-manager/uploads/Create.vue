@@ -18,22 +18,6 @@
                         </BFormGroup>
                     </BCol>
 
-                    <BCol md="6">
-                        <BFormGroup>
-                            <template #label>
-                                Upload type <span class="text-danger">*</span>
-                            </template>
-                            <VSelectInfinityLoadingApi :selectedItem="upload?.upload_type" fieldName="upload_type_id"
-                                :form="saveForm" :apiUrl="route('search.upload-types')"
-                                :error="saveForm.errors.upload_type_id" selectedLabelKey="name" selectedValueKey="id"
-                                apiLabelKey="name" apiValueKey="id" :multiple="false" v-if="pageReady" />
-
-                            <BFormInvalidFeedback v-if="saveForm.errors.upload_type_id">
-                                {{ saveForm.errors.upload_type_id }}
-                            </BFormInvalidFeedback>
-                        </BFormGroup>
-                    </BCol>
-
                     <BCol md="12">
                         <BRow class="g-3">
                             <BCol md="6">
@@ -248,7 +232,6 @@ const saveForm = useForm({
     brief: upload?.brief || null,
     description: upload?.description || null,
     is_active: upload?.is_active ?? true,
-    upload_type_id: upload?.upload_type_id || null,
     upload_category_id: upload?.upload_category_id || null,
     upload_tag_ids: upload?.upload_tag_ids || null,
     upload_category: upload?.upload_category || null,
@@ -274,10 +257,6 @@ function validateForm() {
     }
     if (!saveForm.upload_category_id) {
         saveForm.setError('upload_category_id', 'Upload category is required.')
-        valid = false
-    }
-    if (!saveForm.upload_type_id) {
-        saveForm.setError('upload_type_id', 'Upload type is required.')
         valid = false
     }
     return valid

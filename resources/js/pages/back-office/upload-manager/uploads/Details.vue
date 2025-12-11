@@ -32,11 +32,6 @@
                                         </BListGroupItem>
 
                                         <BListGroupItem>
-                                            <strong>Upload type</strong>:
-                                            {{ upload?.upload_type?.name || 'N/A' }}
-                                        </BListGroupItem>
-
-                                        <BListGroupItem>
                                             <strong>Upload Tags</strong>:
                                             <div v-for="uploadTag in upload?.upload_tags || []" :key="uploadTag.id"
                                                 class="badge bg-primary p-2 m-2">

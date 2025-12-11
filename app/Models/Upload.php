@@ -28,7 +28,6 @@ class Upload extends Model
     protected $fillable = [
         'name',
         'slug',
-        'upload_type_id',
         'created_by_id',
         "is_active",
         'upload_category_id',
@@ -80,7 +79,7 @@ class Upload extends Model
             ->logOnly([
                 'name',
                 'slug',
-                'upload_type_id',
+
                 "is_active",
                 'upload_category_id',
                 'updated_at',
@@ -106,8 +105,8 @@ class Upload extends Model
     {
         $publicUrl = null;
 
-        if($this->uploadCategory && $this->uploadCategory->slug_tree && $this->slug){
-            $publicUrl = route("upload",["uploadCatSlugTree" => $this->uploadCategory->slug_tree,'slug' => $this->slug]);
+        if($this->slug){
+            $publicUrl = route("upload",['slug' => $this->slug]);
         }
 
         return $publicUrl;
@@ -121,11 +120,6 @@ class Upload extends Model
     public function uploadCategory(): BelongsTo
     {
         return $this->belongsTo(UploadCategory::class,);
-    }
-
-    public function uploadType(): BelongsTo
-    {
-        return $this->belongsTo(UploadType::class);
     }
 
     public function uploadServers(): HasMany

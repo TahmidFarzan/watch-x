@@ -19,7 +19,6 @@ class UploadRequest extends FormRequest
             "brief"                => ["nullable"],
             "description"          => ["nullable"],
 
-            "upload_type_id"          => ["required", "exists:upload_types,id"],
             "upload_category_id"   => ["required", "exists:upload_categories,id"],
 
             "feature_image_url"    => ["nullable", "url"],
@@ -42,8 +41,7 @@ class UploadRequest extends FormRequest
             "upload_category_id.required" => __("form-requests.upload_category.upload_category_id.required"),
             "upload_category_id.exists"   => __("form-requests.upload_category.upload_category_id.exists"),
 
-            "upload_type_id.required"        => __("form-requests.upload_category.upload_type.required"),
-            "upload_type_id.exists"              => __("form-requests.upload_category.upload_type.exists"),
+
 
             "feature_image_url.url"       => __("form-requests.upload_category.feature_image_url.url"),
             "feature_video_url.url"       => __("form-requests.upload_category.feature_video_url.url"),

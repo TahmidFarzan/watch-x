@@ -54,39 +54,24 @@
             <BCol md="12" v-if="upload?.feature_video_url">
                 <BCard>
                     <h5> Trailer/ Overview Video </h5>
-                    <BlurVideo v-if="upload?.feature_video_url" :src="upload?.feature_video_url" :width="480" />
+                    <BlurVideo v-if="upload?.feature_video_url" :src="upload?.feature_video_url"
+                        :poster="upload?.feature_image_url" :width="480" />
                 </BCard>
             </BCol>
 
             <BCol md="12" v-if="upload?.upload_servers">
                 <BCard>
                     <h5 class="mb-3">Servers</h5>
-
-                    <div class="d-none d-md-block">
-                        <BTabs pills vertical >
-
-                            <BTab v-for="(server, index) in upload.upload_servers" :key="server.id"
-                                :title="`Server ${ (index + 1)} : ${server?.name }`">
-
-                                <View :uploadServer="server" :isCenterPlacement="false"/>
-                            </BTab>
-
-                        </BTabs>
-                    </div>
-
-                    <div class="d-md-none">
-                        <BTabs>
-                            <BTab v-for="(server, index) in upload.upload_servers" :key="server.id"
-                                :title="'S' + (index + 1)">
-                                <h6>{{ server?.name || ('Server ' + (index + 1)) }}</h6>
-
-                                <View :uploadServer="server"/>
-
-                            </BTab>
-                        </BTabs>
+                    <div class="d-flex flex-wrap gap-2">
+                        <div class="d-flex flex-wrap gap-2">
+                            <BButton v-for="(uploadServer, index) in upload.upload_servers" :key="uploadServer.id"
+                                :variant="['primary', 'success', 'info', 'secondary'][index % 4]" size="sm" class="px-3"
+                                :href="uploadServer?.sort_url || uploadServer?.url" download>
+                                {{ `Server ${index + 1} : ${uploadServer?.name}` }}
+                            </BButton>
+                        </div>
                     </div>
                 </BCard>
-
             </BCol>
 
         </BRow>
@@ -96,7 +81,6 @@
 <script setup>
 import Layout from '@/pages/layouts/PublicLayout.vue'
 import MetaView from '@/components/common/upload/MetaView.vue'
-import View from '@/components/common/upload-server/View.vue'
 import BlurImage from '@/components/common/media/BlurImage.vue'
 import BlurVideo from '@/components/common/media/BlurVideo.vue'
 
@@ -112,61 +96,24 @@ const { upload } = defineProps({
     upload: Object,
 })
 
-console.log(upload)
-
 const uploadSchema = computed(() => {
     if (!upload) return null
-
-    const type = upload?.upload_type?.name
-
-    const schemaTypeMap = {
-        Image: 'ImageObject',
-        Video: 'VideoObject',
-        Audio: 'AudioObject',
-        Application: 'SoftwareApplication',
-        Document: 'MediaObject',
-        Other: 'MediaObject'
-    }
-
-    const schemaType = schemaTypeMap[type] || 'MediaObject'
 
     const serverUrls = upload?.upload_servers?.map(s => s.url) || []
 
     const schema = {
         '@context': 'https://schema.org/',
-        '@type': schemaType,
+        '@type': 'VideoObject',
         name: upload?.name,
         description: upload?.brief || upload?.description,
         url: upload?.public_url,
         contentUrl: serverUrls.length === 1 ? serverUrls[0] : serverUrls
     }
 
-    if (schemaType === 'ImageObject') {
-        schema.thumbnailUrl = upload?.feature_image_url
-    }
-
-    if (schemaType === 'VideoObject') {
-        schema.thumbnailUrl = upload?.feature_image_url
-        schema.uploadDate = upload?.created_at
-    }
-
-    if (schemaType === 'AudioObject') {
-        schema.encodingFormat = upload?.mime_type
-    }
-
-    if (schemaType === 'MediaObject') {
-        schema.encodingFormat = upload?.mime_type
-    }
-
-    if (schemaType === 'SoftwareApplication') {
-        schema.downloadUrl = serverUrls.length === 1 ? serverUrls[0] : serverUrls
-        schema.operatingSystem = 'All'
-        schema.applicationCategory = 'UtilityApplication'
-    }
+    schema.thumbnailUrl = upload?.feature_image_url || null
 
     return schema
 })
-
 
 const breadcrumbSchema = computed(() => {
     if (!upload?.nav_breadcrumbs?.length) return null

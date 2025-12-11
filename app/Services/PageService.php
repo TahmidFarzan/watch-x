@@ -114,7 +114,6 @@ class PageService
     public function uploadLoadRelations(Upload $upload): Upload
     {
         $upload->load([
-            'uploadType',
             'uploadCategory',
             'uploadTags',
             "uploadServers"

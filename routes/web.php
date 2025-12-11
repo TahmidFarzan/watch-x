@@ -91,8 +91,6 @@ Route::prefix('search')->name('search.')->group(function () {
     Route::get('upload-tags', [SearchController::class, 'uploadTags'])->name('upload-tags');
     Route::get('uploads', [SearchController::class, 'uploads'])->name('uploads');
 
-    Route::get('upload-types', [SearchController::class, 'uploadTypes'])->name('upload-types');
-
     Route::get('upload-category-tree', [SearchController::class, 'uploadCategoryTree'])->name('upload-category-tree');
     Route::get('menu-item-tree', [SearchController::class, 'menuItemTree'])->name('menu-item-tree');
 
@@ -270,7 +268,6 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
             Route::get('stop', [SettingManagementController::class, 'scheduleStop'])->name('stop');
         });
 
-
         Route::prefix('robots-txt')->name('robots-txt.')->group(function () {
             Route::get('edit', [SettingManagementController::class, 'robotsTxtEdit'])->name('edit');
             Route::post('save', [SettingManagementController::class, 'robotsTxtSave'])->name('save');
@@ -290,5 +287,3 @@ Route::get('tags/{slug}', [PageController::class, 'uploadTagUploadsIndex'])->nam
 Route::get('category/{slugTree}', [PageController::class, 'uploadCategoryUploadsIndex'])->where('slugTree', '.*')->name('upload-category-uploads');
 
 Route::get('{slug}', [PageController::class, 'upload'])->name('upload');
-
-

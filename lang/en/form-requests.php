@@ -168,10 +168,7 @@ return [
             'unknown'   => 'Unknown upload tag is selected.',
         ],
 
-        'upload_type_id'          => [
-            'required' => 'Upload type is required.',
-            'exists'   => 'Unknown upload type is selected.',
-        ],
+
 
         'feature_image_url'    => [
             "url" => "Feature image must be a valid url",

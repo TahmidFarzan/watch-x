@@ -87,7 +87,6 @@
                                 <FontAwesomeIcon icon="pen" class="me-2" /> Edit
                             </BButton>
 
-
                             <BButton variant="outline-danger" @click="showDeleteModal = true">
                                 <FontAwesomeIcon icon="trash" class="me-2" /> Delete
                             </BButton>

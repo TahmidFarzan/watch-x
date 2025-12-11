@@ -2,7 +2,7 @@
 namespace Database\Factories;
 
 use App\Models\UploadCategory;
-use App\Models\UploadType;
+
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -15,7 +15,6 @@ class UploadFactory extends Factory
 
         $user           = User::find(1) ?? null;
         $uploadCategory = UploadCategory::where("is_active", true)->inRandomOrder()->first() ?? null;
-        $uploadType     = UploadType::inRandomOrder()->first() ?? null;
 
         $name        = $this->faker->words(3, true);
         $brief       = $this->faker->sentence(8);
@@ -32,7 +31,6 @@ class UploadFactory extends Factory
 
             'is_active'            => $this->faker->boolean(80),
             'upload_category_id'   => $uploadCategory?->id ?? 1,
-            'upload_type_id'       => $uploadType?->id ?? 1,
 
             'seo_title'            => $name,
             'seo_brief'            => $brief,
