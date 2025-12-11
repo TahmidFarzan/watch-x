@@ -128,4 +128,14 @@ class UploadTag extends Model
         $latestActivity = $this->activities()->latest()->first();
         return $latestActivity ? $latestActivity->causer : null;
     }
+
+    public function navBreadcrumbs(): array
+    {
+        $breadcrumbs = [];
+
+        $breadcrumb = ['name' => "Home", 'url' => route("home"), 'description' => ""];
+        array_push($breadcrumbs, $breadcrumb);
+
+        return $breadcrumbs;
+    }
 }

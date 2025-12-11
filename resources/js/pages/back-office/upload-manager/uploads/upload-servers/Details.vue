@@ -33,7 +33,7 @@
                             </BCol>
 
                             <BCol md="6">
-                                <Preview :uploadServer="uploadServer" />
+                                <View :uploadServer="uploadServer" />
                             </BCol>
                         </BRow>
                     </BCard>
@@ -114,7 +114,7 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import Preview from '@/components/common/upload-server/Preview.vue'
+import View from '@/components/common/upload-server/View.vue'
 import RecentActivities from '@/components/back-office/activity-log/RecentModelActivities.vue'
 
 import { ref, onMounted, nextTick, inject } from 'vue'

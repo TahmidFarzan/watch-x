@@ -1,6 +1,7 @@
 <template>
     <BCard class="mb-2" v-if="uploadServer">
-        <div class="d-flex justify-content-center">
+
+        <div :class="isCenterPlacement ? 'd-flex justify-content-center' : ''">
             <figure class="figure m-0">
 
                 <BImg v-if="uploadServer?.upload?.uploadType?.name === 'Image'" :src="uploadServer.url"
@@ -33,11 +34,13 @@
                 </figcaption>
             </figure>
         </div>
+
     </BCard>
 </template>
 
 <script setup>
-const { uploadServer } = defineProps({
-    uploadServer: { type: Object }
+const { uploadServer, isCenterPlacement } = defineProps({
+    uploadServer: { type: Object, required: true },
+    isCenterPlacement: { type: Boolean, default: true }
 })
 </script>

@@ -148,12 +148,8 @@ class Upload extends Model
     {
         $breadcrumbs = [];
 
-        if ($this->uploadCategory()->ancestorsAndSelf()->where("is_active", true)->breadthFirst()->count() > 0) {
-            foreach ($this->uploadCategory()->ancestorsAndSelf()->where("is_active", true)->breadthFirst()->get() as $rCategory) {
-                $breadcrumb = ['name' => $rCategory->name, 'url' => $rCategory->public_url, 'description' => $rCategory->description];
-                array_push($breadcrumbs, $breadcrumb);
-            }
-        }
+        $breadcrumb = ['name' => "Home", 'url' => route("home"), 'description' => ""];
+        array_push($breadcrumbs, $breadcrumb);
 
         return $breadcrumbs;
     }

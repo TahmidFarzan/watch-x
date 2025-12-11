@@ -38,12 +38,12 @@ class UploadCategory extends Model
         "seo_brief",
         'seo_title',
         'seo_keywords',
-        "thumbnail_url"
+        "thumbnail_url",
     ];
 
     protected $hidden = [];
 
-    protected $appends = ["has_parent", "has_descendants", "indentation_name", "public_url","is_recent_created"];
+    protected $appends = ["has_parent", "has_descendants", "indentation_name", "public_url", "is_recent_created", "feeds_rss_url", "feeds_atom_url"];
 
     protected $casts = [
         "is_active"  => 'boolean',
@@ -93,7 +93,7 @@ class UploadCategory extends Model
                 "seo_brief",
                 'seo_title',
                 'seo_keywords',
-                "thumbnail_url"
+                "thumbnail_url",
             ])
             ->useLogName('Upload Category')
             ->setDescriptionForEvent(fn(string $eventName) => "The record has been {$eventName}.")
@@ -125,8 +125,8 @@ class UploadCategory extends Model
     {
         $publicUrl = null;
 
-        if($this->slug_tree){
-            $publicUrl = route("upload-category-uploads",["slugTree" => $this->slug_tree]);
+        if ($this->slug_tree) {
+            $publicUrl = route("upload-category-uploads", ["slugTree" => $this->slug_tree]);
         }
 
         return $publicUrl;
@@ -152,6 +152,16 @@ class UploadCategory extends Model
         $publishedAt     = $this->created_at;
         $intervalInHours = $current->diffInHours($publishedAt);
         return $intervalInHours < 72;
+    }
+
+    public function getFeedsAtomUrlAttribute(): string
+    {
+        return route("feeds.upload-categories.uploads", ['feedType' => 'atom', 'slug' => $this->slug]) ?? "";
+    }
+
+    public function getFeedsRSSUrlAttribute(): string
+    {
+        return route("feeds.upload-categories.uploads", ['feedType' => 'rss', 'slug' => $this->slug]) ?? "";
     }
 
     public function createdBy(): BelongsTo

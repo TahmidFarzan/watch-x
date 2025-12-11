@@ -30,7 +30,7 @@
                             </BFormInvalidFeedback>
                         </BFormGroup>
 
-                        <Preview v-if="saveForm.url" :uploadServer="uploadServer"  class="mt-2"/>
+                        <View v-if="saveForm.url" :uploadServer="uploadServer"  class="mt-2"/>
                     </BCol>
 
                     <BCol md="6">
@@ -59,7 +59,7 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import Preview from '@/components/common/upload-server/Preview.vue'
+import View from '@/components/common/upload-server/View.vue'
 
 import { computed, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'
