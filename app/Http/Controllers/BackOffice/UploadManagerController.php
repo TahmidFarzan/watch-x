@@ -6,11 +6,13 @@ use App\Services\BackOffice\UploadManagementService;
 use App\Services\BackOffice\UploadServerManagementService;
 use App\Services\BackOffice\UploadCategoryManagementService;
 use App\Services\BackOffice\UploadTagManagementService;
+use App\Services\BackOffice\UploadDownloadResolutionManagementService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UploadRequest;
 use App\Http\Requests\UploadTagRequest;
 use App\Http\Requests\UploadCategoryRequest;
 use App\Http\Requests\UploadServerRequest;
+use App\Http\Requests\UploadDownloadResolutionRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -18,21 +20,26 @@ use Inertia\Inertia;
 class UploadManagerController extends Controller
 {
     protected UploadManagementService $uploadManagementService;
+
     protected UploadTagManagementService $uploadTagManagementService;
     protected UploadServerManagementService $uploadServerManagementService;
     protected UploadCategoryManagementService $uploadCategoryManagementService;
+    protected UploadDownloadResolutionManagementService $uploadDownloadResolutionManagementService;
 
     public function __construct(
         UploadManagementService $uploadManagementService,
         UploadTagManagementService $uploadTagManagementService,
         UploadServerManagementService $uploadServerManagementService,
-        UploadCategoryManagementService $uploadCategoryManagementService
+        UploadCategoryManagementService $uploadCategoryManagementService,
+        UploadDownloadResolutionManagementService $uploadDownloadResolutionManagementService
     ) {
         $this->uploadManagementService = $uploadManagementService;
         $this->uploadTagManagementService = $uploadTagManagementService;
         $this->uploadCategoryManagementService = $uploadCategoryManagementService;
 
         $this->uploadServerManagementService = $uploadServerManagementService;
+        $this->uploadDownloadResolutionManagementService = $uploadDownloadResolutionManagementService;
+
 
         $this->middleware(['auth', 'verified', 'administrator.only']);
     }
@@ -250,6 +257,95 @@ class UploadManagerController extends Controller
         $result = $this->uploadTagManagementService->delete($uploadTag);
 
         return to_route('back-office.upload-manager.tags.index')->with('flash_message', [
+            'message' => $result['message'],
+            'status'  => $result['status'],
+        ]);
+    }
+
+    public function uploadDownloadResolutionIndex(Request $request)
+    {
+        $uploadDownloadResolution = $this->uploadDownloadResolutionManagementService->new();
+
+        Gate::authorize('viewAny', $uploadDownloadResolution);
+
+        $uploadDownloadResolutions = $this->uploadDownloadResolutionManagementService->search($request);
+
+        return Inertia::render('back-office/upload-manager/upload-download-resolutions/Index', [
+            'uploadDownloadResolutions' => $uploadDownloadResolutions,
+        ]);
+    }
+
+    public function uploadDownloadResolutionDetails(string $slug)
+    {
+        $uploadDownloadResolution = $this->uploadDownloadResolutionManagementService->findBySlug($slug);
+        $uploadDownloadResolution = $this->uploadDownloadResolutionManagementService->loadRelations($uploadDownloadResolution);
+
+        Gate::authorize('create', $uploadDownloadResolution);
+
+        return Inertia::render('back-office/upload-manager/upload-download-resolutions/Details', [
+            'uploadDownloadResolution' => $uploadDownloadResolution,
+        ]);
+    }
+
+    public function uploadDownloadResolutionCreate()
+    {
+        $uploadDownloadResolution = $this->uploadDownloadResolutionManagementService->new();
+
+        Gate::authorize('create', $uploadDownloadResolution);
+
+        return Inertia::render('back-office/upload-manager/upload-download-resolutions/Create', [
+            'uploadDownloadResolution' => $uploadDownloadResolution,
+        ]);
+    }
+
+    public function uploadDownloadResolutionEdit(string $slug)
+    {
+        $uploadDownloadResolution = $this->uploadDownloadResolutionManagementService->findBySlug($slug);
+
+        Gate::authorize('update', $uploadDownloadResolution);
+
+        return Inertia::render('back-office/upload-manager/upload-download-resolutions/Create', [
+            'uploadDownloadResolution' => $uploadDownloadResolution,
+        ]);
+    }
+
+    public function uploadDownloadResolutionSave(UploadDownloadResolutionRequest $request)
+    {
+        $uploadDownloadResolution = $this->uploadDownloadResolutionManagementService->new();
+
+        Gate::authorize('create', $uploadDownloadResolution);
+
+        $result = $this->uploadDownloadResolutionManagementService->save($request, $uploadDownloadResolution);
+
+        return to_route('back-office.upload-manager.download-resolutions.index')->with('flash_message', [
+            'message' => $result['message'],
+            'status'  => $result['status'],
+        ]);
+    }
+
+    public function uploadDownloadResolutionUpdate(UploadDownloadResolutionRequest $request, string $slug)
+    {
+        $uploadDownloadResolution = $this->uploadDownloadResolutionManagementService->findBySlug($slug);
+
+        Gate::authorize('update', $uploadDownloadResolution);
+
+        $result = $this->uploadDownloadResolutionManagementService->save($request, $uploadDownloadResolution);
+
+        return to_route('back-office.upload-manager.download-resolutions.index')->with('flash_message', [
+            'message' => $result['message'],
+            'status'  => $result['status'],
+        ]);
+    }
+
+    public function uploadDownloadResolutionDelete(string $slug)
+    {
+        $uploadDownloadResolution = $this->uploadDownloadResolutionManagementService->findBySlug($slug);
+
+        Gate::authorize('delete', $uploadDownloadResolution);
+
+        $result = $this->uploadDownloadResolutionManagementService->delete($uploadDownloadResolution);
+
+        return to_route('back-office.upload-manager.download-resolutions.index')->with('flash_message', [
             'message' => $result['message'],
             'status'  => $result['status'],
         ]);
