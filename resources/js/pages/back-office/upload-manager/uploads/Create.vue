@@ -96,24 +96,6 @@
                                     :width="200" />
                             </BCol>
 
-                            <BCol md="6">
-                                <BFormGroup label="Feature video" class="mb-2">
-                                    <BFormInput v-model="saveForm.feature_video_url" size="sm" type="url"
-                                        :state="saveForm.errors.feature_video_url ? false : null" />
-                                    <p>
-                                        Please upload video to a free video server like <b>
-                                            <BLink href="https://streamtape.to/">Streamtape</BLink>
-                                        </b>
-                                        and add the direct link here.
-                                    </p>
-                                    <BFormInvalidFeedback>
-                                        {{ saveForm.errors.feature_video_url }}
-                                    </BFormInvalidFeedback>
-                                </BFormGroup>
-
-                                <BlurVideo v-if="saveForm.feature_video_url" :src="saveForm.feature_video_url"
-                                    :poster="saveForm.feature_image_url" :width="200" />
-                            </BCol>
                         </BRow>
                     </BCol>
 
@@ -202,7 +184,6 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import BlurVideo from '@/components/common/media/BlurVideo.vue'
 import BlurImage from '@/components/common/media/BlurImage.vue'
 import TinyMCEEditor from '@/components/common/tinymce/TinyMCEEditor.vue'
 import VSelectInfinityLoadingApi from '@/components/common/v-select/VSelectInfinityLoadingApi.vue'
@@ -240,8 +221,6 @@ const saveForm = useForm({
     seo_keywords: upload?.seo_keywords?.split(',') || '',
 
     feature_image_url: upload?.feature_image_url,
-    feature_video_url: upload?.feature_video_url,
-    feature_video_url: upload?.feature_video_url,
     social_thumbnail_url: upload?.social_thumbnail_url || null,
 })
 

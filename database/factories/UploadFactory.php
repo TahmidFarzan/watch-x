@@ -11,7 +11,6 @@ class UploadFactory extends Factory
     public function definition(): array
     {
         $randomImageId = fake()->numberBetween(1, 1000);
-        $randomVidoeId = fake()->randomElement([5, 10, 15, 20]);
 
         $user           = User::find(1) ?? null;
         $uploadCategory = UploadCategory::where("is_active", true)->inRandomOrder()->first() ?? null;
@@ -21,7 +20,6 @@ class UploadFactory extends Factory
         $description = $this->faker->paragraphs(3, true);
 
         $featureImageUrl    = "https://picsum.photos/640/480?random={$randomImageId}";
-        $featureVideoUrl    = "https://samplelib.com/lib/preview/mp4/sample-" . $randomVidoeId . "s.mp4";
         $socialThumbnailUrl = "https://picsum.photos/640/480?random={$randomImageId}";
 
         return [
@@ -39,7 +37,7 @@ class UploadFactory extends Factory
             'created_by_id'        => $user?->id ?? 1,
 
             'feature_image_url'    => $featureImageUrl,
-            'feature_video_url'    => $featureVideoUrl,
+
             'social_thumbnail_url' => $socialThumbnailUrl,
         ];
     }

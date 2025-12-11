@@ -174,9 +174,6 @@ return [
             "url" => "Feature image must be a valid url",
         ],
 
-        "feature_video_url"    => [
-            "url" => "Feature video must be a valid url",
-        ],
 
         'social_thumbnail_url' => [
             "url" => "Social thumbnail must be a valid url",

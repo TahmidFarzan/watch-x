@@ -20,7 +20,6 @@ return new class extends Migration
             $table->text('seo_brief')->nullable();
             $table->text('seo_keywords')->nullable();
             $table->string('feature_image_url')->nullable();
-            $table->string('feature_video_url')->nullable();
             $table->string('social_thumbnail_url')->nullable();
             $table->foreignId('created_by_id')->constrained('users')->cascadeOnDelete();
             $table->timestamps();

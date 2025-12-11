@@ -22,7 +22,6 @@ class UploadRequest extends FormRequest
             "upload_category_id"   => ["required", "exists:upload_categories,id"],
 
             "feature_image_url"    => ["nullable", "url"],
-            "feature_video_url"    => ["nullable", "url"],
             "social_thumbnail_url" => ["nullable", "url"],
 
             "seo_title"            => ["nullable"],
@@ -44,7 +43,7 @@ class UploadRequest extends FormRequest
 
 
             "feature_image_url.url"       => __("form-requests.upload_category.feature_image_url.url"),
-            "feature_video_url.url"       => __("form-requests.upload_category.feature_video_url.url"),
+
             "social_thumbnail_url.url"    => __("form-requests.upload_category.social_thumbnail_url.url"),
         ];
     }

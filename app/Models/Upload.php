@@ -38,7 +38,6 @@ class Upload extends Model
         'seo_title',
         'seo_keywords',
         "feature_image_url",
-        "feature_video_url",
         "social_thumbnail_url",
     ];
 

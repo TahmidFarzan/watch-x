@@ -20,14 +20,7 @@
         </image:image>
     @endif
 
-    @if ($upload->feature_video_url)
-        <video:video>
-            <video:content_loc>{{ $upload->feature_video_url }}</video:content_loc>
-            <video:title>{{ $upload->name }}</video:title>
-            <video:description>{{ $upload->brief }}</video:description>
-            <video:publication_date>{{ $upload->created_at->format('Y-m-d\TH:i:sP') }}</video:publication_date>
-        </video:video>
-    @endif
+
 
     @foreach ($upload->uploadServers as $uploadServer)
         <video:video>

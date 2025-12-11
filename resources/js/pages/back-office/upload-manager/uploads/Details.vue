@@ -75,20 +75,7 @@
                                         </BCard>
                                     </BCol>
 
-                                    <BCol md="6" v-if="upload?.feature_video_url">
-                                        <BCard>
-                                            <h3>Feature video</h3>
-                                            <div class="d-flex justify-content-center">
-                                                <figure class="figure">
-                                                    <BlurVideo :src="upload?.feature_video_url"
-                                                        :poster="upload?.feature_image_url" :width="325" />
-                                                    <figcaption class="figure-caption text-center">
-                                                        {{ upload?.name }}
-                                                    </figcaption>
-                                                </figure>
-                                            </div>
-                                        </BCard>
-                                    </BCol>
+
 
                                     <BCol md="6" v-if="upload?.social_thumbnail_url">
                                         <BCard>
@@ -231,7 +218,7 @@
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
 import BlurImage from '@/components/common/media/BlurImage.vue'
-import BlurVideo from '@/components/common/media/BlurVideo.vue'
+
 import RecentUploadServers from '@/components/back-office/upload/RecentUploadServers.vue'
 import RecentActivities from '@/components/back-office/activity-log/RecentModelActivities.vue'
 

@@ -113,7 +113,7 @@ class UploadManagementService
             }
 
             $upload->feature_image_url = $request->input('feature_image_url');
-            $upload->feature_video_url = $request->input('feature_video_url');
+
             $upload->social_thumbnail_url = $request->input('social_thumbnail_url');
 
             $upload->save();

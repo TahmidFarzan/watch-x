@@ -51,14 +51,6 @@
                 </BCard>
             </BCol>
 
-            <BCol md="12" v-if="upload?.feature_video_url">
-                <BCard>
-                    <h5> Trailer/ Overview Video </h5>
-                    <BlurVideo v-if="upload?.feature_video_url" :src="upload?.feature_video_url"
-                        :poster="upload?.feature_image_url" :width="480" />
-                </BCard>
-            </BCol>
-
             <BCol md="12" v-if="upload?.upload_servers">
                 <BCard>
                     <h5 class="mb-3">Servers</h5>
@@ -82,7 +74,6 @@
 import Layout from '@/pages/layouts/PublicLayout.vue'
 import MetaView from '@/components/common/upload/MetaView.vue'
 import BlurImage from '@/components/common/media/BlurImage.vue'
-import BlurVideo from '@/components/common/media/BlurVideo.vue'
 
 import { inject, onMounted, nextTick, computed, watch } from 'vue'
 import { Head } from '@inertiajs/vue3'
