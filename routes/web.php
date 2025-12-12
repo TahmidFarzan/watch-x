@@ -155,17 +155,6 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
             Route::patch('inactive/{slug}', [UploadManagerController::class, 'uploadTagInactive'])->name('inactive');
         });
 
-        Route::prefix('download-resolutions')->name('download-resolutions.')->group(function () {
-            Route::get('/', [UploadManagerController::class, 'uploadDownloadResolutionIndex'])->name('index');
-            Route::get('create', [UploadManagerController::class, 'uploadDownloadResolutionCreate'])->name('create');
-            Route::get('edit/{slug}', [UploadManagerController::class, 'uploadDownloadResolutionEdit'])->name('edit');
-            Route::get('details/{slug}', [UploadManagerController::class, 'uploadDownloadResolutionDetails'])->name('details');
-
-            Route::post('save', [UploadManagerController::class, 'uploadDownloadResolutionSave'])->name('save');
-            Route::patch('update/{slug}', [UploadManagerController::class, 'uploadDownloadResolutionUpdate'])->name('update');
-            Route::delete('delete/{slug}', [UploadManagerController::class, 'uploadDownloadResolutionDelete'])->name('delete');
-        });
-
         Route::prefix('uploads')->name('uploads.')->group(function () {
             Route::get('/', [UploadManagerController::class, 'uploadIndex'])->name('index');
             Route::get('create', [UploadManagerController::class, 'uploadCreate'])->name('create');

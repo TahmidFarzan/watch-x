@@ -151,20 +151,6 @@ return [
         ],
     ],
 
-    'upload_download_resolution'               => [
-        'name'  => [
-            'required' => 'Name is required.',
-            'string'   => 'Name must be string.',
-            'max'      => 'Name max chars is 200.',
-            'unique'   => 'Name must be unique.',
-        ],
-
-        'brief' => [
-            'required' => 'Brief is required.',
-        ],
-    ],
-
-
     'upload'          => [
         'name'                 => [
             'required' => 'Name is required.',

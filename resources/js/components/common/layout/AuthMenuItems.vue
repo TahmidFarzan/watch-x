@@ -27,12 +27,6 @@
                     <FontAwesomeIcon icon="layer-group" />Tags
                 </BNavItem>
 
-                <BNavItem :href="route('back-office.upload-manager.download-resolutions.index')"
-                    :link-class="{ active: isCurrentPage('/back-office/upload-manager/upload-download-resolutions/*') }"
-                    v-if="authUser?.is_administrator">
-                    <FontAwesomeIcon icon="box" /> Download resolution
-                </BNavItem>
-
                 <BNavItem :href="route('back-office.upload-manager.uploads.index')"
                     :link-class="{ active: isCurrentPage('/back-office/upload-manager/uploads/*') }"
                     v-if="authUser?.is_administrator">
