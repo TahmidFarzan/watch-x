@@ -96,6 +96,7 @@ class Upload extends Model
                 'id',
                 'created_by_id',
                 'created_at',
+                'hit_count',
             ])
             ->dontSubmitEmptyLogs();
     }

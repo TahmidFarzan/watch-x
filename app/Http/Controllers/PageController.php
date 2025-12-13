@@ -48,6 +48,8 @@ class PageController extends Controller
         $upload = $this->pageService->upload($slug);
         $upload = $this->pageService->uploadLoadRelations($upload);
 
+        $this->pageService->uploadHitCounterCalculate($upload);
+
         return Inertia::render('Upload', [
             'upload' => $upload,
         ]);

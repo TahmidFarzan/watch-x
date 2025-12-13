@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Str;
 
+
 class CacheServerHelper {
 	public static function isConnected() {
 		$connected = false;

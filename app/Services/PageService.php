@@ -1,11 +1,12 @@
 <?php
-
 namespace App\Services;
 
 use App\Models\Upload;
 use App\Models\UploadCategory;
 use App\Models\UploadTag;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class PageService
 {
@@ -30,7 +31,7 @@ class PageService
 
     public function uploadCategoryUploads(Request $request, UploadCategory $uploadCategory)
     {
-        if (!$request->has('upload_category_id')) {
+        if (! $request->has('upload_category_id')) {
             $request->merge(['upload_category_id' => $uploadCategory->id]);
         }
 
@@ -42,7 +43,6 @@ class PageService
         return UploadTag::where('slug', $slug)->where('is_active', true)->firstOrFail();
     }
 
-
     public function uploadTagLoadRelations(UploadTag $uploadTag): UploadTag
     {
         $uploadTag->nav_breadcrumbs = $uploadTag->navBreadcrumbs();
@@ -51,7 +51,7 @@ class PageService
 
     public function uploadTagUploads(Request $request, UploadTag $uploadTag)
     {
-        if (!$request->has('upload_tag_id')) {
+        if (! $request->has('upload_tag_id')) {
             $request->merge(['upload_tag_id' => $uploadTag->id]);
         }
 
@@ -65,7 +65,7 @@ class PageService
         $query = Upload::with(['uploadCategory', 'uploadTags']);
 
         if ($request->filled('upload_category_id')) {
-            $uploadCategory = self::uploadCategoryById($request->input('upload_category_id'));
+            $uploadCategory    = self::uploadCategoryById($request->input('upload_category_id'));
             $uploadCategoryIds = self::uploadCategoryDescendantIds($uploadCategory);
 
             $query = $query->whereIn('upload_category_id', $uploadCategoryIds);
@@ -117,11 +117,28 @@ class PageService
             'uploadCategory',
             'uploadTags',
             "uploadDownloadLinks",
-            "uploadDownloadLinks.uploadDownloadResolution"
+            "uploadDownloadLinks.uploadDownloadResolution",
         ]);
         $upload->nav_breadcrumbs = $upload->navBreadcrumbs();
 
         return $upload;
+    }
+
+    public function uploadHitCounterCalculate(Upload $upload): void
+    {
+        $sessionId = session()->getId();
+
+        $cacheKey = Str::lower(Str::snake(config("app.name")))."upload_hit_counter:session:{$sessionId}";
+
+        $data = Cache::get($cacheKey, [
+            'upload_ids' => [],
+        ]);
+
+        if (! in_array($upload->id, $data['upload_ids'])) {
+            $upload->increment('hit_count');
+            $data['upload_ids'][] = $upload->id;
+            Cache::put($cacheKey, $data, now()->addHours(24));
+        }
     }
 
     private static function uploadCategoryById(int $id): UploadCategory
