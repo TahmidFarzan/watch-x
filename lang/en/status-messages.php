@@ -47,7 +47,25 @@ return [
             'failed'  => 'Failed to delete upload tag.',
         ],
     ],
-
+    
+    'upload_download_resolution'      => [
+        'save'     => [
+            'success' => 'Upload Download Resolution saved successfully.',
+            'failed'  => 'Failed to save upload download resolution.',
+        ],
+        'active'   => [
+            'success' => 'Upload Download Resolution active successfully.',
+            'failed'  => 'Failed to active upload download resolution.',
+        ],
+        'inactive' => [
+            'success' => 'Upload Download Resolution inactive successfully.',
+            'failed'  => 'Failed to inactive upload download resolution.',
+        ],
+        'delete'   => [
+            'success' => 'Upload Download Resolution deleted successfully.',
+            'failed'  => 'Failed to delete upload download resolution.',
+        ],
+    ],
 
     'upload'          => [
         'save'     => [
