@@ -121,9 +121,9 @@ class Upload extends Model
         return $this->belongsTo(UploadCategory::class,);
     }
 
-    public function uploadServers(): HasMany
+    public function uploadDownloadLinks(): HasMany
     {
-        return $this->hasMany(UploadServer::class);
+        return $this->hasMany(UploadDownloadLink::class);
     }
 
     public function uploadTags(): BelongsToMany

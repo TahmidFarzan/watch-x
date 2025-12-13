@@ -22,12 +22,12 @@
 
 
 
-    @foreach ($upload->uploadServers as $uploadServer)
+    @foreach ($upload->uploadDownloadLinks as $uploadDownloadLink)
         <video:video>
             <video:content_loc>{{ $url }}</video:content_loc>
             <video:title>{{ $upload->name }}</video:title>
             <video:description>{{ $upload->brief }}</video:description>
-            <video:publication_date>{{ $uploadServer->created_at->format('Y-m-d\TH:i:sP') }}</video:publication_date>
+            <video:publication_date>{{ $uploadDownloadLink->created_at->format('Y-m-d\TH:i:sP') }}</video:publication_date>
         </video:video>
     @endforeach
 </url>

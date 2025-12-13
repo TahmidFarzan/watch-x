@@ -168,14 +168,14 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
             Route::patch('inactive/{slug}', [UploadManagerController::class, 'uploadInactive'])->name('inactive');
 
             Route::prefix('{uploadSlug}/servers')->name('servers.')->group(function () {
-                Route::get('/', [UploadManagerController::class, 'uploadServerIndex'])->name('index');
-                Route::get('create', [UploadManagerController::class, 'uploadServerCreate'])->name('create');
-                Route::get('edit/{slug}', [UploadManagerController::class, 'uploadServerEdit'])->name('edit');
-                Route::get('details/{slug}', [UploadManagerController::class, 'uploadServerDetails'])->name('details');
+                Route::get('/', [UploadManagerController::class, 'uploadDownloadLinkIndex'])->name('index');
+                Route::get('create', [UploadManagerController::class, 'uploadDownloadLinkCreate'])->name('create');
+                Route::get('edit/{slug}', [UploadManagerController::class, 'uploadDownloadLinkEdit'])->name('edit');
+                Route::get('details/{slug}', [UploadManagerController::class, 'uploadDownloadLinkDetails'])->name('details');
 
-                Route::post('save', [UploadManagerController::class, 'uploadServerSave'])->name('save');
-                Route::patch('update/{slug}', [UploadManagerController::class, 'uploadServerUpdate'])->name('update');
-                Route::delete('delete/{slug}', [UploadManagerController::class, 'uploadServerDelete'])->name('delete');
+                Route::post('save', [UploadManagerController::class, 'uploadDownloadLinkSave'])->name('save');
+                Route::patch('update/{slug}', [UploadManagerController::class, 'uploadDownloadLinkUpdate'])->name('update');
+                Route::delete('delete/{slug}', [UploadManagerController::class, 'uploadDownloadLinkDelete'])->name('delete');
             });
         });
     });

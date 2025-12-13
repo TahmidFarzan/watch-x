@@ -33,7 +33,7 @@ class UploadManagementService
             'createdBy',
             'activities' => fn($query) => $query->latest()->take(5),
             'activities.causer',
-            'uploadServers' => fn($query) => $query->latest()->take(5),
+            'uploadDownloadLinks' => fn($query) => $query->latest()->take(5),
         ]);
 
         $upload->updated_by = $upload->updatedBy() ?? null;

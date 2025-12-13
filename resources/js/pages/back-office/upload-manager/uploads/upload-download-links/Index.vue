@@ -1,6 +1,6 @@
 <template>
 
-    <Head title="uploadServers" />
+    <Head title="uploadDownloadLinks" />
     <div class="dynamic-page">
         <BCard>
             <BRow class="g-3">
@@ -54,7 +54,7 @@
 
                 <BCol md="12">
                     <div class="table-container">
-                        <BTable :items="uploadServers?.data" :fields="tableFields" bordered responsive hover small>
+                        <BTable :items="uploadDownloadLinks?.data" :fields="tableFields" bordered responsive hover small>
                             <template #cell(sl)="data">
                                 {{ data.index + 1 }}
                             </template>
@@ -149,9 +149,9 @@ const deletingRow = ref(null)
 const showDeleteModal = ref(false)
 const deleteProcessing = ref(false)
 
-const { upload, uploadServers } = defineProps({
+const { upload, uploadDownloadLinks } = defineProps({
     upload: Object,
-    uploadServers: Object,
+    uploadDownloadLinks: Object,
 })
 
 const tableFields = [
@@ -162,8 +162,8 @@ const tableFields = [
 ]
 
 const paginationOnly = computed(() => {
-    if (!uploadServers) return {}
-    const { data, ...rest } = uploadServers
+    if (!uploadDownloadLinks) return {}
+    const { data, ...rest } = uploadDownloadLinks
     return rest
 })
 
@@ -188,16 +188,16 @@ const applyFilter = () => {
     })
 }
 
-const confirmDelete = (uploadServer) => {
-    deletingRow.value = uploadServer
+const confirmDelete = (uploadDownloadLink) => {
+    deletingRow.value = uploadDownloadLink
     showDeleteModal.value = true
 }
 
-const handleDelete = (uploadServer) => {
-    if (!uploadServer || deleteProcessing.value) return
+const handleDelete = (uploadDownloadLink) => {
+    if (!uploadDownloadLink || deleteProcessing.value) return
 
     deleteProcessing.value = true
-    intertiaJsRoute.delete(route('back-office.upload-manager.uploads.servers.delete', { uploadSlug: upload?.slug, slug: uploadServer?.slug }), {
+    intertiaJsRoute.delete(route('back-office.upload-manager.uploads.servers.delete', { uploadSlug: upload?.slug, slug: uploadDownloadLink?.slug }), {
         onFinish: () => {
             showDeleteModal.value = false
             deletingRow.value = null
@@ -229,7 +229,7 @@ onMounted(async () => {
                 { text: 'Upload manager', href: route('back-office.upload-manager.index') },
                 { text: 'Uploads', href: route('back-office.upload-manager.uploads.index') },
                 { text: upload?.name, href: route('back-office.upload-manager.uploads.details', { slug: upload?.slug }) },
-                { text: 'Upload servers', active: true },
+                { text: 'Upload Download Links', active: true },
             ],
         })
     )

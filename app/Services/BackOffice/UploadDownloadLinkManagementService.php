@@ -2,9 +2,9 @@
 
 namespace App\Services\BackOffice;
 
-use App\Http\Requests\UploadServerRequest;
+use App\Http\Requests\UploadDownloadLinkRequest;
 use App\Models\Upload;
-use App\Models\UploadServer;
+use App\Models\UploadDownloadLink;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,37 +12,37 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Spatie\Activitylog\Facades\LogBatch;
 
-class UploadServerManagementService
+class UploadDownloadLinkManagementService
 {
-    public function new(): UploadServer
+    public function new(): UploadDownloadLink
     {
-        return new UploadServer();
+        return new UploadDownloadLink();
     }
 
-    public function findBySlug(Upload $upload, string $slug): UploadServer
+    public function findBySlug(Upload $upload, string $slug): UploadDownloadLink
     {
-        return $upload->uploadServers()->where('slug', $slug)->firstOrFail();
+        return $upload->uploadDownloadLinks()->where('slug', $slug)->firstOrFail();
     }
 
-    public function loadRelations(UploadServer $uploadServer): UploadServer
+    public function loadRelations(UploadDownloadLink $uploadDownloadLink): UploadDownloadLink
     {
-        $uploadServer->load([
+        $uploadDownloadLink->load([
             'upload',
             'createdBy',
             'activities' => fn($query) => $query->latest()->take(5),
             'activities.causer',
         ]);
 
-        $uploadServer->updated_by = $uploadServer->updatedBy() ?? null;
+        $uploadDownloadLink->updated_by = $uploadDownloadLink->updatedBy() ?? null;
 
-        return $uploadServer;
+        return $uploadDownloadLink;
     }
 
     public function search(Request $request, Upload $upload)
     {
         $perPage = $request->input('per_page', 10);
 
-        $query = UploadServer::query();
+        $query = UploadDownloadLink::query();
 
         if ($request->filled('created_by_id')) {
             $query->where('created_by_id', $request->input('created_by_id'));
@@ -69,32 +69,32 @@ class UploadServerManagementService
             ->appends($request->all());
     }
 
-    public function save(UploadServerRequest $request, Upload $upload, UploadServer $uploadServer): array
+    public function save(UploadDownloadLinkRequest $request, Upload $upload, UploadDownloadLink $uploadDownloadLink): array
     {
         DB::beginTransaction();
 
         try {
-            $isNew = empty($uploadServer->id);
+            $isNew = empty($uploadDownloadLink->id);
 
             LogBatch::startBatch();
 
-            $uploadServer->name = $request->input('name');
-            $uploadServer->url = $request->input('url');
-            $uploadServer->sort_url = $request->input('sort_url');
+            $uploadDownloadLink->name = $request->input('name');
+            $uploadDownloadLink->url = $request->input('url');
+            $uploadDownloadLink->sort_url = $request->input('sort_url');
 
             if ($isNew) {
-                $uploadServer->upload_id = $upload->id;
-                $uploadServer->created_by_id = $uploadServer->created_by_id ?? Auth::id();
+                $uploadDownloadLink->upload_id = $upload->id;
+                $uploadDownloadLink->created_by_id = $uploadDownloadLink->created_by_id ?? Auth::id();
             }
 
-            $uploadServer->save();
+            $uploadDownloadLink->save();
 
             LogBatch::endBatch();
             DB::commit();
 
             return [
                 'status' => 'success',
-                'message' => __('status-messages.upload_server.save.success'),
+                'message' => __('status-messages.upload_download_link.save.success'),
             ];
         } catch (Exception $exception) {
             DB::rollback();
@@ -105,26 +105,26 @@ class UploadServerManagementService
 
             return [
                 'status' => 'error',
-                'message' => __('status-messages.upload_server.save.failed'),
+                'message' => __('status-messages.upload_download_link.save.failed'),
             ];
         }
     }
 
-    public function delete(UploadServer $uploadServer): array
+    public function delete(UploadDownloadLink $uploadDownloadLink): array
     {
         DB::beginTransaction();
 
         try {
             LogBatch::startBatch();
 
-            $uploadServer->delete();
+            $uploadDownloadLink->delete();
 
             LogBatch::endBatch();
             DB::commit();
 
             return [
                 'status' => 'success',
-                'message' => __('status-messages.upload_server.delete.success'),
+                'message' => __('status-messages.upload_download_link.delete.success'),
             ];
         } catch (Exception $exception) {
             DB::rollback();
@@ -135,7 +135,7 @@ class UploadServerManagementService
 
             return [
                 'status' => 'error',
-                'message' => __('status-messages.upload_server.delete.failed'),
+                'message' => __('status-messages.upload_download_link.delete.failed'),
             ];
         }
     }

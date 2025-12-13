@@ -3,18 +3,18 @@
 namespace App\Policies;
 
 use App\Models\User;
-use App\Models\UploadServer;
+use App\Models\UploadDownloadLink;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Support\Facades\Log;
 
-class UploadServerPolicy
+class UploadDownloadLinkPolicy
 {
     public function viewAny(User $user): Response
     {
         return Response::allow();
     }
 
-    public function view(User $user, UploadServer $uploadServer): Response
+    public function view(User $user, UploadDownloadLink $uploadDownloadLink): Response
     {
         return Response::allow();
     }
@@ -24,12 +24,12 @@ class UploadServerPolicy
         return Response::allow();
     }
 
-    public function update(User $user, UploadServer $uploadServer): Response
+    public function update(User $user, UploadDownloadLink $uploadDownloadLink): Response
     {
         return Response::allow();
     }
 
-    public function delete(User $user, UploadServer $uploadServer): Response
+    public function delete(User $user, UploadDownloadLink $uploadDownloadLink): Response
     {
 
         return Response::allow();

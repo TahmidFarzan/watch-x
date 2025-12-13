@@ -1,8 +1,8 @@
 <template>
 
-    <Head :title="isUpdate ? `${uploadServer?.name}` + ' edit' : 'Upload server create'" />
+    <Head :title="isUpdate ? `${uploadDownloadLink?.name}` + ' edit' : 'Upload Download Link create'" />
     <div class="dynamic-page">
-        <BCard :header="isUpdate ? `${uploadServer?.name}` + ' edit' : 'Upload server create'" header-tag="header">
+        <BCard :header="isUpdate ? `${uploadDownloadLink?.name}` + ' edit' : 'Upload Download Link create'" header-tag="header">
             <BForm @submit.prevent="handleSave" enctype="multipart/form-data" name="saveForm">
                 <BRow class="g-3">
                     <BCol md="6">
@@ -30,7 +30,7 @@
                             </BFormInvalidFeedback>
                         </BFormGroup>
 
-                        <View v-if="saveForm.url" :uploadServer="uploadServer"  class="mt-2"/>
+                        <View v-if="saveForm.url" :uploadDownloadLink="uploadDownloadLink"  class="mt-2"/>
                     </BCol>
 
                     <BCol md="6">
@@ -59,7 +59,7 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import View from '@/components/common/upload-server/View.vue'
+import View from '@/components/common/upload-download-link/View.vue'
 
 import { computed, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'
@@ -73,17 +73,17 @@ defineOptions({ layout: Layout })
 
 const pageReady = inject("pageReady")
 
-const { upload, uploadServer } = defineProps({
-    uploadServer: Object,
+const { upload, uploadDownloadLink } = defineProps({
+    uploadDownloadLink: Object,
     upload: Object,
 })
 
-const isUpdate = computed(() => !!uploadServer?.slug)
+const isUpdate = computed(() => !!uploadDownloadLink?.slug)
 
 const saveForm = useForm({
-    name: uploadServer?.name || null,
-    url: uploadServer?.url || null,
-    sort_url: uploadServer?.sort_url || null,
+    name: uploadDownloadLink?.name || null,
+    url: uploadDownloadLink?.url || null,
+    sort_url: uploadDownloadLink?.sort_url || null,
 })
 
 function validateForm() {
@@ -127,7 +127,7 @@ function handleSave() {
     }
     if (isUpdate.value) {
         intertiaJsRoute.post(
-            route('back-office.upload-manager.uploads.servers.update', { uploadSlug: upload?.slug, slug: uploadServer?.slug }),
+            route('back-office.upload-manager.uploads.servers.update', { uploadSlug: upload?.slug, slug: uploadDownloadLink?.slug }),
             { ...saveForm.data(), _method: 'patch' },
             requestConfig
         )
@@ -145,8 +145,8 @@ onMounted(async () => {
                 { text: 'Upload manager', href: route('back-office.upload-manager.index') },
                 { text: 'Uploads', href: route('back-office.upload-manager.uploads.index') },
                 { text: upload?.name, href: route('back-office.upload-manager.uploads.details', { slug: upload?.slug }) },
-                { text: 'Upload servers', href: route('back-office.upload-manager.uploads.servers.index',{uploadSlug:upload?.slug}) },
-                { text: (isUpdate.value ? `${uploadServer?.name}` + " edit" : 'Upload server create'), active: true }
+                { text: 'Upload Download Links', href: route('back-office.upload-manager.uploads.servers.index',{uploadSlug:upload?.slug}) },
+                { text: (isUpdate.value ? `${uploadDownloadLink?.name}` + " edit" : 'Upload Download Link create'), active: true }
             ],
         })
     )

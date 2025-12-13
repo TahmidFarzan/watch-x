@@ -118,8 +118,8 @@
                 </BCol>
 
                 <BCol md="12">
-                    <BCard header="Upload server" header-tag="header">
-                        <RecentUploadServers :upload="upload" />
+                    <BCard header="Upload Download Link" header-tag="header">
+                        <RecentUploadDownloadLinks :upload="upload" />
                     </BCard>
                 </BCol>
 
@@ -191,7 +191,7 @@
 
                             <BButton variant="outline-primary"
                                 :href="route('back-office.upload-manager.uploads.servers.index', { uploadSlug: upload?.slug })">
-                                <FontAwesomeIcon icon="list" class="me-2" /> Upload server
+                                <FontAwesomeIcon icon="list" class="me-2" /> Upload Download Link
                             </BButton>
                         </BButtonGroup>
 
@@ -203,7 +203,7 @@
                             </template>
                             <p>You are about to delete this category. This action cannot be undone.</p>
                             <BListGroup flush>
-                                <BListGroupItem>Sync upload servers will be deleted.</BListGroupItem>
+                                <BListGroupItem>Sync upload download links will be deleted.</BListGroupItem>
                                 <BListGroupItem>Sync activity logs will be deleted.</BListGroupItem>
                             </BListGroup>
                             <p><strong>Are you sure you want to proceed?</strong></p>
@@ -219,7 +219,7 @@
 import Layout from '@/pages/layouts/AuthLayout.vue'
 import BlurImage from '@/components/common/media/BlurImage.vue'
 
-import RecentUploadServers from '@/components/back-office/upload/RecentUploadServers.vue'
+import RecentUploadDownloadLinks from '@/components/back-office/upload/RecentUploadDownloadLinks.vue'
 import RecentActivities from '@/components/back-office/activity-log/RecentModelActivities.vue'
 
 import { ref, onMounted, nextTick, inject } from 'vue'

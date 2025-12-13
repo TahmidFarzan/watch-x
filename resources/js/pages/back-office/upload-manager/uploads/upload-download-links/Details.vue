@@ -13,27 +13,27 @@
                                     <BListGroup flush>
                                         <BListGroupItem>
                                             <strong>Name</strong>:
-                                            {{ uploadServer?.name || 'N/A' }}
+                                            {{ uploadDownloadLink?.name || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
                                             <strong>Upload</strong>:
-                                            {{ uploadServer?.upload?.name ||  'N/A'}}
+                                            {{ uploadDownloadLink?.upload?.name ||  'N/A'}}
                                         </BListGroupItem>
 
                                         <BListGroupItem>
                                             <strong>Url</strong>:
-                                            {{ uploadServer?.url || 'N/A' }}
+                                            {{ uploadDownloadLink?.url || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
                                             <strong>Sort url</strong>:
-                                            {{ uploadServer?.sort_url || 'N/A' }}
+                                            {{ uploadDownloadLink?.sort_url || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </BCard>
                             </BCol>
 
                             <BCol md="6">
-                                <View :uploadServer="uploadServer" />
+                                <View :uploadDownloadLink="uploadDownloadLink" />
                             </BCol>
                         </BRow>
                     </BCard>
@@ -47,10 +47,10 @@
                                     <BListGroup flush>
                                         <BListGroupItem>
                                             <strong>Created At</strong>:
-                                            {{ uploadServer?.created_at ? formatDateTime(uploadServer.created_at) : 'N/A' }}
+                                            {{ uploadDownloadLink?.created_at ? formatDateTime(uploadDownloadLink.created_at) : 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Created By</strong>: {{ uploadServer?.created_by?.name || 'N/A' }}
+                                            <strong>Created By</strong>: {{ uploadDownloadLink?.created_by?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
@@ -61,10 +61,10 @@
                                     <BListGroup flush>
                                         <BListGroupItem>
                                             <strong>Updated At</strong>:
-                                            {{ uploadServer?.updated_at ? formatDateTime(uploadServer.updated_at) : 'N/A' }}
+                                            {{ uploadDownloadLink?.updated_at ? formatDateTime(uploadDownloadLink.updated_at) : 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Updated By</strong>: {{ uploadServer?.updated_by?.name || 'N/A' }}
+                                            <strong>Updated By</strong>: {{ uploadDownloadLink?.updated_by?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
@@ -75,7 +75,7 @@
 
                 <BCol md="12">
                     <BCard header="Activity Logs" header-tag="header">
-                        <RecentActivities :model-slug="'upload-server'" :model="uploadServer" />
+                        <RecentActivities :model-slug="'upload-download-link'" :model="uploadDownloadLink" />
                     </BCard>
                 </BCol>
 
@@ -83,7 +83,7 @@
                     <BCard>
                         <BButtonGroup>
                             <BButton variant="outline-primary"
-                                :href="route('back-office.upload-manager.uploads.servers.edit', { uploadSlug: upload?.slug ,slug: uploadServer?.slug })">
+                                :href="route('back-office.upload-manager.uploads.servers.edit', { uploadSlug: upload?.slug ,slug: uploadDownloadLink?.slug })">
                                 <FontAwesomeIcon icon="pen" class="me-2" /> Edit
                             </BButton>
 
@@ -113,7 +113,7 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import View from '@/components/common/upload-server/View.vue'
+import View from '@/components/common/upload-download-link/View.vue'
 import RecentActivities from '@/components/back-office/activity-log/RecentModelActivities.vue'
 
 import { ref, onMounted, nextTick, inject } from 'vue'
@@ -134,14 +134,14 @@ const pageReady = inject("pageReady")
 const showDeleteModal = ref(false)
 const deleteProcessing = ref(false)
 
-const { upload, uploadServer} = defineProps({
+const { upload, uploadDownloadLink} = defineProps({
     upload: Object,
-    uploadServer: Object,
+    uploadDownloadLink: Object,
 })
 
 const handleDelete = () => {
     deleteProcessing.value = true
-    intertiaJsRoute.delete(route('back-office.upload-manager.uploads.servers.delete', { uploadSlug: upload?.slug,slug: uploadServer?.slug }), {
+    intertiaJsRoute.delete(route('back-office.upload-manager.uploads.servers.delete', { uploadSlug: upload?.slug,slug: uploadDownloadLink?.slug }), {
         onFinish: () => {
             deleteProcessing.value = false
         }
@@ -158,8 +158,8 @@ onMounted(async () => {
                 { text: 'Upload manager', href: route('back-office.upload-manager.index') },
                 { text: 'Uploads', href: route('back-office.upload-manager.uploads.index') },
                 { text:  upload?.name, href: route('back-office.upload-manager.uploads.details',{slug:upload?.slug}) },
-                { text: 'Upload servers', href: route('back-office.upload-manager.uploads.servers.index',{uploadSlug:upload?.slug}) },
-                { text: `${uploadServer?.name}` + " details", active: true }
+                { text: 'Upload Download Links', href: route('back-office.upload-manager.uploads.servers.index',{uploadSlug:upload?.slug}) },
+                { text: `${uploadDownloadLink?.name}` + " details", active: true }
             ],
         })
     )

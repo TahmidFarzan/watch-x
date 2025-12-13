@@ -68,22 +68,22 @@ return [
         ],
     ],
 
-    'upload_server' => [
+    'upload_download_link' => [
         'save'     => [
-            'success' => 'Upload Server saved successfully.',
-            'failed'  => 'Failed to save upload server.',
+            'success' => 'Upload Download Link saved successfully.',
+            'failed'  => 'Failed to save upload download link.',
         ],
         'active'   => [
-            'success' => 'Upload Server active successfully.',
-            'failed'  => 'Failed to active upload server.',
+            'success' => 'Upload Download Link active successfully.',
+            'failed'  => 'Failed to active upload download link.',
         ],
         'inactive' => [
-            'success' => 'Upload Server inactive successfully.',
-            'failed'  => 'Failed to inactive upload server.',
+            'success' => 'Upload Download Link inactive successfully.',
+            'failed'  => 'Failed to inactive upload download link.',
         ],
         'delete'   => [
-            'success' => 'Upload Server deleted successfully.',
-            'failed'  => 'Failed to delete upload server.',
+            'success' => 'Upload Download Link deleted successfully.',
+            'failed'  => 'Failed to delete upload download link.',
         ],
     ],
 

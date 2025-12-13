@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use App\Observers\UploadServerObserver;
-use App\Policies\UploadServerPolicy;
+use App\Observers\UploadDownloadLinkObserver;
+use App\Policies\UploadDownloadLinkPolicy;
 use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
@@ -15,13 +15,13 @@ use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
 
-#[UsePolicy(UploadServerPolicy::class)]
-#[ObservedBy([UploadServerObserver::class])]
-class UploadServer extends Model
+#[UsePolicy(UploadDownloadLinkPolicy::class)]
+#[ObservedBy([UploadDownloadLinkObserver::class])]
+class UploadDownloadLink extends Model
 {
     use HasSlug, HasFactory, LogsActivity;
 
-    protected $table = 'upload_servers';
+    protected $table = 'upload_download_links';
 
     protected $fillable = [
         'id',
@@ -75,7 +75,7 @@ class UploadServer extends Model
 
                 'upload_id',
             ])
-            ->useLogName('Upload Server')
+            ->useLogName('Upload Download Link')
             ->setDescriptionForEvent(fn(string $eventName) => "The record has been {$eventName}.")
             ->logOnlyDirty()
             ->logExcept([

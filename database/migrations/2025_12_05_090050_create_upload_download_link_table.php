@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('upload_servers', function (Blueprint $table) {
+        Schema::create('upload_download_links', function (Blueprint $table) {
             $table->id();
             $table->string('name');
             $table->string('slug',255)->unique();
@@ -23,6 +23,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('upload_servers');
+        Schema::dropIfExists('upload_download_links');
     }
 };

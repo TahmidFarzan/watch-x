@@ -51,15 +51,15 @@
                 </BCard>
             </BCol>
 
-            <BCol md="12" v-if="upload?.upload_servers">
+            <BCol md="12" v-if="upload?.upload_download_links">
                 <BCard>
                     <h5 class="mb-3">Servers</h5>
                     <div class="d-flex flex-wrap gap-2">
                         <div class="d-flex flex-wrap gap-2">
-                            <BButton v-for="(uploadServer, index) in upload.upload_servers" :key="uploadServer.id"
+                            <BButton v-for="(uploadDownloadLink, index) in upload.upload_download_links" :key="uploadDownloadLink.id"
                                 :variant="['primary', 'success', 'info', 'secondary'][index % 4]" size="sm" class="px-3"
-                                :href="uploadServer?.sort_url || uploadServer?.url" download>
-                                {{ `Server ${index + 1} : ${uploadServer?.name}` }}
+                                :href="uploadDownloadLink?.sort_url || uploadDownloadLink?.url" download>
+                                {{ `Server ${index + 1} : ${uploadDownloadLink?.name}` }}
                             </BButton>
                         </div>
                     </div>
@@ -90,7 +90,7 @@ const { upload } = defineProps({
 const uploadSchema = computed(() => {
     if (!upload) return null
 
-    const serverUrls = upload?.upload_servers?.map(s => s.url) || []
+    const serverUrls = upload?.upload_download_links?.map(s => s.url) || []
 
     const schema = {
         '@context': 'https://schema.org/',

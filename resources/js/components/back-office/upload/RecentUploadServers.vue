@@ -1,7 +1,7 @@
 <template>
     <div>
-        <div v-if="upload?.upload_servers && upload?.upload_servers?.length">
-            <BTable :items="upload.upload_servers" :fields="tableFields" striped hover responsive bordered>
+        <div v-if="upload?.upload_download_links && upload?.upload_download_links?.length">
+            <BTable :items="upload.upload_download_links" :fields="tableFields" striped hover responsive bordered>
                 <template #cell(sl)="{ index }">
                     {{ index + 1 }}
                 </template>

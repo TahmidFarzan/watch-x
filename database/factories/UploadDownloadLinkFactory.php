@@ -6,7 +6,7 @@ use App\Models\Upload;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-class UploadServerFactory extends Factory
+class UploadDownloadLinkFactory extends Factory
 {
     public function definition(): array
     {
