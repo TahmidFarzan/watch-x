@@ -48,22 +48,22 @@ return [
         ],
     ],
     
-    'upload_download_resolution'      => [
+    'upload_resolution'      => [
         'save'     => [
-            'success' => 'Upload Download Resolution saved successfully.',
-            'failed'  => 'Failed to save upload download resolution.',
+            'success' => 'Upload Resolution saved successfully.',
+            'failed'  => 'Failed to save upload resolution.',
         ],
         'active'   => [
-            'success' => 'Upload Download Resolution active successfully.',
-            'failed'  => 'Failed to active upload download resolution.',
+            'success' => 'Upload Resolution active successfully.',
+            'failed'  => 'Failed to active upload resolution.',
         ],
         'inactive' => [
-            'success' => 'Upload Download Resolution inactive successfully.',
-            'failed'  => 'Failed to inactive upload download resolution.',
+            'success' => 'Upload Resolution inactive successfully.',
+            'failed'  => 'Failed to inactive upload resolution.',
         ],
         'delete'   => [
-            'success' => 'Upload Download Resolution deleted successfully.',
-            'failed'  => 'Failed to delete upload download resolution.',
+            'success' => 'Upload Resolution deleted successfully.',
+            'failed'  => 'Failed to delete upload resolution.',
         ],
     ],
 

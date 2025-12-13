@@ -11,7 +11,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call(UploadTagSeeder::class);
         $this->call(UploadCategorySeeder::class);
-        $this->call(UploadDownloadResolutionSeeder::class);
+        $this->call(UploadResolutionSeeder::class);
 
         $this->call(MenuSeeder::class);
         $this->call(MenuItemSeeder::class);

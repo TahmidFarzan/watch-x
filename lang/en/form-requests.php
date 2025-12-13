@@ -151,7 +151,7 @@ return [
         ],
     ],
 
-    'upload_download_resolution'               => [
+    'upload_resolution'               => [
         'name'  => [
             'required' => 'Name is required.',
             'string'   => 'Name must be string.',

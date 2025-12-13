@@ -6,6 +6,7 @@ use App\Helpers\SystemHelper;
 use App\Models\Upload;
 use App\Models\UploadCategory;
 use App\Models\UploadTag;
+use App\Models\UploadResolution;
 use App\Models\MenuItem;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -291,6 +292,33 @@ class SearchService
     public function uploadTags(Request $request): array
     {
         $query = UploadTag::query();
+
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where('name', 'like', "%{$search}%");
+        }
+
+        $query->where('is_active', true)->orderByDesc('id');
+
+        $records = $query->paginate($request->input('per_page', 10));
+
+        $items = $records->map(fn($tag) => [
+            'id'              => $tag->id,
+            'name'            => $tag->name,
+            'slug'            => $tag->slug,
+        ]);
+
+        return [
+            'items'        => $items,
+            'total'        => $records->total(),
+            'current_page' => $records->currentPage(),
+            'last_page'    => $records->lastPage(),
+        ];
+    }
+
+    public function uploadResolutions(Request $request): array
+    {
+        $query = UploadResolution::query();
 
         if ($request->filled('search')) {
             $search = $request->input('search');

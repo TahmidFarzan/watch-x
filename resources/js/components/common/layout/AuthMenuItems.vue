@@ -28,7 +28,7 @@
                 </BNavItem>
 
                 <BNavItem :href="route('back-office.upload-manager.download-resolutions.index')"
-                    :link-class="{ active: isCurrentPage('/back-office/upload-manager/upload-download-resolutions/*') }"
+                    :link-class="{ active: isCurrentPage('/back-office/upload-manager/upload-resolutions/*') }"
                     v-if="authUser?.is_administrator">
                     <FontAwesomeIcon icon="box" /> Download resolution
                 </BNavItem>

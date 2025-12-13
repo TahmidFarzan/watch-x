@@ -3,8 +3,8 @@
 namespace App\Services\BackOffice;
 
 use App\Helpers\TagifyHelper;
-use App\Http\Requests\UploadDownloadResolutionRequest;
-use App\Models\UploadDownloadResolution;
+use App\Http\Requests\UploadResolutionRequest;
+use App\Models\UploadResolution;
 use Exception;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
@@ -14,36 +14,36 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Spatie\Activitylog\Facades\LogBatch;
 
-class UploadDownloadResolutionManagementService
+class UploadResolutionManagementService
 {
-    public function new(): UploadDownloadResolution
+    public function new(): UploadResolution
     {
-        return new UploadDownloadResolution();
+        return new UploadResolution();
     }
 
-    public function findBySlug(string $slug): UploadDownloadResolution
+    public function findBySlug(string $slug): UploadResolution
     {
-        return UploadDownloadResolution::where('slug', $slug)->firstOrFail();
+        return UploadResolution::where('slug', $slug)->firstOrFail();
     }
 
-    public function loadRelations(UploadDownloadResolution $uploadDownloadResolution): UploadDownloadResolution
+    public function loadRelations(UploadResolution $uploadResolution): UploadResolution
     {
-        $uploadDownloadResolution->load([
+        $uploadResolution->load([
             'createdBy',
             'activities' => fn($query) => $query->latest()->take(5),
             'activities.causer',
         ]);
 
-        $uploadDownloadResolution->updated_by = $uploadDownloadResolution->updatedBy() ?? null;
+        $uploadResolution->updated_by = $uploadResolution->updatedBy() ?? null;
 
-        return $uploadDownloadResolution;
+        return $uploadResolution;
     }
 
     public function search(Request $request): LengthAwarePaginator
     {
         $perPage = 10;
 
-        $query = UploadDownloadResolution::query();
+        $query = UploadResolution::query();
 
         if ($request->filled('per_page')) {
             $perPage = (int) $request->input('per_page', $perPage);
@@ -79,29 +79,29 @@ class UploadDownloadResolutionManagementService
             ->appends($request->all());
     }
 
-    public function save(UploadDownloadResolutionRequest $request, UploadDownloadResolution $uploadDownloadResolution): array
+    public function save(UploadResolutionRequest $request, UploadResolution $uploadResolution): array
     {
         DB::beginTransaction();
 
         try {
-            $isNewUploadDownloadResolution = ! isset($uploadDownloadResolution->id);
+            $isNewUploadResolution = ! isset($uploadResolution->id);
 
             LogBatch::startBatch();
 
-            $uploadDownloadResolution->name         = $request->input('name');
-            $uploadDownloadResolution->brief        = $request->input('brief');
-            if ($isNewUploadDownloadResolution) {
-                $uploadDownloadResolution->created_by_id = $uploadDownloadResolution->created_by_id ?? Auth::id();
+            $uploadResolution->name         = $request->input('name');
+            $uploadResolution->brief        = $request->input('brief');
+            if ($isNewUploadResolution) {
+                $uploadResolution->created_by_id = $uploadResolution->created_by_id ?? Auth::id();
             }
 
-            $uploadDownloadResolution->save();
+            $uploadResolution->save();
 
             LogBatch::endBatch();
             DB::commit();
 
             return [
                 'status'  => 'success',
-                'message' => __('status-messages.upload_download_resolution.save.success'),
+                'message' => __('status-messages.upload_resolution.save.success'),
             ];
         } catch (Exception $exception) {
             DB::rollBack();
@@ -113,38 +113,38 @@ class UploadDownloadResolutionManagementService
 
             return [
                 'status'  => 'error',
-                'message' => __('status-messages.upload_download_resolution.save.failed'),
+                'message' => __('status-messages.upload_resolution.save.failed'),
             ];
         }
     }
     
-    public function delete(UploadDownloadResolution $uploadDownloadResolution): array
+    public function delete(UploadResolution $uploadResolution): array
     {
         DB::beginTransaction();
 
         try {
             LogBatch::startBatch();
 
-            $uploadDownloadResolution->delete();
+            $uploadResolution->delete();
 
             LogBatch::endBatch();
             DB::commit();
 
             return [
                 'status'  => 'success',
-                'message' => __('status-messages.upload_download_resolution.delete.success'),
+                'message' => __('status-messages.upload_resolution.delete.success'),
             ];
         } catch (Exception $exception) {
             DB::rollBack();
 
             Log::error('Upload tag delete failed.', [
                 'exception'    => $exception,
-                'request_data' => $uploadDownloadResolution,
+                'request_data' => $uploadResolution,
             ]);
 
             return [
                 'status'  => 'error',
-                'message' => __('status-messages.upload_download_resolution.delete.failed'),
+                'message' => __('status-messages.upload_resolution.delete.failed'),
             ];
         }
     }

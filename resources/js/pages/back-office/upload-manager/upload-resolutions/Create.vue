@@ -1,8 +1,8 @@
 <template>
 
-    <Head :title="isUpdate ? `${uploadDownloadResolution?.name}` + ' edit' : 'Upload download resolution create'" />
+    <Head :title="isUpdate ? `${uploadResolution?.name}` + ' edit' : 'Upload Resolution create'" />
     <div class="dynamic-page">
-        <BCard :header="isUpdate ? `${uploadDownloadResolution?.name}` + ' edit' : 'Upload download resolution create'" header-tag="header">
+        <BCard :header="isUpdate ? `${uploadResolution?.name}` + ' edit' : 'Upload Resolution create'" header-tag="header">
             <BForm @submit.prevent="handleSave" enctype="multipart/form-data" name="saveForm">
                 <BRow class="g-3">
                     <BCol md="6">
@@ -56,16 +56,16 @@ defineOptions({ layout: Layout })
 
 FontAwesomeLibrary.add(faSave)
 
-const { uploadDownloadResolution } = defineProps({
-    uploadDownloadResolution: Object,
+const { uploadResolution } = defineProps({
+    uploadResolution: Object,
 })
 
 const pageReady = inject("pageReady")
-const isUpdate = computed(() => !!uploadDownloadResolution?.slug)
+const isUpdate = computed(() => !!uploadResolution?.slug)
 
 const saveForm = useForm({
-    name: uploadDownloadResolution?.name || null,
-    brief: uploadDownloadResolution?.brief || null,
+    name: uploadResolution?.name || null,
+    brief: uploadResolution?.brief || null,
 })
 
 function validateForm() {
@@ -109,7 +109,7 @@ function handleSave() {
 
     if (isUpdate.value) {
         intertiaJsRoute.post(
-            route('back-office.upload-manager.download-resolutions.update', { slug: uploadDownloadResolution?.slug }),
+            route('back-office.upload-manager.download-resolutions.update', { slug: uploadResolution?.slug }),
             { ...saveForm.data(), _method: 'patch' },
             requestConfig
         )
@@ -125,9 +125,9 @@ onMounted(async () => {
             detail: [
                 { text: 'Dashboard', href: route('auth-user.dashboard.index') },
                 { text: 'Upload', href: route('back-office.upload-manager.index') },
-                { text: 'Upload download resolutions', href: route('back-office.upload-manager.download-resolutions.index') },
+                { text: 'Upload Resolutions', href: route('back-office.upload-manager.download-resolutions.index') },
 
-                { text: (isUpdate.value ? `${uploadDownloadResolution?.name}` + " edit" : 'Tag create'), active: true }
+                { text: (isUpdate.value ? `${uploadResolution?.name}` + " edit" : 'Tag create'), active: true }
             ],
         })
     )

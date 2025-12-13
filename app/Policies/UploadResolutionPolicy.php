@@ -3,18 +3,18 @@
 namespace App\Policies;
 
 use App\Models\User;
-use App\Models\UploadDownloadResolution;
+use App\Models\UploadResolution;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Support\Facades\Log;
 
-class UploadDownloadResolutionPolicy
+class UploadResolutionPolicy
 {
     public function viewAny(User $user): Response
     {
         return Response::allow();
     }
 
-    public function view(User $user, UploadDownloadResolution $uploadDownloadResolution): Response
+    public function view(User $user, UploadResolution $uploadResolution): Response
     {
         return Response::allow();
     }
@@ -24,12 +24,12 @@ class UploadDownloadResolutionPolicy
         return Response::allow();
     }
 
-    public function update(User $user, UploadDownloadResolution $uploadDownloadResolution): Response
+    public function update(User $user, UploadResolution $uploadResolution): Response
     {
         return Response::allow();
     }
 
-    public function delete(User $user, UploadDownloadResolution $uploadDownloadResolution): Response
+    public function delete(User $user, UploadResolution $uploadResolution): Response
     {
 
         return Response::allow();

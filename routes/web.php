@@ -89,6 +89,7 @@ Route::prefix('search')->name('search.')->group(function () {
 
     Route::get('upload-categories', [SearchController::class, 'uploadCategories'])->name('upload-categories');
     Route::get('upload-tags', [SearchController::class, 'uploadTags'])->name('upload-tags');
+    Route::get('upload-resolutions', [SearchController::class, 'uploadResolutions'])->name('upload-resolutions');
     Route::get('uploads', [SearchController::class, 'uploads'])->name('uploads');
 
     Route::get('upload-category-tree', [SearchController::class, 'uploadCategoryTree'])->name('upload-category-tree');

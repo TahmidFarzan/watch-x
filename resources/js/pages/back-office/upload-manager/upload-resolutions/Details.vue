@@ -1,5 +1,5 @@
 <template>
-    <Head :title="`${uploadDownloadResolution?.name}`+ ' details'" />
+    <Head :title="`${uploadResolution?.name}`+ ' details'" />
     <div class="dynamic-page">
         <BCard>
             <BRow class="g-3">
@@ -11,7 +11,7 @@
                                 <BCard>
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>Name</strong>: {{ uploadDownloadResolution?.name || 'N/A' }}
+                                            <strong>Name</strong>: {{ uploadResolution?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </BCard>
@@ -20,7 +20,7 @@
                             <BCol md="6">
                                 <BCard>
                                     <h5>Brief</h5>
-                                    {{ uploadDownloadResolution?.brief || 'N/A' }}
+                                    {{ uploadResolution?.brief || 'N/A' }}
                                 </BCard>
                             </BCol>
 
@@ -35,10 +35,10 @@
                                 <div class="p-2 border border-1 rounded-2">
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>Created At</strong>: {{ uploadDownloadResolution?.created_at ? formatDateTime(uploadDownloadResolution?.created_at) : 'N/A' }}
+                                            <strong>Created At</strong>: {{ uploadResolution?.created_at ? formatDateTime(uploadResolution?.created_at) : 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Created By</strong>: {{ uploadDownloadResolution?.created_by?.name || 'N/A' }}
+                                            <strong>Created By</strong>: {{ uploadResolution?.created_by?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
@@ -48,10 +48,10 @@
                                 <div class="p-2 border border-1 rounded-2">
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>Updated At</strong>: {{ uploadDownloadResolution?.updated_at ? formatDateTime(uploadDownloadResolution?.updated_at) : 'N/A' }}
+                                            <strong>Updated At</strong>: {{ uploadResolution?.updated_at ? formatDateTime(uploadResolution?.updated_at) : 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Updated By</strong>: {{ uploadDownloadResolution?.updated_by?.name || 'N/A' }}
+                                            <strong>Updated By</strong>: {{ uploadResolution?.updated_by?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
@@ -62,7 +62,7 @@
 
                 <BCol md="12">
                     <BCard header="Activity Logs" header-tag="header">
-                        <RecentActivities :model-slug="'upload-download-resolution'" :model="uploadDownloadResolution" />
+                        <RecentActivities :model-slug="'upload-resolution'" :model="uploadResolution" />
                     </BCard>
                 </BCol>
 
@@ -70,11 +70,11 @@
                     <BCard>
                         <BButtonGroup>
                             <BButton variant="outline-primary"
-                                :href="route('back-office.upload-manager.download-resolutions.edit', { slug: uploadDownloadResolution?.slug })">
+                                :href="route('back-office.upload-manager.download-resolutions.edit', { slug: uploadResolution?.slug })">
                                 <FontAwesomeIcon icon="pen" class="me-2" /> Edit
                             </BButton>
 
-                            <BButton v-if="uploadDownloadResolution?.is_active" variant="outline-secondary"
+                            <BButton v-if="uploadResolution?.is_active" variant="outline-secondary"
                                 @click="handleInactive" :disabled="inactiveProcessing">
                                 <FontAwesomeIcon icon="eye-slash" class="me-2" />
                                 <BSpinner small v-if="inactiveProcessing" class="me-2" /> Inactive
@@ -136,13 +136,13 @@ const deleteProcessing = ref(false)
 const activeProcessing = ref(false)
 const inactiveProcessing = ref(false)
 
-const { uploadDownloadResolution } = defineProps({
-    uploadDownloadResolution: Object,
+const { uploadResolution } = defineProps({
+    uploadResolution: Object,
 })
 
 const handleDelete = () => {
     deleteProcessing.value = true
-    intertiaJsRoute.delete(route('back-office.upload-manager.download-resolutions.delete', { slug: uploadDownloadResolution?.slug }), {
+    intertiaJsRoute.delete(route('back-office.upload-manager.download-resolutions.delete', { slug: uploadResolution?.slug }), {
         onFinish: () => {
             deleteProcessing.value = false
         }
@@ -151,7 +151,7 @@ const handleDelete = () => {
 
 const handleActive = () => {
     activeProcessing.value = true
-    intertiaJsRoute.patch(route('back-office.upload-manager.download-resolutions.active', { slug: uploadDownloadResolution?.slug }), {
+    intertiaJsRoute.patch(route('back-office.upload-manager.download-resolutions.active', { slug: uploadResolution?.slug }), {
         onFinish: () => {
             activeProcessing.value = false
         }
@@ -160,7 +160,7 @@ const handleActive = () => {
 
 const handleInactive = () => {
     inactiveProcessing.value = true
-    intertiaJsRoute.patch(route('back-office.upload-manager.download-resolutions.inactive', { slug: uploadDownloadResolution?.slug }), {
+    intertiaJsRoute.patch(route('back-office.upload-manager.download-resolutions.inactive', { slug: uploadResolution?.slug }), {
         onFinish: () => {
             inactiveProcessing.value = false
         }
@@ -174,8 +174,8 @@ onMounted(async () => {
             detail: [
                 { text: 'Dashboard', href: route('auth-user.dashboard.index') },
                 { text: 'Upload', href: route('back-office.upload-manager.index') },
-                { text: 'Upload download resolutions', href: route('back-office.upload-manager.download-resolutions.index') },
-                { text: `${uploadDownloadResolution?.name}`+ " details" , active: true }
+                { text: 'Upload Resolutions', href: route('back-office.upload-manager.download-resolutions.index') },
+                { text: `${uploadResolution?.name}`+ " details" , active: true }
             ],
         })
     )
