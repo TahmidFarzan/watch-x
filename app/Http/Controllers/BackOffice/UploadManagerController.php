@@ -508,7 +508,7 @@ class UploadManagerController extends Controller
 
         $result = $this->uploadDownloadLinkManagementService->save($request, $upload, $uploadDownloadLink);
 
-        return to_route('back-office.upload-manager.uploads.servers.index', ["uploadSlug"=>$upload->slug])->with('flash_message', $result);
+        return to_route('back-office.upload-manager.uploads.download.links.index', ["uploadSlug"=>$upload->slug])->with('flash_message', $result);
     }
 
     public function uploadDownloadLinkUpdate(UploadDownloadLinkRequest $request, string $uploadSlug, string $slug)
@@ -519,7 +519,7 @@ class UploadManagerController extends Controller
 
         $result = $this->uploadDownloadLinkManagementService->save($request, $upload, $uploadDownloadLink);
 
-        return to_route('back-office.upload-manager.uploads.servers.index', ["uploadSlug"=>$upload->slug])->with('flash_message', $result);
+        return to_route('back-office.upload-manager.uploads.download.links.index', ["uploadSlug"=>$upload->slug])->with('flash_message', $result);
     }
 
     public function uploadDownloadLinkDelete(string $uploadSlug, string $slug)
@@ -531,7 +531,7 @@ class UploadManagerController extends Controller
 
         $result = $this->uploadDownloadLinkManagementService->delete($uploadDownloadLink);
 
-        return to_route('back-office.upload-manager.uploads.servers.index', ["uploadSlug"=>$upload->slug])->with('flash_message', $result);
+        return to_route('back-office.upload-manager.uploads.download.links.index', ["uploadSlug"=>$upload->slug])->with('flash_message', $result);
     }
 
 }
