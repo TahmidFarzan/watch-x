@@ -7,7 +7,7 @@
 
         <!-- If has sub menu -->
         <template v-else>
-            <a href="#" class="dropdown-link d-flex justify-content-between align-items-center">
+            <a :href="menu.menu_url" class="dropdown-link d-flex justify-content-between align-items-center">
                 {{ menu.name }}
                 <FontAwesomeIcon :icon="showSub ? 'chevron-down' : 'chevron-right'" class="ms-1 transition-icon" />
             </a>

@@ -5,7 +5,7 @@
         </a>
 
         <template v-else>
-            <a href="#" class="menu-link" @click.prevent>
+            <a :href="menu.menu_url" class="menu-link">
                 {{ menu.name }}
                 <FontAwesomeIcon :icon="visible ? 'chevron-up' : 'chevron-down'" class="ms-1" />
             </a>
