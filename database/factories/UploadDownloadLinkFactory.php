@@ -18,8 +18,9 @@ class UploadDownloadLinkFactory extends Factory
         $upload                   = Upload::where("is_active", true)->inRandomOrder()->first();
         $uploadDownloadResolution = UploadDownloadResolution::inRandomOrder()->first();
 
-        $name = "Random video {$videoId}";
-        $url  = $dynamicVideoUrl;
+        $name        = "Random video {$videoId}";
+        $url         = $dynamicVideoUrl;
+        $isDirectUrl = $this->faker->boolean(100);
 
         return [
             'name'                          => $name,
@@ -27,6 +28,7 @@ class UploadDownloadLinkFactory extends Factory
             'upload_download_resolution_id' => $uploadDownloadResolution?->id ?? 1,
             'upload_id'                     => $upload?->id ?? null,
             'created_by_id'                 => $user?->id ?? 1,
+            'is_direct_url'                 => $isDirectUrl,
         ];
     }
 }

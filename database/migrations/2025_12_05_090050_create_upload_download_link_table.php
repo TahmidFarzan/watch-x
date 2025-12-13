@@ -15,6 +15,7 @@ return new class extends Migration
             $table->foreignId('upload_download_resolution_id')->constrained('upload_download_resolutions')->cascadeOnDelete();
             $table->string('slug',255)->unique();
             $table->string('url');
+            $table->boolean("is_direct_url")->default(false);
 
             $table->foreignId('created_by_id')->constrained('users')->cascadeOnDelete();
             $table->timestamps();

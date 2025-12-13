@@ -1,15 +1,14 @@
 <?php
-
 namespace App\Models;
 
 use App\Observers\UploadDownloadLinkObserver;
 use App\Policies\UploadDownloadLinkPolicy;
-use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Sluggable\HasSlug;
@@ -29,7 +28,7 @@ class UploadDownloadLink extends Model
         'slug',
         'name',
         'upload_download_resolution_id',
-
+        "is_direct_url",
         'upload_id',
         'created_by_id',
     ];
@@ -39,8 +38,9 @@ class UploadDownloadLink extends Model
     protected $appends = [];
 
     protected $casts = [
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime',
+        "is_direct_url" => 'boolean',
+        'created_at'    => 'datetime',
+        'updated_at'    => 'datetime',
     ];
 
     public function getSlugOptions(): SlugOptions
@@ -72,7 +72,7 @@ class UploadDownloadLink extends Model
                 'slug',
                 'name',
                 'upload_download_resolution_id',
-
+                "is_direct_url",
                 'upload_id',
             ])
             ->useLogName('Upload Download Link')

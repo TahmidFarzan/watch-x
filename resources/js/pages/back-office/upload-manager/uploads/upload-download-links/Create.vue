@@ -50,6 +50,17 @@
                         <View v-if="saveForm.url" :uploadDownloadLink="uploadDownloadLink" class="mt-2" />
                     </BCol>
 
+                    <BCol md="6">
+                        <BRow>
+                            <BCol md="4" class="d-flex align-items-center">
+                                <label class="col-form-label col-form-label-sm">Is direct url</label>
+                            </BCol>
+                            <BCol md="8">
+                                <BFormCheckbox v-model="saveForm.is_direct_url" switch size="sm" />
+                            </BCol>
+                        </BRow>
+                    </BCol>
+
                     <BCol md="12" class="text-center">
                         <BButton type="submit" variant="outline-success" :disabled="saveForm.processing" size="sm">
                             <BSpinner small v-if="saveForm.processing" />
@@ -92,6 +103,7 @@ const saveForm = useForm({
     name: uploadDownloadLink?.name || null,
     url: uploadDownloadLink?.url || null,
     upload_download_resolution_id: uploadDownloadLink?.upload_download_resolution_id || null,
+    is_direct_url: uploadDownloadLink?.is_direct_url || true,
 })
 
 function validateForm() {

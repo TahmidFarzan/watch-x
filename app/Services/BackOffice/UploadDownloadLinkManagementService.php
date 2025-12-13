@@ -77,6 +77,7 @@ class UploadDownloadLinkManagementService
 
             $uploadDownloadLink->name = $request->input('name');
             $uploadDownloadLink->url = $request->input('url');
+            $uploadDownloadLink->is_direct_url = $request->boolean('is_direct_url', true);
             $uploadDownloadLink->upload_download_resolution_id = $request->input('upload_download_resolution_id');
 
             if ($isNew) {

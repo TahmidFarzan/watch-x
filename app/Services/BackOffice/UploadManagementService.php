@@ -34,6 +34,7 @@ class UploadManagementService
             'activities' => fn($query) => $query->latest()->take(5),
             'activities.causer',
             'uploadDownloadLinks' => fn($query) => $query->latest()->take(5),
+            "uploadDownloadLinks.uploadDownloadResolution",
         ]);
 
         $upload->updated_by = $upload->updatedBy() ?? null;

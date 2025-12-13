@@ -10,6 +10,10 @@
                     {{ formatDateTime(item.created_at) }}
                 </template>
 
+                <template #cell(resolution)="data">
+                    {{ data.item?.upload_download_resolution?.name || "N/A" }}
+                </template>
+
                 <template #cell(link)="{ item }">
                     <BButton
                         :href="route('back-office.upload-manager.uploads.download-links.details', { uploadSlug: upload?.slug, slug: item.slug })"
@@ -20,7 +24,8 @@
             </BTable>
 
             <div class="d-flex justify-content-center">
-                <BButton :href="route('back-office.upload-manager.uploads.download-links.index', { uploadSlug: upload?.slug})"
+                <BButton
+                    :href="route('back-office.upload-manager.uploads.download-links.index', { uploadSlug: upload?.slug })"
                     variant="outline-secondary" class="d-flex justify-content-center">
                     Show all
                 </BButton>
@@ -48,7 +53,8 @@ const { upload } = defineProps({
 
 const tableFields = [
     { key: 'sl', label: 'SL' },
-    { key: 'name', label: 'Description' },
+    { key: 'name', label: 'Name' },
+    { key: 'resolution', label: 'Resolution' },
     { key: 'created_at', label: 'Date' },
     { key: 'link', label: 'Action' },
 ]

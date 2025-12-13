@@ -29,6 +29,11 @@
                                             <strong>Upload</strong>:
                                             {{ uploadDownloadLink?.upload?.name || 'N/A' }}
                                         </BListGroupItem>
+
+                                        <BListGroupItem>
+                                            <strong>Is direct url</strong>:
+                                            {{ uploadDownloadLink?.is_direct_url ? 'Yes' : 'No' }}
+                                        </BListGroupItem>
                                     </BListGroup>
                                 </BCard>
                             </BCol>
@@ -52,8 +57,8 @@
                                                 formatDateTime(uploadDownloadLink.created_at) : 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Created By</strong>: {{ uploadDownloadLink?.created_by?.name ||
-                                            'N/A' }}
+                                            <strong>Created By</strong>:
+                                            {{ uploadDownloadLink?.created_by?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
@@ -68,8 +73,8 @@
                                                 formatDateTime(uploadDownloadLink.updated_at) : 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Updated By</strong>: {{ uploadDownloadLink?.updated_by?.name ||
-                                            'N/A' }}
+                                            <strong>Updated By</strong>:
+                                            {{ uploadDownloadLink?.updated_by?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
