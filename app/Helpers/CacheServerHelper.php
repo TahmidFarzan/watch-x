@@ -1,145 +1,151 @@
 <?php
-
 namespace App\Helpers;
 
 use Exception;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Str;
 
-
-class CacheServerHelper {
-	public static function isConnected() {
-		$connected = false;
-        if(env("REDIS_ENABLED")){
-            try {
-                Redis::connection()->ping();
-                $connected = true;
-            }
-            catch (Exception $ex) {
-                $connected = false;
-                Log::error("Redis is not connected: " . $ex->getMessage());
-            }
-        }
-
-		return $connected;
-	}
-
-    public static function isExpiredCached($key)
+class CacheServerHelper
+{
+    protected static function driver(): string
     {
-        if (self::isConnected()) {
-            $ttl = Redis::ttl($key);
-
-            // if ($ttl === -2) {
-            //     return;
-            // }
-
-            if ($ttl <= 0) {
-                self::clearCached(true, $key);
-            }
-        }
+        return config('cache.default');
     }
 
-    public static function clearAllCached($onlyExpired=true)
+    protected static function supportsTags(): bool
     {
-        if (self::isConnected()) {
-            if (!$onlyExpired) {
-                Redis::flushAll();
-                return;
-            }
+        return ! in_array(self::driver(), ['file', 'array'], true);
+    }
 
-            $cursor = '0';
-            do {
-                [$cursor, $keys] = Redis::scan($cursor, ['MATCH' => '*', 'COUNT' => 100]);
-                foreach ($keys as $key) {
-                    $ttl = Redis::ttl($key);
-                    if ($ttl <= 0) {
-                        Redis::del($key);
-                    }
-                }
-            } while ($cursor !== '0');
+    public static function isConnected(): bool
+    {
+        if (! config('cache.enable') || ! config('cache.default')) {
+            return false;
+        }
+
+        try {
+            Cache::put('__cache_test__', true, 1);
+            Cache::forget('__cache_test__');
+            return true;
+        } catch (Exception $ex) {
+            Log::error('Cache store not available: ' . $ex->getMessage());
+            return false;
         }
     }
 
-	public static function clearCached($onlyExpired=true, $key) {
-		$isConnected = self::isConnected();
+    public static function keyGenerate(string $key): string
+    {
+        return Str::lower(Str::slug($key));
+    }
 
-		if ($isConnected) {
-			$cahcedRecords = Redis::get($key);
-			if (!empty($cahcedRecords)) {
-				if (!$onlyExpired) {
-					Redis::del($key);
-				}
-				if ($onlyExpired) {
-					$ttl = Redis::ttl($key);
-					if (!($ttl > 0)) {
-						Redis::del($key);
-					}
-				}
-			}
-		}
-	}
+    /* -----------------------------------------------------------------
+     |  STORE
+     |-----------------------------------------------------------------*/
 
-    public static function clearCachedByPattern($onlyExpired=true, $pattern) {
-        $isConnected = self::isConnected();
-
-        if ($isConnected) {
-            $keys = Redis::keys($pattern);
-
-            foreach ($keys as $key) {
-                if ($onlyExpired) {
-                    $ttl = Redis::ttl($key);
-                    if ($ttl <= 0) {
-                        Redis::del($key);
-                    }
-                } else {
-                    Redis::del($key);
-                }
-            }
+    public static function cachedData(
+        string $key,
+        mixed $data,
+        int $expireTime = 86400,
+        array $tags = []
+    ): void {
+        if (! self::isConnected()) {
+            return;
         }
-    }
-
-    public static function keyGenerate($keyCode) {
-        return Str::lower(Str::slug($keyCode));
-    }
-
-    public static function cachedData($key, $data, $expireTime = 86400) {
-        $isConnected = self::isConnected();
 
         $key = self::keyGenerate($key);
-        $keyTitle = Str::title(str_replace(['_', '-'], ' ', $key));
 
-        if ($isConnected) {
-            try {
-                self::clearCached(false, false, $key);
-
-                Redis::set($key, serialize($data));
-                Redis::expire($key, $expireTime);
-            } catch (Exception $ex) {
-                Log::error("Failed to cache '{$keyTitle}' data in Redis: " . $ex->getMessage());
+        try {
+            if (! empty($tags) && self::supportsTags()) {
+                Cache::tags($tags)->put($key, $data, $expireTime);
+            } else {
+                Cache::put($key, $data, $expireTime);
             }
+        } catch (Exception $ex) {
+            Log::error("Failed to cache '{$key}': " . $ex->getMessage());
         }
     }
 
-    public static function getCachedData($key) {
-        $cachedRecords = null;
+    /* -----------------------------------------------------------------
+     |  READ
+     |-----------------------------------------------------------------*/
 
-        $isConnected = self::isConnected();
-        $key = self::keyGenerate($key);
-
-        $keyTitle = Str::title(str_replace(['_', '-'], ' ', $key));
-        if ($isConnected) {
-            try {
-                self::isExpiredCached($key);
-                $cachedRecords = Redis::get($key);
-                if ($cachedRecords) {
-                    $cachedRecords = unserialize($cachedRecords);
-                }
-            } catch (Exception $ex) {
-                Log::error("Failed to retrieve cached '{$keyTitle}' from Redis: " . $ex->getMessage());
-            }
+    public static function getCachedData(
+        string $key,
+        array $tags = []
+    ): mixed {
+        if (! self::isConnected()) {
+            return null;
         }
 
-        return $cachedRecords;
+        $key = self::keyGenerate($key);
+
+        try {
+            if (! empty($tags) && self::supportsTags()) {
+                return Cache::tags($tags)->get($key);
+            }
+
+            return Cache::get($key);
+        } catch (Exception $ex) {
+            Log::error("Failed to retrieve cached '{$key}': " . $ex->getMessage());
+            return null;
+        }
+    }
+
+    /* -----------------------------------------------------------------
+     |  DELETE
+     |-----------------------------------------------------------------*/
+
+    public static function clearCached(string $key, array $tags = []): void
+    {
+        if (! self::isConnected()) {
+            return;
+        }
+
+        $key = self::keyGenerate($key);
+
+        try {
+            if (! empty($tags) && self::supportsTags()) {
+                Cache::tags($tags)->forget($key);
+            } else {
+                Cache::forget($key);
+            }
+        } catch (Exception $ex) {
+            Log::error("Failed to clear cached '{$key}': " . $ex->getMessage());
+        }
+    }
+
+    /* -----------------------------------------------------------------
+     |  CLEAR BY TAG (PRIMARY STRATEGY)
+     |-----------------------------------------------------------------*/
+
+    public static function clearCachedByTag(string | array $tags): void
+    {
+        if (! self::isConnected() || ! self::supportsTags()) {
+            return;
+        }
+
+        try {
+            Cache::tags((array) $tags)->flush();
+        } catch (Exception $ex) {
+            Log::error('Cache tag flush failed: ' . $ex->getMessage());
+        }
+    }
+
+    /* -----------------------------------------------------------------
+     |  CLEAR ALL
+     |-----------------------------------------------------------------*/
+
+    public static function clearAllCached(): void
+    {
+        if (! self::isConnected()) {
+            return;
+        }
+
+        try {
+            Cache::flush();
+        } catch (Exception $ex) {
+            Log::error('Cache flush failed: ' . $ex->getMessage());
+        }
     }
 }

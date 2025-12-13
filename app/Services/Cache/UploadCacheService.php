@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Services\Cache;
 
 use App\Helpers\CacheServerHelper;
@@ -10,162 +11,199 @@ class UploadCacheService
     public $perPage     = 5000;
     public $recordLimit = 1000;
 
+    protected array $baseTags = ['upload'];
+
     public function isConnected()
     {
         return CacheServerHelper::isConnected();
     }
 
-    public function clearCachedByByPattern()
+    /* -------------------------------------------------
+     | CLEAR CACHE
+     |-------------------------------------------------*/
+
+    public function clearCached()
     {
-        foreach (["sitemap", "feed", "public"] as $patternLast) {
-            CacheServerHelper::clearCachedByPattern(false, "*tag-{$patternLast}*");
-        }
+        CacheServerHelper::clearCachedByTag(['upload', 'sitemap']);
+        CacheServerHelper::clearCachedByTag(['upload', 'feed']);
+        CacheServerHelper::clearCachedByTag(['upload', 'public']);
     }
+
+    /* -------------------------------------------------
+     | DATABASE
+     |-------------------------------------------------*/
 
     public function dbRecordsCount()
     {
-        return Upload::where("is_active", true)->count();
+        return Upload::where('is_active', true)->count();
     }
 
     public function dbLastPageNo($perPage = null)
     {
-        $perPage           = $perPage ?? $this->perPage;
-        $totalRecordsCount = self::dbRecordsCount();
-        $lastPage          = (int) ceil($totalRecordsCount / $perPage);
-        return $lastPage;
+        $perPage = $perPage ?? $this->perPage;
+        return (int) ceil($this->dbRecordsCount() / $perPage);
     }
 
     public function dbRecords($perPage = null, $page = 1)
     {
         $perPage = $perPage ?? $this->perPage;
-        return Upload::where("is_active", true)->orderBy('id', 'asc')->paginate($perPage, ['*'], 'page', $page);
+
+        return Upload::where('is_active', true)
+            ->orderBy('id', 'asc')
+            ->paginate($perPage, ['*'], 'page', $page);
     }
 
     public function dbLatest($recordLimit = null)
     {
-        $currentDate = now();
-        $startDate   = $currentDate->copy()->subDays(3);
-        $uploads    = Upload::where("is_active", true)->orderBy("id", "desc");
-        if (! ($recordLimit == null)) {
-            $recordLimit = ($recordLimit < self::$recordLimit) ? self::$recordLimit : $recordLimit;
-            $uploads    = $uploads->take($recordLimit);
-        }
-        $uploads = $uploads->get();
-        return $uploads;
-    }
+        $uploads = Upload::where('is_active', true)
+            ->orderBy('id', 'desc');
 
-    public function cachedRecordsCount($cachedKey)
-    {
-        $cachedKey = " upload {$cachedKey} count";
-        $count     = self::dbRecordsCount();
-        CacheServerHelper::cachedData($cachedKey, $count, $this->cahedTime);
-    }
-
-    public function cachedRecordLastPageNo($cachedKey)
-    {
-        $cachedKey  = " upload {$cachedKey} last page no";
-        $lastPageNo = self::dbLastPageNo(null);
-        CacheServerHelper::cachedData($cachedKey, $lastPageNo, $this->cahedTime);
-    }
-
-    public function cachedRecords($cachedKey, $perPage = null, $page = 1)
-    {
-        $cachedKey = " upload {$cachedKey} page no {$page}";
-        $records   = self::dbRecords($perPage, $page);
-        CacheServerHelper::cachedData($cachedKey, $records, $this->cahedTime);
-    }
-
-    public function cachedLatest($cachedKey)
-    {
-        $cachedKey = " upload {$cachedKey} latest uploads";
-        $records   = self::dbLatest(null);
-        CacheServerHelper::cachedData($cachedKey, $records, $this->cahedTime);
-    }
-
-    public function recordsCount($cachedKey = null)
-    {
-        $count          = null;
-        $cachedKey      = " upload {$cachedKey} count";
-        $redisConnected = CacheServerHelper::isConnected();
-
-        if ($redisConnected) {
-            $count = CacheServerHelper::getCachedData($cachedKey);
-            if (empty($count)) {
-                $count = self::dbRecordsCount();
-                CacheServerHelper::cachedData($cachedKey, $count, $this->cahedTime);
-            }
+        if ($recordLimit !== null) {
+            $recordLimit = max($recordLimit, $this->recordLimit);
+            $uploads->take($recordLimit);
         }
 
-        if (! $redisConnected || (empty($count) || ($count == null))) {
-            $count = self::dbRecordsCount();
+        return $uploads->get();
+    }
+
+    /* -------------------------------------------------
+     | CACHE WRITE
+     |-------------------------------------------------*/
+
+    public function cachedRecordsCount($key)
+    {
+        CacheServerHelper::cachedData(
+            "upload {$key} count",
+            $this->dbRecordsCount(),
+            $this->cahedTime,
+            ['upload', $key]
+        );
+    }
+
+    public function cachedRecordLastPageNo($key)
+    {
+        CacheServerHelper::cachedData(
+            "upload {$key} last page no",
+            $this->dbLastPageNo(),
+            $this->cahedTime,
+            ['upload', $key]
+        );
+    }
+
+    public function cachedRecords($key, $perPage = null, $page = 1)
+    {
+        CacheServerHelper::cachedData(
+            "upload {$key} page {$page}",
+            $this->dbRecords($perPage, $page),
+            $this->cahedTime,
+            ['upload', $key]
+        );
+    }
+
+    public function cachedLatest($key)
+    {
+        CacheServerHelper::cachedData(
+            "upload {$key} latest",
+            $this->dbLatest(),
+            $this->cahedTime,
+            ['upload', 'feed']
+        );
+    }
+
+    /* -------------------------------------------------
+     | CACHE READ (WITH FALLBACK)
+     |-------------------------------------------------*/
+
+    public function recordsCount($key = null)
+    {
+        $cacheKey = "upload {$key} count";
+
+        $count = CacheServerHelper::getCachedData(
+            $cacheKey,
+            ['upload', $key]
+        );
+
+        if ($count === null) {
+            $count = $this->dbRecordsCount();
+            CacheServerHelper::cachedData(
+                $cacheKey,
+                $count,
+                $this->cahedTime,
+                ['upload', $key]
+            );
         }
 
         return $count;
     }
 
-    public function lastPageNo($cachedKey)
+    public function lastPageNo($key)
     {
-        $lastPageNo     = null;
-        $cachedKey      = " upload {$cachedKey} last page no";
-        $redisConnected = CacheServerHelper::isConnected();
+        $cacheKey = "upload {$key} last page no";
 
-        if ($redisConnected) {
-            $lastPageNo = CacheServerHelper::getCachedData($cachedKey);
-            if (empty($lastPageNo)) {
-                $lastPageNo = self::dbLastPageNo(null);
-                CacheServerHelper::cachedData($cachedKey, $lastPageNo, $this->cahedTime);
-            }
+        $lastPage = CacheServerHelper::getCachedData(
+            $cacheKey,
+            ['upload', $key]
+        );
+
+        if ($lastPage === null) {
+            $lastPage = $this->dbLastPageNo();
+            CacheServerHelper::cachedData(
+                $cacheKey,
+                $lastPage,
+                $this->cahedTime,
+                ['upload', $key]
+            );
         }
 
-        if (! $redisConnected || (empty($lastPageNo) || ($lastPageNo == null))) {
-            $lastPageNo = self::dbLastPageNo(null);
-        }
-
-        return $lastPageNo;
+        return $lastPage;
     }
 
-    public function records($cachedKey, $perPage = null, $page = 1)
+    public function records($key, $perPage = null, $page = 1)
     {
-        $records        = null;
-        $cachedKey      = " upload {$cachedKey} page no {$page}";
-        $redisConnected = CacheServerHelper::isConnected();
+        $cacheKey = "upload {$key} page {$page}";
 
-        if ($redisConnected) {
-            $records = CacheServerHelper::getCachedData($cachedKey);
+        $records = CacheServerHelper::getCachedData(
+            $cacheKey,
+            ['upload', $key]
+        );
 
-            if (empty($records)) {
-                $records = self::dbRecords($perPage, $page);
-                CacheServerHelper::cachedData($cachedKey, $records, $this->cahedTime);
-            }
+        if ($records === null) {
+            $records = $this->dbRecords($perPage, $page);
+            CacheServerHelper::cachedData(
+                $cacheKey,
+                $records,
+                $this->cahedTime,
+                ['upload', $key]
+            );
         }
-        if (! $redisConnected || (empty($records) || ($records == null))) {
-            $records = self::dbRecords($perPage, $page);
-        }
+
         return $records;
     }
 
-    public function latest($cachedKey, $recordLimit = null)
+    public function latest($key, $recordLimit = null)
     {
-        $records        = null;
-        $cachedKey      = " upload {$cachedKey} latest uploads";
-        $redisConnected = CacheServerHelper::isConnected();
+        $cacheKey = "upload {$key} latest";
 
-        if ($redisConnected) {
-            $records = CacheServerHelper::getCachedData($cachedKey);
+        $records = CacheServerHelper::getCachedData(
+            $cacheKey,
+            ['upload', 'feed']
+        );
 
-            if (empty($records)) {
-                $records = self::dbLatest($recordLimit);
-                CacheServerHelper::cachedData($cachedKey, $records, $this->cahedTime);
-            }
-
-            if (! empty($records)) {
-                $recordLimit = ($recordLimit > self::$recordLimit) ? $recordLimit : self::$recordLimit;
-                $records     = collect($records)->take($recordLimit);
-            }
+        if ($records === null) {
+            $records = $this->dbLatest($recordLimit);
+            CacheServerHelper::cachedData(
+                $cacheKey,
+                $records,
+                $this->cahedTime,
+                ['upload', 'feed']
+            );
         }
-        if (! $redisConnected || (empty($records) || ($records == null))) {
-            $records = self::dbLatest($recordLimit);
+
+        if ($recordLimit !== null) {
+            $recordLimit = max($recordLimit, $this->recordLimit);
+            $records = collect($records)->take($recordLimit);
         }
+
         return $records;
     }
 }

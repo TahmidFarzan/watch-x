@@ -2,115 +2,156 @@
 
 namespace App\Services\Cache;
 
-use App\Models\UploadCategory;
 use App\Helpers\CacheServerHelper;
+use App\Models\UploadCategory;
 
-class UploadCategoryCacheService {
-    private $cahedTime = 86400;
-    private $perPage = 5000;
+class UploadCategoryCacheService
+{
+    private int $cahedTime = 86400;
+    private int $perPage   = 5000;
 
-    public function isConnected() {
-		return CacheServerHelper::isConnected();
-	}
+    protected array $baseTags = ['upload-category'];
 
-    public function clearCachedByByPattern() {
-        foreach(["sitemap"] as $patternLast){
-            CacheServerHelper::clearCachedByPattern(false,"*upload-category-{$patternLast}*");
-        }
-	}
+    public function isConnected()
+    {
+        return CacheServerHelper::isConnected();
+    }
 
-    public function dbRecordsCount() {
-		return UploadCategory::where("is_active",true)->count();
-	}
+    /* -------------------------------------------------
+     | CLEAR CACHE
+     |-------------------------------------------------*/
 
-    public function dbLastPageNo($perPage=null) {
+    public function clearCached()
+    {
+        CacheServerHelper::clearCachedByTag(['upload-category', 'sitemap']);
+        CacheServerHelper::clearCachedByTag(['upload-category', 'public']);
+    }
+
+    /* -------------------------------------------------
+     | DATABASE
+     |-------------------------------------------------*/
+
+    public function dbRecordsCount()
+    {
+        return UploadCategory::where('is_active', true)->count();
+    }
+
+    public function dbLastPageNo($perPage = null)
+    {
         $perPage = $perPage ?? $this->perPage;
-        $totalRecordsCount = self::dbRecordsCount();
-        $lastPage = (int) ceil($totalRecordsCount / $perPage);
+        return (int) ceil($this->dbRecordsCount() / $perPage);
+    }
+
+    private function dbRecords($perPage = null, $page = 1)
+    {
+        $perPage = $perPage ?? $this->perPage;
+
+        return UploadCategory::where('is_active', true)
+            ->orderBy('id', 'asc')
+            ->paginate($perPage, ['*'], 'page', $page);
+    }
+
+    /* -------------------------------------------------
+     | CACHE WRITE
+     |-------------------------------------------------*/
+
+    public function cachedRecords($key, $perPage = null, $page = 1)
+    {
+        CacheServerHelper::cachedData(
+            "upload category {$key} page {$page}",
+            $this->dbRecords($perPage, $page),
+            $this->cahedTime,
+            ['upload-category', $key]
+        );
+    }
+
+    public function cachedRecordsCount($key)
+    {
+        CacheServerHelper::cachedData(
+            "upload category {$key} count",
+            $this->dbRecordsCount(),
+            $this->cahedTime,
+            ['upload-category', $key]
+        );
+    }
+
+    public function cachedLastPageNo($key)
+    {
+        CacheServerHelper::cachedData(
+            "upload category {$key} last page no",
+            $this->dbLastPageNo(),
+            $this->cahedTime,
+            ['upload-category', $key]
+        );
+    }
+
+    /* -------------------------------------------------
+     | CACHE READ (WITH FALLBACK)
+     |-------------------------------------------------*/
+
+    public function recordsCount($key)
+    {
+        $cacheKey = "upload category {$key} count";
+
+        $count = CacheServerHelper::getCachedData(
+            $cacheKey,
+            ['upload-category', $key]
+        );
+
+        if ($count === null) {
+            $count = $this->dbRecordsCount();
+            CacheServerHelper::cachedData(
+                $cacheKey,
+                $count,
+                $this->cahedTime,
+                ['upload-category', $key]
+            );
+        }
+
+        return $count;
+    }
+
+    public function lastPageNo($key)
+    {
+        $cacheKey = "upload category {$key} last page no";
+
+        $lastPage = CacheServerHelper::getCachedData(
+            $cacheKey,
+            ['upload-category', $key]
+        );
+
+        if ($lastPage === null) {
+            $lastPage = $this->dbLastPageNo();
+            CacheServerHelper::cachedData(
+                $cacheKey,
+                $lastPage,
+                $this->cahedTime,
+                ['upload-category', $key]
+            );
+        }
+
         return $lastPage;
-	}
-
-    private function dbRecords($perPage=null ,$page=1) {
-        $perPage = $perPage ?? $this->perPage;
-        return UploadCategory::where("is_active",true)->orderBy('id', 'asc')->paginate($perPage, ['*'], 'page', $page);
-	}
-
-    public function cachedRecords($cachedKey, $perPage=null, $page=1){
-        $cahcedKey = " upload category {$cachedKey} page no {$page}";
-        $records = self::dbRecords($perPage ,$page);
-        CacheServerHelper::cachedData( $cahcedKey, $records, $this->cahedTime);
     }
 
-    public function cachedRecordsCount($cachedKey){
-        $cahcedKey = " upload category {$cachedKey} count";
-        $count = self::dbRecordsCount();
-        CacheServerHelper::cachedData( $cahcedKey, $count, $this->cahedTime);
+    public function records($key, $perPage = null, $page = 1)
+    {
+        $cacheKey = "upload category {$key} page {$page}";
+
+        $records = CacheServerHelper::getCachedData(
+            $cacheKey,
+            ['upload-category', $key]
+        );
+
+        if ($records === null) {
+            $records = $this->dbRecords($perPage, $page);
+            CacheServerHelper::cachedData(
+                $cacheKey,
+                $records,
+                $this->cahedTime,
+                ['upload-category', $key]
+            );
+        }
+
+        return $records;
     }
-
-    public function cachedLastPageNo($cachedKey){
-        $cahcedKey = " upload category {$cachedKey} last page no";
-        $lastPageNo = self::dbLastPageNo(null);
-        CacheServerHelper::cachedData( $cahcedKey, $lastPageNo, $this->cahedTime);
-    }
-
-    public function recordsCount($cachedKey) {
-        $recordCount = null;
-        $cahcedKey = " upload category {$cachedKey} count";
-
-        $redisConnected = CacheServerHelper::isConnected();
-
-        if($redisConnected){
-            $recordCount = CacheServerHelper::getCachedData($cahcedKey);
-            if(empty($recordCount)){
-                $recordCount = self::dbRecordsCount();
-                CacheServerHelper::cachedData( $cahcedKey, $recordCount, $this->cahedTime);
-            }
-        }
-
-        if(!$redisConnected || (empty($recordCount) || ($recordCount == null)) ){
-            $recordCount = self::dbRecordsCount();
-        }
-
-		return $recordCount;
-	}
-
-    public function lastPageNo($cachedKey) {
-        $lastPageNo = null;
-        $cahcedKey = " upload category {$cachedKey} last page no";
-        $redisConnected = CacheServerHelper::isConnected();
-
-        if($redisConnected){
-            $lastPageNo = CacheServerHelper::getCachedData( $cahcedKey);
-            if(empty( $lastPageNo)){
-                $lastPageNo = self::dbLastPageNo(null);
-                CacheServerHelper::cachedData( $cahcedKey, $lastPageNo, $this->cahedTime);
-            }
-        }
-
-        if(!$redisConnected || (empty($lastPageNo) || ($lastPageNo == null)) ){
-            $lastPageNo = self::dbLastPageNo(null);;
-        }
-
-		return $lastPageNo;
-	}
-
-    public function records($cachedKey, $perPage=null, $page=1) {
-		$records = null;
-        $cahcedKey = " upload category {$cachedKey} page no {$page}";
-
-		$redisConnected = CacheServerHelper::isConnected();
-
-		if ($redisConnected) {
-			$records =  CacheServerHelper::getCachedData( $cahcedKey);
-
-			if (empty($records)) {
-                $records = self::dbRecords($perPage ,$page);
-				CacheServerHelper::cachedData( $cahcedKey, $records, $this->cahedTime);
-			}
-		}
-        if( !$redisConnected || ( empty($records) || ($records == null) )){
-            $records = self::dbRecords($perPage ,$page);
-        }
-		return $records;
-	}
 }
