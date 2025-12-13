@@ -107,7 +107,7 @@
 
                                     <BDropdownItem>
                                         <BButton size="sm" variant="primary"
-                                            :href="route('back-office.upload-manager.uploads.download.links.index', { uploadSlug: data.item.slug })">
+                                            :href="route('back-office.upload-manager.uploads.download-links.index', { uploadSlug: data.item.slug })">
                                             <FontAwesomeIcon icon="list" class="me-1" /> Upload Download Links
                                         </BButton>
                                     </BDropdownItem>

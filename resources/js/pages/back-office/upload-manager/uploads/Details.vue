@@ -190,7 +190,7 @@
                             </BButton>
 
                             <BButton variant="outline-primary"
-                                :href="route('back-office.upload-manager.uploads.download.links.index', { uploadSlug: upload?.slug })">
+                                :href="route('back-office.upload-manager.uploads.download-links.index', { uploadSlug: upload?.slug })">
                                 <FontAwesomeIcon icon="list" class="me-2" /> Upload Download Link
                             </BButton>
                         </BButtonGroup>

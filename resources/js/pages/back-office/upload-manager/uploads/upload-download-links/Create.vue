@@ -111,12 +111,12 @@ function handleSave() {
     }
     if (isUpdate.value) {
         intertiaJsRoute.post(
-            route('back-office.upload-manager.uploads.download.links.update', { uploadSlug: upload?.slug, slug: uploadDownloadLink?.slug }),
+            route('back-office.upload-manager.uploads.download-links.update', { uploadSlug: upload?.slug, slug: uploadDownloadLink?.slug }),
             { ...saveForm.data(), _method: 'patch' },
             requestConfig
         )
     } else {
-        saveForm.post(route('back-office.upload-manager.uploads.download.links.save', { uploadSlug: upload?.slug }), requestConfig)
+        saveForm.post(route('back-office.upload-manager.uploads.download-links.save', { uploadSlug: upload?.slug }), requestConfig)
     }
 }
 
@@ -129,7 +129,7 @@ onMounted(async () => {
                 { text: 'Upload manager', href: route('back-office.upload-manager.index') },
                 { text: 'Uploads', href: route('back-office.upload-manager.uploads.index') },
                 { text: upload?.name, href: route('back-office.upload-manager.uploads.details', { slug: upload?.slug }) },
-                { text: 'Upload Download Links', href: route('back-office.upload-manager.uploads.download.links.index', { uploadSlug: upload?.slug }) },
+                { text: 'Upload Download Links', href: route('back-office.upload-manager.uploads.download-links.index', { uploadSlug: upload?.slug }) },
                 { text: (isUpdate.value ? `${uploadDownloadLink?.name}` + " edit" : 'Upload Download Link create'), active: true }
             ],
         })

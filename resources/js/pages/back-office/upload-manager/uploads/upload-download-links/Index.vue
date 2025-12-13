@@ -5,7 +5,7 @@
         <BCard>
             <BRow class="g-3">
                 <BCol md="12">
-                    <BLink :href="route('back-office.upload-manager.uploads.download.links.create', { uploadSlug: upload?.slug })"
+                    <BLink :href="route('back-office.upload-manager.uploads.download-links.create', { uploadSlug: upload?.slug })"
                         rel="noopener" class="btn btn-primary">
                         <FontAwesomeIcon icon="plus" class="me-2" /> Create
                     </BLink>
@@ -67,14 +67,14 @@
                                 <BDropdown variant="secondary" size="sm" right text="Actions" boundary="document">
                                     <BDropdownItem>
                                         <BButton size="sm" variant="info"
-                                            :href="route('back-office.upload-manager.uploads.download.links.details', { uploadSlug: upload?.slug, slug: data.item.slug })">
+                                            :href="route('back-office.upload-manager.uploads.download-links.details', { uploadSlug: upload?.slug, slug: data.item.slug })">
                                             <FontAwesomeIcon icon="info" class="me-1" /> Details
                                         </BButton>
                                     </BDropdownItem>
 
                                     <BDropdownItem>
                                         <BButton size="sm" variant="primary"
-                                            :href="route('back-office.upload-manager.uploads.download.links.edit', { uploadSlug: upload?.slug, slug: data.item.slug })">
+                                            :href="route('back-office.upload-manager.uploads.download-links.edit', { uploadSlug: upload?.slug, slug: data.item.slug })">
                                             <FontAwesomeIcon icon="pen" class="me-1" /> Edit
                                         </BButton>
                                     </BDropdownItem>
@@ -168,7 +168,7 @@ const applyFilter = () => {
     if (filterForm.processing) return
 
     const cleanParams = itemListFilterParameters(window.location.search, filterForm.data())
-    intertiaJsRoute.get(route('back-office.upload-manager.uploads.download.links.index', { uploadSlug: upload?.slug }), cleanParams, {
+    intertiaJsRoute.get(route('back-office.upload-manager.uploads.download-links.index', { uploadSlug: upload?.slug }), cleanParams, {
         replace: true,
         preserveScroll: true,
         preserveState: true,
@@ -187,7 +187,7 @@ const handleDelete = (uploadDownloadLink) => {
     if (!uploadDownloadLink || deleteProcessing.value) return
 
     deleteProcessing.value = true
-    intertiaJsRoute.delete(route('back-office.upload-manager.uploads.download.links.delete', { uploadSlug: upload?.slug, slug: uploadDownloadLink?.slug }), {
+    intertiaJsRoute.delete(route('back-office.upload-manager.uploads.download-links.delete', { uploadSlug: upload?.slug, slug: uploadDownloadLink?.slug }), {
         onFinish: () => {
             showDeleteModal.value = false
             deletingRow.value = null

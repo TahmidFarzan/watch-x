@@ -80,7 +80,7 @@
                     <BCard>
                         <BButtonGroup>
                             <BButton variant="outline-primary"
-                                :href="route('back-office.upload-manager.uploads.download.links.edit', { uploadSlug: upload?.slug ,slug: uploadDownloadLink?.slug })">
+                                :href="route('back-office.upload-manager.uploads.download-links.edit', { uploadSlug: upload?.slug ,slug: uploadDownloadLink?.slug })">
                                 <FontAwesomeIcon icon="pen" class="me-2" /> Edit
                             </BButton>
 
@@ -138,7 +138,7 @@ const { upload, uploadDownloadLink} = defineProps({
 
 const handleDelete = () => {
     deleteProcessing.value = true
-    intertiaJsRoute.delete(route('back-office.upload-manager.uploads.download.links.delete', { uploadSlug: upload?.slug,slug: uploadDownloadLink?.slug }), {
+    intertiaJsRoute.delete(route('back-office.upload-manager.uploads.download-links.delete', { uploadSlug: upload?.slug,slug: uploadDownloadLink?.slug }), {
         onFinish: () => {
             deleteProcessing.value = false
         }
@@ -155,7 +155,7 @@ onMounted(async () => {
                 { text: 'Upload manager', href: route('back-office.upload-manager.index') },
                 { text: 'Uploads', href: route('back-office.upload-manager.uploads.index') },
                 { text:  upload?.name, href: route('back-office.upload-manager.uploads.details',{slug:upload?.slug}) },
-                { text: 'Upload Download Links', href: route('back-office.upload-manager.uploads.download.links.index',{uploadSlug:upload?.slug}) },
+                { text: 'Upload Download Links', href: route('back-office.upload-manager.uploads.download-links.index',{uploadSlug:upload?.slug}) },
                 { text: `${uploadDownloadLink?.name}` + " details", active: true }
             ],
         })

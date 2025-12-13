@@ -156,14 +156,14 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
         });
 
         Route::prefix('download-resolutions')->name('download-resolutions.')->group(function () {
-            Route::get('/', [UploadManagerController::class, 'uploadDownloadResolutionIndex'])->name('index');
-            Route::get('create', [UploadManagerController::class, 'uploadDownloadResolutionCreate'])->name('create');
-            Route::get('edit/{slug}', [UploadManagerController::class, 'uploadDownloadResolutionEdit'])->name('edit');
-            Route::get('details/{slug}', [UploadManagerController::class, 'uploadDownloadResolutionDetails'])->name('details');
+            Route::get('/', [UploadManagerController::class, 'uploadResolutionIndex'])->name('index');
+            Route::get('create', [UploadManagerController::class, 'uploadResolutionCreate'])->name('create');
+            Route::get('edit/{slug}', [UploadManagerController::class, 'uploadResolutionEdit'])->name('edit');
+            Route::get('details/{slug}', [UploadManagerController::class, 'uploadResolutionDetails'])->name('details');
 
-            Route::post('save', [UploadManagerController::class, 'uploadDownloadResolutionSave'])->name('save');
-            Route::patch('update/{slug}', [UploadManagerController::class, 'uploadDownloadResolutionUpdate'])->name('update');
-            Route::delete('delete/{slug}', [UploadManagerController::class, 'uploadDownloadResolutionDelete'])->name('delete');
+            Route::post('save', [UploadManagerController::class, 'uploadResolutionSave'])->name('save');
+            Route::patch('update/{slug}', [UploadManagerController::class, 'uploadResolutionUpdate'])->name('update');
+            Route::delete('delete/{slug}', [UploadManagerController::class, 'uploadResolutionDelete'])->name('delete');
         });
 
         Route::prefix('uploads')->name('uploads.')->group(function () {
@@ -178,7 +178,7 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
             Route::patch('active/{slug}', [UploadManagerController::class, 'uploadActive'])->name('active');
             Route::patch('inactive/{slug}', [UploadManagerController::class, 'uploadInactive'])->name('inactive');
 
-            Route::prefix('{uploadSlug}/servers')->name('servers.')->group(function () {
+            Route::prefix('{uploadSlug}/download-links')->name('download-links.')->group(function () {
                 Route::get('/', [UploadManagerController::class, 'uploadDownloadLinkIndex'])->name('index');
                 Route::get('create', [UploadManagerController::class, 'uploadDownloadLinkCreate'])->name('create');
                 Route::get('edit/{slug}', [UploadManagerController::class, 'uploadDownloadLinkEdit'])->name('edit');

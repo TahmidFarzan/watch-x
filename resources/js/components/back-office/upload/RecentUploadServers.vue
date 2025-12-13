@@ -12,7 +12,7 @@
 
                 <template #cell(link)="{ item }">
                     <BButton
-                        :href="route('back-office.upload-manager.uploads.download.links.details', { uploadSlug: upload?.slug, slug: item.slug })"
+                        :href="route('back-office.upload-manager.uploads.download-links.details', { uploadSlug: upload?.slug, slug: item.slug })"
                         variant="outline-info" size="sm" class="m-1">
                         <FontAwesomeIcon icon="info" /> Details
                     </BButton>
@@ -20,7 +20,7 @@
             </BTable>
 
             <div class="d-flex justify-content-center">
-                <BButton :href="route('back-office.upload-manager.uploads.download.links.index', { uploadSlug: upload?.slug})"
+                <BButton :href="route('back-office.upload-manager.uploads.download-links.index', { uploadSlug: upload?.slug})"
                     variant="outline-secondary" class="d-flex justify-content-center">
                     Show all
                 </BButton>
