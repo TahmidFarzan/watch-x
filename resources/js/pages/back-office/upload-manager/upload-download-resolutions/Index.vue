@@ -52,7 +52,7 @@
 
                 <BCol md="12">
                     <div class="table-container">
-                        <BTable :items="uploadResolutions?.data" :fields="tableFields" bordered responsive hover small>
+                        <BTable :items="uploadDownloadResolutions?.data" :fields="tableFields" bordered responsive hover small>
                             <template #cell(sl)="data">
                                 {{ data.index + 1 }}
                             </template>
@@ -150,8 +150,8 @@ const deleteProcessing = ref(false)
 const activeProcessing = ref(null)
 const inactiveProcessing = ref(null)
 
-const { uploadResolutions } = defineProps({
-    uploadResolutions: Object,
+const { uploadDownloadResolutions } = defineProps({
+    uploadDownloadResolutions: Object,
 })
 
 const filterForm = useForm({
@@ -169,8 +169,8 @@ const tableFields = [
 ]
 
 const paginationOnly = computed(() => {
-    if (!uploadResolutions) return {}
-    const { data, ...rest } = uploadResolutions
+    if (!uploadDownloadResolutions) return {}
+    const { data, ...rest } = uploadDownloadResolutions
     return rest
 })
 
@@ -188,16 +188,16 @@ const applyFilter = () => {
     })
 }
 
-const confirmDelete = (uploadResolution) => {
-    deletingRow.value = uploadResolution
+const confirmDelete = (uploadDownloadResolution) => {
+    deletingRow.value = uploadDownloadResolution
     showDeleteModal.value = true
 }
 
-const handleDelete = (uploadResolution) => {
-    if (!uploadResolution || deleteProcessing.value) return
+const handleDelete = (uploadDownloadResolution) => {
+    if (!uploadDownloadResolution || deleteProcessing.value) return
 
     deleteProcessing.value = true
-    intertiaJsRoute.delete(route('back-office.upload-manager.download-resolutions.index, { slug: uploadResolution?.slug }'), {
+    intertiaJsRoute.delete(route('back-office.upload-manager.download-resolutions.index, { slug: uploadDownloadResolution?.slug }'), {
         onFinish: () => {
             deleteProcessing.value = false
             showDeleteModal.value = false
@@ -227,7 +227,7 @@ onMounted(async () => {
             detail: [
                 { text: 'Dashboard', href: route('auth-user.dashboard.index') },
                 { text: 'Upload', href: route('back-office.upload-manager.index') },
-                { text: 'Upload Resolutions', active: true },
+                { text: 'Upload Download Resolutions', active: true },
             ],
         })
     )

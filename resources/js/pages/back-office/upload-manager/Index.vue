@@ -31,9 +31,9 @@
                     <div class="d-flex justify-content-center">
                         <BLink :href="route('back-office.upload-manager.download-resolutions.index')" rel="noopener" class="btn btn-link">
                             <figure class="figure">
-                                <img src="/public/uploads/icons/upload/upload-resolution.png" class="img-fluid img-thumbnail"
+                                <img src="/public/uploads/icons/upload/upload-download-resolution.png" class="img-fluid img-thumbnail"
                                     width="225" height="225" />
-                                <figcaption class="figure-caption text-center">Upload Resolutions</figcaption>
+                                <figcaption class="figure-caption text-center">Upload Download Resolutions</figcaption>
                             </figure>
                         </BLink>
                     </div>

@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests;
 
-use App\Models\UploadResolution;
+use App\Models\UploadDownloadResolution;
 use Illuminate\Foundation\Http\FormRequest;
 
-class UploadResolutionRequest extends FormRequest
+class UploadDownloadResolutionRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -33,15 +33,15 @@ class UploadResolutionRequest extends FormRequest
 
     public function withValidator($validator)
     {
-        $uploadResolution = UploadResolution::where('slug', $this->route('slug'))->first();
+        $uploadDownloadResolution = UploadDownloadResolution::where('slug', $this->route('slug'))->first();
 
-        $validator->after(function ($validator) use ($uploadResolution) {
+        $validator->after(function ($validator) use ($uploadDownloadResolution) {
             $aVData = $validator->getData();
 
             if (isset($aVData["name"])) {
-                $sameCount = UploadResolution::where("name", $aVData["name"]);
-                if ($uploadResolution) {
-                    $sameCount = $sameCount->where("id", "!=", $uploadResolution->id);
+                $sameCount = UploadDownloadResolution::where("name", $aVData["name"]);
+                if ($uploadDownloadResolution) {
+                    $sameCount = $sameCount->where("id", "!=", $uploadDownloadResolution->id);
                 }
 
                 $sameCount = $sameCount->count();

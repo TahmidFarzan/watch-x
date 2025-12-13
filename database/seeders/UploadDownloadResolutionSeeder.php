@@ -1,33 +1,33 @@
 <?php
 namespace Database\Seeders;
 
-use App\Models\UploadResolution;
+use App\Models\UploadDownloadResolution;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
-class UploadResolutionSeeder extends Seeder
+class UploadDownloadResolutionSeeder extends Seeder
 {
     public function run(): void
     {
         if (config("database.default") === 'sqlite') {
             DB::statement('PRAGMA foreign_keys = OFF;');
-            UploadResolution::query()->delete();
-            DB::statement("DELETE FROM sqlite_sequence WHERE name='upload_resolutions'");
+            UploadDownloadResolution::query()->delete();
+            DB::statement("DELETE FROM sqlite_sequence WHERE name='upload_download_resolutions'");
             DB::statement('PRAGMA foreign_keys = ON;');
         }
 
         if (config("database.default") === 'mysql') {
             DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-            UploadResolution::truncate();
+            UploadDownloadResolution::truncate();
             DB::statement('SET FOREIGN_KEY_CHECKS=1;');
         }
 
         if (in_array(config("database.default"), ['pgsql', 'sqlsrv'])) {
-            UploadResolution::truncate();
+            UploadDownloadResolution::truncate();
         }
 
-        $uploadResolutions = collect([
+        $uploadDownloadResolutions = collect([
             (object) ['name' => '360p', 'brief' => 'Low quality, minimal data usage, fast upload and download, ideal for small screens and slow networks.'],
             (object) ['name' => '480p', 'brief' => 'Standard Definition (SD), balanced clarity and file size, suitable for most mobile devices.'],
             (object) ['name' => '720p', 'brief' => 'High Definition (HD), clear and sharp video, good for tablets and medium-sized displays.'],
@@ -39,10 +39,10 @@ class UploadResolutionSeeder extends Seeder
 
         $user = User::where("id", 1)->first() ?? null;
 
-        foreach ($uploadResolutions as $uploadResolutionData) {
-            UploadResolution::create([
-                'name'          => $uploadResolutionData->name,
-                'brief'         => $uploadResolutionData->brief,
+        foreach ($uploadDownloadResolutions as $uploadDownloadResolutionData) {
+            UploadDownloadResolution::create([
+                'name'          => $uploadDownloadResolutionData->name,
+                'brief'         => $uploadDownloadResolutionData->brief,
                 'created_by_id' => $user?->id ?? "1",
             ]);
         }

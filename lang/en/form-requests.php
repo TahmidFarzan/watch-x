@@ -151,7 +151,7 @@ return [
         ],
     ],
 
-    'upload_resolution'               => [
+    'upload_download_resolution'               => [
         'name'  => [
             'required' => 'Name is required.',
             'string'   => 'Name must be string.',
@@ -201,10 +201,10 @@ return [
             'url'      => 'Url must be url.',
         ],
 
-        'upload_resolution_id'         => [
-            'required' => 'Upload resolution is required.',
-            'unique'   => 'Upload resolution must be unique.',
-            "not_found" => 'Upload resolution is not exit.',
+        'upload_download_resolution_id'         => [
+            'required' => 'Upload Download Resolution is required.',
+            'unique'   => 'Upload Download Resolution must be unique.',
+            "not_found" => 'Upload Download Resolution is not exit.',
         ],
     ],
 

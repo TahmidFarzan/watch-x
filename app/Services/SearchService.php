@@ -6,7 +6,7 @@ use App\Helpers\SystemHelper;
 use App\Models\Upload;
 use App\Models\UploadCategory;
 use App\Models\UploadTag;
-use App\Models\UploadResolution;
+use App\Models\UploadDownloadResolution;
 use App\Models\MenuItem;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -316,9 +316,9 @@ class SearchService
         ];
     }
 
-    public function uploadResolutions(Request $request): array
+    public function uploadDownloadResolutions(Request $request): array
     {
-        $query = UploadResolution::query();
+        $query = UploadDownloadResolution::query();
 
         if ($request->filled('search')) {
             $search = $request->input('search');

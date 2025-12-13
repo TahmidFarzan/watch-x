@@ -7,12 +7,12 @@
             <BForm @submit.prevent="handleSave" enctype="multipart/form-data" name="saveForm">
                 <BRow class="g-3">
                     <BCol md="6">
-                        <BFormGroup label="Resolution">
+                        <BFormGroup label="Upload Download Resolution">
 
-                            <VSelectInfinityLoadingApi :selectedItem="uploadDownloadLink?.upload_resolution"
-                                fieldName="upload_resolution_id" :form="saveForm"
-                                :apiUrl="route('search.upload-resolutions')"
-                                :error="saveForm.errors.upload_resolution_id" selectedLabelKey="name"
+                            <VSelectInfinityLoadingApi :selectedItem="uploadDownloadLink?.upload_download_resolution"
+                                fieldName="upload_download_resolution_id" :form="saveForm"
+                                :apiUrl="route('search.upload-download-resolutions')"
+                                :error="saveForm.errors.upload_download_resolution_id" selectedLabelKey="name"
                                 selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="false"
                                 v-if="pageReady" />
                             <BFormInvalidFeedback v-if="saveForm.errors.resolution">
@@ -75,14 +75,14 @@ const isUpdate = computed(() => !!uploadDownloadLink?.slug)
 
 const saveForm = useForm({
     url: uploadDownloadLink?.url || null,
-    upload_resolution_id: uploadDownloadLink?.upload_resolution_id || null,
+    upload_download_resolution_id: uploadDownloadLink?.upload_download_resolution_id || null,
 })
 
 function validateForm() {
     saveForm.clearErrors()
     let valid = true
-    if (!saveForm.upload_resolution_id) {
-        saveForm.setError('upload_resolution_id', 'Upload resolution is required.')
+    if (!saveForm.upload_download_resolution_id) {
+        saveForm.setError('upload_download_resolution_id', 'Upload Download Resolution is required.')
         valid = false
     }
 

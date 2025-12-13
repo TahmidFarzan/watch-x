@@ -3,7 +3,7 @@ namespace App\Http\Requests;
 
 use App\Models\Upload;
 use App\Models\UploadDownloadLink;
-use App\Models\UploadResolution;
+use App\Models\UploadDownloadResolution;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UploadDownloadLinkRequest extends FormRequest
@@ -17,7 +17,7 @@ class UploadDownloadLinkRequest extends FormRequest
     {
         return [
             "url"        => ["required", "string", "url"],
-            "upload_resolution_id" => ["required"],
+            "upload_download_resolution_id" => ["required"],
         ];
     }
 
@@ -27,7 +27,7 @@ class UploadDownloadLinkRequest extends FormRequest
             "url.required"        => __("form-requests.upload_download_link.url.required"),
             "url.string"          => __("form-requests.upload_download_link.url.string"),
 
-            "upload_resolution_id.required" => __("form-requests.upload_download_link.upload_resolution_id.required"),
+            "upload_download_resolution_id.required" => __("form-requests.upload_download_link.upload_download_resolution_id.required"),
         ];
     }
 
@@ -39,15 +39,15 @@ class UploadDownloadLinkRequest extends FormRequest
         $validator->after(function ($validator) use ($upload, $uploadDownloadLink) {
             $aVData = $validator->getData();
 
-            if (isset($aVData["upload_resolution_id"])) {
-                $uploadResolutionCount = UploadResolution::where("id", $aVData["upload_resolution_id"])->count();
-                if($uploadResolutionCount == 0){
+            if (isset($aVData["upload_download_resolution_id"])) {
+                $uploadDownloadResolutionCount = UploadDownloadResolution::where("id", $aVData["upload_download_resolution_id"])->count();
+                if($uploadDownloadResolutionCount == 0){
                     $validator->errors()->add(
-                        'upload_resolution_id', __("form-requests.upload_resolution.upload_resolution_id.not_found"),
+                        'upload_download_resolution_id', __("form-requests.upload_download_resolution.upload_download_resolution_id.not_found"),
                     );
                 }
                 
-                $sameDownloadLinkCount = UploadDownloadLink::where("upload_resolution_id", $aVData["upload_resolution_id"]);
+                $sameDownloadLinkCount = UploadDownloadLink::where("upload_download_resolution_id", $aVData["upload_download_resolution_id"]);
                 if($upload){
                     $sameDownloadLinkCount = $sameDownloadLinkCount->where("upload_id", $upload->id);
                 }
@@ -58,7 +58,7 @@ class UploadDownloadLinkRequest extends FormRequest
                 $sameDownloadLinkCount = $sameDownloadLinkCount->count();
                 if ($sameDownloadLinkCount > 0) {
                     $validator->errors()->add(
-                        'upload_resolution_id', __("form-requests.upload_resolution.upload_resolution_id.unique"),
+                        'upload_download_resolution_id', __("form-requests.upload_download_resolution.upload_download_resolution_id.unique"),
                     );
                 }
             }

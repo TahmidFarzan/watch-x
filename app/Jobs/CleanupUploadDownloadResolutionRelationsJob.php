@@ -1,7 +1,7 @@
 <?php
 namespace App\Jobs;
 
-use App\Models\UploadResolution;
+use App\Models\UploadDownloadResolution;
 use Exception;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -14,20 +14,20 @@ use Illuminate\Support\Facades\Log;
 use romanzipp\QueueMonitor\Traits\IsMonitored;
 use Spatie\Activitylog\Facades\LogBatch;
 
-class CleanupUploadResolutionRelationsJob implements ShouldQueue, ShouldBeUnique
+class CleanupUploadDownloadResolutionRelationsJob implements ShouldQueue, ShouldBeUnique
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels, IsMonitored;
 
-    public int $uploadResolutionId;
+    public int $uploadDownloadResolutionId;
 
-    public function __construct(int $uploadResolutionId)
+    public function __construct(int $uploadDownloadResolutionId)
     {
-        $this->uploadResolutionId = $uploadResolutionId;
+        $this->uploadDownloadResolutionId = $uploadDownloadResolutionId;
     }
 
     public function uniqueId(): string
     {
-        return "cleanup-upload-resolution-relations-{$this->uploadResolutionId}";
+        return "cleanup-upload-download-resolution-relations-{$this->uploadDownloadResolutionId}";
     }
 
     public function retryAfter()
@@ -42,14 +42,14 @@ class CleanupUploadResolutionRelationsJob implements ShouldQueue, ShouldBeUnique
 
     public function handle(): void
     {
-        $uploadResolution = UploadResolution::find($this->uploadResolutionId);
+        $uploadDownloadResolution = UploadDownloadResolution::find($this->uploadDownloadResolutionId);
 
-        if ($uploadResolution && $uploadResolution->activities()->exists()) {
+        if ($uploadDownloadResolution && $uploadDownloadResolution->activities()->exists()) {
             DB::beginTransaction();
             try {
                 LogBatch::startBatch();
 
-                $uploadResolution->activities()->delete();
+                $uploadDownloadResolution->activities()->delete();
 
                 LogBatch::endBatch();
                 DB::commit();
@@ -57,7 +57,7 @@ class CleanupUploadResolutionRelationsJob implements ShouldQueue, ShouldBeUnique
             } catch (Exception $ex) {
                 DB::rollback();
 
-                Log::error("Fail to cleanup upload resolution relations.", [
+                Log::error("Fail to cleanup upload download resolution relations.", [
                     'exception' => $ex,
                 ]);
 

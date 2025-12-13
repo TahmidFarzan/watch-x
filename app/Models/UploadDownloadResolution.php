@@ -11,19 +11,19 @@ use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
 
-use App\Policies\UploadResolutionPolicy;
+use App\Policies\UploadDownloadResolutionPolicy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 
-use App\Observers\UploadResolutionObserver;
+use App\Observers\UploadDownloadResolutionObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 
-#[UsePolicy(UploadResolutionPolicy::class)]
-#[ObservedBy([UploadResolutionObserver::class])]
-class UploadResolution extends Model
+#[UsePolicy(UploadDownloadResolutionPolicy::class)]
+#[ObservedBy([UploadDownloadResolutionObserver::class])]
+class UploadDownloadResolution extends Model
 {
     use HasSlug, HasFactory, LogsActivity;
 
-    protected $table = 'upload_resolutions';
+    protected $table = 'upload_download_resolutions';
 
     protected $fillable = [
         'name',
@@ -65,7 +65,7 @@ class UploadResolution extends Model
                 'updated_at',
                 
             ])
-            ->useLogName('Upload Resolution')
+            ->useLogName('Upload Download Resolution')
             ->setDescriptionForEvent(fn(string $eventName) => "The record has been {$eventName}.")
             ->logOnlyDirty()
             ->logExcept([
