@@ -9,8 +9,12 @@
                     <BCol md="6">
                         <BFormGroup label="Resolution">
 
-                            <BFormInput v-model="saveForm.resolution" :state="saveForm.errors.resolution ? false : null"
-                                placeholder="Enter resolution" size="sm" />
+                            <VSelectInfinityLoadingApi :selectedItem="uploadDownloadLink?.upload_resolution"
+                                fieldName="upload_resolution_id" :form="saveForm"
+                                :apiUrl="route('search.upload-resolutions')"
+                                :error="saveForm.errors.upload_resolution_id" selectedLabelKey="name"
+                                selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="false"
+                                v-if="pageReady" />
                             <BFormInvalidFeedback v-if="saveForm.errors.resolution">
                                 {{ saveForm.errors.resolution }}
                             </BFormInvalidFeedback>
@@ -48,6 +52,7 @@
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
 import View from '@/components/common/upload-download-link/View.vue'
+import VSelectInfinityLoadingApi from '@/components/common/v-select/VSelectInfinityLoadingApi.vue'
 
 import { computed, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'
@@ -70,14 +75,14 @@ const isUpdate = computed(() => !!uploadDownloadLink?.slug)
 
 const saveForm = useForm({
     url: uploadDownloadLink?.url || null,
-    resolution: uploadDownloadLink?.resolution || null,
+    upload_resolution_id: uploadDownloadLink?.upload_resolution_id || null,
 })
 
 function validateForm() {
     saveForm.clearErrors()
     let valid = true
-    if (!saveForm.resolution || saveForm.resolution.trim() === '') {
-        saveForm.setError('resolution', 'Resolution is required.')
+    if (!saveForm.upload_resolution_id) {
+        saveForm.setError('upload_resolution_id', 'Upload resolution is required.')
         valid = false
     }
 

@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Upload;
+use App\Models\UploadResolution;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -16,14 +17,13 @@ class UploadDownloadLinkFactory extends Factory
 
         $user = User::find(1) ?? null;
         $upload = Upload::where("is_active", true)->inRandomOrder()->first();
+        $uploadResolution = UploadResolution::inRandomOrder()->first();
 
-        $name = $this->faker->words(3, true);
         $url = $dynamicVideoUrl;
-        $resolution =  fake()->randomElement(["360p","480p","720p","1080p","1440p","4K"]);
 
         return [
             'url' => $url,
-            'resolution' => $resolution,
+            'upload_resolution_id' => $uploadResolution?->id ?? 1,
             'upload_id' => $upload?->id ?? null,
             'created_by_id' => $user?->id ?? 1,
         ];

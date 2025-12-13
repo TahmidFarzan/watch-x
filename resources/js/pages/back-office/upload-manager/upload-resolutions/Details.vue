@@ -11,7 +11,8 @@
                                 <BCard>
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>Name</strong>: {{ uploadResolution?.name || 'N/A' }}
+                                            <strong>Name</strong>: 
+                                            {{ uploadResolution?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </BCard>
@@ -35,10 +36,12 @@
                                 <div class="p-2 border border-1 rounded-2">
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>Created At</strong>: {{ uploadResolution?.created_at ? formatDateTime(uploadResolution?.created_at) : 'N/A' }}
+                                            <strong>Created At</strong>: 
+                                            {{ uploadResolution?.created_at ? formatDateTime(uploadResolution?.created_at) : 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Created By</strong>: {{ uploadResolution?.created_by?.name || 'N/A' }}
+                                            <strong>Created By</strong>: 
+                                            {{ uploadResolution?.created_by?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
@@ -48,10 +51,12 @@
                                 <div class="p-2 border border-1 rounded-2">
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>Updated At</strong>: {{ uploadResolution?.updated_at ? formatDateTime(uploadResolution?.updated_at) : 'N/A' }}
+                                            <strong>Updated At</strong>: 
+                                            {{ uploadResolution?.updated_at ? formatDateTime(uploadResolution?.updated_at) : 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Updated By</strong>: {{ uploadResolution?.updated_by?.name || 'N/A' }}
+                                            <strong>Updated By</strong>: 
+                                            {{ uploadResolution?.updated_by?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>

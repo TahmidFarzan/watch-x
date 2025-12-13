@@ -71,7 +71,7 @@ class UploadDownloadLinkManagementService
             LogBatch::startBatch();
 
             $uploadDownloadLink->url = $request->input('url');
-            $uploadDownloadLink->resolution = $request->input('resolution');
+            $uploadDownloadLink->upload_resolution_id = $request->input('upload_resolution_id');
 
             if ($isNew) {
                 $uploadDownloadLink->upload_id = $upload->id;

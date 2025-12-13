@@ -1,12 +1,11 @@
 <?php
-
 namespace Database\Seeders;
 
 use App\Models\Upload;
 use App\Models\UploadDownloadLink;
+use App\Models\UploadResolution;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-
 
 class UploadDownloadLinkSeeder extends Seeder
 {
@@ -29,12 +28,16 @@ class UploadDownloadLinkSeeder extends Seeder
             UploadDownloadLink::truncate();
         }
 
-        $uploads = Upload::orderBy("id","desc")->get();
+        $uploads           = Upload::orderBy("id", "desc")->get();
+        $uploadResolutions = UploadResolution::orderBy("id", "desc")->get();
 
         foreach ($uploads as $upload) {
-            UploadDownloadLink::factory(15)->create([
-                "upload_id" => $upload?->id
-            ]);
+            foreach ($uploadResolutions as $uploadResolution) {
+                UploadDownloadLink::factory()->create([
+                    "upload_id"            => $upload?->id,
+                    "upload_resolution_id" => $uploadResolution?->id,
+                ]);
+            }
         }
     }
 }

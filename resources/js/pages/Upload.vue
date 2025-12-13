@@ -59,7 +59,7 @@
                             <BButton v-for="(uploadDownloadLink, index) in upload.upload_download_links" :key="uploadDownloadLink.id"
                                 :variant="['primary', 'success', 'info', 'secondary'][index % 4]" size="sm" class="px-3"
                                 :href="uploadDownloadLink?.url">
-                                {{ `Download ${index + 1} : (${uploadDownloadLink?.resolution})` }}
+                                {{ `Download ${index + 1} : (${uploadDownloadLink?.upload_resolution?.name})` }}
                             </BButton>
                         </div>
                     </div>

@@ -27,7 +27,7 @@ class UploadDownloadLink extends Model
         'id',
         'url',
         'slug',
-        'resolution',
+        'upload_resolution_id',
 
         'upload_id',
         'created_by_id',
@@ -69,7 +69,7 @@ class UploadDownloadLink extends Model
             ->logOnly([
                 'url',
                 'slug',
-                'resolution',
+                'upload_resolution_id',
 
                 'upload_id',
             ])
@@ -92,6 +92,11 @@ class UploadDownloadLink extends Model
     public function upload(): BelongsTo
     {
         return $this->belongsTo(Upload::class);
+    }
+
+    public function uploadResolution(): BelongsTo
+    {
+        return $this->belongsTo(UploadResolution::class);
     }
 
     public function updatedBy(): ?User

@@ -201,9 +201,10 @@ return [
             'url'      => 'Url must be url.',
         ],
 
-        'resolution'         => [
-            'required' => 'Resolution is required.',
-            'string'   => 'Resolution must be string.',
+        'upload_resolution_id'         => [
+            'required' => 'Upload resolution is required.',
+            'unique'   => 'Upload resolution must be unique.',
+            "not_found" => 'Upload resolution is not exit.',
         ],
     ],
 

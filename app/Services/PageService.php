@@ -116,7 +116,8 @@ class PageService
         $upload->load([
             'uploadCategory',
             'uploadTags',
-            "uploadDownloadLinks"
+            "uploadDownloadLinks",
+            "uploadDownloadLinks.UploadResolution"
         ]);
         $upload->nav_breadcrumbs = $upload->navBreadcrumbs();
 
