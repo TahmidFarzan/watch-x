@@ -12,18 +12,22 @@
                                 <BCard>
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>Upload</strong>:
-                                            {{ uploadDownloadLink?.upload?.name ||  'N/A'}}
-                                        </BListGroupItem>
-
-                                        <BListGroupItem>
-                                            <strong>Download Resolution</strong>:
-                                            {{ uploadDownloadLink?.upload_download_resolution?.name|| 'N/A' }}
+                                            <strong>Name</strong>:
+                                            {{ uploadDownloadLink?.name || 'N/A' }}
                                         </BListGroupItem>
 
                                         <BListGroupItem>
                                             <strong>Url</strong>:
                                             {{ uploadDownloadLink?.url || 'N/A' }}
+                                        </BListGroupItem>
+                                        <BListGroupItem>
+                                            <strong>Download Resolution</strong>:
+                                            {{ uploadDownloadLink?.upload_download_resolution?.name || 'N/A' }}
+                                        </BListGroupItem>
+
+                                        <BListGroupItem>
+                                            <strong>Upload</strong>:
+                                            {{ uploadDownloadLink?.upload?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </BCard>
@@ -44,10 +48,12 @@
                                     <BListGroup flush>
                                         <BListGroupItem>
                                             <strong>Created At</strong>:
-                                            {{ uploadDownloadLink?.created_at ? formatDateTime(uploadDownloadLink.created_at) : 'N/A' }}
+                                            {{ uploadDownloadLink?.created_at ?
+                                                formatDateTime(uploadDownloadLink.created_at) : 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Created By</strong>: {{ uploadDownloadLink?.created_by?.name || 'N/A' }}
+                                            <strong>Created By</strong>: {{ uploadDownloadLink?.created_by?.name ||
+                                            'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
@@ -58,10 +64,12 @@
                                     <BListGroup flush>
                                         <BListGroupItem>
                                             <strong>Updated At</strong>:
-                                            {{ uploadDownloadLink?.updated_at ? formatDateTime(uploadDownloadLink.updated_at) : 'N/A' }}
+                                            {{ uploadDownloadLink?.updated_at ?
+                                                formatDateTime(uploadDownloadLink.updated_at) : 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Updated By</strong>: {{ uploadDownloadLink?.updated_by?.name || 'N/A' }}
+                                            <strong>Updated By</strong>: {{ uploadDownloadLink?.updated_by?.name ||
+                                            'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </div>
@@ -80,7 +88,7 @@
                     <BCard>
                         <BButtonGroup>
                             <BButton variant="outline-primary"
-                                :href="route('back-office.upload-manager.uploads.download-links.edit', { uploadSlug: upload?.slug ,slug: uploadDownloadLink?.slug })">
+                                :href="route('back-office.upload-manager.uploads.download-links.edit', { uploadSlug: upload?.slug, slug: uploadDownloadLink?.slug })">
                                 <FontAwesomeIcon icon="pen" class="me-2" /> Edit
                             </BButton>
 
@@ -131,14 +139,14 @@ const pageReady = inject("pageReady")
 const showDeleteModal = ref(false)
 const deleteProcessing = ref(false)
 
-const { upload, uploadDownloadLink} = defineProps({
+const { upload, uploadDownloadLink } = defineProps({
     upload: Object,
     uploadDownloadLink: Object,
 })
 
 const handleDelete = () => {
     deleteProcessing.value = true
-    intertiaJsRoute.delete(route('back-office.upload-manager.uploads.download-links.delete', { uploadSlug: upload?.slug,slug: uploadDownloadLink?.slug }), {
+    intertiaJsRoute.delete(route('back-office.upload-manager.uploads.download-links.delete', { uploadSlug: upload?.slug, slug: uploadDownloadLink?.slug }), {
         onFinish: () => {
             deleteProcessing.value = false
         }
@@ -154,8 +162,8 @@ onMounted(async () => {
                 { text: 'Dashboard', href: route('auth-user.dashboard.index') },
                 { text: 'Upload manager', href: route('back-office.upload-manager.index') },
                 { text: 'Uploads', href: route('back-office.upload-manager.uploads.index') },
-                { text:  upload?.name, href: route('back-office.upload-manager.uploads.details',{slug:upload?.slug}) },
-                { text: 'Upload Download Links', href: route('back-office.upload-manager.uploads.download-links.index',{uploadSlug:upload?.slug}) },
+                { text: upload?.name, href: route('back-office.upload-manager.uploads.details', { slug: upload?.slug }) },
+                { text: 'Upload Download Links', href: route('back-office.upload-manager.uploads.download-links.index', { uploadSlug: upload?.slug }) },
                 { text: `${uploadDownloadLink?.name}` + " details", active: true }
             ],
         })

@@ -7,8 +7,22 @@
             <BForm @submit.prevent="handleSave" enctype="multipart/form-data" name="saveForm">
                 <BRow class="g-3">
                     <BCol md="6">
-                        <BFormGroup label="Upload Download Resolution">
+                        <BFormGroup>
+                            <template #label>
+                                Name <span class="text-danger">*</span>
+                            </template>
+                            <BFormInput v-model="saveForm.name" :state="saveForm.errors.name ? false : null" placeholder="Enter name" size="sm" />
+                            <BFormInvalidFeedback v-if="saveForm.errors.name">
+                                {{ saveForm.errors.name }}
+                            </BFormInvalidFeedback>
+                        </BFormGroup>
+                    </BCol>
 
+                    <BCol md="6">
+                        <BFormGroup>
+                            <template #label>
+                                Upload download resolution <span class="text-danger">*</span>
+                            </template>
                             <VSelectInfinityLoadingApi :selectedItem="uploadDownloadLink?.upload_download_resolution"
                                 fieldName="upload_download_resolution_id" :form="saveForm"
                                 :apiUrl="route('search.upload-download-resolutions')"
@@ -75,6 +89,7 @@ const isUpdate = computed(() => !!uploadDownloadLink?.slug)
 
 
 const saveForm = useForm({
+    name: uploadDownloadLink?.name || null,
     url: uploadDownloadLink?.url || null,
     upload_download_resolution_id: uploadDownloadLink?.upload_download_resolution_id || null,
 })
@@ -89,6 +104,11 @@ function validateForm() {
 
     if (!saveForm.url) {
         saveForm.setError('url', 'Url is required.')
+        valid = false
+    }
+
+    if (!saveForm.name) {
+        saveForm.setError('name', 'Namel is required.')
         valid = false
     }
 

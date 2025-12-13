@@ -153,6 +153,7 @@ const { upload, uploadDownloadLinks } = defineProps({
 
 const tableFields = [
     { key: 'sl', label: 'SL' },
+    { key: 'name', label: 'Name' },
     { key: 'resolution', label: 'Resolution' },
     { key: 'created_at', label: 'Created At' },
     { key: 'actions', label: '' },

@@ -10,6 +10,7 @@ return new class extends Migration
     {
         Schema::create('upload_download_links', function (Blueprint $table) {
             $table->id();
+            $table->string('name',255);
             $table->foreignId('upload_id')->constrained('uploads')->cascadeOnDelete();
             $table->foreignId('upload_download_resolution_id')->constrained('upload_download_resolutions')->cascadeOnDelete();
             $table->string('slug',255)->unique();

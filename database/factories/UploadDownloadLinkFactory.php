@@ -1,5 +1,4 @@
 <?php
-
 namespace Database\Factories;
 
 use App\Models\Upload;
@@ -15,17 +14,19 @@ class UploadDownloadLinkFactory extends Factory
 
         $dynamicVideoUrl = "https://samplelib.com/lib/preview/mp4/sample-{$videoId}s.mp4";
 
-        $user = User::find(1) ?? null;
-        $upload = Upload::where("is_active", true)->inRandomOrder()->first();
+        $user                     = User::find(1) ?? null;
+        $upload                   = Upload::where("is_active", true)->inRandomOrder()->first();
         $uploadDownloadResolution = UploadDownloadResolution::inRandomOrder()->first();
 
-        $url = $dynamicVideoUrl;
+        $name = "Random video {$videoId}";
+        $url  = $dynamicVideoUrl;
 
         return [
-            'url' => $url,
+            'name'                          => $name,
+            'url'                           => $url,
             'upload_download_resolution_id' => $uploadDownloadResolution?->id ?? 1,
-            'upload_id' => $upload?->id ?? null,
-            'created_by_id' => $user?->id ?? 1,
+            'upload_id'                     => $upload?->id ?? null,
+            'created_by_id'                 => $user?->id ?? 1,
         ];
     }
 }

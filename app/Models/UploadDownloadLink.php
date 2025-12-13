@@ -27,6 +27,7 @@ class UploadDownloadLink extends Model
         'id',
         'url',
         'slug',
+        'name',
         'upload_download_resolution_id',
 
         'upload_id',
@@ -69,6 +70,7 @@ class UploadDownloadLink extends Model
             ->logOnly([
                 'url',
                 'slug',
+                'name',
                 'upload_download_resolution_id',
 
                 'upload_id',
