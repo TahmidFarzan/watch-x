@@ -13,25 +13,19 @@ class UploadDownloadLinkRequest extends FormRequest
     public function rules(): array
     {
         return [
-            "name"     => ["required", "string", "max:200"],
-            "url"      => ["required", "string", "url"],
-            "sort_url" => ["nullable", "string", "url"],
+            "url"        => ["required", "string", "url"],
+            "resolution" => ["nullable", "string", "url"],
         ];
     }
 
     public function messages()
     {
         return [
-            "name.required" => __("form-requests.upload_download_link.name.required"),
-            "name.string"   => __("form-requests.upload_download_link.name.string"),
-            "name.max"      => __("form-requests.upload_download_link.name.max"),
+            "url.required"        => __("form-requests.upload_download_link.url.required"),
+            "url.string"          => __("form-requests.upload_download_link.url.string"),
 
-            "url.max"       => __("form-requests.upload_download_link.url.required"),
-            "url.max"       => __("form-requests.upload_download_link.url.string"),
-            "url.max"       => __("form-requests.upload_download_link.url.url"),
-
-            "sort_url.max"  => __("form-requests.upload_download_link.sort_url.string"),
-            "sort_url.max"  => __("form-requests.upload_download_link.sort_url.url"),
+            "resolution.required" => __("form-requests.upload_download_link.resolution.required"),
+            "resolution.string"   => __("form-requests.upload_download_link.resolution.string"),
         ];
     }
 }

@@ -181,21 +181,15 @@ return [
     ],
 
     'upload_download_link' => [
-        'name'          => [
-            'required' => 'Name is required.',
-            'string'   => 'Name must be string.',
-            'max'      => 'Name max chars is 200.',
-        ],
-
         'url'         => [
             'required' => 'Url is required.',
             'string'   => 'Url must be string.',
             'url'      => 'Url must be url.',
         ],
 
-        'sort_url'         => [
-            'string'   => 'Sort url must be string.',
-            'url'      => 'Sort url must be url.',
+        'resolution'         => [
+            'required' => 'Resolution is required.',
+            'string'   => 'Resolution must be string.',
         ],
     ],
 

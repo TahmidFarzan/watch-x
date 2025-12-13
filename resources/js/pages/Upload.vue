@@ -53,13 +53,13 @@
 
             <BCol md="12" v-if="upload?.upload_download_links">
                 <BCard>
-                    <h5 class="mb-3">Servers</h5>
+                    <h5 class="mb-3">Download links</h5>
                     <div class="d-flex flex-wrap gap-2">
                         <div class="d-flex flex-wrap gap-2">
                             <BButton v-for="(uploadDownloadLink, index) in upload.upload_download_links" :key="uploadDownloadLink.id"
                                 :variant="['primary', 'success', 'info', 'secondary'][index % 4]" size="sm" class="px-3"
-                                :href="uploadDownloadLink?.sort_url || uploadDownloadLink?.url" download>
-                                {{ `Server ${index + 1} : ${uploadDownloadLink?.name}` }}
+                                :href="uploadDownloadLink?.url">
+                                {{ `Download ${index + 1} : (${uploadDownloadLink?.resolution})` }}
                             </BButton>
                         </div>
                     </div>

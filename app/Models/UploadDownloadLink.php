@@ -25,10 +25,9 @@ class UploadDownloadLink extends Model
 
     protected $fillable = [
         'id',
-        'name',
         'url',
         'slug',
-        'sort_url',
+        'resolution',
 
         'upload_id',
         'created_by_id',
@@ -68,10 +67,9 @@ class UploadDownloadLink extends Model
     {
         return LogOptions::defaults()
             ->logOnly([
-                'name',
                 'url',
                 'slug',
-                'sort_url',
+                'resolution',
 
                 'upload_id',
             ])

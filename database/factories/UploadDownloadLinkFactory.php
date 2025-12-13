@@ -19,12 +19,11 @@ class UploadDownloadLinkFactory extends Factory
 
         $name = $this->faker->words(3, true);
         $url = $dynamicVideoUrl;
-        $sortUrl = null;
+        $resolution =  fake()->randomElement(["360p","480p","720p","1080p","1440p","4K"]);
 
         return [
-            'name' => $name,
             'url' => $url,
-            'sort_url' => $sortUrl,
+            'resolution' => $resolution,
             'upload_id' => $upload?->id ?? null,
             'created_by_id' => $user?->id ?? 1,
         ];

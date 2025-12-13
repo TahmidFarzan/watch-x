@@ -35,10 +35,6 @@
                                 </BInputGroup>
                             </BCol>
 
-                            <BCol md="4">
-                                <BFormInput type="search" v-model="filterForm.search" placeholder="Search logs..." />
-                            </BCol>
-
                             <BCol md="12">
                                 <div class="d-flex justify-content-center">
                                     <BButton type="submit" variant="primary" :disabled="filterForm.processing">
@@ -65,10 +61,6 @@
 
                             <template #cell(uploadCategory)="data">
                                 {{ data.item?.uploadCategory?.name || "N/A" }}
-                            </template>
-
-                            <template #cell(is_active)="data">
-                                {{ data.item.is_active ? 'Yes' : "No" }}
                             </template>
 
                             <template #cell(actions)="data">
@@ -109,7 +101,6 @@
                 <p><strong>{{ deletingRow?.name }}</strong></p>
                 <p>You are about to delete this category. This action cannot be undone.</p>
                 <BListGroup flush>
-
                     <BListGroupItem>Sync activity logs will be deleted.</BListGroupItem>
                 </BListGroup>
                 <p><strong>Are you sure you want to proceed?</strong></p>
@@ -156,7 +147,7 @@ const { upload, uploadDownloadLinks } = defineProps({
 
 const tableFields = [
     { key: 'sl', label: 'SL' },
-    { key: 'name', label: 'Name' },
+    { key: 'resolution', label: 'Resolution' },
     { key: 'created_at', label: 'Created At' },
     { key: 'actions', label: '' },
 ]
@@ -171,7 +162,6 @@ const filterForm = useForm({
     per_page: null,
     created_by_id: null,
     date: null,
-    search: null,
 })
 
 const applyFilter = () => {
@@ -212,7 +202,6 @@ onMounted(async () => {
     filterForm.per_page = urlParams.get('per_page') || null
     filterForm.created_by_id = urlParams.get('created_by_id') || null
     filterForm.date = urlParams.get('date') || null
-    filterForm.search = urlParams.get('search') || null
 
     if (filterForm.created_by_id) {
         const rCreatedBy = await fetchFromApi(

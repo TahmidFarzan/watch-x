@@ -12,21 +12,18 @@
                                 <BCard>
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>Name</strong>:
-                                            {{ uploadDownloadLink?.name || 'N/A' }}
-                                        </BListGroupItem>
-                                        <BListGroupItem>
                                             <strong>Upload</strong>:
                                             {{ uploadDownloadLink?.upload?.name ||  'N/A'}}
                                         </BListGroupItem>
 
                                         <BListGroupItem>
+                                            <strong>Resolution</strong>:
+                                            {{ uploadDownloadLink?.resolution|| 'N/A' }}
+                                        </BListGroupItem>
+
+                                        <BListGroupItem>
                                             <strong>Url</strong>:
                                             {{ uploadDownloadLink?.url || 'N/A' }}
-                                        </BListGroupItem>
-                                        <BListGroupItem>
-                                            <strong>Sort url</strong>:
-                                            {{ uploadDownloadLink?.sort_url || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </BCard>

@@ -54,14 +54,6 @@ class UploadDownloadLinkManagementService
             $query->whereDate('created_at', '<=', $date);
         }
 
-        if ($request->filled('search')) {
-            $search = $request->input('search');
-
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%");
-            });
-        }
-
         $query->where("upload_id", $upload->id);
 
         return $query->orderByDesc('id')
@@ -78,9 +70,8 @@ class UploadDownloadLinkManagementService
 
             LogBatch::startBatch();
 
-            $uploadDownloadLink->name = $request->input('name');
             $uploadDownloadLink->url = $request->input('url');
-            $uploadDownloadLink->sort_url = $request->input('sort_url');
+            $uploadDownloadLink->resolution = $request->input('resolution');
 
             if ($isNew) {
                 $uploadDownloadLink->upload_id = $upload->id;

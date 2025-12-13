@@ -2,18 +2,17 @@
 
     <Head :title="isUpdate ? `${uploadDownloadLink?.name}` + ' edit' : 'Upload Download Link create'" />
     <div class="dynamic-page">
-        <BCard :header="isUpdate ? `${uploadDownloadLink?.name}` + ' edit' : 'Upload Download Link create'" header-tag="header">
+        <BCard :header="isUpdate ? `${uploadDownloadLink?.name}` + ' edit' : 'Upload Download Link create'"
+            header-tag="header">
             <BForm @submit.prevent="handleSave" enctype="multipart/form-data" name="saveForm">
                 <BRow class="g-3">
                     <BCol md="6">
-                        <BFormGroup>
-                            <template #label>
-                                Name <span class="text-danger">*</span>
-                            </template>
-                            <BFormInput v-model="saveForm.name" :state="saveForm.errors.name ? false : null"
-                                placeholder="Enter name" size="sm" />
-                            <BFormInvalidFeedback v-if="saveForm.errors.name">
-                                {{ saveForm.errors.name }}
+                        <BFormGroup label="Resolution">
+
+                            <BFormInput v-model="saveForm.resolution" :state="saveForm.errors.resolution ? false : null"
+                                placeholder="Enter resolution" size="sm" />
+                            <BFormInvalidFeedback v-if="saveForm.errors.resolution">
+                                {{ saveForm.errors.resolution }}
                             </BFormInvalidFeedback>
                         </BFormGroup>
                     </BCol>
@@ -30,18 +29,7 @@
                             </BFormInvalidFeedback>
                         </BFormGroup>
 
-                        <View v-if="saveForm.url" :uploadDownloadLink="uploadDownloadLink"  class="mt-2"/>
-                    </BCol>
-
-                    <BCol md="6">
-                        <BFormGroup label="Sort url">
-
-                            <BFormInput v-model="saveForm.sort_url" :state="saveForm.errors.sort_url ? false : null"
-                                type="url" placeholder="Enter sort url" size="sm" />
-                            <BFormInvalidFeedback v-if="saveForm.errors.sort_url">
-                                {{ saveForm.errors.sort_url }}
-                            </BFormInvalidFeedback>
-                        </BFormGroup>
+                        <View v-if="saveForm.url" :uploadDownloadLink="uploadDownloadLink" class="mt-2" />
                     </BCol>
 
                     <BCol md="12" class="text-center">
@@ -81,19 +69,15 @@ const { upload, uploadDownloadLink } = defineProps({
 const isUpdate = computed(() => !!uploadDownloadLink?.slug)
 
 const saveForm = useForm({
-    name: uploadDownloadLink?.name || null,
     url: uploadDownloadLink?.url || null,
-    sort_url: uploadDownloadLink?.sort_url || null,
+    resolution: uploadDownloadLink?.resolution || null,
 })
 
 function validateForm() {
     saveForm.clearErrors()
     let valid = true
-    if (!saveForm.name || saveForm.name.trim() === '') {
-        saveForm.setError('name', 'Name is required.')
-        valid = false
-    } else if (saveForm.name.length > 200) {
-        saveForm.setError('name', 'Name must not exceed 200 characters.')
+    if (!saveForm.resolution || saveForm.resolution.trim() === '') {
+        saveForm.setError('resolution', 'Resolution is required.')
         valid = false
     }
 
@@ -145,7 +129,7 @@ onMounted(async () => {
                 { text: 'Upload manager', href: route('back-office.upload-manager.index') },
                 { text: 'Uploads', href: route('back-office.upload-manager.uploads.index') },
                 { text: upload?.name, href: route('back-office.upload-manager.uploads.details', { slug: upload?.slug }) },
-                { text: 'Upload Download Links', href: route('back-office.upload-manager.uploads.servers.index',{uploadSlug:upload?.slug}) },
+                { text: 'Upload Download Links', href: route('back-office.upload-manager.uploads.servers.index', { uploadSlug: upload?.slug }) },
                 { text: (isUpdate.value ? `${uploadDownloadLink?.name}` + " edit" : 'Upload Download Link create'), active: true }
             ],
         })
