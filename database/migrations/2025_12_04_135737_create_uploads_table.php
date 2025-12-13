@@ -16,6 +16,8 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->text('brief')->nullable();
             $table->unsignedBigInteger('hit_count')->default(0);
+            $table->date('released_date')->nullable();
+            $table->boolean("is_trending")->default(false);
             $table->boolean("is_active")->default(false);
             $table->string('seo_title', 255)->nullable();
             $table->text('seo_brief')->nullable();

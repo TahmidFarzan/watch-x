@@ -29,9 +29,13 @@
                         <BCol>
                             <BRow class="g-2" cols="1" cols-md="1">
                                 <BCol>
+                                    <Badge :upload="upload" :showBadge="true" />
                                     <h3>{{ upload?.name }}</h3>
-                                    <p v-if="upload?.brief" class="text-muted">
+                                    <p v-if="upload?.brief" class="text-muted m-0">
                                         {{ upload?.brief }}
+                                    </p>
+                                    <p  v-if="upload?.released_date" class="text-muted m-0">
+                                        <b>Released: </b>{{ formatDate (upload?.released_date) }}
                                     </p>
                                 </BCol>
 
@@ -73,10 +77,13 @@
 <script setup>
 import Layout from '@/pages/layouts/PublicLayout.vue'
 import MetaView from '@/components/common/upload/MetaView.vue'
+import Badge from '@/components/common/upload/Badge.vue'
 import BlurImage from '@/components/common/media/BlurImage.vue'
 
 import { inject, onMounted, nextTick, computed, watch } from 'vue'
 import { Head } from '@inertiajs/vue3'
+
+import { formatDate } from '@/composables/useDateTime'
 
 defineOptions({ layout: Layout })
 

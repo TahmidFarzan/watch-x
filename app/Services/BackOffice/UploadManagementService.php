@@ -100,6 +100,8 @@ class UploadManagementService
 
             $upload->name = $request->input('name');
             $upload->is_active = $request->boolean('is_active');
+            $upload->is_trending = $request->boolean('is_trending');
+            $upload->released_date = $request->input('released_date');
             $upload->description = $request->input('description');
             $upload->brief = $request->input('brief');
             $upload->upload_category_id = $request->input('upload_category_id');

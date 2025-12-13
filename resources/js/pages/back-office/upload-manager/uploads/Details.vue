@@ -16,8 +16,21 @@
                                             {{ upload?.name || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
+                                            <strong>Released date</strong>:
+                                            {{ upload?.released_date ? formatDate(upload.released_date) : 'N/A' }}
+                                        </BListGroupItem>
+                                        <BListGroupItem>
                                             <strong>Active</strong>:
                                             {{ upload?.is_active ? 'Yes' : 'No' }}
+                                        </BListGroupItem>
+                                        <BListGroupItem>
+                                            <strong>Trending</strong>:
+                                            {{ upload?.is_trending ? 'Yes' : 'No' }}
+                                        </BListGroupItem>
+
+                                        <BListGroupItem>
+                                            <strong>New released</strong>:
+                                            {{ upload?.is_new_released ? 'Yes' : 'No' }}
                                         </BListGroupItem>
                                     </BListGroup>
                                 </BCard>
@@ -28,7 +41,7 @@
                                     <BListGroup flush>
                                         <BListGroupItem>
                                             <strong>Upload category</strong>:
-                                            {{ upload?.upload_category?.name || 'N/A' }}
+                                            {{ upload?.upload_category?.name_tree || 'N/A' }}
                                         </BListGroupItem>
 
                                         <BListGroupItem>
@@ -74,8 +87,6 @@
                                             </div>
                                         </BCard>
                                     </BCol>
-
-
 
                                     <BCol md="6" v-if="upload?.social_thumbnail_url">
                                         <BCard>
@@ -159,7 +170,6 @@
                     </BCard>
                 </BCol>
 
-
                 <BCol md="12">
                     <BCard header="Activity Logs" header-tag="header">
                         <RecentActivities :model-slug="'upload'" :model="upload" />
@@ -229,7 +239,7 @@ import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
 import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
 import { faTrash, faPen, faEye, faEyeSlash, faList } from '@fortawesome/free-solid-svg-icons'
 
-import { formatDateTime } from '@/composables/useDateTime'
+import { formatDate, formatDateTime } from '@/composables/useDateTime'
 
 FontAwesomeLibrary.add(faTrash, faPen, faEye, faEyeSlash, faList)
 

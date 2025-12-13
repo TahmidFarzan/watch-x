@@ -30,6 +30,8 @@ class Upload extends Model
         'created_by_id',
         "is_active",
         "hit_count",
+        'released_date',
+        "is_trending",
         'upload_category_id',
 
         'brief',
@@ -43,12 +45,13 @@ class Upload extends Model
 
     protected $hidden = [];
 
-    protected $appends = ["public_url"];
+    protected $appends = ["public_url", "is_recent_created", "is_new_released"];
 
     protected $casts = [
-        "is_active"  => 'boolean',
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime',
+        "is_trending"   => 'boolean',
+        "is_active"     => 'boolean',
+        'created_at'    => 'datetime',
+        'updated_at'    => 'datetime',
     ];
 
     public function getSlugOptions(): SlugOptions
@@ -80,6 +83,8 @@ class Upload extends Model
                 'slug',
                 "hit_count",
                 "is_active",
+                'datetime',
+                "is_trending",
                 'upload_category_id',
                 'updated_at',
 
@@ -110,6 +115,27 @@ class Upload extends Model
         }
 
         return $publicUrl;
+    }
+
+    public function getIsRecentCreatedAttribute(): bool
+    {
+        $current         = now();
+        $publishedAt     = $this->created_at;
+        $intervalInHours = $current->diffInHours($publishedAt);
+        return $intervalInHours < 72;
+    }
+
+    public function getIsNewReleasedAttribute(): bool
+    {
+        $isNewRelease = false;
+        if ($this->released_date) {
+            $current         = now();
+            $newReleaseAt    = $this->released_date;
+            $intervalInHours = $current->diffInHours($newReleaseAt);
+            $isNewRelease    = $intervalInHours < 168;
+        }
+
+        return $isNewRelease;
     }
 
     public function createdBy(): BelongsTo

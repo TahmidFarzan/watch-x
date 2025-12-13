@@ -18,6 +18,7 @@ class UploadRequest extends FormRequest
 
             "brief"                => ["nullable"],
             "description"          => ["nullable"],
+            "released_date"    => ["nullable", 'date'],
 
             "upload_category_id"   => ["required", "exists:upload_categories,id"],
 
@@ -33,18 +34,18 @@ class UploadRequest extends FormRequest
     public function messages()
     {
         return [
-            "name.required"               => __("form-requests.upload_category.name.required"),
+            "name.required"               => __("form-requests.upload.name.required"),
             "name.string"                 => __("form-requests.upload_category.name.string"),
             "name.max"                    => __("form-requests.upload_category.name.max"),
 
-            "upload_category_id.required" => __("form-requests.upload_category.upload_category_id.required"),
-            "upload_category_id.exists"   => __("form-requests.upload_category.upload_category_id.exists"),
+            "released_date.date"  => __("form-requests.upload.released_date.date"),
 
+            "upload_category_id.required" => __("form-requests.upload.upload_category_id.required"),
+            "upload_category_id.exists"   => __("form-requests.uploadupload_category_id.exists"),
 
+            "feature_image_url.url"       => __("form-requests.upload.feature_image_url.url"),
 
-            "feature_image_url.url"       => __("form-requests.upload_category.feature_image_url.url"),
-
-            "social_thumbnail_url.url"    => __("form-requests.upload_category.social_thumbnail_url.url"),
+            "social_thumbnail_url.url"    => __("form-requests.upload.social_thumbnail_url.url"),
         ];
     }
 

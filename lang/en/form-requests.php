@@ -182,7 +182,9 @@ return [
             'unknown'   => 'Unknown upload tag is selected.',
         ],
 
-
+        'released_date'   => [
+            'date'   => 'Released datetime must be a valid date.',
+        ],
 
         'feature_image_url'    => [
             "url" => "Feature image must be a valid url",

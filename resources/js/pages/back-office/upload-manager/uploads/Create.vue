@@ -55,6 +55,28 @@
                     </BCol>
 
                     <BCol md="6">
+                        <BRow>
+                            <BCol md="4" class="d-flex align-items-center">
+                                <label class="col-form-label col-form-label-sm">Trending</label>
+                            </BCol>
+                            <BCol md="8">
+                                <BFormCheckbox v-model="saveForm.is_trending" switch size="sm" />
+                            </BCol>
+                        </BRow>
+                    </BCol>
+
+                    <BCol md="6">
+                        <BFormGroup label="Released date">
+                            <BFormInput v-model="saveForm.released_date"
+                                :state="saveForm.errors.released_date ? false : null" placeholder="Enter released date"
+                                size="sm" type="date" />
+                            <BFormInvalidFeedback v-if="saveForm.errors.released_date">
+                                {{ saveForm.errors.released_date }}
+                            </BFormInvalidFeedback>
+                        </BFormGroup>
+                    </BCol>
+
+                    <BCol md="6">
                         <BFormGroup label="Brief">
                             <BFormTextarea v-if="pageReady" v-model="saveForm.brief" size="sm" placeholder="Enter brief"
                                 rows="4" :state="saveForm.errors.brief ? false : null" />
@@ -98,7 +120,6 @@
 
                         </BRow>
                     </BCol>
-
 
                     <BCol md="12">
                         <BRow class="g-3">
@@ -195,7 +216,7 @@ import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
 import { library as FontAswasomeLibrary } from '@fortawesome/fontawesome-svg-core'
 import { faSave, faFile } from '@fortawesome/free-solid-svg-icons'
 
-import 'vue-select/dist/vue-select.css'
+import { formatDateForInput } from '@/composables/useDateTime'
 
 FontAswasomeLibrary.add(faSave, faFile)
 defineOptions({ layout: Layout })
@@ -213,6 +234,8 @@ const saveForm = useForm({
     brief: upload?.brief || null,
     description: upload?.description || null,
     is_active: upload?.is_active ?? true,
+    is_trending: upload?.is_trending ?? true,
+    released_date: upload?.released_date ? formatDateForInput(upload?.released_date) : null,
     upload_category_id: upload?.upload_category_id || null,
     upload_tag_ids: upload?.upload_tag_ids || null,
     upload_category: upload?.upload_category || null,

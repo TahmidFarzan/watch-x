@@ -137,3 +137,18 @@ export const formatUnixDateTimeWithHumanReadable = (timestamp) => {
 
     return parts.join(' ') + ' ago'
 }
+
+export const formatDateForInput = (date) => {
+    try {
+        if (!date) return ''
+
+        const parsedDate = parseDateTime(date)
+
+        if (isNaN(parsedDate.getTime())) return ''
+
+        return format(parsedDate, 'yyyy-MM-dd')
+    } catch (e) {
+        console.warn('Invalid input date:', date, e)
+        return ''
+    }
+}
