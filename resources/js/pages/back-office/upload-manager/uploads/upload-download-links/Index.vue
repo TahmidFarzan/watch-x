@@ -14,22 +14,28 @@
                 <BCol md="12">
                     <BForm @submit.prevent="applyFilter" class="filter-form">
                         <BRow class="g-3">
-                            <BCol md="4">
+                            <BCol md="3">
                                 <VSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.per-pages')"
                                     :multiple="false" fieldName="per_page" :selectedItem="filterForm.per_page"
                                     selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
                                     placeholder="Par page" error="" v-if="pageReady" />
                             </BCol>
 
-                            <BCol md="4">
+                            <BCol md="3">
                                 <VSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.users')"
                                     :multiple="false" fieldName="created_by_id" selectedLabelKey="name"
                                     selectedValueKey="id" apiLabelKey="name" apiValueKey="id" placeholder="Created by"
                                     selectedItem="" error="" v-if="pageReady" />
                             </BCol>
 
+                            <BCol md="3">
+                                <VSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.upload-download-resolutions')"
+                                    :multiple="false" fieldName="upload_download_resolution_id" selectedLabelKey="name"
+                                    selectedValueKey="id" apiLabelKey="name" apiValueKey="id" placeholder="Upload download resolution"
+                                    selectedItem="" error="" v-if="pageReady" />
+                            </BCol>
 
-                            <BCol md="4">
+                            <BCol md="3">
                                 <BInputGroup prepend="Date">
                                     <BFormInput type="date" v-model="filterForm.date" />
                                 </BInputGroup>
@@ -59,8 +65,8 @@
                                 {{ formatDateTime(data.item.created_at) }}
                             </template>
 
-                            <template #cell(uploadCategory)="data">
-                                {{ data.item?.uploadCategory?.name || "N/A" }}
+                            <template #cell(resolution)="data">
+                                {{ data.item?.upload_download_resolution?.name || "N/A" }}
                             </template>
 
                             <template #cell(actions)="data">
@@ -162,6 +168,7 @@ const filterForm = useForm({
     per_page: null,
     created_by_id: null,
     date: null,
+    upload_download_resolution_id: null,
 })
 
 const applyFilter = () => {
@@ -202,12 +209,20 @@ onMounted(async () => {
     filterForm.per_page = urlParams.get('per_page') || null
     filterForm.created_by_id = urlParams.get('created_by_id') || null
     filterForm.date = urlParams.get('date') || null
+    filterForm.upload_download_resolution_id = urlParams.get('upload_download_resolution_id') || null
 
     if (filterForm.created_by_id) {
         const rCreatedBy = await fetchFromApi(
             route('search.user', { slugOrId: filterForm.created_by_id })
         )
         filterForm.created_by_id = rCreatedBy || null
+    }
+
+    if (filterForm.upload_download_resolution_id) {
+        const rUploadDownloadResolution = await fetchFromApi(
+            route('search.upload-download-resolution', { slugOrId: filterForm.upload_download_resolution_id })
+        )
+        filterForm.upload_download_resolution_id = rUploadDownloadResolution || null
     }
 
     await nextTick()

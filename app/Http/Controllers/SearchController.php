@@ -109,6 +109,13 @@ class SearchController extends Controller
         return response()->json($record);
     }
 
+    public function uploadDownloadResolution(string|int $slugOrId)
+    {
+        $record = $this->searchService->uploadDownloadResolution($slugOrId);
+
+        return response()->json($record);
+    }
+
     public function uploadCategoryTree(Request $request)
     {
         $response = $this->searchService->uploadCategoryTree($request);

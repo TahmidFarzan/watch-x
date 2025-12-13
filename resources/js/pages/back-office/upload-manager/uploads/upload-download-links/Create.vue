@@ -15,8 +15,8 @@
                                 :error="saveForm.errors.upload_download_resolution_id" selectedLabelKey="name"
                                 selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="false"
                                 v-if="pageReady" />
-                            <BFormInvalidFeedback v-if="saveForm.errors.resolution">
-                                {{ saveForm.errors.resolution }}
+                            <BFormInvalidFeedback v-if="saveForm.errors.upload_download_resolution_id">
+                                {{ saveForm.errors.upload_download_resolution_id }}
                             </BFormInvalidFeedback>
                         </BFormGroup>
                     </BCol>
@@ -72,6 +72,7 @@ const { upload, uploadDownloadLink } = defineProps({
 })
 
 const isUpdate = computed(() => !!uploadDownloadLink?.slug)
+
 
 const saveForm = useForm({
     url: uploadDownloadLink?.url || null,

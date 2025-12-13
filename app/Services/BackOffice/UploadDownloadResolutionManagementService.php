@@ -2,13 +2,11 @@
 
 namespace App\Services\BackOffice;
 
-use App\Helpers\TagifyHelper;
 use App\Http\Requests\UploadDownloadResolutionRequest;
 use App\Models\UploadDownloadResolution;
 use Exception;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -65,11 +63,7 @@ class UploadDownloadResolutionManagementService
             $query->where(function ($searchQuery) use ($search) {
                 $searchQuery
                     ->where('name', 'like', '%' . $search . '%')
-                    ->orWhere('brief', 'like', '%' . $search . '%')
-                    ->orWhere('description', 'like', '%' . $search . '%')
-                    ->orWhere('seo_brief', 'like', '%' . $search . '%')
-                    ->orWhere('seo_description', 'like', '%' . $search . '%')
-                    ->orWhere('seo_title', 'like', '%' . $search . '%');
+                    ->orWhere('brief', 'like', '%' . $search . '%');
             });
         }
 

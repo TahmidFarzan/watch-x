@@ -29,6 +29,7 @@ class UploadDownloadLinkManagementService
         $uploadDownloadLink->load([
             'upload',
             'createdBy',
+            "uploadDownloadResolution",
             'activities' => fn($query) => $query->latest()->take(5),
             'activities.causer',
         ]);
@@ -42,10 +43,14 @@ class UploadDownloadLinkManagementService
     {
         $perPage = $request->input('per_page', 10);
 
-        $query = UploadDownloadLink::query();
+        $query = UploadDownloadLink::query()->with("uploadDownloadResolution");
 
         if ($request->filled('created_by_id')) {
             $query->where('created_by_id', $request->input('created_by_id'));
+        }
+
+        if ($request->filled('upload_download_resolution_id')) {
+            $query->where('upload_download_resolution_id', $request->input('upload_download_resolution_id'));
         }
 
         if ($request->filled('date')) {

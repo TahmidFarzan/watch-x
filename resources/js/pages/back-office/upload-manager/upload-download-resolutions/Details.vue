@@ -79,16 +79,6 @@
                                 <FontAwesomeIcon icon="pen" class="me-2" /> Edit
                             </BButton>
 
-                            <BButton v-if="uploadDownloadResolution?.is_active" variant="outline-secondary"
-                                @click="handleInactive" :disabled="inactiveProcessing">
-                                <FontAwesomeIcon icon="eye-slash" class="me-2" />
-                                <BSpinner small v-if="inactiveProcessing" class="me-2" /> Inactive
-                            </BButton>
-                            <BButton v-else variant="outline-success" @click="handleActive" :disabled="activeProcessing">
-                                <FontAwesomeIcon icon="eye" class="me-2" />
-                                <BSpinner small v-if="activeProcessing" class="me-2" /> Active
-                            </BButton>
-
                             <BButton variant="outline-danger" @click="showDeleteModal = true">
                                 <FontAwesomeIcon icon="trash" class="me-2" /> Delete
                             </BButton>
@@ -138,8 +128,6 @@ const pageReady = inject("pageReady")
 
 const showDeleteModal = ref(false)
 const deleteProcessing = ref(false)
-const activeProcessing = ref(false)
-const inactiveProcessing = ref(false)
 
 const { uploadDownloadResolution } = defineProps({
     uploadDownloadResolution: Object,
@@ -150,24 +138,6 @@ const handleDelete = () => {
     intertiaJsRoute.delete(route('back-office.upload-manager.download-resolutions.delete', { slug: uploadDownloadResolution?.slug }), {
         onFinish: () => {
             deleteProcessing.value = false
-        }
-    })
-}
-
-const handleActive = () => {
-    activeProcessing.value = true
-    intertiaJsRoute.patch(route('back-office.upload-manager.download-resolutions.active', { slug: uploadDownloadResolution?.slug }), {
-        onFinish: () => {
-            activeProcessing.value = false
-        }
-    })
-}
-
-const handleInactive = () => {
-    inactiveProcessing.value = true
-    intertiaJsRoute.patch(route('back-office.upload-manager.download-resolutions.inactive', { slug: uploadDownloadResolution?.slug }), {
-        onFinish: () => {
-            inactiveProcessing.value = false
         }
     })
 }

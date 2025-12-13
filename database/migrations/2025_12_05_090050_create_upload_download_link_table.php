@@ -17,8 +17,6 @@ return new class extends Migration
 
             $table->foreignId('created_by_id')->constrained('users')->cascadeOnDelete();
             $table->timestamps();
-
-            $table->unique(['upload_id','upload_download_resolution_id'],"upload_download_links_uq");
         });
     }
 

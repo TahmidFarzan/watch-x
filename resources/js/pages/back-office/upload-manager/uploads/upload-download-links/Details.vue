@@ -17,7 +17,7 @@
                                         </BListGroupItem>
 
                                         <BListGroupItem>
-                                            <strong>Upload Download Resolution</strong>:
+                                            <strong>Download Resolution</strong>:
                                             {{ uploadDownloadLink?.upload_download_resolution?.name|| 'N/A' }}
                                         </BListGroupItem>
 

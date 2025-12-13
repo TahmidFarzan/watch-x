@@ -46,21 +46,6 @@ class UploadDownloadLinkRequest extends FormRequest
                         'upload_download_resolution_id', __("form-requests.upload_download_resolution.upload_download_resolution_id.not_found"),
                     );
                 }
-                
-                $sameDownloadLinkCount = UploadDownloadLink::where("upload_download_resolution_id", $aVData["upload_download_resolution_id"]);
-                if($upload){
-                    $sameDownloadLinkCount = $sameDownloadLinkCount->where("upload_id", $upload->id);
-                }
-                if ($uploadDownloadLink) {
-                    $sameDownloadLinkCount = $sameDownloadLinkCount->where("id", "!=", $uploadDownloadLink->id);
-                }
-
-                $sameDownloadLinkCount = $sameDownloadLinkCount->count();
-                if ($sameDownloadLinkCount > 0) {
-                    $validator->errors()->add(
-                        'upload_download_resolution_id', __("form-requests.upload_download_resolution.upload_download_resolution_id.unique"),
-                    );
-                }
             }
         });
     }

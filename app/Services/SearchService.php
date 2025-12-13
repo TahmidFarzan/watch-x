@@ -325,8 +325,6 @@ class SearchService
             $query->where('name', 'like', "%{$search}%");
         }
 
-        $query->where('is_active', true)->orderByDesc('id');
-
         $records = $query->paginate($request->input('per_page', 10));
 
         $items = $records->map(fn($tag) => [
@@ -414,6 +412,13 @@ class SearchService
     public function uploadCategory(int|string $slugOrId): UploadCategory
     {
         return UploadCategory::where('id', $slugOrId)
+            ->orWhere('slug', $slugOrId)
+            ->firstOrFail();
+    }
+
+    public function uploadDownloadResolution(int|string $slugOrId): UploadDownloadResolution
+    {
+        return UploadDownloadResolution::where('id', $slugOrId)
             ->orWhere('slug', $slugOrId)
             ->firstOrFail();
     }

@@ -97,6 +97,7 @@ Route::prefix('search')->name('search.')->group(function () {
 
     Route::get('user/{slugOrId}', [SearchController::class, 'user'])->name('user');
     Route::get('upload-category/{slugOrId}', [SearchController::class, 'uploadCategory'])->name('upload-category');
+    Route::get('upload-download-resolution/{slugOrId}', [SearchController::class, 'uploadDownloadResolution'])->name('upload-download-resolution');
 });
 
 Route::middleware('auth')->group(function () {

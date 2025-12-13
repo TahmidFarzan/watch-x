@@ -1,7 +1,9 @@
 <template>
     <BCard v-if="uploadDownloadLink">
         <figure class="figure">
-            <video :src="uploadDownloadLink?.url" controls class="object-fit-contain" width="325" height="325"></video>
+            <div class="video-container">
+                <video :src="uploadDownloadLink?.url" controls class="object-fit-contain w-100"></video>
+            </div>
 
             <BButton variant="primary" size="sm" class="mt-2" :href="uploadDownloadLink?.url" download>
                 Download
