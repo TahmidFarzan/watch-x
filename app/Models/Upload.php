@@ -1,16 +1,15 @@
 <?php
-
 namespace App\Models;
 
 use App\Observers\UploadObserver;
-use Illuminate\Database\Eloquent\Attributes\ObservedBy;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use App\Policies\UploadPolicy;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -30,6 +29,7 @@ class Upload extends Model
         'slug',
         'created_by_id',
         "is_active",
+        "hit_count",
         'upload_category_id',
 
         'brief',
@@ -78,7 +78,7 @@ class Upload extends Model
             ->logOnly([
                 'name',
                 'slug',
-
+                "hit_count",
                 "is_active",
                 'upload_category_id',
                 'updated_at',
@@ -104,8 +104,8 @@ class Upload extends Model
     {
         $publicUrl = null;
 
-        if($this->slug){
-            $publicUrl = route("upload",['slug' => $this->slug]);
+        if ($this->slug) {
+            $publicUrl = route("upload", ['slug' => $this->slug]);
         }
 
         return $publicUrl;
@@ -118,7 +118,7 @@ class Upload extends Model
 
     public function uploadCategory(): BelongsTo
     {
-        return $this->belongsTo(UploadCategory::class,);
+        return $this->belongsTo(UploadCategory::class, );
     }
 
     public function uploadDownloadLinks(): HasMany

@@ -15,6 +15,7 @@ return new class extends Migration
             $table->string('slug',255)->unique();
             $table->text('description')->nullable();
             $table->text('brief')->nullable();
+            $table->unsignedBigInteger('hit_count')->default(0);
             $table->boolean("is_active")->default(false);
             $table->string('seo_title', 255)->nullable();
             $table->text('seo_brief')->nullable();
