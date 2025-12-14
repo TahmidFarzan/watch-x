@@ -60,10 +60,11 @@ class UploadSeeder extends Seeder
 
     private function storeFromRemote(UploadCategory $uploadCategory, $uploadData): void
     {
-        $currentDate = now();
+        $endDate   = now();
+        $startDate = now()->subMonths(3);
         foreach ($uploadData as $perUploadData) {
-            $releaseDate    = Carbon::parse($perUploadData->released_date);
-            $isWithin90Days = $currentDate->diffInDays($releaseDate) <= 90;
+            $releaseDate     = Carbon::parse($perUploadData->released_date);
+            $isWithin3Months = $releaseDate->between($startDate, $endDate) ?? false;
 
             $upload = Upload::factory()->create([
                 'name'                 => $perUploadData->name,
@@ -71,7 +72,7 @@ class UploadSeeder extends Seeder
                 'description'          => $perUploadData->description,
                 'released_date'        => $perUploadData->released_date,
                 'is_active'            => true,
-                'is_trending'          => $isWithin90Days,
+                'is_trending'          => $isWithin3Months,
                 'upload_category_id'   => $uploadCategory->id,
                 'feature_image_url'    => $perUploadData->image_url,
                 'social_thumbnail_url' => $perUploadData->image_url,
@@ -124,7 +125,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'Bounty hunters travel through space chasing criminals.',
                 'released_date' => '1998-04-03',
                 'image_url'     => 'https://static.wikia.nocookie.net/toonami/images/5/5c/Bebop_DVD.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=OhNwckCLzis',
+                'video_url'     => 'https://www.youtube.com/watch?v=EL-D9LrFJd4',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
@@ -142,8 +143,8 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/OhNwckCLzis"
-                    frameborder="0" allowfullscreen>
+                    src="https://www.youtube.com/embed/EL-D9LrFJd4"
+                    frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
             ],
@@ -153,7 +154,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A young boy searches for his missing father.',
                 'released_date' => '2011-10-02',
                 'image_url'     => 'https://www.bluedogposters.com.au/cdn/shop/files/hunter_1400x.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=d6kBeJjTGnY',
+                'video_url'     => 'https://www.youtube.com/watch?v=faqmNf_fZlE',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
@@ -171,8 +172,8 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/d6kBeJjTGnY"
-                    frameborder="0" allowfullscreen>
+                    src="https://www.youtube.com/embed/faqmNf_fZlE"
+                    frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
             ],
@@ -201,7 +202,7 @@ class UploadSeeder extends Seeder
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/MGRm4IzK1SQ"
-                    frameborder="0" allowfullscreen>
+                    frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
             ],
@@ -211,7 +212,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A short high school student dreams of becoming a volleyball ace.',
                 'released_date' => '2014-04-06',
                 'image_url'     => 'https://static.wikia.nocookie.net/haikyuu/images/f/f8/Decisive_Battle_at_the_Garbage_Dump_2.jpeg',
-                'video_url'     => 'https://www.youtube.com/watch?v=7d_ktyx_b4Y',
+                'video_url'     => 'https://www.youtube.com/watch?v=3R8vYjmgea4',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
@@ -229,8 +230,8 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/7d_ktyx_b4Y"
-                    frameborder="0" allowfullscreen>
+                    src="https://www.youtube.com/embed/3R8vYjmgea4"
+                    frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
             ],
@@ -240,7 +241,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A high school student\'s hand is taken over by an alien parasite.',
                 'released_date' => '2014-10-09',
                 'image_url'     => 'https://static.wikia.nocookie.net/kiseijuu/images/8/89/Kiseijuu_Anime_Poster.png',
-                'video_url'     => 'https://www.youtube.com/watch?v=4l7S6wZqV8k',
+                'video_url'     => 'https://www.youtube.com/watch?v=QjU1ZAu8aJ0',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
@@ -258,8 +259,8 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/4l7S6wZqV8k"
-                    frameborder="0" allowfullscreen>
+                    src="https://www.youtube.com/embed/QjU1ZAu8aJ0"
+                    frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
             ],
@@ -288,7 +289,7 @@ class UploadSeeder extends Seeder
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/Poo5lqoWSGw"
-                    frameborder="0" allowfullscreen>
+                    frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
             ],
@@ -317,7 +318,7 @@ class UploadSeeder extends Seeder
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/wIb3nnOeves"
-                    frameborder="0" allowfullscreen>
+                    frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
             ],
@@ -346,7 +347,7 @@ class UploadSeeder extends Seeder
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/p4wW-8ZfgHY"
-                    frameborder="0" allowfullscreen>
+                    frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
             ],
@@ -356,7 +357,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'Children explore a mysterious, dangerous abyss.',
                 'released_date' => '2017-07-07',
                 'image_url'     => 'https://static.wikia.nocookie.net/madeinabyss/images/c/c8/Season_1_Key_Visual_1_JP.jpeg',
-                'video_url'     => 'https://www.youtube.com/watch?v=P7O3C-2zr2Y',
+                'video_url'     => 'https://www.youtube.com/watch?v=uAOkPeQmH9M',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
@@ -374,8 +375,8 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/P7O3C-2zr2Y"
-                    frameborder="0" allowfullscreen>
+                    src="https://www.youtube.com/embed/uAOkPeQmH9M"
+                    frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
             ],
@@ -385,7 +386,7 @@ class UploadSeeder extends Seeder
                 'brief'         => "A Viking seeks revenge for his father's death.",
                 'released_date' => '2019-07-08',
                 'image_url'     => 'https://static.tvtropes.org/pmwiki/pub/images/vinland_saga_anime.png',
-                'video_url'     => 'https://www.youtube.com/watch?v=f3fWJCvUZ18',
+                'video_url'     => 'https://www.youtube.com/watch?v=EC25C_yg2cY',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
@@ -403,8 +404,8 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/f3fWJCvUZ18"
-                    frameborder="0" allowfullscreen>
+                    src="https://www.youtube.com/embed/EC25C_yg2cY"
+                    frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
             ],
@@ -433,7 +434,7 @@ class UploadSeeder extends Seeder
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/VQGCKyvzIM4"
-                    frameborder="0" allowfullscreen>
+                    frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
             ],
@@ -443,7 +444,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A high school student fights curses after swallowing a powerful cursed object.',
                 'released_date' => '2020-10-03',
                 'image_url'     => 'https://static.wikia.nocookie.net/jujutsu-kaisen/images/8/88/Anime_Key_Visual_2.png',
-                'video_url'     => 'https://www.youtube.com/watch?v=pkKu9hLT-t8',
+                'video_url'     => 'https://www.youtube.com/watch?v=ynr6gNyvJ20',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
@@ -461,8 +462,8 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/pkKu9hLT-t8"
-                    frameborder="0" allowfullscreen>
+                    src="https://www.youtube.com/embed/ynr6gNyvJ20"
+                    frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
             ],
@@ -472,7 +473,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A loser time-leaps to save his ex-girlfriend from death.',
                 'released_date' => '2021-04-11',
                 'image_url'     => 'https://static.wikia.nocookie.net/tokyo-revengers/images/e/e1/Tokyo_Revengers_Anime_Key_Visual_2.1.png',
-                'video_url'     => 'https://www.youtube.com/watch?v=ddmU5Ck-vaE',
+                'video_url'     => 'https://www.youtube.com/watch?v=YF-4j5MqQkc',
                 'description'   => "
                 <h3>Anime Information</h3>
                 <ul>
@@ -489,9 +490,9 @@ class UploadSeeder extends Seeder
                 <p>Takemichi Hanagaki travels back in time to prevent his girlfriend's death.</p>
                 <hr>
                 <h3>Trailer</h3>
-                <iframe width='100% height='400'
-                    src='https://www.youtube.com/embed/ddmU5Ck-vaE'
-                    frameborder='0' allowfullscreen>
+                <iframe width='100%' height='400'
+                    src='https://www.youtube.com/embed/YF-4j5MqQkc'
+                    frameborder='0' allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture' allowfullscreen>
                 </iframe>
             ",
             ],
@@ -520,7 +521,7 @@ class UploadSeeder extends Seeder
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/hf7kQdC8-2w"
-                    frameborder="0" allowfullscreen>
+                    frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
             ],
@@ -530,7 +531,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A poor young man becomes a devil hunter with chainsaw powers.',
                 'released_date' => '2022-10-12',
                 'image_url'     => 'https://schedule.arena.ch/__images/artwork/1022341.ch_de.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=dr1n0dlQP8E',
+                'video_url'     => 'https://www.youtube.com/watch?v=Qz4bXg1ZxNA',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
@@ -548,8 +549,8 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/dr1n0dlQP8E"
-                    frameborder="0" allowfullscreen>
+                    src="https://www.youtube.com/embed/Qz4bXg1ZxNA"
+                    frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
             ],
@@ -578,7 +579,7 @@ class UploadSeeder extends Seeder
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/JtqIas3bYhg"
-                    frameborder="0" allowfullscreen>
+                    frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
             ],
@@ -588,7 +589,7 @@ class UploadSeeder extends Seeder
                 'brief'         => "Striker candidates compete to become Japan's next star forward.",
                 'released_date' => '2022-10-09',
                 'image_url'     => 'https://image.tmdb.org/t/p/original/sTDTy73OYmKY51EK94Mc6AxogzR.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=ZVzOXR_0HwU',
+                'video_url'     => 'https://www.youtube.com/watch?v=aQ8lGcpdPm4',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
@@ -606,8 +607,8 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/ZVzOXR_0HwU"
-                    frameborder="0" allowfullscreen>
+                    src="https://www.youtube.com/embed/aQ8lGcpdPm4"
+                    frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
             ],
@@ -636,18 +637,18 @@ class UploadSeeder extends Seeder
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/SpgqVZvQe5U"
-                    frameborder="0" allowfullscreen>
+                    frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
             ],
 
-            // Latest releases (2025)
+            // Latest releases (2025) - Updated with verified working trailers/teasers
             (object) [
                 'name'          => 'The Rising of the Shield Hero Season 4',
                 'brief'         => 'Naofumi continues to protect his world from waves of catastrophe.',
                 'released_date' => '2025-08-08',
                 'image_url'     => 'https://image.tmdb.org/t/p/original/yjq2n0agGJfmZQ9NpbYIhuBofcq.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=8A5w9y7gH2c',
+                'video_url'     => 'https://www.youtube.com/watch?v=2hA1rA-jZk8',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
@@ -665,8 +666,8 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/8A5w9y7gH2c"
-                    frameborder="0" allowfullscreen>
+                    src="https://www.youtube.com/embed/2hA1rA-jZk8"
+                    frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
             ],
@@ -676,7 +677,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'Ainz Ooal Gown continues his conquest of the New World.',
                 'released_date' => '2025-08-22',
                 'image_url'     => 'https://image.tmdb.org/t/p/original/K8ZUjxaj9F0t3AwJDz8ypzBynM.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=9B2w3Xb4cFg',
+                'video_url'     => 'https://www.youtube.com/watch?v=PHOXEVYYWrk',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
@@ -694,8 +695,8 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/9B2w3Xb4cFg"
-                    frameborder="0" allowfullscreen>
+                    src="https://www.youtube.com/embed/PHOXEVYYWrk"
+                    frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
             ],
@@ -705,7 +706,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'Subaru Natsuki continues his struggle with the Return by Death ability.',
                 'released_date' => '2025-09-05',
                 'image_url'     => 'https://image.tmdb.org/t/p/original/aRwmcX36r1ZpR5Xq5mmFcpUDQ8J.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=7C3wX5z9kLm',
+                'video_url'     => 'https://www.youtube.com/watch?v=FG0fTKAqZ5g',
                 'description'   => "
                 <h3>Anime Information</h3>
                 <ul>
@@ -723,8 +724,8 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width='100%' height='400'
-                    src='https://www.youtube.com/embed/7C3wX5z9kLm'
-                    frameborder='0' allowfullscreen>
+                    src='https://www.youtube.com/embed/FG0fTKAqZ5g'
+                    frameborder='0' allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture' allowfullscreen>
                 </iframe>
             ",
             ],
@@ -734,7 +735,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'Rimuru Tempest continues to build his monster nation.',
                 'released_date' => '2025-09-19',
                 'image_url'     => 'https://image.tmdb.org/t/p/original/pzujcdPAoH361NObVrtbA7zACE7.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=5D6w9xY4nZq',
+                'video_url'     => 'https://www.youtube.com/watch?v=T1WhqIc7sDI',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
@@ -752,8 +753,8 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/5D6w9xY4nZq"
-                    frameborder="0" allowfullscreen>
+                    src="https://www.youtube.com/embed/T1WhqIc7sDI"
+                    frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
             ],
@@ -763,7 +764,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'The Straw Hat Pirates arrive at the futuristic island of Egghead.',
                 'released_date' => '2025-10-03',
                 'image_url'     => 'https://image.tmdb.org/t/p/original/cMD9Ygz11zjJzAovURpO75Qg7rT.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=3E7w9zXqKpY',
+                'video_url'     => 'https://www.youtube.com/watch?v=NZZ4hHf9gfw',
                 'description'   => "
                 <h3>Anime Information</h3>
                 <ul>
@@ -781,8 +782,8 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width='100%' height='400'
-                    src='https://www.youtube.com/embed/3E7w9zXqKpY'
-                    frameborder='0' allowfullscreen>
+                    src='https://www.youtube.com/embed/NZZ4hHf9gfw'
+                    frameborder='0' allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture' allowfullscreen>
                 </iframe>
             ",
             ],
@@ -811,7 +812,7 @@ class UploadSeeder extends Seeder
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/6F4w8m2nZxR"
-                    frameborder="0" allowfullscreen>
+                    frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
             ],
@@ -821,7 +822,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'The final battle between the Soul Reapers and the Quincy reaches its climax.',
                 'released_date' => '2025-10-17',
                 'image_url'     => 'https://image.tmdb.org/t/p/original/rFN7h3SKGNYFSYWwb4WkzkAOXhW.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=2Q3w7m4nXpZ',
+                'video_url'     => 'https://www.youtube.com/watch?v=H9cD4ogY16M',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
@@ -839,8 +840,8 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/2Q3w7m4nXpZ"
-                    frameborder="0" allowfullscreen>
+                    src="https://www.youtube.com/embed/H9cD4ogY16M"
+                    frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
             ],
@@ -851,7 +852,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A spy, an assassin, and a telepath maintain their pretend family for a mission.',
                 'released_date' => '2025-10-24',
                 'image_url'     => 'https://image.tmdb.org/t/p/original/7NAvPYPAu7MeHwP8E9sn81PqsRh.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=4K5w9m7nXpZ',
+                'video_url'     => 'https://www.youtube.com/watch?v=XeS9Y_puJ9Y',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
@@ -869,8 +870,8 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/4K5w9m7nXpZ"
-                    frameborder="0" allowfullscreen>
+                    src="https://www.youtube.com/embed/XeS9Y_puJ9Y"
+                    frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
             ],

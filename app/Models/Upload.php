@@ -3,6 +3,7 @@ namespace App\Models;
 
 use App\Observers\UploadObserver;
 use App\Policies\UploadPolicy;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -48,10 +49,10 @@ class Upload extends Model
     protected $appends = ["public_url", "is_recent_created", "is_new_released"];
 
     protected $casts = [
-        "is_trending"   => 'boolean',
-        "is_active"     => 'boolean',
-        'created_at'    => 'datetime',
-        'updated_at'    => 'datetime',
+        "is_trending" => 'boolean',
+        "is_active"   => 'boolean',
+        'created_at'  => 'datetime',
+        'updated_at'  => 'datetime',
     ];
 
     public function getSlugOptions(): SlugOptions
@@ -127,15 +128,11 @@ class Upload extends Model
 
     public function getIsNewReleasedAttribute(): bool
     {
-        $isNewRelease = false;
-        if ($this->released_date) {
-            $current         = now();
-            $newReleaseAt    = $this->released_date;
-            $intervalInHours = $current->diffInHours($newReleaseAt);
-            $isNewRelease    = $intervalInHours < 168;
+        if (! $this->released_date) {
+            return false;
         }
 
-        return $isNewRelease;
+        return Carbon::parse($this->released_date)->gte(now()->subMonths(1)) ?? false;
     }
 
     public function createdBy(): BelongsTo

@@ -94,7 +94,6 @@ const { upload } = defineProps({
     upload: Object
 })
 
-
 const lightboxVisible = ref(false)
 const lightboxIndex = ref(0)
 

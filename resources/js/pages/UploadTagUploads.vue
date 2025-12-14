@@ -24,7 +24,7 @@
                     <BCol md="12">
                         <BRow class="g-2">
                             <BCol md="3">
-                                <img src="/public/uploads/icons/upload/upload-tags.png" class="img-fluid img-thumbnail" />
+                                <img src="/public/uploads/icons/upload/upload-tags.png" class="img-fluid img-thumbnail" :alt="uploadTag?.name"/>
                             </BCol>
                             <BCol md="9">
                                 <h4>{{ uploadTag?.name }}</h4>
