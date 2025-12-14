@@ -1,52 +1,53 @@
 <template>
-    <div class="image-blur-wrapper" :class="{ loaded: loaded }">
-        <img :src="src + '?w=20&blur=30'" class="blur" aria-hidden="true" :width="width" />
+    <div class="image-blur-wrapper" :class="{ loaded }">
+        <img :src="src + '?w=40&blur=30'" class="blur" aria-hidden="true" />
 
-        <BImg :src="src" :width="width" class="real img-fluid img-thumbnail" loading="lazy"
-            @load="loaded = true" />
+        <BImg :src="src" class="real" loading="lazy" @load="loaded = true" />
     </div>
 </template>
 
 <script setup>
 import { ref } from "vue";
 
-const { src, width } = defineProps({
-    src: { type: String, required: true },
-    width: { type: Number, default: 325 },
+const { src } = defineProps({
+    src: { type: String, required: true }
 });
 
 const loaded = ref(false);
-
 </script>
 
 <style scoped>
 .image-blur-wrapper {
+    width: 100%;
+    height: 100%;
     position: relative;
-    overflow: hidden;
 }
 
-.image-blur-wrapper .blur {
+.image-blur-wrapper img,
+.image-blur-wrapper .real {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.blur {
     position: absolute;
     inset: 0;
-    object-fit: cover;
     filter: blur(20px);
-    opacity: 1;
-    transform: scale(1.1);
+    transform: scale(1.2);
     transition: opacity 0.4s ease;
 }
 
-
-.image-blur-wrapper .real {
+.real {
     opacity: 0;
     transition: opacity 0.4s ease;
 }
 
-
-.image-blur-wrapper.loaded .real {
+.loaded .real {
     opacity: 1;
 }
 
-.image-blur-wrapper.loaded .blur {
+.loaded .blur {
     opacity: 0;
 }
 </style>
