@@ -34,7 +34,8 @@
                 <BCard>
                     <BRow class="g-2">
                         <BCol md="3">
-                            <BlurImage v-if="uploadCategory?.thumbnail_url" :src="uploadCategory?.thumbnail_url" :width="480"/>
+                            <BlurImage v-if="uploadCategory?.thumbnail_url" :src="uploadCategory?.thumbnail_url"
+                                :width="480" />
                         </BCol>
 
                         <BCol md="9">
@@ -68,10 +69,6 @@
                         <BCol>
                             <BForm @submit.prevent="applyFilter" class="filter-form">
                                 <BRow class="g-3">
-                                    <BCol lg="3" md="3">
-                                        <BFormInput type="search" v-model="filterForm.search"
-                                            placeholder="Search ..." />
-                                    </BCol>
 
                                     <BCol lg="3" md="4">
                                         <VSelectInfinityLoadingApi fieldName="upload_category_id" :form="filterForm"
@@ -90,6 +87,11 @@
                                             selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="true"
                                             :selectedItem="filterForm?.upload_tag_ids" v-if="pageReady"
                                             placeholder="Select tags" />
+                                    </BCol>
+
+                                    <BCol lg="3" md="3">
+                                        <BFormInput type="search" v-model="filterForm.search"
+                                            placeholder="Search ..." />
                                     </BCol>
 
                                     <BCol lg="3" md="2">

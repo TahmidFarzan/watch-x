@@ -93,6 +93,14 @@ class PageService
             $query = $query->whereIn('upload_category_id', $uploadCategoryIds);
         }
 
+        if ($request->filled('upload_tag_ids')) {
+            $uploadTagIds = (array) $request->input('upload_tag_ids');
+
+            $query = $query->whereHas('uploadTags', function ($query) use ($uploadTagIds) {
+                $query->whereIn('upload_tag_id', $uploadTagIds);
+            });
+        }
+
         if ($request->filled('search')) {
             $search = $request->input('search');
 

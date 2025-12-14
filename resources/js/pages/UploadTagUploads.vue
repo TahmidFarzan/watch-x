@@ -42,11 +42,6 @@
                         <BCol>
                             <BForm @submit.prevent="applyFilter" class="filter-form">
                                 <BRow class="g-3">
-                                    <BCol lg="3" md="3">
-                                        <BFormInput type="search" v-model="filterForm.search"
-                                            placeholder="Search ..." />
-                                    </BCol>
-
                                     <BCol lg="3" md="4">
                                         <VSelectInfinityLoadingApi fieldName="upload_category_id" :form="filterForm"
                                             :apiUrl="route('search.upload-category-tree')"
@@ -64,6 +59,11 @@
                                             selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="true"
                                             :selectedItem="filterForm?.upload_tag_ids" v-if="pageReady"
                                             placeholder="Select tags" />
+                                    </BCol>
+
+                                    <BCol lg="3" md="3">
+                                        <BFormInput type="search" v-model="filterForm.search"
+                                            placeholder="Search ..." />
                                     </BCol>
 
                                     <BCol lg="3" md="2">
