@@ -31,11 +31,38 @@ class PageService
 
     public function uploadCategoryUploads(Request $request, UploadCategory $uploadCategory)
     {
-        if (! $request->has('upload_category_id')) {
-            $request->merge(['upload_category_id' => $uploadCategory->id]);
+        $perPage           = $request->input('per_page', 15);
+        $uploadCategoryIds = self::uploadCategoryDescendantIds($uploadCategory);
+
+        $query = Upload::with(['uploadCategory', 'uploadTags']);
+
+        $query = $query->whereIn('upload_category_id', $uploadCategoryIds);
+
+        if ($request->filled('upload_tag_ids')) {
+            $uploadTagIds = (array) $request->input('upload_tag_ids');
+
+            $query = $query->whereHas('uploadTags', function ($query) use ($uploadTagIds) {
+                $query->whereIn('upload_tag_id', $uploadTagIds);
+            });
         }
 
-        return $this->uploads($request);
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+
+            $query->where(function ($query) use ($search) {
+                $query->where('name', 'like', "%$search%")
+                    ->orWhere('brief', 'like', "%$search%")
+                    ->orWhere('description', 'like', "%$search%");
+            });
+        }
+
+        $query = $query
+            ->where('is_active', true)
+            ->orderBy('id', 'desc')
+            ->paginate($perPage)
+            ->appends($request->all());
+
+        return $query;
     }
 
     public function uploadTag(string $slug): UploadTag
@@ -51,11 +78,38 @@ class PageService
 
     public function uploadTagUploads(Request $request, UploadTag $uploadTag)
     {
-        if (! $request->has('upload_tag_id')) {
-            $request->merge(['upload_tag_id' => $uploadTag->id]);
+        $perPage = $request->input('per_page', 15);
+
+        $query = Upload::with(['uploadCategory', 'uploadTags']);
+
+        $query = $query->whereHas('uploadTags', function ($query) use ($uploadTag) {
+            $query->where('upload_tag_id', $uploadTag->id);
+        });
+
+        if ($request->filled('upload_category_id')) {
+            $uploadCategory    = self::uploadCategoryById($request->input('upload_category_id'));
+            $uploadCategoryIds = self::uploadCategoryDescendantIds($uploadCategory);
+
+            $query = $query->whereIn('upload_category_id', $uploadCategoryIds);
         }
 
-        return $this->uploads($request);
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+
+            $query->where(function ($query) use ($search) {
+                $query->where('name', 'like', "%$search%")
+                    ->orWhere('brief', 'like', "%$search%")
+                    ->orWhere('description', 'like', "%$search%");
+            });
+        }
+
+        $query = $query
+            ->where('is_active', true)
+            ->orderBy('id', 'desc')
+            ->paginate($perPage)
+            ->appends($request->all());
+
+        return $query;
     }
 
     public function uploads(Request $request)
@@ -128,7 +182,7 @@ class PageService
     {
         $sessionId = session()->getId();
 
-        $cacheKey = Str::lower(Str::snake(config("app.name")))."upload_hit_counter:session:{$sessionId}";
+        $cacheKey = Str::lower(Str::snake(config("app.name"))) . "upload_hit_counter:session:{$sessionId}";
 
         $data = Cache::get($cacheKey, [
             'upload_ids' => [],
