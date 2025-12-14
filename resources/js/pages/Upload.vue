@@ -14,9 +14,10 @@
                 <BCard>
                     <BRow class="g-4 align-items-start">
 
+                        <!-- IMAGE -->
                         <BCol md="4" class="text-center">
-                            <div v-if="upload?.feature_image_url" class="upload-thumb-small" @click="openLightbox">
-                                <BlurImage :src="upload.feature_image_url" />
+                            <div v-if="upload?.feature_image_url" class="upload-thumb-small" @click="openLightboxAt(0)">
+                                <BlurImage :src="upload.feature_image_url" :alt="upload?.name"/>
                             </div>
                         </BCol>
 
@@ -46,7 +47,8 @@
             <BCol md="12" v-if="upload?.description">
                 <BCard>
                     <h5>Description</h5>
-                    <div v-html="upload.description"></div>
+
+                    <div class="upload-description" v-html="upload.description"></div>
                 </BCard>
             </BCol>
 
@@ -70,8 +72,9 @@
         </BRow>
     </div>
 
-    <!-- LIGHTBOX (FULL IMAGE) -->
-    <vue-easy-lightbox :visible="lightboxVisible" :imgs="[upload?.feature_image_url]" @hide="lightboxVisible = false" />
+    <!-- LIGHTBOX -->
+    <vue-easy-lightbox :visible="lightboxVisible" :imgs="allLightboxImages" :index="lightboxIndex"
+        @hide="lightboxVisible = false" />
 </template>
 
 <script setup>
@@ -82,7 +85,7 @@ import BlurImage from '@/components/common/media/BlurImage.vue'
 
 import VueEasyLightbox from 'vue-easy-lightbox'
 import { Head } from '@inertiajs/vue3'
-import { ref } from 'vue'
+import { ref, computed, onMounted, nextTick } from 'vue'
 import { formatDate } from '@/composables/useDateTime'
 
 defineOptions({ layout: Layout })
@@ -91,23 +94,71 @@ const { upload } = defineProps({
     upload: Object
 })
 
-const lightboxVisible = ref(false)
 
-function openLightbox() {
+const lightboxVisible = ref(false)
+const lightboxIndex = ref(0)
+
+const allLightboxImages = computed(() => {
+    const images = []
+
+    if (upload?.feature_image_url) {
+        images.push(upload.feature_image_url)
+    }
+
+    if (upload?.description) {
+        const div = document.createElement('div')
+        div.innerHTML = upload.description
+        div.querySelectorAll('img').forEach(img => {
+            if (img.src) images.push(img.src)
+        })
+    }
+
+    return images
+})
+
+function openLightboxAt(index) {
+    lightboxIndex.value = index
     lightboxVisible.value = true
 }
+
+onMounted(async () => {
+    await nextTick()
+
+    const container = document.querySelector('.upload-description')
+    if (!container) return
+
+    const imgs = container.querySelectorAll('img')
+
+    imgs.forEach((img, i) => {
+        img.style.cursor = 'zoom-in'
+        img.addEventListener('click', () => {
+            openLightboxAt(upload?.feature_image_url ? i + 1 : i)
+        })
+    })
+})
 
 const buttonVariants = ['primary', 'success', 'info', 'secondary']
 </script>
 
 <style scoped>
 .dynamic-page .upload-thumb-small {
-    max-width: 240px;
+    max-width: 260px;
     margin: 0 auto;
     cursor: zoom-in;
 }
 
 .dynamic-page .upload-thumb-small .image-blur-wrapper {
     aspect-ratio: 2 / 3;
+}
+
+.dynamic-page .upload-description img {
+    display: block;
+    max-width: 320px;
+    width: 100%;
+    height: auto;
+    margin: 12px auto;
+    object-fit: contain;
+    border-radius: 8px;
+    background: #f4f4f4;
 }
 </style>

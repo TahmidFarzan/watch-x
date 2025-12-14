@@ -31,7 +31,7 @@
                                 <BCard>
                                     <div class="d-flex justify-content-center">
                                         <figure class="figure">
-                                            <BlurImage :src="uploadCategory.thumbnail_url" :width="325" />
+                                            <BlurImage :src="uploadCategory.thumbnail_url" :alt="uploadCategory?.name" />
                                             <figcaption class="figure-caption text-center">
                                                 {{ uploadCategory?.name }}
                                             </figcaption>

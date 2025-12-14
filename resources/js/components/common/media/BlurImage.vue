@@ -1,8 +1,8 @@
 <template>
     <div class="image-blur-wrapper" :class="{ loaded }">
-        <img :src="src + '?w=40&blur=30'" class="blur" aria-hidden="true" />
+        <img :src="src + '?w=40&blur=30'" class="blur" aria-hidden="true" alt="alt"/>
 
-        <BImg :src="src" class="real" loading="lazy" @load="loaded = true" />
+        <BImg :src="src" class="real" loading="lazy" @load="loaded = true" alt="alt"/>
     </div>
 </template>
 
@@ -10,7 +10,8 @@
 import { ref } from "vue";
 
 const { src } = defineProps({
-    src: { type: String, required: true }
+    src: { type: String, required: true },
+    alt: { type: String, }
 });
 
 const loaded = ref(false);

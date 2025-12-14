@@ -34,8 +34,7 @@
                 <BCard>
                     <BRow class="g-2">
                         <BCol md="3">
-                            <BlurImage v-if="uploadCategory?.thumbnail_url" :src="uploadCategory?.thumbnail_url"
-                                :width="480" />
+                            <BlurImage v-if="uploadCategory?.thumbnail_url" :src="uploadCategory?.thumbnail_url" :alt="uploadCategory?.name"/>
                         </BCol>
 
                         <BCol md="9">

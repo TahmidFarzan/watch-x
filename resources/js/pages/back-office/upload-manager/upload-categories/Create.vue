@@ -84,7 +84,7 @@
                                         {{ saveForm.errors.thumbnail_url }}
                                     </BFormInvalidFeedback>
                                 </BFormGroup>
-                                <BlurImage v-if="saveForm.thumbnail_url" :src="saveForm.thumbnail_url" :width="200" />
+                                <BlurImage v-if="saveForm.thumbnail_url" :src="saveForm.thumbnail_url" :alt="saveForm?.name" />
                             </BCol>
                         </BRow>
                     </BCol>

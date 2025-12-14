@@ -114,8 +114,7 @@
                                     {{ saveForm.errors.thumbnail_url }}
                                 </BFormInvalidFeedback>
 
-                                <BlurImage v-if="saveForm.feature_image_url" :src="saveForm.feature_image_url"
-                                    :width="200" />
+                                <BlurImage v-if="saveForm.feature_image_url" :src="saveForm.feature_image_url" :alt="saveForm?.name"/>
                             </BCol>
 
                         </BRow>
@@ -137,8 +136,7 @@
                                         {{ saveForm.errors.social_thumbnail_url }}
                                     </BFormInvalidFeedback>
                                 </BFormGroup>
-                                <BlurImage v-if="saveForm.social_thumbnail_url" :src="saveForm.social_thumbnail_url"
-                                    :width="200" />
+                                <BlurImage v-if="saveForm.social_thumbnail_url" :src="saveForm.social_thumbnail_url" :alt="saveForm.name"/>
                             </BCol>
                         </BRow>
                     </BCol>

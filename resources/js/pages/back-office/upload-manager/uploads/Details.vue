@@ -78,7 +78,7 @@
 
                                             <div class="d-flex justify-content-center">
                                                 <figure class="figure">
-                                                    <BlurImage :src="upload?.feature_image_url" :width="325" />
+                                                    <BlurImage :src="upload?.feature_image_url" :alt="upload?.name" />
 
                                                     <figcaption class="figure-caption text-center">
                                                         {{ upload?.name }}
@@ -94,7 +94,7 @@
                                             <div class="d-flex justify-content-center">
                                                 <figure class="figure">
                                                     <BlurImage :src="upload?.social_thumbnail_url"
-                                                        :poster="upload?.social_thumbnail_url" :width="325" />
+                                                        :poster="upload?.social_thumbnail_url" :alt="upload?.name" />
                                                     <figcaption class="figure-caption text-center">
                                                         {{ upload?.name }}
                                                     </figcaption>

@@ -1,7 +1,7 @@
 <template>
     <BCard class="upload-card h-100 shadow-sm" body-class="p-2">
         <div class="image-box">
-            <BlurImage :src="upload?.feature_image_url" />
+            <BlurImage :src="upload?.feature_image_url" :alt="upload?.name"/>
         </div>
 
         <div class="mt-2">
