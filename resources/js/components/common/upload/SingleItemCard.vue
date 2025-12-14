@@ -54,7 +54,6 @@ function goToUpload() {
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
 }
 
-/* Image area */
 .upload-card .image-box {
     width: 100%;
     aspect-ratio: 16 / 9;
@@ -63,7 +62,6 @@ function goToUpload() {
     border-radius: 10px;
 }
 
-/* Title consistency */
 .upload-card .card-title {
     font-size: 0.95rem;
     font-weight: 600;
@@ -72,5 +70,27 @@ function goToUpload() {
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+}
+
+/* Wrapper does nothing */
+.upload-card .card-title {
+    background: none;
+}
+
+.upload-card .card-title a {
+    display: inline-block;
+    position: relative;
+    color: inherit;
+    text-decoration: none;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: color 0.2s ease, background-size 0.25s ease;
+}
+
+.upload-card:hover .card-title a {
+    color: #0d6efd;
+    background-size: 100% 1px;
 }
 </style>
