@@ -19,6 +19,5 @@ class DatabaseSeeder extends Seeder
         $this->call(ThemeSeeder::class);
 
         $this->call(UploadSeeder::class);
-        $this->call(UploadDownloadLinkSeeder::class);
     }
 }
