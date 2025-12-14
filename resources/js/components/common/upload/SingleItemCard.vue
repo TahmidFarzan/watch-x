@@ -1,22 +1,27 @@
 <template>
-    <BCard class="upload-card h-100 shadow-sm" body-class="p-2">
+    <BCard class="upload-card h-100 shadow-sm" body-class="p-2" role="button" @click="goToUpload">
+        <!-- IMAGE -->
         <div class="image-box">
-            <BlurImage :src="upload?.feature_image_url" :alt="upload?.name"/>
+            <BlurImage :src="upload?.feature_image_url" :alt="upload?.name" />
         </div>
 
         <div class="mt-2">
-            <Badge :upload="upload" :showBadge="true" />
+            <!-- BADGE (STOP CLICK) -->
+            <div @click.stop>
+                <Badge :upload="upload" :showBadge="true" />
+            </div>
 
+            <!-- TITLE -->
             <BCardTitle class="mt-1 mb-1">
-                <BLink
-                    :href="upload?.public_url"
-                    class="text-dark text-decoration-none card-title"
-                >
+                <BLink :href="upload?.public_url" class="text-dark text-decoration-none card-title" @click.stop>
                     {{ upload?.name }}
                 </BLink>
             </BCardTitle>
 
-            <MetaView :upload="upload" />
+            <!-- META (STOP CLICK) -->
+            <div @click.stop>
+                <MetaView :upload="upload" />
+            </div>
         </div>
     </BCard>
 </template>
@@ -25,22 +30,35 @@
 import MetaView from './MetaView.vue'
 import Badge from './Badge.vue'
 import BlurImage from '@/components/common/media/BlurImage.vue'
+import { router } from '@inertiajs/vue3'
 
 const { upload } = defineProps({
     upload: { type: Object, required: true }
 })
+
+function goToUpload() {
+    if (!upload?.public_url) return
+    router.visit(upload.public_url)
+}
 </script>
 
 <style scoped>
 .upload-card {
     border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-/* Standard image size */
+.upload-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+/* Image area */
 .upload-card .image-box {
     width: 100%;
-    aspect-ratio: 16 / 9; /* standard card size */
-    background: #f4f4f4; /* fallback background */
+    aspect-ratio: 16 / 9;
+    background: #f4f4f4;
     overflow: hidden;
     border-radius: 10px;
 }
