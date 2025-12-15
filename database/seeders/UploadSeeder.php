@@ -887,7 +887,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A child genius conducts experiments in his secret laboratory.',
                 'released_date' => '1996-04-27',
                 'image_url'     => 'https://static.tvtropes.org/pmwiki/pub/images/dexterslab_3.png',
-                'video_url'     => 'https://www.youtube.com/watch?v=je5OZP5lJkM',
+                'video_url'     => 'https://www.youtube.com/watch?v=Ya3Q9OLk25g',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
@@ -905,7 +905,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/je5OZP5lJkM"
+                    src="https://www.youtube.com/embed/Ya3Q9OLk25g"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -916,7 +916,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'Four boys experience bizarre adventures in a Colorado town.',
                 'released_date' => '1997-08-13',
                 'image_url'     => 'https://static.wikia.nocookie.net/spsot/images/9/91/Phone_Destroyer_screen.png',
-                'video_url'     => 'https://www.youtube.com/watch?v=d7i9IcC8kRE',
+                'video_url'     => 'https://www.youtube.com/watch?v=qRJogSKK-3U',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
@@ -934,7 +934,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/d7i9IcC8kRE"
+                    src="https://www.youtube.com/embed/qRJogSKK-3U"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -945,7 +945,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'Three superpowered kindergarten-aged girls protect their city from villains.',
                 'released_date' => '1998-11-18',
                 'image_url'     => 'https://static.wikia.nocookie.net/iepfanon/images/d/d2/The_Powerpuff_Girls_2016_poster.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=XCfB7I6jRz4',
+                'video_url'     => 'https://www.youtube.com/watch?v=f7MiaSr-0ug',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
@@ -963,7 +963,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/XCfB7I6jRz4"
+                    src="https://www.youtube.com/embed/f7MiaSr-0ug"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -974,7 +974,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A dysfunctional family navigates life in Quahog, Rhode Island.',
                 'released_date' => '1999-01-31',
                 'image_url'     => 'https://static.telepedia.net/newqualitipediawiki/thumb/8/8c/FamilyGuyS8.jpg/426px-FamilyGuyS8.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=yl5o97Qm4_Q',
+                'video_url'     => 'https://www.youtube.com/watch?v=FV3359nKpNM',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
@@ -992,7 +992,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/yl5o97Qm4_Q"
+                    src="https://www.youtube.com/embed/FV3359nKpNM"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1003,7 +1003,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A pizza delivery boy is cryogenically frozen and wakes up in the 31st century.',
                 'released_date' => '1999-03-28',
                 'image_url'     => 'https://static.wikia.nocookie.net/iepfanon/images/0/08/Futurama_-_poster_%28English%29.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=dhVNjYJfxVE',
+                'video_url'     => 'https://www.youtube.com/watch?v=ZHN5Lg0SJyI',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
@@ -1021,7 +1021,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/dhVNjYJfxVE"
+                    src="https://www.youtube.com/embed/ZHN5Lg0SJyI"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1032,7 +1032,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A timid dog protects his elderly owners from supernatural threats.',
                 'released_date' => '1999-11-12',
                 'image_url'     => 'https://static.telepedia.net/newqualitipediawiki/0/05/Courage_the_Cowardly_Dog.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=yJg-Yh5XT0k',
+                'video_url'     => 'https://www.youtube.com/watch?v=zxz5_OlpbUI',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
@@ -1050,7 +1050,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/yJg-Yh5XT0k"
+                    src="https://www.youtube.com/embed/zxz5_OlpbUI"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1061,7 +1061,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A boy with miserable parents gets fairy godparents who grant his wishes.',
                 'released_date' => '2001-03-30',
                 'image_url'     => 'https://static.wikia.nocookie.net/nickelodeon/images/a/a0/Fairly_OddParents_Title_Card.jpeg',
-                'video_url'     => 'https://www.youtube.com/watch?v=BWlHm6qZB_o',
+                'video_url'     => 'https://www.youtube.com/watch?v=no8vgXg_rlw',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
@@ -1079,7 +1079,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/BWlHm6qZB_o"
+                    src="https://www.youtube.com/embed/no8vgXg_rlw"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1090,7 +1090,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A samurai is thrown into a dystopian future and must find his way home.',
                 'released_date' => '2001-08-10',
                 'image_url'     => 'https://static.wikia.nocookie.net/iepfanon/images/7/79/Samurai_Jack_-_Poster.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=kqB7HKV_qT4',
+                'video_url'     => 'https://www.youtube.com/watch?v=sBlh6g0X5wA',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
@@ -1108,7 +1108,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/kqB7HKV_qT4"
+                    src="https://www.youtube.com/embed/sBlh6g0X5wA"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1119,7 +1119,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'Five teenage superheroes fight crime and face personal challenges.',
                 'released_date' => '2003-07-19',
                 'image_url'     => 'https://static.wikia.nocookie.net/iepfanon/images/e/e8/Teen_Titans_-_Poster.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=Q_4bq_j7_rs',
+                'video_url'     => 'https://www.youtube.com/watch?v=yL75mtNZ6PA',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
@@ -1137,7 +1137,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/Q_4bq_j7_rs"
+                    src="https://www.youtube.com/embed/yL75mtNZ6PA"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1148,7 +1148,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A teenager gains ghost powers and becomes a superhero.',
                 'released_date' => '2004-04-03',
                 'image_url'     => 'https://images.shoutwiki.com/drawnfeet/f/fc/Danny_Phantom_cover_.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=nv7Qr_VggKA',
+                'video_url'     => 'https://www.youtube.com/watch?v=gO_xfruuY2k',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
@@ -1166,7 +1166,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/nv7Qr_VggKA"
+                    src="https://www.youtube.com/embed/gO_xfruuY2k"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1177,7 +1177,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'Two brothers move to the suburbs with their cantankerous grandfather.',
                 'released_date' => '2005-11-06',
                 'image_url'     => 'https://static.wikia.nocookie.net/iepfanon/images/4/4f/The_Boondocks_-_Poster.png',
-                'video_url'     => 'https://www.youtube.com/watch?v=VGIFQhQ3PPM',
+                'video_url'     => 'https://www.youtube.com/watch?v=r6GRGEw7P9I',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
@@ -1195,7 +1195,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/VGIFQhQ3PPM"
+                    src="https://www.youtube.com/embed/r6GRGEw7P9I"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1206,7 +1206,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A dysfunctional spy agency navigates dangerous missions and office politics.',
                 'released_date' => '2009-09-17',
                 'image_url'     => 'https://bleedingcool.com/wp-content/uploads/2023/10/F9KbqwxaAAAqE9a.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=_z5DwieD_tk',
+                'video_url'     => 'https://www.youtube.com/watch?v=WIfnM9ntFc8',
                 'description'   => "
                 <h3>Cartoon Information</h3>
                 <ul>
@@ -1224,7 +1224,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width='100%' height='400'
-                    src='https://www.youtube.com/embed/_z5DwieD_tk'
+                    src='https://www.youtube.com/embed/WIfnM9ntFc8'
                     frameborder='0' allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture' allowfullscreen>
                 </iframe>
             ",
@@ -1235,7 +1235,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A boy and his magical dog have adventures in the post-apocalyptic Land of Ooo.',
                 'released_date' => '2010-04-05',
                 'image_url'     => 'https://static.wikia.nocookie.net/iepfanon/images/c/c4/Adventure_Time_-_poster_%28English%29.jpeg',
-                'video_url'     => 'https://www.youtube.com/watch?v=8B-gGBOcZMQ',
+                'video_url'     => 'https://www.youtube.com/watch?v=DRaLQ3kKz_k',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
@@ -1253,7 +1253,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/8B-gGBOcZMQ"
+                    src="https://www.youtube.com/embed/DRaLQ3kKz_k"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1264,7 +1264,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'Two friends work as groundskeepers at a park and encounter surreal adventures.',
                 'released_date' => '2010-09-06',
                 'image_url'     => 'https://static.wikia.nocookie.net/iepfanon/images/c/c8/Regular_Show_-_poster.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=6GggY4TEYbk',
+                'video_url'     => 'https://www.youtube.com/watch?v=Mm-Zc1_I1_8',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
@@ -1282,7 +1282,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/6GggY4TEYbk"
+                    src="https://www.youtube.com/embed/Mm-Zc1_I1_8"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1293,7 +1293,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A family runs a hamburger restaurant while dealing with everyday life.',
                 'released_date' => '2011-01-09',
                 'image_url'     => 'https://static.wikia.nocookie.net/vsbattles/images/0/05/Bob%27s_Burgers_show_image.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=3cM-3Iro0Yk',
+                'video_url'     => 'https://www.youtube.com/watch?v=GDcOfvVVyzE',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
@@ -1311,7 +1311,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/3cM-3Iro0Yk"
+                    src="https://www.youtube.com/embed/GDcOfvVVyzE"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1322,7 +1322,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'Twins uncover supernatural mysteries in a mysterious Oregon town.',
                 'released_date' => '2012-06-15',
                 'image_url'     => 'https://static.wikia.nocookie.net/iepfanon/images/0/07/Gravity_Falls_-_poster.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=yeSBHsK-jQ8',
+                'video_url'     => 'https://www.youtube.com/watch?v=yfUDIPUETUg',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
@@ -1340,7 +1340,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/yeSBHsK-jQ8"
+                    src="https://www.youtube.com/embed/yfUDIPUETUg"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1351,7 +1351,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A mad scientist and his grandson go on interdimensional adventures.',
                 'released_date' => '2013-12-02',
                 'image_url'     => 'https://static.tvmaze.com/uploads/images/original_untouched/1/3603.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=WNhH00OIPP0',
+                'video_url'     => 'https://www.youtube.com/watch?v=ySYnTO7leqI',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
@@ -1369,7 +1369,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/WNhH00OIPP0"
+                    src="https://www.youtube.com/embed/ySYnTO7leqI"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1380,7 +1380,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A boy with magical powers protects the universe with his friends.',
                 'released_date' => '2013-11-04',
                 'image_url'     => 'https://static.wikia.nocookie.net/warner-bros-entertainment/images/7/7e/Steven_Universe-_The_Movie_Poster.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=FzVR_fMYZw4',
+                'video_url'     => 'https://www.youtube.com/watch?v=uGBTUdTMubs',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
@@ -1398,7 +1398,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/FzVR_fMYZw4"
+                    src="https://www.youtube.com/embed/uGBTUdTMubs"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1410,7 +1410,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'Mark Grayson continues his journey as Invincible while facing new cosmic threats.',
                 'released_date' => '2025-08-15',
                 'image_url'     => 'https://static.tvtropes.org/pmwiki/pub/images/invincible_2021.png',
-                'video_url'     => 'https://www.youtube.com/watch?v=BVQkYg1aSNk',
+                'video_url'     => 'https://www.youtube.com/watch?v=djJS79GmsG0',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
@@ -1428,7 +1428,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/BVQkYg1aSNk"
+                    src="https://www.youtube.com/embed/djJS79GmsG0"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1439,7 +1439,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'Charlie Morningstar continues her quest to rehabilitate demons in Hell.',
                 'released_date' => '2025-09-01',
                 'image_url'     => 'https://static.wikia.nocookie.net/hazbinhotel/images/a/a8/HazbinHotel_s1_official_poster_2.png',
-                'video_url'     => 'https://www.youtube.com/watch?v=8nZMX3MMJgc',
+                'video_url'     => 'https://www.youtube.com/watch?v=Ro311cUw5b0',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
@@ -1457,7 +1457,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/8nZMX3MMJgc"
+                    src="https://www.youtube.com/embed/Ro311cUw5b0"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1468,7 +1468,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'Vox Machina faces their greatest challenge yet in the Chroma Conclave arc.',
                 'released_date' => '2025-09-15',
                 'image_url'     => 'https://static.wikia.nocookie.net/criticalrole/images/9/9a/TLOVM_one_sheet.JPG',
-                'video_url'     => 'https://www.youtube.com/watch?v=0H9LbRbc1QY',
+                'video_url'     => 'https://www.youtube.com/watch?v=3HraByA23eA',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
@@ -1486,7 +1486,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/0H9LbRbc1QY"
+                    src="https://www.youtube.com/embed/3HraByA23eA"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1497,7 +1497,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'Mizu continues her quest for vengeance in feudal Japan.',
                 'released_date' => '2025-09-22',
                 'image_url'     => 'https://static.wikia.nocookie.net/blue-eye-samurai/images/3/38/Blue_Eye_Samurai_Poster_1.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=KXPVK4My8n4',
+                'video_url'     => 'https://www.youtube.com/watch?v=3ciOn_4XFfE',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
@@ -1515,7 +1515,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/KXPVK4My8n4"
+                    src="https://www.youtube.com/embed/3ciOn_4XFfE"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1526,7 +1526,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'Clark Kent balances his life as Superman with his relationship with Lois Lane.',
                 'released_date' => '2025-10-05',
                 'image_url'     => 'https://static.wikia.nocookie.net/myadventureswithsuperman/images/f/fb/Issue_1_Cover.jpeg',
-                'video_url'     => 'https://www.youtube.com/watch?v=yzInP7V3aCs',
+                'video_url'     => 'https://www.youtube.com/watch?v=l0c-esgUaHY',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
@@ -1544,7 +1544,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/yzInP7V3aCs"
+                    src="https://www.youtube.com/embed/l0c-esgUaHY"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1555,7 +1555,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'The young heroes face new challenges as they uncover a mysterious conspiracy.',
                 'released_date' => '2025-10-12',
                 'image_url'     => 'https://static0.srcdn.com/wordpress/wp-content/uploads/2023/05/young-justice-poster.jpeg',
-                'video_url'     => 'https://www.youtube.com/watch?v=5L4Lf_S2-dY',
+                'video_url'     => 'https://www.youtube.com/watch?v=5lqHdKV8lBc',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
@@ -1573,7 +1573,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/5L4Lf_S2-dY"
+                    src="https://www.youtube.com/embed/5lqHdKV8lBc"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1584,7 +1584,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'Uploaded intelligences navigate a world where humanity and AI coexist.',
                 'released_date' => '2025-10-19',
                 'image_url'     => 'https://static.wikia.nocookie.net/pantheon-amc/images/6/62/Title_Card.png',
-                'video_url'     => 'https://www.youtube.com/watch?v=GlTJCKtH-dk',
+                'video_url'     => 'https://www.youtube.com/watch?v=BoJoRpTsmR8',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
@@ -1602,7 +1602,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/GlTJCKtH-dk"
+                    src="https://www.youtube.com/embed/BoJoRpTsmR8"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1614,7 +1614,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'Scott Pilgrim faces new challenges in his relationship with Ramona Flowers.',
                 'released_date' => '2025-10-26',
                 'image_url'     => 'https://static.wikia.nocookie.net/scottpilgrim/images/2/28/Scottpilgrimtovinyl.PNG',
-                'video_url'     => 'https://www.youtube.com/watch?v=oU7b3pGc1cc',
+                'video_url'     => 'https://www.youtube.com/watch?v=SWGSLxqy4Ms',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
@@ -1632,7 +1632,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/oU7b3pGc1cc"
+                    src="https://www.youtube.com/embed/SWGSLxqy4Ms"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
