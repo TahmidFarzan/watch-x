@@ -1,5 +1,4 @@
 <?php
-
 namespace Database\Seeders;
 
 use App\Models\UploadTag;
@@ -29,26 +28,32 @@ class UploadTagSeeder extends Seeder
         }
 
         $uploadTags = collect([
-            (object) ['name' => 'New Release', 'description' => 'Recently released movies and episodes'],
-            (object) ['name' => 'Now Trending', 'description' => 'Currently trending across the platform'],
-            (object) ['name' => 'Top Rated', 'description' => 'Highest rated movies and series'],
-            (object) ['name' => 'Popular This Week', 'description' => 'Most-watched uploads this week'],
-            (object) ['name' => 'Editor’s Choice', 'description' => 'Handpicked content recommended by our editors'],
-            (object) ['name' => 'Blockbuster', 'description' => 'Big-hit movies loved by audiences worldwide'],
-            (object) ['name' => 'New Episode', 'description' => 'Fresh episodes added from ongoing series'],
-            (object) ['name' => 'Award Winning', 'description' => 'Movies and shows that won major awards'],
-            (object) ['name' => 'Anime Spotlight', 'description' => 'Top anime series and movies to watch now'],
-            (object) ['name' => 'Most Watched', 'description' => 'Most viewed content across all categories'],
-            (object) ['name' => 'Coming Soon', 'description' => 'Upcoming releases to watch out for'],
-            (object) ['name' => 'Fan Favorite', 'description' => 'Highly loved content recommended by fans'],
-            (object) ['name' => 'Exclusive', 'description' => 'Content available only on our platform'],
-            (object) ['name' => 'Classic Collection', 'description' => 'Iconic movies and series from the past'],
-            (object) ['name' => 'Family Friendly', 'description' => 'Safe and entertaining content for families'],
-            (object) ['name' => 'Action Packed', 'description' => 'High-energy action movies and shows'],
-            (object) ['name' => 'Romantic Picks', 'description' => 'Top romantic movies and dramas'],
-            (object) ['name' => 'Comedy Zone', 'description' => 'Best comedy content to make you laugh'],
-            (object) ['name' => 'Horror Night', 'description' => 'Scary movies and thrillers for horror fans'],
-            (object) ['name' => 'Documentary', 'description' => 'In-depth documentaries on various topics'],
+            (object) ['name' => 'Action', 'description' => 'High-energy content with intense physical activity'],
+            (object) ['name' => 'Adventure', 'description' => 'Exciting journeys and exploration stories'],
+            (object) ['name' => 'Fantasy', 'description' => 'Magical worlds and supernatural elements'],
+            (object) ['name' => 'Comedy', 'description' => 'Humorous and light-hearted entertainment'],
+            (object) ['name' => 'Science-Fiction', 'description' => 'Speculative fiction based on scientific concepts'],
+            (object) ['name' => 'Crime', 'description' => 'Content centered around criminal activities, investigations, and justice'],
+            (object) ['name' => 'Drama', 'description' => 'Emotional and character-driven stories'],
+            (object) ['name' => 'Thriller', 'description' => 'Suspenseful and tense narratives that create excitement'],
+            (object) ['name' => 'Romance', 'description' => 'Content focused on love, relationships, and emotional connections'],
+            (object) ['name' => 'Animation', 'description' => 'Content created using animated techniques and artwork'],
+            (object) ['name' => 'Horror', 'description' => 'Frightening and suspenseful content'],
+            (object) ['name' => 'Musical', 'description' => 'Content featuring songs and dance as integral elements'],
+            (object) ['name' => 'Family', 'description' => 'Content suitable and enjoyable for all ages'],
+            (object) ['name' => 'Mockumentary', 'description' => 'Fictional content presented in documentary format for comedic effect'],
+            (object) ['name' => 'Philosophy', 'description' => 'Content exploring existential questions, ethics, and human condition'],
+            (object) ['name' => 'Superhero', 'description' => 'Characters with extraordinary abilities saving the world'],
+            (object) ['name' => 'Mystery', 'description' => 'Content centered around solving puzzles and uncovering secrets'],
+            (object) ['name' => 'Satire', 'description' => 'Content that uses humor, irony, or exaggeration to criticize'],
+            (object) ['name' => 'Surreal', 'description' => 'Dream-like content with bizarre and illogical elements'],
+            (object) ['name' => 'Spy', 'description' => 'Espionage, secret agents, and undercover missions'],
+            (object) ['name' => 'School', 'description' => 'Stories set in educational institutions'],
+            (object) ['name' => 'Supernatural', 'description' => 'Paranormal phenomena and mystical powers'],
+            (object) ['name' => 'Historical', 'description' => 'Stories based on or inspired by historical events'],
+            (object) ['name' => 'Psychological', 'description' => 'Mind-bending stories exploring mental states'],
+            (object) ['name' => 'Cyberpunk', 'description' => 'High-tech dystopian futures with advanced technology'],
+            (object) ['name' => 'Slice of Life', 'description' => 'Everyday life experiences and ordinary situations'],
         ]);
 
         $user = User::where("id", 1)->first() ?? null;
