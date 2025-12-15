@@ -3028,7 +3028,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'Eddie Brock and Venom face their final battle against a powerful new enemy.',
                 'released_date' => '2025-08-15',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/1RaSkWakWBxxYOWRrqmwo2my5zg.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=o9lApmIVxJg',
+                'video_url'     => 'https://www.youtube.com/watch?v=HyIyd9joTTc',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
@@ -3045,7 +3045,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/o9lApmIVxJg"
+                    src="https://www.youtube.com/embed/HyIyd9joTTc"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -3056,7 +3056,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'An expendable employee is sent to colonize an icy planet where he faces moral dilemmas.',
                 'released_date' => '2025-09-12',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/edKpE9B5qN3e559OuMCLZdW1iBZ.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=7k8L5m4n2Zx',
+                'video_url'     => 'https://www.youtube.com/watch?v=osYpGSz_0i4',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
@@ -3073,7 +3073,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/7k8L5m4n2Zx"
+                    src="https://www.youtube.com/embed/osYpGSz_0i4"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -3084,7 +3084,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'Animated origin story of Optimus Prime and Megatron on their home planet of Cybertron.',
                 'released_date' => '2025-09-20',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/iRCgqpdVE4wyLQvGYU3ZP7pAtUc.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=8k2Z7m5n3Yx',
+                'video_url'     => 'https://www.youtube.com/watch?v=4n6BL0bmOl8',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
@@ -3101,7 +3101,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/8k2Z7m5n3Yx"
+                    src="https://www.youtube.com/watch?v=4n6BL0bmOl8"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -3112,7 +3112,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'Christian Wolff returns to take on a new mysterious client with dangerous connections.',
                 'released_date' => '2025-09-27',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/lUvfTcOZiK0sdcX0WNLPbMyKjGm.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=9m3Z6k5n2Yx',
+                'video_url'     => 'https://www.youtube.com/watch?v=RwXDphhQ9Tg',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
@@ -3129,7 +3129,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/9m3Z6k5n2Yx"
+                    src="https://www.youtube.com/embed/RwXDphhQ9Tg"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -3140,7 +3140,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A globe-trotting action comedy about finding Santa Claus after he goes missing.',
                 'released_date' => '2025-10-10',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/cdqLnri3NEGcmfnqwk2TSIYtddg.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=7k4Z5m6n3Yx',
+                'video_url'     => 'https://www.youtube.com/watch?v=U8XH3W0cMss',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
@@ -3157,7 +3157,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/7k4Z5m6n3Yx"
+                    src="https://www.youtube.com/embed/U8XH3W0cMss"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -3168,7 +3168,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A new victim encounters the terrifying entity that passes through traumatic experiences.',
                 'released_date' => '2025-10-18',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/ht8Uv9QPv9y7K0RvUyJIaXOZTfd.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=8k3Z6m7n4Yx',
+                'video_url'     => 'https://www.youtube.com/watch?v=0HY6QFlBzUY',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
@@ -3185,7 +3185,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/8k3Z6m7n4Yx"
+                    src="https://www.youtube.com/embed/0HY6QFlBzUY"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -3196,7 +3196,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'The story of how a green-skinned woman became the Wicked Witch of the West.',
                 'released_date' => '2025-11-22',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/xDGbZ0JJ3mYaGKy4Nzd9Kph6M9L.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=9k5Z7m8n4Yx',
+                'video_url'     => 'https://www.youtube.com/watch?v=6COmYeLsz4c',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
@@ -3213,7 +3213,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/9k5Z7m8n4Yx"
+                    src="https://www.youtube.com/embed/6COmYeLsz4c"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -3225,7 +3225,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A veteran assassin diagnosed with a terminal illness puts a hit on himself.',
                 'released_date' => '2025-10-25',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/4bKlTeOUr5AKrLky8mwWvlQqyVd.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=8k4Z7m9n5Yx',
+                'video_url'     => 'https://www.youtube.com/watch?v=ZHK6WghyWGY',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
@@ -3242,7 +3242,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/8k4Z7m9n5Yx"
+                    src="https://www.youtube.com/embed/ZHK6WghyWGY"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
