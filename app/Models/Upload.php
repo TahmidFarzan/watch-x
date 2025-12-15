@@ -46,7 +46,7 @@ class Upload extends Model
 
     protected $hidden = [];
 
-    protected $appends = ["public_url", "is_recent_created", "is_new_released"];
+    protected $appends = ["public_url", "is_recent_created", "is_new_released", "is_popular", "show_hit_count"];
 
     protected $casts = [
         "is_trending" => 'boolean',
@@ -135,6 +135,24 @@ class Upload extends Model
         return Carbon::parse($this->released_date)->gte(now()->subMonths(1)) ?? false;
     }
 
+    public function getIsPopularAttribute(): bool
+    {
+        $hitCount                   = (int) $this->hit_count;
+        $isPopulerHitCountThreshold = (int) config('util.upload.is_populer', 0);
+
+
+        return ($hitCount > 0 ) && $hitCount >= $isPopulerHitCountThreshold;
+    }
+
+    public function getShowHitCountAttribute(): bool
+    {
+        $hitCount                   = (int) $this->hit_count;
+        $showHitCount               = (int) config('util.upload.show_hit_count', false);
+        $showHitCountReachThreshold = (int) config('util.upload.show_hit_count_after_reach', 0);
+
+        return ($showHitCount == true) && ($hitCount > 0) && $hitCount >= $showHitCountReachThreshold;
+    }
+
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -142,7 +160,7 @@ class Upload extends Model
 
     public function uploadCategory(): BelongsTo
     {
-        return $this->belongsTo(UploadCategory::class, );
+        return $this->belongsTo(UploadCategory::class);
     }
 
     public function uploadDownloadLinks(): HasMany

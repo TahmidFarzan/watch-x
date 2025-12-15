@@ -32,11 +32,15 @@
                             </p>
 
                             <p v-if="upload?.released_date" class="text-muted mb-2">
-                                <strong>Released:</strong>
+                                <b>Released:</b>
                                 {{ formatDate(upload.released_date) }}
                             </p>
 
                             <MetaView :upload="upload" :showUploadTag="true" />
+                            <p v-if="upload?.show_hit_count" class="text-muted mb-t">
+                                <b>Views:</b>
+                                {{ upload?.hit_count }}
+                            </p>
                         </BCol>
 
                     </BRow>
