@@ -132,7 +132,7 @@ class Upload extends Model
             return false;
         }
 
-        return Carbon::parse($this->released_date)->gte(now()->subMonths(1)) ?? false;
+        return Carbon::parse($this->released_date)->gte(now()->subMonths(config("util.upload.is_new_released_month_threshold"))) ?? false;
     }
 
     public function getIsPopularAttribute(): bool
@@ -140,8 +140,7 @@ class Upload extends Model
         $hitCount                   = (int) $this->hit_count;
         $isPopulerHitCountThreshold = (int) config('util.upload.is_populer', 0);
 
-
-        return ($hitCount > 0 ) && $hitCount >= $isPopulerHitCountThreshold;
+        return ($hitCount > 0) && $hitCount >= $isPopulerHitCountThreshold;
     }
 
     public function getShowHitCountAttribute(): bool
