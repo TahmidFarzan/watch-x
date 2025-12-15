@@ -107,6 +107,20 @@ class Upload extends Model
             ->dontSubmitEmptyLogs();
     }
 
+    public function scopePopular($query)
+    {
+        $isPopulerThreshold = (int) config('util.upload.is_populer', 0);
+
+        return $query->where('hit_count', '>', 0)
+                    ->where('hit_count', '>=',$isPopulerThreshold);
+    }
+
+    public function scopeNewReleased($query)
+    {
+        return $query->whereNotNull('released_date')
+                    ->where('released_date', '>=', now()->subMonth(config("util.upload.is_new_released_month_threshold")));
+    }
+
     public function getPublicUrlAttribute(): ?string
     {
         $publicUrl = null;

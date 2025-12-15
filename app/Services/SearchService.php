@@ -1,13 +1,12 @@
 <?php
-
 namespace App\Services;
 
 use App\Helpers\SystemHelper;
+use App\Models\MenuItem;
 use App\Models\Upload;
 use App\Models\UploadCategory;
-use App\Models\UploadTag;
 use App\Models\UploadDownloadResolution;
-use App\Models\MenuItem;
+use App\Models\UploadTag;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -19,11 +18,11 @@ class SearchService
         $options = SystemHelper::genders();
 
         if ($request->filled('search')) {
-            $search = strtolower($request->input('search'));
+            $search  = strtolower($request->input('search'));
             $options = $options->filter(
                 fn($row) =>
-                    stripos((string) $row->id, $search) !== false ||
-                    stripos($row->name, $search) !== false
+                stripos((string) $row->id, $search) !== false ||
+                stripos($row->name, $search) !== false
             );
         }
 
@@ -45,11 +44,11 @@ class SearchService
         $options = SystemHelper::perPages();
 
         if ($request->filled('search')) {
-            $search = strtolower($request->input('search'));
+            $search  = strtolower($request->input('search'));
             $options = $options->filter(
                 fn($row) =>
-                    stripos((string) $row->id, $search) !== false ||
-                    stripos($row->name, $search) !== false
+                stripos((string) $row->id, $search) !== false ||
+                stripos($row->name, $search) !== false
             );
         }
 
@@ -71,11 +70,11 @@ class SearchService
         $options = SystemHelper::religions();
 
         if ($request->filled('search')) {
-            $search = $request->input('search');
+            $search  = $request->input('search');
             $options = $options->filter(
                 fn($row) =>
-                    stripos((string) $row->id, $search) !== false ||
-                    stripos($row->name, $search) !== false
+                stripos((string) $row->id, $search) !== false ||
+                stripos($row->name, $search) !== false
             );
         }
 
@@ -97,11 +96,11 @@ class SearchService
         $options = SystemHelper::maritalStatuses();
 
         if ($request->filled('search')) {
-            $search = $request->input('search');
+            $search  = $request->input('search');
             $options = $options->filter(
                 fn($row) =>
-                    stripos((string) $row->id, $search) !== false ||
-                    stripos($row->name, $search) !== false
+                stripos((string) $row->id, $search) !== false ||
+                stripos($row->name, $search) !== false
             );
         }
 
@@ -123,11 +122,11 @@ class SearchService
         $options = SystemHelper::activityLogEvents();
 
         if ($request->filled('search')) {
-            $search = $request->input('search');
+            $search  = $request->input('search');
             $options = $options->filter(
                 fn($row) =>
-                    stripos((string) $row->id, $search) !== false ||
-                    stripos($row->name, $search) !== false
+                stripos((string) $row->id, $search) !== false ||
+                stripos($row->name, $search) !== false
             );
         }
 
@@ -149,11 +148,11 @@ class SearchService
         $options = SystemHelper::activityLogSubjectTypes();
 
         if ($request->filled('search')) {
-            $search = $request->input('search');
+            $search  = $request->input('search');
             $options = $options->filter(
                 fn($row) =>
-                    stripos((string) $row->id, $search) !== false ||
-                    stripos($row->name, $search) !== false
+                stripos((string) $row->id, $search) !== false ||
+                stripos($row->name, $search) !== false
             );
         }
 
@@ -176,22 +175,22 @@ class SearchService
 
         if ($request->filled('search')) {
             $search = $request->input('search');
-            $items = $items->filter(fn($row) =>
+            $items  = $items->filter(fn($row) =>
                 stripos($row->id, $search) !== false ||
                 stripos($row->name, $search) !== false
             );
         }
 
         $list = $items->map(fn($row) => [
-            'id' => $row->id,
+            'id'   => $row->id,
             'name' => $row->name,
         ]);
 
         return [
-            'items' => $list,
-            'total' => 1,
+            'items'        => $list,
+            'total'        => 1,
             'current_page' => 1,
-            'last_page' => 1,
+            'last_page'    => 1,
         ];
     }
 
@@ -201,22 +200,22 @@ class SearchService
 
         if ($request->filled('search')) {
             $search = $request->input('search');
-            $items = $items->filter(fn($row) =>
+            $items  = $items->filter(fn($row) =>
                 stripos($row->id, $search) !== false ||
                 stripos($row->name, $search) !== false
             );
         }
 
         $list = $items->map(fn($row) => [
-            'id' => $row->id,
+            'id'   => $row->id,
             'name' => $row->name,
         ]);
 
         return [
-            'items' => $list,
-            'total' => 1,
+            'items'        => $list,
+            'total'        => 1,
             'current_page' => 1,
-            'last_page' => 1,
+            'last_page'    => 1,
         ];
     }
 
@@ -303,9 +302,9 @@ class SearchService
         $records = $query->paginate($request->input('per_page', 10));
 
         $items = $records->map(fn($tag) => [
-            'id'              => $tag->id,
-            'name'            => $tag->name,
-            'slug'            => $tag->slug,
+            'id'   => $tag->id,
+            'name' => $tag->name,
+            'slug' => $tag->slug,
         ]);
 
         return [
@@ -328,9 +327,9 @@ class SearchService
         $records = $query->paginate($request->input('per_page', 10));
 
         $items = $records->map(fn($tag) => [
-            'id'              => $tag->id,
-            'name'            => $tag->name,
-            'slug'            => $tag->slug,
+            'id'   => $tag->id,
+            'name' => $tag->name,
+            'slug' => $tag->slug,
         ]);
 
         return [
@@ -353,6 +352,18 @@ class SearchService
         if ($request->filled('upload_category_id')) {
             $categoryIds = self::uploadCategoryTreeById($request->input('upload_category_id'));
             $query->whereIn('upload_category_id', $categoryIds);
+        }
+
+        if ($request->filled('is_trending')) {
+            $query->where('is_trending', $request->boolean('is_trending'));
+        }
+
+        if ($request->filled('is_populer') && $request->boolean('is_populer')) {
+            $query->popular();
+        }
+
+        if ($request->filled('is_new_released') && $request->boolean('is_new_released')) {
+            $query->newReleased();
         }
 
         $query->where('is_active', true)->orderByDesc('id');
@@ -402,21 +413,21 @@ class SearchService
         ];
     }
 
-    public function user(int|string $slugOrId): User
+    public function user(int | string $slugOrId): User
     {
         return User::where('id', $slugOrId)
             ->orWhere('slug', $slugOrId)
             ->firstOrFail();
     }
 
-    public function uploadCategory(int|string $slugOrId): UploadCategory
+    public function uploadCategory(int | string $slugOrId): UploadCategory
     {
         return UploadCategory::where('id', $slugOrId)
             ->orWhere('slug', $slugOrId)
             ->firstOrFail();
     }
 
-    public function uploadDownloadResolution(int|string $slugOrId): UploadDownloadResolution
+    public function uploadDownloadResolution(int | string $slugOrId): UploadDownloadResolution
     {
         return UploadDownloadResolution::where('id', $slugOrId)
             ->orWhere('slug', $slugOrId)
@@ -443,11 +454,11 @@ class SearchService
         $list = self::formatMenuItemTree($records->getCollection());
 
         return [
-            'items' => $list,
-            'total' => $records->total(),
+            'items'        => $list,
+            'total'        => $records->total(),
             'current_page' => $records->currentPage(),
-            'last_page' => $records->lastPage(),
-            'per_page' => $records->perPage(),
+            'last_page'    => $records->lastPage(),
+            'per_page'     => $records->perPage(),
         ];
     }
 
@@ -488,9 +499,9 @@ class SearchService
 
         foreach ($records as $record) {
             $list[] = [
-                'id' => $record->id,
-                'name' => $record->name,
-                'name_tree' => $record->name_tree,
+                'id'               => $record->id,
+                'name'             => $record->name,
+                'name_tree'        => $record->name_tree,
                 'indentation_name' => $record->indentation_name,
             ];
 

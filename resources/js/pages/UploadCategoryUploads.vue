@@ -34,7 +34,8 @@
                 <BCard>
                     <BRow class="g-2">
                         <BCol md="3">
-                            <BlurImage v-if="uploadCategory?.thumbnail_url" :src="uploadCategory?.thumbnail_url" :alt="uploadCategory?.name"/>
+                            <BlurImage v-if="uploadCategory?.thumbnail_url" :src="uploadCategory?.thumbnail_url"
+                                :alt="uploadCategory?.name" />
                         </BCol>
 
                         <BCol md="9">
@@ -69,7 +70,7 @@
                             <BForm @submit.prevent="applyFilter" class="filter-form">
                                 <BRow class="g-3">
 
-                                    <BCol lg="3" md="4">
+                                    <BCol lg="4" md="4">
                                         <VSelectInfinityLoadingApi fieldName="upload_category_id" :form="filterForm"
                                             :apiUrl="route('search.upload-category-tree') + '?parent_id=' + uploadCategory?.id"
                                             :error="filterForm.errors.upload_category_id"
@@ -79,7 +80,7 @@
                                             v-if="pageReady" placeholder="Select category" />
                                     </BCol>
 
-                                    <BCol lg="3" md="3">
+                                    <BCol lg="4" md="4">
                                         <VSelectInfinityLoadingApi fieldName="upload_tag_ids" :form="filterForm"
                                             :apiUrl="route('search.upload-tags')"
                                             :error="filterForm.errors.upload_tag_ids" selectedLabelKey="name"
@@ -88,12 +89,28 @@
                                             placeholder="Select tags" />
                                     </BCol>
 
-                                    <BCol lg="3" md="3">
+                                    <BCol lg="4" md="4">
+                                        <div class="d-flex gap-3">
+                                            <BFormCheckbox v-model="filterForm.is_trending" switch>
+                                                Trending
+                                            </BFormCheckbox>
+
+                                            <BFormCheckbox v-model="filterForm.is_populer" switch>
+                                                Populer
+                                            </BFormCheckbox>
+
+                                            <BFormCheckbox v-model="filterForm.is_new_released" switch>
+                                                New released
+                                            </BFormCheckbox>
+                                        </div>
+                                    </BCol>
+
+                                    <BCol lg="8" md="8">
                                         <BFormInput type="search" v-model="filterForm.search"
                                             placeholder="Search ..." />
                                     </BCol>
 
-                                    <BCol lg="3" md="2">
+                                    <BCol lg="4" md="4">
                                         <div class="d-flex justify-content-center">
                                             <BButton type="submit" variant="primary" :disabled="filterForm.processing">
                                                 <BSpinner small class="me-2" v-if="filterForm.processing" />
@@ -165,7 +182,10 @@ const { uploads, uploadCategory } = defineProps({
 const filterForm = useForm({
     search: '',
     upload_category_id: '',
-    upload_tag_ids: ''
+    upload_tag_ids: '',
+    is_trending: null,
+    is_new_released: null,
+    is_populer: null
 })
 
 const paginationOnly = computed(() => {
@@ -236,6 +256,10 @@ onMounted(async () => {
         )
         filterForm.upload_category_id = rUploadCategory || null
     }
+
+    filterForm.is_trending = urlParams.get('is_trending') === 'true' ? true : null
+    filterForm.is_new_released = urlParams.get('is_new_released') === 'true' ? true : null
+    filterForm.is_populer = urlParams.get('is_populer') === 'true' ? true : null
 
     await nextTick()
     pageReady.value = true

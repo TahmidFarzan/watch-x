@@ -56,6 +56,18 @@ class PageService
             });
         }
 
+        if ($request->filled('is_trending')) {
+            $query->where('is_trending', $request->boolean('is_trending'));
+        }
+
+        if ($request->filled('is_populer') && $request->boolean('is_populer')) {
+            $query->popular();
+        }
+
+        if ($request->filled('is_new_released') && $request->boolean('is_new_released')) {
+            $query->newReleased();
+        }
+
         $query = $query
             ->where('is_active', true)
             ->orderBy('id', 'desc')
@@ -99,6 +111,18 @@ class PageService
             $query = $query->whereHas('uploadTags', function ($query) use ($uploadTagIds) {
                 $query->whereIn('upload_tag_id', $uploadTagIds);
             });
+        }
+
+        if ($request->filled('is_trending')) {
+            $query->where('is_trending', $request->boolean('is_trending'));
+        }
+
+        if ($request->filled('is_populer') && $request->boolean('is_populer')) {
+            $query->popular();
+        }
+
+        if ($request->filled('is_new_released') && $request->boolean('is_new_released')) {
+            $query->newReleased();
         }
 
         if ($request->filled('search')) {
@@ -157,6 +181,18 @@ class PageService
                     ->orWhere('brief', 'like', "%$search%")
                     ->orWhere('description', 'like', "%$search%");
             });
+        }
+
+        if ($request->filled('is_trending')) {
+            $query->where('is_trending', $request->boolean('is_trending'));
+        }
+
+        if ($request->filled('is_populer') && $request->boolean('is_populer')) {
+            $query->popular();
+        }
+
+        if ($request->filled('is_new_released') && $request->boolean('is_new_released')) {
+            $query->newReleased();
         }
 
         $query = $query

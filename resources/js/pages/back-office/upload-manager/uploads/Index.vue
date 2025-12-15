@@ -48,6 +48,22 @@
 
                             <BCol md="4">
                                 <div class="d-flex gap-3">
+                                    <BFormRadio v-model="filterForm.is_trending" :value="true">
+                                        Trending
+                                    </BFormRadio>
+
+                                    <BFormRadio v-model="filterForm.is_populer" :value="true">
+                                        Populer
+                                    </BFormRadio>
+
+                                    <BFormRadio v-model="filterForm.is_new_released" :value="true">
+                                        New released
+                                    </BFormRadio>
+                                </div>
+                            </BCol>
+
+                            <BCol md="4">
+                                <div class="d-flex gap-3">
                                     <BFormRadio v-model="filterForm.is_active" :value="true">
                                         Active
                                     </BFormRadio>
@@ -171,7 +187,6 @@ import VSelectInfinityLoadingApi from '@/components/common/v-select/VSelectInfin
 import { ref, computed, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'
 
-
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
 import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
 import {
@@ -226,6 +241,9 @@ const filterForm = useForm({
     search: null,
     is_active: null,
     is_inactive: null,
+    is_trending:null,
+    is_populer:null,
+    is_new_released:null,
 })
 
 const applyFilter = () => {
@@ -292,6 +310,9 @@ onMounted(async () => {
     filterForm.search = urlParams.get('search') || null
     filterForm.is_active = urlParams.get('is_active') === 'true' ? true : null
     filterForm.is_inactive = urlParams.get('is_inactive') === 'true' ? true : null
+    filterForm.is_trending = urlParams.get('is_trending') === 'true' ? true : null
+    filterForm.is_populer = urlParams.get('is_populer') === 'true' ? true : null
+    filterForm.is_new_released = urlParams.get('is_new_released') === 'true' ? true : null
 
     if (filterForm.parent_id) {
         const rParent = await fetchFromApi(

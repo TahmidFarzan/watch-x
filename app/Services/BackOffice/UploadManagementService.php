@@ -60,6 +60,17 @@ class UploadManagementService
             $query->whereIn('upload_category_id', $ids);
         }
 
+        if ($request->filled('is_trending')) {
+            $query->where('is_trending', $request->boolean('is_trending'));
+        }
+
+        if ($request->filled('is_populer') && $request->boolean('is_populer')) {
+            $query->popular();
+        }
+
+        if ($request->filled('is_new_released') && $request->boolean('is_new_released')) {
+            $query->newReleased();
+        }
 
         if ($request->filled('created_by_id')) {
             $query->where('created_by_id', $request->input('created_by_id'));

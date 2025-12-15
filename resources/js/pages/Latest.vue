@@ -10,15 +10,17 @@
         <meta property="og:type" content="website" />
         <meta property="og:title" content="Latest" />
         <meta property="og:description" content="" />
-        <meta property="og:url" :href="currentUrl"/>
+        <meta property="og:url" :href="currentUrl" />
         <meta property="og:image" :content="appLogoUrl" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Latest" />
         <meta name="twitter:description" content="" />
         <meta name="twitter:image" :content="appLogoUrl" />
 
-        <link rel="alternate" type="application/rss+xml" :title="`Latest RSS Feed`" :href="route('feeds.latest-uploads', {feedType: 'rss' })" />
-        <link rel="alternate" type="application/atom+xml" :title="`Latest Atom Feed`" :href="route('feeds.latest-uploads', {feedType: 'atom' })" />
+        <link rel="alternate" type="application/rss+xml" :title="`Latest RSS Feed`"
+            :href="route('feeds.latest-uploads', { feedType: 'rss' })" />
+        <link rel="alternate" type="application/atom+xml" :title="`Latest Atom Feed`"
+            :href="route('feeds.latest-uploads', { feedType: 'atom' })" />
     </Head>
 
     <div class="dynamic-page">
@@ -33,7 +35,7 @@
                             <BForm @submit.prevent="applyFilter" class="filter-form">
                                 <BRow class="g-3">
 
-                                    <BCol lg="3" md="4">
+                                    <BCol lg="4" md="4">
                                         <VSelectInfinityLoadingApi fieldName="upload_category_id" :form="filterForm"
                                             :apiUrl="route('search.upload-category-tree')"
                                             :error="filterForm.errors.upload_category_id"
@@ -43,7 +45,7 @@
                                             v-if="pageReady" placeholder="Select category" />
                                     </BCol>
 
-                                    <BCol lg="3" md="3">
+                                    <BCol lg="4" md="4">
                                         <VSelectInfinityLoadingApi fieldName="upload_tag_ids" :form="filterForm"
                                             :apiUrl="route('search.upload-tags')"
                                             :error="filterForm.errors.upload_tag_ids" selectedLabelKey="name"
@@ -52,12 +54,28 @@
                                             placeholder="Select tags" />
                                     </BCol>
 
-                                    <BCol lg="3" md="3">
+                                    <BCol lg="4" md="4">
+                                        <div class="d-flex gap-3">
+                                            <BFormCheckbox v-model="filterForm.is_trending" switch>
+                                                Trending
+                                            </BFormCheckbox>
+
+                                            <BFormCheckbox v-model="filterForm.is_populer" switch>
+                                                Populer
+                                            </BFormCheckbox>
+
+                                            <BFormCheckbox v-model="filterForm.is_new_released" switch>
+                                                New released
+                                            </BFormCheckbox>
+                                        </div>
+                                    </BCol>
+
+                                    <BCol lg="8" md="8">
                                         <BFormInput type="search" v-model="filterForm.search"
                                             placeholder="Search ..." />
                                     </BCol>
 
-                                    <BCol lg="3" md="2">
+                                    <BCol lg="4" md="4">
                                         <div class="d-flex justify-content-center">
                                             <BButton type="submit" variant="primary" :disabled="filterForm.processing">
                                                 <BSpinner small class="me-2" v-if="filterForm.processing" />
@@ -128,7 +146,9 @@ const { uploads } = defineProps({
 const filterForm = useForm({
     search: '',
     upload_category_id: '',
-    upload_tag_ids: ''
+    upload_tag_ids: '',
+    is_trending: null,
+    is_new_released: null,
 })
 
 const paginationOnly = computed(() => {
@@ -208,6 +228,9 @@ onMounted(async () => {
         )
         filterForm.upload_category_id = rUploadCategory || null
     }
+
+    filterForm.is_trending = urlParams.get('is_trending') === 'true' ? true : null
+    filterForm.is_new_released = urlParams.get('is_new_released') === 'true' ? true : null
 
     await nextTick()
     pageReady.value = true
