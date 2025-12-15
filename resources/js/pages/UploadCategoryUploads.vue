@@ -6,12 +6,12 @@
         <meta name="title" :content="uploadCategory?.seo_title" />
         <meta name="description" :content="uploadCategory?.seo_brief" />
         <meta name="keywords" :content="uploadCategory?.seo_keywords" />
-        <link rel="canonical" :href="uploadCategory?.public_url" />
+        <link rel="canonical" :href="currentUrl" />
 
         <meta property="og:type" content="website" />
         <meta property="og:title" :content="uploadCategory?.seo_title || uploadCategory?.name" />
         <meta property="og:description" :content="uploadCategory?.seo_brief" />
-        <meta property="og:url" :content="uploadCategory?.public_url" />
+        <meta property="og:url" :content="currentUrl" />
         <meta property="og:image" :content="uploadCategory?.thumbnail_url" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" :content="uploadCategory?.seo_title || uploadCategory?.name" />
@@ -155,6 +155,7 @@ FontAwesomeLibrary.add(
 defineOptions({ layout: Layout })
 
 const pageReady = inject("pageReady")
+const currentUrl = computed(() => window.location.href)
 
 const { uploads, uploadCategory } = defineProps({
     uploads: Object,
@@ -177,7 +178,7 @@ const applyFilter = () => {
     if (filterForm.processing) return
 
 
-    const cleanParams = itemListFilterParameters(window.location.search, filterForm.data())
+    const cleanParams = itemListFilterParameters(currentUrl.value, filterForm.data())
 
     intertiaJsRoute.get(route('upload-category-uploads', { slugTree: uploadCategory?.slug_tree }), cleanParams, {
         replace: true,

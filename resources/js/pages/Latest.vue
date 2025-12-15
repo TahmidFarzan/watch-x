@@ -139,7 +139,7 @@ const paginationOnly = computed(() => {
 
 const applyFilter = () => {
     if (filterForm.processing) return
-    const cleanParams = itemListFilterParameters(currentUrl, filterForm.data())
+    const cleanParams = itemListFilterParameters(currentUrl.value, filterForm.data())
 
     intertiaJsRoute.get(route('latest'), cleanParams, {
         replace: true,

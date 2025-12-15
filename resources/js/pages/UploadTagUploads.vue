@@ -6,7 +6,7 @@
         <meta name="title" :content="uploadTag?.seo_title" />
         <meta name="description" :content="uploadTag?.seo_brief" />
         <meta name="keywords" :content="uploadTag?.seo_keywords" />
-        <link rel="canonical" :href="uploadTag?.public_url" />
+        <link rel="canonical" :href="currentUrl" />
 
         <link v-if="uploadTag?.feeds_rss_url && uploadTag?.feeds_rss_url !== ''" rel="alternate"
             type="application/rss+xml" :title="`${uploadTag?.name} RSS Feed`" :href="uploadTag?.feeds_rss_url" />
@@ -134,6 +134,8 @@ const { uploads, uploadTag } = defineProps({
     uploadTag: Object,
 })
 
+const currentUrl = computed(() => window.location.href)
+
 const filterForm = useForm({
     search: '',
     upload_category_id: '',
@@ -149,7 +151,7 @@ const paginationOnly = computed(() => {
 const applyFilter = () => {
     if (filterForm.processing) return
 
-    const cleanParams = itemListFilterParameters(window.location.search, filterForm.data())
+    const cleanParams = itemListFilterParameters(currentUrl.value, filterForm.data())
     intertiaJsRoute.get(route('upload-tag-uploads', { slug: uploadTag?.slug }), cleanParams, {
         replace: true,
         preserveScroll: true,
