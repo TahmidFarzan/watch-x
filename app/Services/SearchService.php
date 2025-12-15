@@ -390,7 +390,7 @@ class SearchService
                 $childrenQuery->where('is_active', true);
             }])
             ->orderByDesc('id')
-            ->paginate($request->input('per_page', 2));
+            ->paginate($request->input('per_page', 10));
 
         $items = self::formatCategoryTree($paginator->getCollection());
 
