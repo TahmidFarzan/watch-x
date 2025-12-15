@@ -17,7 +17,7 @@
                         <!-- IMAGE -->
                         <BCol md="4" class="text-center">
                             <div v-if="upload?.feature_image_url" class="upload-thumb-small" @click="openLightboxAt(0)">
-                                <BlurImage :src="upload.feature_image_url" :alt="upload?.name"/>
+                                <BlurImage :src="upload.feature_image_url" :alt="upload?.name" />
                             </div>
                         </BCol>
 
@@ -41,6 +41,22 @@
                                 <b>Views:</b>
                                 {{ upload?.hit_count }}
                             </p>
+
+                            <div class="share-box mt-3 d-flex align-items-center flex-wrap gap-2">
+                                <span class="fw-semibold me-2">Share:</span>
+
+                                <ShareNetwork v-for="network in shareNetworks" :key="network" :network="network"
+                                    :url="upload?.public_url" :title="upload?.name"
+                                    :description="upload?.seo_brief || upload?.brief"
+                                    :media="upload?.social_thumbnail_url || upload?.feature_image_url"
+                                    class="share-btn">
+                                    <BButton size="sm" variant="outline-primary"
+                                        class="d-flex align-items-center gap-2">
+                                        <FontAwesomeIcon :icon="shareIcons[network]" />
+                                    </BButton>
+                                </ShareNetwork>
+                            </div>
+
                         </BCol>
 
                     </BRow>
@@ -91,6 +107,29 @@ import VueEasyLightbox from 'vue-easy-lightbox'
 import { Head } from '@inertiajs/vue3'
 import { ref, computed, onMounted, nextTick } from 'vue'
 import { formatDate } from '@/composables/useDateTime'
+import { ShareNetwork } from 'vue3-social-sharing'
+
+import { library } from '@fortawesome/fontawesome-svg-core'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import {
+    faFacebookF,
+    faTwitter,
+    faWhatsapp,
+    faTelegram,
+    faLinkedinIn,
+    faRedditAlien
+} from '@fortawesome/free-brands-svg-icons'
+import { faEnvelope } from '@fortawesome/free-solid-svg-icons'
+
+library.add(
+    faFacebookF,
+    faTwitter,
+    faWhatsapp,
+    faTelegram,
+    faLinkedinIn,
+    faRedditAlien,
+    faEnvelope
+)
 
 defineOptions({ layout: Layout })
 
@@ -100,6 +139,26 @@ const { upload } = defineProps({
 
 const lightboxVisible = ref(false)
 const lightboxIndex = ref(0)
+const buttonVariants = ['primary', 'success', 'info', 'secondary']
+const shareNetworks = [
+    'facebook',
+    'twitter',
+    'whatsapp',
+    'telegram',
+    'linkedin',
+    'reddit',
+    'email'
+]
+
+const shareIcons = {
+    facebook: ['fab', 'facebook-f'],
+    twitter: ['fab', 'twitter'],
+    whatsapp: ['fab', 'whatsapp'],
+    telegram: ['fab', 'telegram'],
+    linkedin: ['fab', 'linkedin-in'],
+    reddit: ['fab', 'reddit-alien'],
+    email: ['fas', 'envelope']
+}
 
 const allLightboxImages = computed(() => {
     const images = []
@@ -140,7 +199,6 @@ onMounted(async () => {
     })
 })
 
-const buttonVariants = ['primary', 'success', 'info', 'secondary']
 </script>
 
 <style scoped>
@@ -164,4 +222,21 @@ const buttonVariants = ['primary', 'success', 'info', 'secondary']
     border-radius: 8px;
     background: #f4f4f4;
 }
+
+.dynamic-page .share-box .share-btn button {
+    text-transform: capitalize;
+    transition: all 0.2s ease;
+}
+
+.dynamic-page .share-box .share-btn button:hover {
+    transform: translateY(-2px);
+}
+
+.dynamic-page .share-btn .fa-facebook-f { color: #1877f2; }
+.dynamic-page .share-btn .fa-twitter { color: #1da1f2; }
+.dynamic-page .share-btn .fa-whatsapp { color: #25d366; }
+.dynamic-page .share-btn .fa-telegram { color: #0088cc; }
+.dynamic-page .share-btn .fa-linkedin-in { color: #0a66c2; }
+.dynamic-page .share-btn .fa-reddit-alien { color: #ff4500; }
+.dynamic-page .share-btn .fa-envelope { color: #6c757d; }
 </style>
