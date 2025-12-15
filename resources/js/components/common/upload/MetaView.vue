@@ -10,6 +10,7 @@
     </div>
 
     <div class="text-muted small" v-if="upload?.upload_tags && showUploadTag">
+        <strong>Tags : </strong>
         <div v-for="uploadTag in upload?.upload_tags || []" :key="uploadTag?.id" class="badge bg-primary p-2 me-1 mb-1">
             <BLink :href="uploadTag?.public_url" class="text-decoration-none text-white">
                 {{ uploadTag?.name }}

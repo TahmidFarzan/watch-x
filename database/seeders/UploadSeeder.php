@@ -79,14 +79,16 @@ class UploadSeeder extends Seeder
             ]);
 
             $this->generateDownloadLink($upload, $perUploadData->video_url);
-            $this->synTagsJob($upload);
+            $this->synTagsJob($upload, $perUploadData->tags ?? null);
         }
     }
 
-    private function synTagsJob($record, $geners=null): void
+    private function synTagsJob($record, $tagNames = null): void
     {
-        $tagIds = UploadTag::inRandomOrder()->take(5)->pluck('id')->toArray();
-        $record->uploadTags()->sync($tagIds);
+        if (! ($tagNames == null)) {
+            $tagIds = UploadTag::whereIn("name", $tagNames)->pluck('id')->toArray();
+            $record->uploadTags()->sync($tagIds);
+        }
     }
 
     private function generateDownloadLink(Upload $upload, $url): void
@@ -126,17 +128,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '1998-04-03',
                 'image_url'     => 'https://static.wikia.nocookie.net/toonami/images/5/5c/Bebop_DVD.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=OhNwckCLzis',
+                'tags'          => ["Action", "Adventure", "Science-Fiction"],
+                'category'      => 'Animes',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 26</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.8/10</li>
                     <li><strong>Year:</strong> 1998</li>
                     <li><strong>Season:</strong> Spring</li>
-                    <li><strong>Genres:</strong> Action, Adventure, Science-Fiction</li>
                 </ul>
                 <hr>
                 <p>Spike Spiegel and his crew hunt bounties across the solar system.</p>
@@ -155,17 +156,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2011-10-02',
                 'image_url'     => 'https://www.bluedogposters.com.au/cdn/shop/files/hunter_1400x.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=d6kBeJjTGnY',
+                'tags'          => ["Action", "Adventure", "Fantasy"],
+                'category'      => 'Animes',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 148</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 9.0/10</li>
                     <li><strong>Year:</strong> 2011</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Action, Adventure, Fantasy</li>
                 </ul>
                 <hr>
                 <p>Gon Freecss becomes a Hunter to find his father and experience adventure.</p>
@@ -182,19 +182,18 @@ class UploadSeeder extends Seeder
                 'name'          => 'Attack on Titan',
                 'brief'         => 'Humanity fights for survival against giant Titans.',
                 'released_date' => '2013-04-07',
-                'image_url'     => 'https://images.pcgamingwiki.com/6/6e/Attack_on_Titan_-_cover.png',
+                'image_url'     => 'https://static.wikia.nocookie.net/shingekinokyojin/images/a/a5/Attack_on_Titan_Season_2_Official_Poster.png',
                 'video_url'     => 'https://www.youtube.com/watch?v=LV-nazLVmgo',
+                'tags'          => ["Action", "Drama", "Fantasy"],
+                'category'      => 'Animes',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 87</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 9.1/10</li>
                     <li><strong>Year:</strong> 2013</li>
                     <li><strong>Season:</strong> Spring</li>
-                    <li><strong>Genres:</strong> Action, Drama, Fantasy</li>
                 </ul>
                 <hr>
                 <p>After his hometown is destroyed, Eren Yeager vows to eliminate the Titans.</p>
@@ -213,17 +212,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2014-04-06',
                 'image_url'     => 'https://static.wikia.nocookie.net/haikyuu/images/f/f8/Decisive_Battle_at_the_Garbage_Dump_2.jpeg',
                 'video_url'     => 'https://www.youtube.com/watch?v=JOGp2c7-cKc',
+                'tags'          => ["Sports", "Comedy", "Drama"],
+                'category'      => 'Animes',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 85</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.4/10</li>
                     <li><strong>Year:</strong> 2014</li>
                     <li><strong>Season:</strong> Spring</li>
-                    <li><strong>Genres:</strong> Sports, Comedy, Drama</li>
                 </ul>
                 <hr>
                 <p>Shoyo Hinata joins his school\'s volleyball team to become like his idol.</p>
@@ -242,17 +240,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2014-10-09',
                 'image_url'     => 'https://static.wikia.nocookie.net/kiseijuu/images/8/89/Kiseijuu_Anime_Poster.png',
                 'video_url'     => 'https://www.youtube.com/watch?v=rj63TDpaBWk',
+                'tags'          => ["Action", "Horror", "Science-Fiction"],
+                'category'      => 'Animes',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 24</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.3/10</li>
                     <li><strong>Year:</strong> 2014</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Action, Horror, Science-Fiction</li>
                 </ul>
                 <hr>
                 <p>Shinichi Izumi and his parasitic partner fight other parasites invading Earth.</p>
@@ -271,17 +268,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2015-10-05',
                 'image_url'     => 'https://i.namu.wiki/i/1wt7jd9Hyyu37WNsgklY4xGXsUYmk_t1ARRAzoYBxMReFb3PRzHMNahGuOBiAUiBFukB8fCOLPDvTizeGDfrPZ6fjnraJ9VsDHjAUYIHM6Wig9pkHtBSoixvUS_UAEJu71krm8rJDFdsj-jrb4mxDw.webp',
                 'video_url'     => 'https://www.youtube.com/watch?v=YUH1mfV3IEU',
+                'tags'          => ["Action", "Comedy", "Superhero"],
+                'category'      => 'Animes',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 24</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.7/10</li>
                     <li><strong>Year:</strong> 2015</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Action, Comedy, Superhero</li>
                 </ul>
                 <hr>
                 <p>Saitama, a hero who can defeat any enemy with one punch, seeks worthy opponents.</p>
@@ -300,17 +296,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2016-04-03',
                 'image_url'     => 'https://static.wikia.nocookie.net/bokunoheroacademia/images/6/68/Season_1_Poster_2.png',
                 'video_url'     => 'https://www.youtube.com/watch?v=FwE87GX3dEc',
+                'tags'          => ["Action", "Superhero", "School"],
+                'category'      => 'Animes',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 138+</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.4/10</li>
                     <li><strong>Year:</strong> 2016</li>
                     <li><strong>Season:</strong> Spring</li>
-                    <li><strong>Genres:</strong> Action, Superhero, School</li>
                 </ul>
                 <hr>
                 <p>Izuku Midoriya enrolls in U.A. High School to become the next Symbol of Peace.</p>
@@ -329,17 +324,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2016-07-12',
                 'image_url'     => 'https://static0.srcdn.com/wordpress/wp-content/uploads/2025/06/03172277_poster_w780.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=nTze7vAdRpM',
+                'tags'          => ["Action", "Comedy", "Supernatural"],
+                'category'      => 'Animes',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 37</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.5/10</li>
                     <li><strong>Year:</strong> 2016</li>
                     <li><strong>Season:</strong> Summer</li>
-                    <li><strong>Genres:</strong> Action, Comedy, Supernatural</li>
                 </ul>
                 <hr>
                 <p>Shigeo Kageyama suppresses his overwhelming psychic powers to avoid trouble.</p>
@@ -358,17 +352,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2017-07-07',
                 'image_url'     => 'https://static.wikia.nocookie.net/madeinabyss/images/c/c8/Season_1_Key_Visual_1_JP.jpeg',
                 'video_url'     => 'https://www.youtube.com/watch?v=kqBNQEUI8dM',
+                'tags'          => ["Adventure", "Drama", "Fantasy"],
+                'category'      => 'Animes',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 25</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.7/10</li>
                     <li><strong>Year:</strong> 2017</li>
                     <li><strong>Season:</strong> Summer</li>
-                    <li><strong>Genres:</strong> Adventure, Drama, Fantasy</li>
                 </ul>
                 <hr>
                 <p>Riko and Reg descend into the Abyss to find Riko\'s mother.</p>
@@ -387,17 +380,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2019-07-08',
                 'image_url'     => 'https://static.tvtropes.org/pmwiki/pub/images/vinland_saga_anime.png',
                 'video_url'     => 'https://www.youtube.com/watch?v=Ph50sNkApVM',
+                'tags'          => ["Action", "Adventure", "Historical"],
+                'category'      => 'Animes',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 48</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.8/10</li>
                     <li><strong>Year:</strong> 2019</li>
                     <li><strong>Season:</strong> Summer</li>
-                    <li><strong>Genres:</strong> Action, Adventure, Historical</li>
                 </ul>
                 <hr>
                 <p>Thorfinn follows the man who killed his father to seek revenge in the Viking world.</p>
@@ -416,17 +408,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2019-04-06',
                 'image_url'     => 'http://demonslayer-anime.com/portal/assets/img/img_kv_2.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=x7uLutVRBfI',
+                'tags'          => ["Action", "Adventure", "Fantasy"],
+                'category'      => 'Animes',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 55+</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.7/10</li>
                     <li><strong>Year:</strong> 2019</li>
                     <li><strong>Season:</strong> Spring</li>
-                    <li><strong>Genres:</strong> Action, Adventure, Fantasy</li>
                 </ul>
                 <hr>
                 <p>Tanjiro Kamado becomes a demon slayer to find a cure for his sister who has been turned into a demon.</p>
@@ -445,17 +436,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2020-10-03',
                 'image_url'     => 'https://static.wikia.nocookie.net/jujutsu-kaisen/images/8/88/Anime_Key_Visual_2.png',
                 'video_url'     => 'https://www.youtube.com/watch?v=pkKu9hLT-t8',
+                'tags'          => ["Action", "Supernatural", "Fantasy"],
+                'category'      => 'Animes',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 47+</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.6/10</li>
                     <li><strong>Year:</strong> 2020</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Action, Supernatural, Fantasy</li>
                 </ul>
                 <hr>
                 <p>Yuji Itadori joins a secret organization of Jujutsu Sorcerers to exorcise curses.</p>
@@ -474,17 +464,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2021-04-11',
                 'image_url'     => 'https://static.wikia.nocookie.net/tokyo-revengers/images/e/e1/Tokyo_Revengers_Anime_Key_Visual_2.1.png',
                 'video_url'     => 'https://www.youtube.com/watch?v=Fwyc8XhXVSA',
+                'tags'          => ["Action", "Drama", "Supernatural"],
+                'category'      => 'Animes',
                 'description'   => "
                 <h3>Anime Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 37</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 7.9/10</li>
                     <li><strong>Year:</strong> 2021</li>
                     <li><strong>Season:</strong> Spring</li>
-                    <li><strong>Genres:</strong> Action, Drama, Supernatural</li>
                 </ul>
                 <hr>
                 <p>Takemichi Hanagaki travels back in time to prevent his girlfriend's death.</p>
@@ -503,17 +492,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2021-01-11',
                 'image_url'     => 'https://static.wikia.nocookie.net/mushokutensei/images/6/68/LN_Vol_1_JP.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=M-3YqJA6UlM',
+                'tags'          => ["Adventure", "Drama", "Fantasy"],
+                'category'      => 'Animes',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 37+</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.4/10</li>
                     <li><strong>Year:</strong> 2021</li>
                     <li><strong>Season:</strong> Winter</li>
-                    <li><strong>Genres:</strong> Adventure, Drama, Fantasy</li>
                 </ul>
                 <hr>
                 <p>Rudeus Greyrat makes the most of his new life in a magical world.</p>
@@ -532,17 +520,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2022-10-12',
                 'image_url'     => 'https://schedule.arena.ch/__images/artwork/1022341.ch_de.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=GJ1jrCnm-t8',
+                'tags'          => ["Action", "Horror", "Supernatural"],
+                'category'      => 'Animes',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 12</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.5/10</li>
                     <li><strong>Year:</strong> 2022</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Action, Horror, Supernatural</li>
                 </ul>
                 <hr>
                 <p>Denji merges with his pet devil Pochita and becomes Chainsaw Man to pay off his debts.</p>
@@ -561,17 +548,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2022-09-13',
                 'image_url'     => 'https://assetsio.gnwcdn.com/Cyberpunk-Edgerunners_VathHsL.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=JtqIas3bYhg',
+                'tags'          => ["Action", "Science-Fiction", "Cyberpunk"],
+                'category'      => 'Animes',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 10</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.5/10</li>
                     <li><strong>Year:</strong> 2022</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Action, Science-Fiction, Cyberpunk</li>
                 </ul>
                 <hr>
                 <p>David Martinez becomes a mercenary outlaw in Night City to survive.</p>
@@ -590,17 +576,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2022-10-09',
                 'image_url'     => 'https://image.tmdb.org/t/p/original/sTDTy73OYmKY51EK94Mc6AxogzR.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=IVsII3dLbWc',
+                'tags'          => ["Sports", "Psychological", "Thriller"],
+                'category'      => 'Animes',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 24</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.3/10</li>
                     <li><strong>Year:</strong> 2022</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Sports, Psychological, Thriller</li>
                 </ul>
                 <hr>
                 <p>Yoichi Isagi joins a project to create the world\'s greatest egotist striker.</p>
@@ -619,17 +604,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2023-09-29',
                 'image_url'     => 'https://mediaproxy.tvtropes.org/width/1200/https://static.tvtropes.org/pmwiki/pub/images/frieren7.png',
                 'video_url'     => 'https://www.youtube.com/watch?v=Iwr1aLEDpe4',
+                'tags'          => ["Adventure", "Drama", "Fantasy"],
+                'category'      => 'Animes',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 28</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 9.1/10</li>
                     <li><strong>Year:</strong> 2023</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Adventure, Drama, Fantasy</li>
                 </ul>
                 <hr>
                 <p>Frieren embarks on a journey to understand humanity after her companions pass away.</p>
@@ -649,17 +633,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-08-08',
                 'image_url'     => 'https://image.tmdb.org/t/p/original/yjq2n0agGJfmZQ9NpbYIhuBofcq.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=UML6cYPzcAo',
+                'tags'          => ["Action", "Adventure", "Fantasy"],
+                'category'      => 'Animes',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 12</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 7.8/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Summer</li>
-                    <li><strong>Genres:</strong> Action, Adventure, Fantasy</li>
                 </ul>
                 <hr>
                 <p>Naofumi faces new threats as the waves grow more powerful and frequent.</p>
@@ -678,17 +661,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-08-22',
                 'image_url'     => 'https://image.tmdb.org/t/p/original/K8ZUjxaj9F0t3AwJDz8ypzBynM.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=gg5uZ56VmAo',
+                'tags'          => ["Action", "Adventure", "Fantasy"],
+                'category'      => 'Animes',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 13</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.2/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Summer</li>
-                    <li><strong>Genres:</strong> Action, Adventure, Fantasy</li>
                 </ul>
                 <hr>
                 <p>Ainz expands the Sorcerer Kingdom while dealing with political intrigue and new enemies.</p>
@@ -707,17 +689,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-09-05',
                 'image_url'     => 'https://image.tmdb.org/t/p/original/aRwmcX36r1ZpR5Xq5mmFcpUDQ8J.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=lXs3yIc_2CU',
+                'tags'          => ["Drama", "Fantasy", "Psychological"],
+                'category'      => 'Animes',
                 'description'   => "
                 <h3>Anime Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 12</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.7/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Drama, Fantasy, Psychological</li>
                 </ul>
                 <hr>
                 <p>Subaru faces the Witch Cult's Sin Archbishops in the Kingdom of Lugunica.</p>
@@ -736,17 +717,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-09-19',
                 'image_url'     => 'https://image.tmdb.org/t/p/original/pzujcdPAoH361NObVrtbA7zACE7.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=IikTjpZoM6Y',
+                'tags'          => ["Action", "Adventure", "Fantasy"],
+                'category'      => 'Animes',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 12</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.5/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Action, Adventure, Fantasy</li>
                 </ul>
                 <hr>
                 <p>Rimuru faces the Eastern Empire while continuing to develop Tempest Federation.</p>
@@ -765,17 +745,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-10-03',
                 'image_url'     => 'https://image.tmdb.org/t/p/original/cMD9Ygz11zjJzAovURpO75Qg7rT.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=YJ34bLwtVUM',
+                'tags'          => ["Action", "Adventure", "Fantasy"],
+                'category'      => 'Animes',
                 'description'   => "
                 <h3>Anime Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> Ongoing</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.9/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Action, Adventure, Fantasy</li>
                 </ul>
                 <hr>
                 <p>Luffy and his crew explore Dr. Vegapunk's laboratory island and uncover World Government secrets.</p>
@@ -794,17 +773,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-10-10',
                 'image_url'     => 'https://image.tmdb.org/t/p/original/yuHanbUUIv2UWRxxQFt9n8jtmOJ.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=PI3rsW8j_xM',
+                'tags'          => ["Drama", "Psychological", "School"],
+                'category'      => 'Animes',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 13</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.4/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Drama, Psychological, School</li>
                 </ul>
                 <hr>
                 <p>Ayanokōji faces new challenges as Class D aims for promotion to Class A.</p>
@@ -821,19 +799,18 @@ class UploadSeeder extends Seeder
                 'name'          => 'Bleach: Thousand-Year Blood War - The Conflict',
                 'brief'         => 'The final battle between the Soul Reapers and the Quincy reaches its climax.',
                 'released_date' => '2025-10-17',
-                'image_url'     => 'https://image.tmdb.org/t/p/original/rFN7h3SKGNYFSYWwb4WkzkAOXhW.jpg',
+                'image_url'     => 'https://i.ebayimg.com/images/g/-AEAAOSwcHpnxboO/s-l1200.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=KPL8K8Rfyxc',
+                'tags'          => ["Action", "Adventure", "Supernatural"],
+                'category'      => 'Animes',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 13</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 9.0/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Action, Adventure, Supernatural</li>
                 </ul>
                 <hr>
                 <p>Ichigo and his allies face Yhwach and the Sternritter in the final battles of the war.</p>
@@ -853,17 +830,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-10-24',
                 'image_url'     => 'https://image.tmdb.org/t/p/original/7NAvPYPAu7MeHwP8E9sn81PqsRh.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=5ASJJI_RkiA',
+                'tags'          => ["Action", "Comedy", "Slice of Life"],
+                'category'      => 'Animes',
                 'description'   => '
                 <h3>Anime Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 12</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.8/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Action, Comedy, Slice of Life</li>
                 </ul>
                 <hr>
                 <p>As Operation Strix continues, Loid Forger must maintain his pretend family while new challenges arise.</p>
@@ -888,17 +864,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '1996-04-27',
                 'image_url'     => 'https://static.tvtropes.org/pmwiki/pub/images/dexterslab_3.png',
                 'video_url'     => 'https://www.youtube.com/watch?v=Ya3Q9OLk25g',
+                'tags'          => ["Comedy", "Science-Fiction"],
+                'category'      => 'Cartoons',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 78</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.0/10</li>
                     <li><strong>Year:</strong> 1996</li>
                     <li><strong>Season:</strong> Spring</li>
-                    <li><strong>Genres:</strong> Comedy, Science-Fiction</li>
                 </ul>
                 <hr>
                 <p>Dexter is a boy genius with a secret laboratory where he creates inventions.</p>
@@ -917,17 +892,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '1997-08-13',
                 'image_url'     => 'https://static.wikia.nocookie.net/spsot/images/9/91/Phone_Destroyer_screen.png',
                 'video_url'     => 'https://www.youtube.com/watch?v=qRJogSKK-3U',
+                'tags'          => ["Comedy", "Satire"],
+                'category'      => 'Cartoons',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 300+</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.7/10</li>
                     <li><strong>Year:</strong> 1997</li>
                     <li><strong>Season:</strong> Summer</li>
-                    <li><strong>Genres:</strong> Comedy, Satire</li>
                 </ul>
                 <hr>
                 <p>The series follows the adventures of four boys in the fictional town of South Park.</p>
@@ -946,17 +920,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '1998-11-18',
                 'image_url'     => 'https://static.wikia.nocookie.net/iepfanon/images/d/d2/The_Powerpuff_Girls_2016_poster.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=f7MiaSr-0ug',
+                'tags'          => ["Action", "Comedy", "Superhero"],
+                'category'      => 'Cartoons',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 78</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 7.9/10</li>
                     <li><strong>Year:</strong> 1998</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Action, Comedy, Superhero</li>
                 </ul>
                 <hr>
                 <p>Blossom, Bubbles, and Buttercup use their powers to protect Townsville from evil.</p>
@@ -975,17 +948,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '1999-01-31',
                 'image_url'     => 'https://static.telepedia.net/newqualitipediawiki/thumb/8/8c/FamilyGuyS8.jpg/426px-FamilyGuyS8.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=FV3359nKpNM',
+                'tags'          => ["Comedy", "Satire"],
+                'category'      => 'Cartoons',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 400+</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 7.8/10</li>
                     <li><strong>Year:</strong> 1999</li>
                     <li><strong>Season:</strong> Winter</li>
-                    <li><strong>Genres:</strong> Comedy, Satire</li>
                 </ul>
                 <hr>
                 <p>The series centers on the Griffins, a family consisting of parents and three children.</p>
@@ -1004,17 +976,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '1999-03-28',
                 'image_url'     => 'https://static.wikia.nocookie.net/iepfanon/images/0/08/Futurama_-_poster_%28English%29.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=ZHN5Lg0SJyI',
+                'tags'          => ["Comedy", "Science-Fiction"],
+                'category'      => 'Cartoons',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 150</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.5/10</li>
                     <li><strong>Year:</strong> 1999</li>
                     <li><strong>Season:</strong> Spring</li>
-                    <li><strong>Genres:</strong> Comedy, Science-Fiction</li>
                 </ul>
                 <hr>
                 <p>Philip Fry is cryogenically frozen and wakes up 1000 years later in New New York.</p>
@@ -1033,17 +1004,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '1999-11-12',
                 'image_url'     => 'https://static.telepedia.net/newqualitipediawiki/0/05/Courage_the_Cowardly_Dog.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=zxz5_OlpbUI',
+                'tags'          => ["Comedy", "Horror", "Surreal"],
+                'category'      => 'Cartoons',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 52</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.6/10</li>
                     <li><strong>Year:</strong> 1999</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Comedy, Horror, Surreal</li>
                 </ul>
                 <hr>
                 <p>Courage must overcome his fears to protect Muriel and Eustace from monsters.</p>
@@ -1062,17 +1032,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2001-03-30',
                 'image_url'     => 'https://static.wikia.nocookie.net/nickelodeon/images/a/a0/Fairly_OddParents_Title_Card.jpeg',
                 'video_url'     => 'https://www.youtube.com/watch?v=no8vgXg_rlw',
+                'tags'          => ["Comedy", "Fantasy"],
+                'category'      => 'Cartoons',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 172</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 7.2/10</li>
                     <li><strong>Year:</strong> 2001</li>
                     <li><strong>Season:</strong> Spring</li>
-                    <li><strong>Genres:</strong> Comedy, Fantasy</li>
                 </ul>
                 <hr>
                 <p>Timmy Turner is granted fairy godparents who can make his wishes come true.</p>
@@ -1091,17 +1060,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2001-08-10',
                 'image_url'     => 'https://static.wikia.nocookie.net/iepfanon/images/7/79/Samurai_Jack_-_Poster.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=sBlh6g0X5wA',
+                'tags'          => ["Action", "Adventure", "Fantasy"],
+                'category'      => 'Cartoons',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 62</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.5/10</li>
                     <li><strong>Year:</strong> 2001</li>
                     <li><strong>Season:</strong> Summer</li>
-                    <li><strong>Genres:</strong> Action, Adventure, Fantasy</li>
                 </ul>
                 <hr>
                 <p>Jack is sent to the future by an evil demon and must find a way back to his own time.</p>
@@ -1120,17 +1088,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2003-07-19',
                 'image_url'     => 'https://static.wikia.nocookie.net/iepfanon/images/e/e8/Teen_Titans_-_Poster.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=yL75mtNZ6PA',
+                'tags'          => ["Action", "Adventure", "Superhero"],
+                'category'      => 'Cartoons',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 65</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.1/10</li>
                     <li><strong>Year:</strong> 2003</li>
                     <li><strong>Season:</strong> Summer</li>
-                    <li><strong>Genres:</strong> Action, Adventure, Superhero</li>
                 </ul>
                 <hr>
                 <p>Robin, Starfire, Cyborg, Raven, and Beast Boy form a team of teenage superheroes.</p>
@@ -1149,17 +1116,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2004-04-03',
                 'image_url'     => 'https://images.shoutwiki.com/drawnfeet/f/fc/Danny_Phantom_cover_.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=gO_xfruuY2k',
+                'tags'          => ["Action", "Adventure", "Superhero"],
+                'category'      => 'Cartoons',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 53</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 7.8/10</li>
                     <li><strong>Year:</strong> 2004</li>
                     <li><strong>Season:</strong> Spring</li>
-                    <li><strong>Genres:</strong> Action, Adventure, Superhero</li>
                 </ul>
                 <hr>
                 <p>Danny Fenton becomes half-ghost after an accident and fights ghostly threats.</p>
@@ -1178,17 +1144,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2005-11-06',
                 'image_url'     => 'https://static.wikia.nocookie.net/iepfanon/images/4/4f/The_Boondocks_-_Poster.png',
                 'video_url'     => 'https://www.youtube.com/watch?v=r6GRGEw7P9I',
+                'tags'          => ["Comedy", "Satire", "Drama"],
+                'category'      => 'Cartoons',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 55</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.4/10</li>
                     <li><strong>Year:</strong> 2005</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Comedy, Satire, Drama</li>
                 </ul>
                 <hr>
                 <p>Huey and Riley Freeman experience culture shock when they move to the suburbs.</p>
@@ -1207,17 +1172,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2009-09-17',
                 'image_url'     => 'https://bleedingcool.com/wp-content/uploads/2023/10/F9KbqwxaAAAqE9a.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=WIfnM9ntFc8',
+                'tags'          => ["Action", "Comedy", "Spy"],
+                'category'      => 'Cartoons',
                 'description'   => "
                 <h3>Cartoon Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 140+</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.6/10</li>
                     <li><strong>Year:</strong> 2009</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Action, Comedy, Spy</li>
                 </ul>
                 <hr>
                 <p>Sterling Archer is the world's most dangerous spy working for an intelligence agency.</p>
@@ -1236,17 +1200,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2010-04-05',
                 'image_url'     => 'https://static.wikia.nocookie.net/iepfanon/images/c/c4/Adventure_Time_-_poster_%28English%29.jpeg',
                 'video_url'     => 'https://www.youtube.com/watch?v=DRaLQ3kKz_k',
+                'tags'          => ["Adventure", "Comedy", "Fantasy"],
+                'category'      => 'Cartoons',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 283</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.6/10</li>
                     <li><strong>Year:</strong> 2010</li>
                     <li><strong>Season:</strong> Spring</li>
-                    <li><strong>Genres:</strong> Adventure, Comedy, Fantasy</li>
                 </ul>
                 <hr>
                 <p>Finn the Human and Jake the Dog explore the magical Land of Ooo and battle evil.</p>
@@ -1265,17 +1228,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2010-09-06',
                 'image_url'     => 'https://static.wikia.nocookie.net/iepfanon/images/c/c8/Regular_Show_-_poster.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=Mm-Zc1_I1_8',
+                'tags'          => ["Adventure", "Comedy", "Surreal"],
+                'category'      => 'Cartoons',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 261</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.4/10</li>
                     <li><strong>Year:</strong> 2010</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Adventure, Comedy, Surreal</li>
                 </ul>
                 <hr>
                 <p>Mordecai and Rigby are best friends who work at a park and get into bizarre situations.</p>
@@ -1294,17 +1256,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2011-01-09',
                 'image_url'     => 'https://static.wikia.nocookie.net/vsbattles/images/0/05/Bob%27s_Burgers_show_image.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=GDcOfvVVyzE',
+                'tags'          => ["Comedy", "Family"],
+                'category'      => 'Cartoons',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 250+</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 7.8/10</li>
                     <li><strong>Year:</strong> 2011</li>
                     <li><strong>Season:</strong> Winter</li>
-                    <li><strong>Genres:</strong> Comedy, Family</li>
                 </ul>
                 <hr>
                 <p>Bob Belcher runs his dream restaurant with his wife and three kids.</p>
@@ -1323,17 +1284,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2012-06-15',
                 'image_url'     => 'https://static.wikia.nocookie.net/iepfanon/images/0/07/Gravity_Falls_-_poster.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=yfUDIPUETUg',
+                'tags'          => ["Adventure", "Comedy", "Mystery"],
+                'category'      => 'Cartoons',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 40</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.9/10</li>
                     <li><strong>Year:</strong> 2012</li>
                     <li><strong>Season:</strong> Summer</li>
-                    <li><strong>Genres:</strong> Adventure, Comedy, Mystery</li>
                 </ul>
                 <hr>
                 <p>Dipper and Mabel Pines spend summer with their great-uncle Stan in the mysterious Gravity Falls.</p>
@@ -1352,17 +1312,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2013-12-02',
                 'image_url'     => 'https://static.tvmaze.com/uploads/images/original_untouched/1/3603.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=ySYnTO7leqI',
+                'tags'          => ["Adventure", "Comedy", "Science-Fiction"],
+                'category'      => 'Cartoons',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 70+</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.7/10</li>
                     <li><strong>Year:</strong> 2013</li>
                     <li><strong>Season:</strong> Winter</li>
-                    <li><strong>Genres:</strong> Adventure, Comedy, Science-Fiction</li>
                 </ul>
                 <hr>
                 <p>Rick is a mad scientist who drags his grandson Morty on dangerous adventures across the universe.</p>
@@ -1381,17 +1340,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2013-11-04',
                 'image_url'     => 'https://static.wikia.nocookie.net/warner-bros-entertainment/images/7/7e/Steven_Universe-_The_Movie_Poster.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=uGBTUdTMubs',
+                'tags'          => ["Adventure", "Comedy", "Fantasy"],
+                'category'      => 'Cartoons',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 160</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.2/10</li>
                     <li><strong>Year:</strong> 2013</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Adventure, Comedy, Fantasy</li>
                 </ul>
                 <hr>
                 <p>Steven Universe lives with the Crystal Gems and learns to use his inherited powers.</p>
@@ -1411,17 +1369,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-08-15',
                 'image_url'     => 'https://static.tvtropes.org/pmwiki/pub/images/invincible_2021.png',
                 'video_url'     => 'https://www.youtube.com/watch?v=djJS79GmsG0',
+                'tags'          => ["Action", "Adventure", "Superhero"],
+                'category'      => 'Cartoons',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 8</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 9.0/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Summer</li>
-                    <li><strong>Genres:</strong> Action, Adventure, Superhero</li>
                 </ul>
                 <hr>
                 <p>Mark faces the aftermath of the Viltrumite War while new enemies emerge across the galaxy.</p>
@@ -1440,17 +1397,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-09-01',
                 'image_url'     => 'https://static.wikia.nocookie.net/hazbinhotel/images/a/a8/HazbinHotel_s1_official_poster_2.png',
                 'video_url'     => 'https://www.youtube.com/watch?v=Ro311cUw5b0',
+                'tags'          => ["Comedy", "Fantasy", "Musical"],
+                'category'      => 'Cartoons',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 10</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.7/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Comedy, Fantasy, Musical</li>
                 </ul>
                 <hr>
                 <p>Charlie expands her hotel as she faces new challenges from Heaven and Hell.</p>
@@ -1469,17 +1425,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-09-15',
                 'image_url'     => 'https://static.wikia.nocookie.net/criticalrole/images/9/9a/TLOVM_one_sheet.JPG',
                 'video_url'     => 'https://www.youtube.com/watch?v=3HraByA23eA',
+                'tags'          => ["Adventure", "Fantasy", "Comedy"],
+                'category'      => 'Cartoons',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 12</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.9/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Adventure, Fantasy, Comedy</li>
                 </ul>
                 <hr>
                 <p>Vox Machina must unite the divided kingdoms of Tal\'Dorei against the Chroma Conclave.</p>
@@ -1498,17 +1453,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-09-22',
                 'image_url'     => 'https://static.wikia.nocookie.net/blue-eye-samurai/images/3/38/Blue_Eye_Samurai_Poster_1.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=3ciOn_4XFfE',
+                'tags'          => ["Action", "Adventure", "Drama"],
+                'category'      => 'Cartoons',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 8</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.8/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Action, Adventure, Drama</li>
                 </ul>
                 <hr>
                 <p>Mizu travels to London in pursuit of the remaining white men who might be her father.</p>
@@ -1527,17 +1481,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-10-05',
                 'image_url'     => 'https://static.wikia.nocookie.net/myadventureswithsuperman/images/f/fb/Issue_1_Cover.jpeg',
                 'video_url'     => 'https://www.youtube.com/watch?v=l0c-esgUaHY',
+                'tags'          => ["Action", "Adventure", "Romance"],
+                'category'      => 'Cartoons',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 10</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.5/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Action, Adventure, Romance</li>
                 </ul>
                 <hr>
                 <p>Clark faces new threats while trying to maintain his secret identity and relationship with Lois.</p>
@@ -1556,17 +1509,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-10-12',
                 'image_url'     => 'https://static0.srcdn.com/wordpress/wp-content/uploads/2023/05/young-justice-poster.jpeg',
                 'video_url'     => 'https://www.youtube.com/watch?v=5lqHdKV8lBc',
+                'tags'          => ["Action", "Adventure", "Superhero"],
+                'category'      => 'Cartoons',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 13</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.6/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Action, Adventure, Superhero</li>
                 </ul>
                 <hr>
                 <p>The Team investigates the mysterious disappearances of heroes across the galaxy.</p>
@@ -1585,17 +1537,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-10-19',
                 'image_url'     => 'https://static.wikia.nocookie.net/pantheon-amc/images/6/62/Title_Card.png',
                 'video_url'     => 'https://www.youtube.com/watch?v=BoJoRpTsmR8',
+                'tags'          => ["Drama", "Science-Fiction", "Thriller"],
+                'category'      => 'Cartoons',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 8</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.7/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Drama, Science-Fiction, Thriller</li>
                 </ul>
                 <hr>
                 <p>Uploaded intelligences face new existential threats in a rapidly evolving digital world.</p>
@@ -1615,17 +1566,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-10-26',
                 'image_url'     => 'https://static.wikia.nocookie.net/scottpilgrim/images/2/28/Scottpilgrimtovinyl.PNG',
                 'video_url'     => 'https://www.youtube.com/watch?v=SWGSLxqy4Ms',
+                'tags'          => ["Action", "Comedy", "Romance"],
+                'category'      => 'Cartoons',
                 'description'   => '
                 <h3>Cartoon Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Episodes:</strong> 8</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.4/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Action, Comedy, Romance</li>
                 </ul>
                 <hr>
                 <p>Scott and Ramona face new exes and challenges in their evolving relationship.</p>
@@ -1650,18 +1600,17 @@ class UploadSeeder extends Seeder
                 'released_date' => '1984-09-20',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/dc6sR5FWN4uX8fZENq2UTsrSg3x.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=ubkpnXTamI0',
+                'tags'          => ["Comedy", "Family"],
+                'category'      => 'TV Series',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Seasons:</strong> 8</li>
                     <li><strong>Episodes:</strong> 202</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 7.6/10</li>
                     <li><strong>Year:</strong> 1984</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Comedy, Family</li>
                 </ul>
                 <hr>
                 <p>Heathcliff Huxtable and his wife Clair raise their five children in Brooklyn.</p>
@@ -1680,18 +1629,17 @@ class UploadSeeder extends Seeder
                 'released_date' => '1987-09-22',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/7g0EyKsIaYjYw3gCIBKMHHE0Kcu.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=SDP7__2F1YE',
+                'tags'          => ["Comedy", "Family"],
+                'category'      => 'TV Series',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Seasons:</strong> 8</li>
                     <li><strong>Episodes:</strong> 192</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 7.4/10</li>
                     <li><strong>Year:</strong> 1987</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Comedy, Family</li>
                 </ul>
                 <hr>
                 <p>Danny Tanner raises his three daughters with help from his brother-in-law and best friend.</p>
@@ -1710,18 +1658,17 @@ class UploadSeeder extends Seeder
                 'released_date' => '1988-01-31',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/tkaduqdhFrF1vp8L55OJfB5jw8Z.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=2jn-e2jWJLs',
+                'tags'          => ["Comedy", "Drama", "Family"],
+                'category'      => 'TV Series',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Seasons:</strong> 6</li>
                     <li><strong>Episodes:</strong> 115</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.4/10</li>
                     <li><strong>Year:</strong> 1988</li>
                     <li><strong>Season:</strong> Winter</li>
-                    <li><strong>Genres:</strong> Comedy, Drama, Family</li>
                 </ul>
                 <hr>
                 <p>Kevin Arnold recalls growing up during the late 1960s and early 1970s.</p>
@@ -1740,18 +1687,17 @@ class UploadSeeder extends Seeder
                 'released_date' => '1990-09-10',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/fJXzwxCVr2TEkhhKRKcih9o5DYK.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=mPAVXDo0VV4',
+                'tags'          => ["Comedy", "Family"],
+                'category'      => 'TV Series',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Seasons:</strong> 6</li>
                     <li><strong>Episodes:</strong> 148</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.0/10</li>
                     <li><strong>Year:</strong> 1990</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Comedy, Family</li>
                 </ul>
                 <hr>
                 <p>Will Smith moves from West Philadelphia to live with his aunt and uncle in Bel-Air.</p>
@@ -1770,18 +1716,17 @@ class UploadSeeder extends Seeder
                 'released_date' => '1994-09-22',
                 'image_url'     => 'https://m.media-amazon.com/images/I/71OJPQjJCcL._AC_SL1128_.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=Zg2LCD5QOJs',
+                'tags'          => ["Comedy", "Romance"],
+                'category'      => 'TV Series',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Seasons:</strong> 10</li>
                     <li><strong>Episodes:</strong> 236</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.9/10</li>
                     <li><strong>Year:</strong> 1994</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Comedy, Romance</li>
                 </ul>
                 <hr>
                 <p>Six friends navigate life, love, and careers in New York City.</p>
@@ -1800,18 +1745,17 @@ class UploadSeeder extends Seeder
                 'released_date' => '2000-01-09',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/ckLLIsNy3Z0Go1PYHA2PHzVymUA.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=o6gPg-P5FPg',
+                'tags'          => ["Comedy", "Family"],
+                'category'      => 'TV Series',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Seasons:</strong> 7</li>
                     <li><strong>Episodes:</strong> 151</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.1/10</li>
                     <li><strong>Year:</strong> 2000</li>
                     <li><strong>Season:</strong> Winter</li>
-                    <li><strong>Genres:</strong> Comedy, Family</li>
                 </ul>
                 <hr>
                 <p>Malcolm, a gifted teenager, deals with life as the middle child in a dysfunctional family.</p>
@@ -1830,18 +1774,17 @@ class UploadSeeder extends Seeder
                 'released_date' => '2000-10-05',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/gwtzCwU2wdLLf8oejQu2TINiWfQ.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=VBK6ciLtd1I',
+                'tags'          => ["Comedy", "Drama", "Family"],
+                'category'      => 'TV Series',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Seasons:</strong> 7</li>
                     <li><strong>Episodes:</strong> 153</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.2/10</li>
                     <li><strong>Year:</strong> 2000</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Comedy, Drama, Family</li>
                 </ul>
                 <hr>
                 <p>Lorelai and Rory Gilmore navigate life, love, and family in Stars Hollow.</p>
@@ -1860,18 +1803,17 @@ class UploadSeeder extends Seeder
                 'released_date' => '2005-03-24',
                 'image_url'     => 'https://image.tmdb.org/t/p/original/dg9e5fPRRId8PoBE0F6jl5y85Eu.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=C2z-nshFts',
+                'tags'          => ["Comedy", "Mockumentary"],
+                'category'      => 'TV Series',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Seasons:</strong> 9</li>
                     <li><strong>Episodes:</strong> 201</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 9.0/10</li>
                     <li><strong>Year:</strong> 2005</li>
                     <li><strong>Season:</strong> Spring</li>
-                    <li><strong>Genres:</strong> Comedy, Mockumentary</li>
                 </ul>
                 <hr>
                 <p>Documentary crew follows employees at a mundane paper company in Scranton, Pennsylvania.</p>
@@ -1890,18 +1832,17 @@ class UploadSeeder extends Seeder
                 'released_date' => '2005-03-26',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/w8enSKCf6Zm0topeQ2XPccDqsqp.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=9vIsQ25Krq8',
+                'tags'          => ["Adventure", "Drama", "Science-Fiction"],
+                'category'      => 'TV Series',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Seasons:</strong> 13</li>
                     <li><strong>Episodes:</strong> 150+</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.6/10</li>
                     <li><strong>Year:</strong> 2005</li>
                     <li><strong>Season:</strong> Spring</li>
-                    <li><strong>Genres:</strong> Adventure, Drama, Science-Fiction</li>
                 </ul>
                 <hr>
                 <p>The Doctor travels through time and space in the TARDIS with companions.</p>
@@ -1920,18 +1861,17 @@ class UploadSeeder extends Seeder
                 'released_date' => '2005-09-19',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/b34jPzmB0wZy7EjUZoleXOl2RRI.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=cjJLEYMzpjc',
+                'tags'          => ["Comedy", "Romance"],
+                'category'      => 'TV Series',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Seasons:</strong> 9</li>
                     <li><strong>Episodes:</strong> 208</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.3/10</li>
                     <li><strong>Year:</strong> 2005</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Comedy, Romance</li>
                 </ul>
                 <hr>
                 <p>Ted Mosby tells his children the story of how he met their mother.</p>
@@ -1950,18 +1890,17 @@ class UploadSeeder extends Seeder
                 'released_date' => '2007-09-24',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/ooBGRQBdbGzBxAVfExiO8r7kloA.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=WBb3fojgW0Q',
+                'tags'          => ["Comedy", "Romance"],
+                'category'      => 'TV Series',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Seasons:</strong> 12</li>
                     <li><strong>Episodes:</strong> 279</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.2/10</li>
                     <li><strong>Year:</strong> 2007</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Comedy, Romance</li>
                 </ul>
                 <hr>
                 <p>Two physicists and their friends navigate the complexities of life, love, and science.</p>
@@ -1980,18 +1919,17 @@ class UploadSeeder extends Seeder
                 'released_date' => '2009-04-09',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/dFs6yHxheEGoZSoA0Fdkgy6Jxh0.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=5IZWeAwdJ-s',
+                'tags'          => ["Comedy", "Mockumentary"],
+                'category'      => 'TV Series',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Seasons:</strong> 7</li>
                     <li><strong>Episodes:</strong> 125</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.6/10</li>
                     <li><strong>Year:</strong> 2009</li>
                     <li><strong>Season:</strong> Spring</li>
-                    <li><strong>Genres:</strong> Comedy, Mockumentary</li>
                 </ul>
                 <hr>
                 <p>Leslie Knope, a mid-level bureaucrat, wants to beautify her town of Pawnee, Indiana.</p>
@@ -2010,18 +1948,17 @@ class UploadSeeder extends Seeder
                 'released_date' => '2009-09-17',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/3KUjDt8XY7w2Ku70UE0SECmv1zP.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=C4W4L9TLJa8',
+                'tags'          => ["Comedy"],
+                'category'      => 'TV Series',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Seasons:</strong> 6</li>
                     <li><strong>Episodes:</strong> 110</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.5/10</li>
                     <li><strong>Year:</strong> 2009</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Comedy</li>
                 </ul>
                 <hr>
                 <p>Jeff Winger forms a study group at Greendale Community College.</p>
@@ -2040,18 +1977,17 @@ class UploadSeeder extends Seeder
                 'released_date' => '2009-09-23',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/k5Qg5rgPoKdh3yTJJrLtyoyYGwC.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=Ub_lfN2VMIo',
+                'tags'          => ["Comedy", "Family"],
+                'category'      => 'TV Series',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Seasons:</strong> 11</li>
                     <li><strong>Episodes:</strong> 250</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.5/10</li>
                     <li><strong>Year:</strong> 2009</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Comedy, Family</li>
                 </ul>
                 <hr>
                 <p>Mockumentary following three different types of families living in Los Angeles.</p>
@@ -2070,18 +2006,17 @@ class UploadSeeder extends Seeder
                 'released_date' => '2011-09-20',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/v5S58vtEV0fM0Chf9Pws9yfXOXT.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=KKFVKcDjel0',
+                'tags'          => ["Comedy", "Romance"],
+                'category'      => 'TV Series',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Seasons:</strong> 7</li>
                     <li><strong>Episodes:</strong> 146</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 7.7/10</li>
                     <li><strong>Year:</strong> 2011</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Comedy, Romance</li>
                 </ul>
                 <hr>
                 <p>Jess Day moves into a loft with three men after a difficult breakup.</p>
@@ -2100,18 +2035,17 @@ class UploadSeeder extends Seeder
                 'released_date' => '2013-09-17',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/A3SymGlOHefSKbz1bCOz56moupS.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=sEOuJ4z5aTc',
+                'tags'          => ["Comedy", "Crime"],
+                'category'      => 'TV Series',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Seasons:</strong> 8</li>
                     <li><strong>Episodes:</strong> 153</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.4/10</li>
                     <li><strong>Year:</strong> 2013</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Comedy, Crime</li>
                 </ul>
                 <hr>
                 <p>Jake Peralta and his diverse colleagues solve crimes in Brooklyn\'s 99th precinct.</p>
@@ -2130,18 +2064,17 @@ class UploadSeeder extends Seeder
                 'released_date' => '2016-07-15',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/cVxVGwHce6xnW8UaVUggaPXbmoE.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=mnd7sFt5c3A',
+                'tags'          => ["Drama", "Fantasy", "Horror"],
+                'category'      => 'TV Series',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Seasons:</strong> 4</li>
                     <li><strong>Episodes:</strong> 34</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.7/10</li>
                     <li><strong>Year:</strong> 2016</li>
                     <li><strong>Season:</strong> Summer</li>
-                    <li><strong>Genres:</strong> Drama, Fantasy, Horror</li>
                 </ul>
                 <hr>
                 <p>When a young boy disappears, his friends and family uncover extraordinary mysteries.</p>
@@ -2160,18 +2093,17 @@ class UploadSeeder extends Seeder
                 'released_date' => '2016-09-19',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/qIhsuhoIYR5yTnDta0IL4senbeN.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=29iKAAeRvI4',
+                'tags'          => ["Comedy", "Fantasy", "Philosophy"],
+                'category'      => 'TV Series',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Seasons:</strong> 4</li>
                     <li><strong>Episodes:</strong> 53</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.2/10</li>
                     <li><strong>Year:</strong> 2016</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Comedy, Fantasy, Philosophy</li>
                 </ul>
                 <hr>
                 <p>Eleanor Shellstrop finds herself in the afterlife and tries to become a better person.</p>
@@ -2190,18 +2122,17 @@ class UploadSeeder extends Seeder
                 'released_date' => '2020-08-14',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/5fhZdwP1DVJ0FyVH6vrFdHwpXIn.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=3u7EIiohs6U',
+                'tags'          => ["Comedy", "Drama", "Sports"],
+                'category'      => 'TV Series',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Seasons:</strong> 3</li>
                     <li><strong>Episodes:</strong> 34</li>
                     <li><strong>Status:</strong> Finished Airing</li>
-                    <li><strong>Airing:</strong> No</li>
                     <li><strong>Rating:</strong> 8.8/10</li>
                     <li><strong>Year:</strong> 2020</li>
                     <li><strong>Season:</strong> Summer</li>
-                    <li><strong>Genres:</strong> Comedy, Drama, Sports</li>
                 </ul>
                 <hr>
                 <p>American football coach Ted Lasso heads to London to manage AFC Richmond.</p>
@@ -2221,18 +2152,17 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-08-20',
                 'image_url'     => 'https://upload.wikimedia.org/wikipedia/en/7/70/Agatha_All_Along_logo.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=R9pXbNz6Vbw',
+                'tags'          => ["Fantasy", "Drama", "Superhero"],
+                'category'      => 'TV Series',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Seasons:</strong> 1</li>
                     <li><strong>Episodes:</strong> 8</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 7.8/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Summer</li>
-                    <li><strong>Genres:</strong> Fantasy, Drama, Superhero</li>
                 </ul>
                 <hr>
                 <p>Agatha Harkness ventures into LA\'s magical underworld to reclaim her powers.</p>
@@ -2251,18 +2181,17 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-09-15',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=_UXKlYvLGJY',
+                'tags'          => ["Drama", "Science-Fiction", "Thriller"],
+                'category'      => 'TV Series',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Seasons:</strong> 2</li>
                     <li><strong>Episodes:</strong> 8</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.8/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Drama, Science-Fiction, Thriller</li>
                 </ul>
                 <hr>
                 <p>Mark Scout continues to unravel the mysteries of Lumon Industries\' severance program.</p>
@@ -2281,18 +2210,17 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-09-22',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/vOWcqC4oDQws1doDWLO7d3dh5qc.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=DQghiGQi6Lo',
+                'tags'          => ["Crime", "Drama", "Superhero"],
+                'category'      => 'TV Series',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Seasons:</strong> 1</li>
                     <li><strong>Episodes:</strong> 8</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.5/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Crime, Drama, Superhero</li>
                 </ul>
                 <hr>
                 <p>Oswald Cobblepot builds his criminal empire in the aftermath of The Batman.</p>
@@ -2311,18 +2239,17 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-09-30',
                 'image_url'     => 'https://m.media-amazon.com/images/I/81CrLvuTZqL._AC_SL1500_.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=gCUg6Td5fgQ',
+                'tags'          => ["Animation", "Adventure", "Fantasy"],
+                'category'      => 'TV Series',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Seasons:</strong> 1</li>
                     <li><strong>Episodes:</strong> 6</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.2/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Animation, Adventure, Fantasy</li>
                 </ul>
                 <hr>
                 <p>The story of Helm Hammerhand and the founding of the fortress of Helm\'s Deep.</p>
@@ -2341,18 +2268,17 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-10-01',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/9lLuhV703HGCbnz6FxnqCwIwzAZ.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=7xALolZzhSM',
+                'tags'          => ["Action", "Crime", "Superhero"],
+                'category'      => 'TV Series',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Seasons:</strong> 1</li>
                     <li><strong>Episodes:</strong> 10</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.7/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Action, Crime, Superhero</li>
                 </ul>
                 <hr>
                 <p>Matt Murdock balances his life as a lawyer and vigilante in a new era for Hell\'s Kitchen.</p>
@@ -2371,18 +2297,17 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-10-08',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/srQbJhLRKoAwRrNN5ga7webPHbC.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=f19gfOMZTtg',
+                'tags'          => ["Adventure", "Science-Fiction", "Family"],
+                'category'      => 'TV Series',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Seasons:</strong> 1</li>
                     <li><strong>Episodes:</strong> 8</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.3/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Adventure, Science-Fiction, Family</li>
                 </ul>
                 <hr>
                 <p>Four kids from a small planet get lost in the galaxy and embark on an epic adventure.</p>
@@ -2401,18 +2326,17 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-10-15',
                 'image_url'     => 'https://thecosmiccircus.com/wp-content/uploads/2024/11/Arcane-s2-banner.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=ysqiEC6bLUI',
+                'tags'          => ["Animation", "Action", "Drama"],
+                'category'      => 'TV Series',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Seasons:</strong> 2</li>
                     <li><strong>Episodes:</strong> 9</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 9.1/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Animation, Action, Drama</li>
                 </ul>
                 <hr>
                 <p>The war between Piltover and Zaun reaches new heights as sisters fight on opposite sides.</p>
@@ -2432,18 +2356,17 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-10-22',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/36xXlhEpQqVVPuiZhfoQuaY4OlA.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=03u4xyj0TH4',
+                'tags'          => ["Comedy", "Fantasy", "Mystery"],
+                'category'      => 'TV Series',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> TV</li>
                     <li><strong>Seasons:</strong> 2</li>
                     <li><strong>Episodes:</strong> 8</li>
                     <li><strong>Status:</strong> Currently Airing</li>
-                    <li><strong>Airing:</strong> Yes</li>
                     <li><strong>Rating:</strong> 8.9/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Comedy, Fantasy, Mystery</li>
                 </ul>
                 <hr>
                 <p>Wednesday Addams returns to Nevermore Academy to face new supernatural threats.</p>
@@ -2468,16 +2391,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '1980-05-21',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/nNAeTmF4CtdSgMDplXTDPOpYzsX.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=JNwNXF9Y6kY',
+                'tags'          => ["Action", "Adventure", "Fantasy"],
+                'category'      => 'Movies',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 124 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 8.7/10</li>
                     <li><strong>Year:</strong> 1980</li>
                     <li><strong>Season:</strong> Spring</li>
-                    <li><strong>Genres:</strong> Action, Adventure, Fantasy</li>
                 </ul>
                 <hr>
                 <p>Luke trains with Yoda while Han and Leia are pursued by Darth Vader and bounty hunters.</p>
@@ -2496,16 +2419,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '1985-07-03',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/vN5B5WgYscRGcQpVhHl6p9DDTP0.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=qvsgGtivCgs',
+                'tags'          => ["Adventure", "Comedy", "Science-Fiction"],
+                'category'      => 'Movies',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 116 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 8.5/10</li>
                     <li><strong>Year:</strong> 1985</li>
                     <li><strong>Season:</strong> Summer</li>
-                    <li><strong>Genres:</strong> Adventure, Comedy, Science-Fiction</li>
                 </ul>
                 <hr>
                 <p>Marty must ensure his parents fall in love or he will cease to exist in the future.</p>
@@ -2524,16 +2447,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '1972-03-24',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/3bhkrj58Vtu7enYsRolD1fZdja1.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=sY1S34973zA',
+                'tags'          => ["Crime", "Drama"],
+                'category'      => 'Movies',
                 'description'   => "
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 175 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 9.2/10</li>
                     <li><strong>Year:</strong> 1972</li>
                     <li><strong>Season:</strong> Spring</li>
-                    <li><strong>Genres:</strong> Crime, Drama</li>
                 </ul>
                 <hr>
                 <p>Michael Corleone becomes the head of the Corleone family after his father's death.</p>
@@ -2552,16 +2475,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '1993-06-11',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/bRKmwU9eXZI5dKT11Zx1KsayiLW.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=lc0UehYemQA',
+                'tags'          => ["Adventure", "Science-Fiction", "Thriller"],
+                'category'      => 'Movies',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 127 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 8.2/10</li>
                     <li><strong>Year:</strong> 1993</li>
                     <li><strong>Season:</strong> Summer</li>
-                    <li><strong>Genres:</strong> Adventure, Science-Fiction, Thriller</li>
                 </ul>
                 <hr>
                 <p>Scientists create a theme park with cloned dinosaurs, but the creatures break free.</p>
@@ -2580,16 +2503,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '1994-06-24',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/saHP97rTPS5eLmrLQEcANmKrsFl.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=bLvqoHBptjg',
+                'tags'          => ["Drama", "Romance"],
+                'category'      => 'Movies',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 142 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 8.8/10</li>
                     <li><strong>Year:</strong> 1994</li>
                     <li><strong>Season:</strong> Summer</li>
-                    <li><strong>Genres:</strong> Drama, Romance</li>
                 </ul>
                 <hr>
                 <p>Forrest Gump, a man with a low IQ, witnesses and unwittingly influences several defining historical events.</p>
@@ -2608,16 +2531,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '1994-06-24',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/sKCr78MXSLixwmZ8DyJLrpMsd15.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=lFzVJEksoDY',
+                'tags'          => ["Animation", "Adventure", "Drama"],
+                'category'      => 'Movies',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 88 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 8.5/10</li>
                     <li><strong>Year:</strong> 1994</li>
                     <li><strong>Season:</strong> Summer</li>
-                    <li><strong>Genres:</strong> Animation, Adventure, Drama</li>
                 </ul>
                 <hr>
                 <p>Simba must overcome his past and reclaim his rightful place as king of the Pride Lands.</p>
@@ -2636,16 +2559,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '1994-10-14',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/vQWk5YBFWF4bZaofAbv0tShwBvQ.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=s7EdQ4FqbhY',
+                'tags'          => ["Crime", "Drama"],
+                'category'      => 'Movies',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 154 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 8.9/10</li>
                     <li><strong>Year:</strong> 1994</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Crime, Drama</li>
                 </ul>
                 <hr>
                 <p>Various interconnected stories about crime, redemption, and pop culture references.</p>
@@ -2664,16 +2587,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '1994-09-23',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/9cqNxx0GxF0bflZmeSMuL5tnGzr.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=6hB3S9bIaco',
+                'tags'          => ["Drama"],
+                'category'      => 'Movies',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 142 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 9.3/10</li>
                     <li><strong>Year:</strong> 1994</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Drama</li>
                 </ul>
                 <hr>
                 <p>Andy Dufresne maintains his hope and dignity while serving a life sentence for murder.</p>
@@ -2692,16 +2615,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '1997-12-19',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/9xjZS2rlVxm8SFx8kPC3aIGCOYQ.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=2e-eXJ6HgkQ',
+                'tags'          => ["Drama", "Romance"],
+                'category'      => 'Movies',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 195 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 7.9/10</li>
                     <li><strong>Year:</strong> 1997</li>
                     <li><strong>Season:</strong> Winter</li>
-                    <li><strong>Genres:</strong> Drama, Romance</li>
                 </ul>
                 <hr>
                 <p>Rose and Jack fall in love aboard the Titanic during its ill-fated maiden voyage.</p>
@@ -2720,16 +2643,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '1999-03-31',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/qK76PKQLd6zlMn0u83Ej9YQOqPL.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=vKQi3bBA1y8',
+                'tags'          => ["Action", "Science-Fiction"],
+                'category'      => 'Movies',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 136 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 8.7/10</li>
                     <li><strong>Year:</strong> 1999</li>
                     <li><strong>Season:</strong> Spring</li>
-                    <li><strong>Genres:</strong> Action, Science-Fiction</li>
                 </ul>
                 <hr>
                 <p>Neo discovers that his entire reality is a computer simulation created by machines.</p>
@@ -2748,16 +2671,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '1999-10-15',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=qtRKdVHc-cE',
+                'tags'          => ["Drama"],
+                'category'      => 'Movies',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 139 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 8.8/10</li>
                     <li><strong>Year:</strong> 1999</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Drama</li>
                 </ul>
                 <hr>
                 <p>The Narrator forms an underground fight club with the mysterious Tyler Durden.</p>
@@ -2776,16 +2699,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2000-05-05',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/ty8TGRuvJLPUmAR1H1nRIsgwvim.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=P5ieIbInFpg',
+                'tags'          => ["Action", "Adventure", "Drama"],
+                'category'      => 'Movies',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 155 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 8.5/10</li>
                     <li><strong>Year:</strong> 2000</li>
                     <li><strong>Season:</strong> Spring</li>
-                    <li><strong>Genres:</strong> Action, Adventure, Drama</li>
                 </ul>
                 <hr>
                 <p>Maximus is betrayed and seeks revenge against the emperor who murdered his family.</p>
@@ -2804,16 +2727,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2001-12-19',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/6oom5QYQ2yQTMJIbnvbkBL9cHo6.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=V75dMMIW2B4',
+                'tags'          => ["Adventure", "Drama", "Fantasy"],
+                'category'      => 'Movies',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 178 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 8.9/10</li>
                     <li><strong>Year:</strong> 2001</li>
                     <li><strong>Season:</strong> Winter</li>
-                    <li><strong>Genres:</strong> Adventure, Drama, Fantasy</li>
                 </ul>
                 <hr>
                 <p>Frodo Baggins embarks on a quest to destroy the One Ring and save Middle-earth.</p>
@@ -2832,16 +2755,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2008-07-18',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/qJ2tW6WMUDux911r6m7haRef0WH.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=EXeTwQWrcwY',
+                'tags'          => ["Action", "Crime", "Drama"],
+                'category'      => 'Movies',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 152 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 9.0/10</li>
                     <li><strong>Year:</strong> 2008</li>
                     <li><strong>Season:</strong> Summer</li>
-                    <li><strong>Genres:</strong> Action, Crime, Drama</li>
                 </ul>
                 <hr>
                 <p>Batman must confront the Joker, who seeks to unleash chaos upon Gotham City.</p>
@@ -2860,16 +2783,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2009-12-18',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/gKY6q7SjCkAU6FqvqWybDYgUKIF.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=5PSNL1qE6VY',
+                'tags'          => ["Action", "Adventure", "Fantasy"],
+                'category'      => 'Movies',
                 'description'   => "
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 162 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 7.9/10</li>
                     <li><strong>Year:</strong> 2009</li>
                     <li><strong>Season:</strong> Winter</li>
-                    <li><strong>Genres:</strong> Action, Adventure, Fantasy</li>
                 </ul>
                 <hr>
                 <p>Jake Sully becomes involved with the Na'vi people while on a mission to Pandora.</p>
@@ -2888,16 +2811,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2010-07-16',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/xlaY2zyzMfkhk0HSC5VUwzoZPU1.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=YoHD9XEInc0',
+                'tags'          => ["Action", "Science-Fiction", "Thriller"],
+                'category'      => 'Movies',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 148 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 8.8/10</li>
                     <li><strong>Year:</strong> 2010</li>
                     <li><strong>Season:</strong> Summer</li>
-                    <li><strong>Genres:</strong> Action, Science-Fiction, Thriller</li>
                 </ul>
                 <hr>
                 <p>Cobb steals secrets from deep within the subconscious during the dream state.</p>
@@ -2916,16 +2839,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2012-05-04',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/RYMX2wcKCBAr24UyPD7xwmjaTn.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=eOrNdBpGMv8',
+                'tags'          => ["Action", "Adventure", "Science-Fiction"],
+                'category'      => 'Movies',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 143 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 8.0/10</li>
                     <li><strong>Year:</strong> 2012</li>
                     <li><strong>Season:</strong> Spring</li>
-                    <li><strong>Genres:</strong> Action, Adventure, Science-Fiction</li>
                 </ul>
                 <hr>
                 <p>Iron Man, Captain America, Thor, Hulk, Black Widow, and Hawkeye unite to save the world.</p>
@@ -2944,16 +2867,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2014-11-07',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=zSWdZVtXT7E',
+                'tags'          => ["Adventure", "Drama", "Science-Fiction"],
+                'category'      => 'Movies',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 169 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 8.6/10</li>
                     <li><strong>Year:</strong> 2014</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Adventure, Drama, Science-Fiction</li>
                 </ul>
                 <hr>
                 <p>Cooper must leave his family to pilot a spacecraft searching for a new home for humanity.</p>
@@ -2972,16 +2895,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2018-12-14',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/iiZZdoQBEYBv6id8su7ImL0oCbD.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=g4Hbz2jLxvQ',
+                'tags'          => ["Animation", "Action", "Adventure"],
+                'category'      => 'Movies',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 117 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 8.4/10</li>
                     <li><strong>Year:</strong> 2018</li>
                     <li><strong>Season:</strong> Winter</li>
-                    <li><strong>Genres:</strong> Animation, Action, Adventure</li>
                 </ul>
                 <hr>
                 <p>Miles Morales teams up with Spider-People from other dimensions to save the multiverse.</p>
@@ -3000,16 +2923,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2019-05-30',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=5xH0HfJHsaY',
+                'tags'          => ["Comedy", "Drama", "Thriller"],
+                'category'      => 'Movies',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 132 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 8.6/10</li>
                     <li><strong>Year:</strong> 2019</li>
                     <li><strong>Season:</strong> Spring</li>
-                    <li><strong>Genres:</strong> Comedy, Drama, Thriller</li>
                 </ul>
                 <hr>
                 <p>The Kim family cunningly positions themselves as employees for the wealthy Park family.</p>
@@ -3029,16 +2952,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-08-15',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/1RaSkWakWBxxYOWRrqmwo2my5zg.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=HyIyd9joTTc',
+                'tags'          => ["Action", "Science-Fiction", "Thriller"],
+                'category'      => 'Movies',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 118 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 7.8/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Summer</li>
-                    <li><strong>Genres:</strong> Action, Science-Fiction, Thriller</li>
                 </ul>
                 <hr>
                 <p>Eddie and Venom go on the run while being pursued by both human and alien forces.</p>
@@ -3057,16 +2980,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-09-12',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/edKpE9B5qN3e559OuMCLZdW1iBZ.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=osYpGSz_0i4',
+                'tags'          => ["Drama", "Science-Fiction", "Thriller"],
+                'category'      => 'Movies',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 135 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 8.1/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Drama, Science-Fiction, Thriller</li>
                 </ul>
                 <hr>
                 <p>Mickey Barnes is cloned multiple times to perform dangerous work on an ice planet.</p>
@@ -3085,23 +3008,23 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-09-20',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/iRCgqpdVE4wyLQvGYU3ZP7pAtUc.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=4n6BL0bmOl8',
+                'tags'          => ["Animation", "Action", "Adventure"],
+                'category'      => 'Movies',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 112 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 7.9/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Animation, Action, Adventure</li>
                 </ul>
                 <hr>
                 <p>The story of how Optimus Prime and Megatron went from brothers-in-arms to sworn enemies.</p>
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/watch?v=4n6BL0bmOl8"
+                    src="https://www.youtube.com/embed/4n6BL0bmOl8"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -3113,16 +3036,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-09-27',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/lUvfTcOZiK0sdcX0WNLPbMyKjGm.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=RwXDphhQ9Tg',
+                'tags'          => ["Action", "Crime", "Drama"],
+                'category'      => 'Movies',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 125 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 7.6/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Action, Crime, Drama</li>
                 </ul>
                 <hr>
                 <p>The accountant returns to uncover a financial conspiracy with deadly consequences.</p>
@@ -3141,16 +3064,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-10-10',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/cdqLnri3NEGcmfnqwk2TSIYtddg.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=U8XH3W0cMss',
+                'tags'          => ["Action", "Adventure", "Comedy"],
+                'category'      => 'Movies',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 120 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 7.5/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Action, Adventure, Comedy</li>
                 </ul>
                 <hr>
                 <p>A security specialist and bounty hunter team up to rescue Santa Claus after he\'s kidnapped.</p>
@@ -3169,16 +3092,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-10-18',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/ht8Uv9QPv9y7K0RvUyJIaXOZTfd.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=0HY6QFlBzUY',
+                'tags'          => ["Horror", "Thriller"],
+                'category'      => 'Movies',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 105 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 7.2/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Horror, Thriller</li>
                 </ul>
                 <hr>
                 <p>A pop star becomes the next target of the supernatural entity that feeds on trauma.</p>
@@ -3197,16 +3120,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-11-22',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/xDGbZ0JJ3mYaGKy4Nzd9Kph6M9L.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=6COmYeLsz4c',
+                'tags'          => ["Fantasy", "Musical", "Romance"],
+                'category'      => 'Movies',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 150 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 8.3/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Fantasy, Musical, Romance</li>
                 </ul>
                 <hr>
                 <p>Elphaba\'s journey from misunderstood student to the Wicked Witch of the West.</p>
@@ -3226,16 +3149,16 @@ class UploadSeeder extends Seeder
                 'released_date' => '2025-10-25',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/4bKlTeOUr5AKrLky8mwWvlQqyVd.jpg',
                 'video_url'     => 'https://www.youtube.com/watch?v=ZHK6WghyWGY',
+                'tags'          => ["Action", "Comedy", "Thriller"],
+                'category'      => 'Movies',
                 'description'   => '
                 <h3>Movie Information</h3>
                 <ul>
-                    <li><strong>Type:</strong> Movie</li>
                     <li><strong>Runtime:</strong> 115 minutes</li>
                     <li><strong>Status:</strong> Released</li>
                     <li><strong>Rating:</strong> 7.7/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Action, Comedy, Thriller</li>
                 </ul>
                 <hr>
                 <p>An assassin tries to cancel the contract on his own life after learning his diagnosis was wrong.</p>
