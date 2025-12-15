@@ -295,6 +295,7 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
 
 Route::get('/', [PageController::class, 'home']);
 Route::get('home', [PageController::class, 'home'])->name('home');
+Route::get('latest', [PageController::class, 'latest'])->name('latest');
 
 Route::get('tags/{slug}', [PageController::class, 'uploadTagUploadsIndex'])->name('upload-tag-uploads');
 Route::get('category/{slugTree}', [PageController::class, 'uploadCategoryUploadsIndex'])->where('slugTree', '.*')->name('upload-category-uploads');

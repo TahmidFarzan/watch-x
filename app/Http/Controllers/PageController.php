@@ -14,9 +14,19 @@ class PageController extends Controller
     {
         $this->pageService = $pageService;
     }
-    public function home(Request $Request)
+
+    public function home(Request $request)
     {
         return Inertia::render('Home');
+    }
+
+    public function latest(Request $request)
+    {
+        $uploads        = $this->pageService->uploads($request);
+
+        return Inertia::render('Latest', [
+            'uploads'        => $uploads,
+        ]);
     }
 
     public function uploadCategoryUploadsIndex(Request $request, $slugTree)

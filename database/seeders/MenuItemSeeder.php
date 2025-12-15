@@ -37,6 +37,8 @@ class MenuItemSeeder extends Seeder
 
         $headerMenuItems = [
             ["name" => "Home", "parent_id" => null, "is_custom" => true, "url" => route("home"), "menu_model_type" => null, "menu_model_id" => null, "position" => null, "is_only_guest" => false, "is_only_auth" => false,],
+            ["name" => "Latest", "parent_id" => null, "is_custom" => true, "url" => route("latest"), "menu_model_type" => null, "menu_model_id" => null, "position" => null, "is_only_guest" => false, "is_only_auth" => false,],
+
         ];
         $topbarMenuItems = [
             ["name" => "Dashboard", "parent_id" => null, "is_custom" => true, "url" => route("auth-user.dashboard.index"), "menu_model_type" => null, "menu_model_id" => null, "position" => null, "is_only_guest" => false, "is_only_auth" => true,],
