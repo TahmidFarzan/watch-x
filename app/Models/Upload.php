@@ -109,7 +109,7 @@ class Upload extends Model
 
     public function scopePopular($query)
     {
-        $isPopulerThreshold = (int) config('util.upload.is_populer', 0);
+        $isPopulerThreshold = (int) config('util.upload.populer_after_hit_count_threshold', 1);
 
         return $query->where('hit_count', '>', 0)
                     ->where('hit_count', '>=',$isPopulerThreshold);
@@ -152,7 +152,7 @@ class Upload extends Model
     public function getIsPopularAttribute(): bool
     {
         $hitCount                   = (int) $this->hit_count;
-        $isPopulerHitCountThreshold = (int) config('util.upload.is_populer', 0);
+        $isPopulerHitCountThreshold = (int) config('util.upload.populer_after_hit_count_threshold', 0);
 
         return ($hitCount > 0) && $hitCount >= $isPopulerHitCountThreshold;
     }
@@ -161,7 +161,7 @@ class Upload extends Model
     {
         $hitCount                   = (int) $this->hit_count;
         $showHitCount               = (int) config('util.upload.show_hit_count', false);
-        $showHitCountReachThreshold = (int) config('util.upload.show_hit_count_after_reach', 0);
+        $showHitCountReachThreshold = (int) config('util.upload.show_hit_count_after_reach_threshold', 0);
 
         return ($showHitCount == true) && ($hitCount > 0) && $hitCount >= $showHitCountReachThreshold;
     }

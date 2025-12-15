@@ -8,9 +8,9 @@ return [
     |--------------------------------------------------------------------------
     */
     'upload' => [
-        'is_populer' => env('UPLOAD_POPULER_AFTER_HIT_COUNT', 1),
+        'populer_after_hit_count_threshold' => env('UPLOAD_POPULER_AFTER_HIT_COUNT_THRESHOLD', 1),
 
-        'show_hit_count_after_reach' => env('UPLOAD_SHOW_HIT_COUNT_AFTER_REACH', 1),
+        'show_hit_count_after_reach_threshold' => env('UPLOAD_SHOW_HIT_COUNT_AFTER_REACH_THRESHOLD', 1),
         'show_hit_count' => env('UPLOAD_SHOW_HIT_COUNT', true),
         'is_new_released_month_threshold' => env('UPLOAD_NEW_RELEASED_MONTH_THRESHOLD', 1),
     ],
