@@ -83,7 +83,7 @@ class UploadSeeder extends Seeder
         }
     }
 
-    private function synTagsJob($record): void
+    private function synTagsJob($record, $geners=null): void
     {
         $tagIds = UploadTag::inRandomOrder()->take(5)->pluck('id')->toArray();
         $record->uploadTags()->sync($tagIds);
@@ -136,7 +136,7 @@ class UploadSeeder extends Seeder
                     <li><strong>Rating:</strong> 8.8/10</li>
                     <li><strong>Year:</strong> 1998</li>
                     <li><strong>Season:</strong> Spring</li>
-                    <li><strong>Genres:</strong> Action, Adventure, Sci-Fi</li>
+                    <li><strong>Genres:</strong> Action, Adventure, Science-Fiction</li>
                 </ul>
                 <hr>
                 <p>Spike Spiegel and his crew hunt bounties across the solar system.</p>
@@ -252,7 +252,7 @@ class UploadSeeder extends Seeder
                     <li><strong>Rating:</strong> 8.3/10</li>
                     <li><strong>Year:</strong> 2014</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Action, Horror, Sci-Fi</li>
+                    <li><strong>Genres:</strong> Action, Horror, Science-Fiction</li>
                 </ul>
                 <hr>
                 <p>Shinichi Izumi and his parasitic partner fight other parasites invading Earth.</p>
@@ -571,7 +571,7 @@ class UploadSeeder extends Seeder
                     <li><strong>Rating:</strong> 8.5/10</li>
                     <li><strong>Year:</strong> 2022</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Action, Sci-Fi, Cyberpunk</li>
+                    <li><strong>Genres:</strong> Action, Science-Fiction, Cyberpunk</li>
                 </ul>
                 <hr>
                 <p>David Martinez becomes a mercenary outlaw in Night City to survive.</p>
@@ -898,7 +898,7 @@ class UploadSeeder extends Seeder
                     <li><strong>Rating:</strong> 8.0/10</li>
                     <li><strong>Year:</strong> 1996</li>
                     <li><strong>Season:</strong> Spring</li>
-                    <li><strong>Genres:</strong> Comedy, Sci-Fi</li>
+                    <li><strong>Genres:</strong> Comedy, Science-Fiction</li>
                 </ul>
                 <hr>
                 <p>Dexter is a boy genius with a secret laboratory where he creates inventions.</p>
@@ -1014,7 +1014,7 @@ class UploadSeeder extends Seeder
                     <li><strong>Rating:</strong> 8.5/10</li>
                     <li><strong>Year:</strong> 1999</li>
                     <li><strong>Season:</strong> Spring</li>
-                    <li><strong>Genres:</strong> Comedy, Sci-Fi</li>
+                    <li><strong>Genres:</strong> Comedy, Science-Fiction</li>
                 </ul>
                 <hr>
                 <p>Philip Fry is cryogenically frozen and wakes up 1000 years later in New New York.</p>
@@ -1595,7 +1595,7 @@ class UploadSeeder extends Seeder
                     <li><strong>Rating:</strong> 8.7/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Drama, Sci-Fi, Thriller</li>
+                    <li><strong>Genres:</strong> Drama, Science-Fiction, Thriller</li>
                 </ul>
                 <hr>
                 <p>Uploaded intelligences face new existential threats in a rapidly evolving digital world.</p>
@@ -1649,7 +1649,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'An obstetrician and his lawyer wife raise their children in Brooklyn.',
                 'released_date' => '1984-09-20',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/dc6sR5FWN4uX8fZENq2UTsrSg3x.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=3H7Kl2tDwlw',
+                'video_url'     => 'https://www.youtube.com/watch?v=ubkpnXTamI0',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
@@ -1668,7 +1668,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/3H7Kl2tDwlw"
+                    src="https://www.youtube.com/embed/ubkpnXTamI0"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1679,7 +1679,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A widowed sportscaster raises his three daughters with help from his brother-in-law and friend.',
                 'released_date' => '1987-09-22',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/7g0EyKsIaYjYw3gCIBKMHHE0Kcu.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=Nx7kZ3D-4zk',
+                'video_url'     => 'https://www.youtube.com/watch?v=SDP7__2F1YE',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
@@ -1698,7 +1698,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/Nx7kZ3D-4zk"
+                    src="https://www.youtube.com/embed/SDP7__2F1YE"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1709,7 +1709,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A boy grows up in a suburban middle-class family in the late 1960s and early 1970s.',
                 'released_date' => '1988-01-31',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/tkaduqdhFrF1vp8L55OJfB5jw8Z.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=BPmzVudYy-k',
+                'video_url'     => 'https://www.youtube.com/watch?v=2jn-e2jWJLs',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
@@ -1728,7 +1728,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/BPmzVudYy-k"
+                    src="https://www.youtube.com/embed/2jn-e2jWJLs"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1739,7 +1739,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A street-smart teenager moves from Philadelphia to live with his wealthy relatives.',
                 'released_date' => '1990-09-10',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/fJXzwxCVr2TEkhhKRKcih9o5DYK.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=av-98NXBZkk',
+                'video_url'     => 'https://www.youtube.com/watch?v=mPAVXDo0VV4',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
@@ -1758,7 +1758,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/av-98NXBZkk"
+                    src="https://www.youtube.com/embed/mPAVXDo0VV4"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1769,7 +1769,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'Follows the personal and professional lives of six friends living in Manhattan.',
                 'released_date' => '1994-09-22',
                 'image_url'     => 'https://m.media-amazon.com/images/I/71OJPQjJCcL._AC_SL1128_.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=hDNNjeej1oM',
+                'video_url'     => 'https://www.youtube.com/watch?v=Zg2LCD5QOJs',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
@@ -1788,7 +1788,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/hDNNjeej1oM"
+                    src="https://www.youtube.com/embed/Zg2LCD5QOJs"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1799,7 +1799,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A gifted teenager tries to navigate life with his dysfunctional family.',
                 'released_date' => '2000-01-09',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/ckLLIsNy3Z0Go1PYHA2PHzVymUA.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=A9gq9sFZjSg',
+                'video_url'     => 'https://www.youtube.com/watch?v=o6gPg-P5FPg',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
@@ -1818,7 +1818,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/A9gq9sFZjSg"
+                    src="https://www.youtube.com/embed/o6gPg-P5FPg"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1829,7 +1829,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A mother and daughter maintain a close relationship while dealing with life in a small town.',
                 'released_date' => '2000-10-05',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/gwtzCwU2wdLLf8oejQu2TINiWfQ.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=3vqj5LQhCus',
+                'video_url'     => 'https://www.youtube.com/watch?v=VBK6ciLtd1I',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
@@ -1848,7 +1848,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/3vqj5LQhCus"
+                    src="https://www.youtube.com/embed/VBK6ciLtd1I"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1859,7 +1859,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A mockumentary on a group of office workers at the Dunder Mifflin paper company.',
                 'released_date' => '2005-03-24',
                 'image_url'     => 'https://image.tmdb.org/t/p/original/dg9e5fPRRId8PoBE0F6jl5y85Eu.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=LHOtME2DL4g',
+                'video_url'     => 'https://www.youtube.com/watch?v=C2z-nshFts',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
@@ -1878,7 +1878,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/LHOtME2DL4g"
+                    src="https://www.youtube.com/embed/C2z-nshFts"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1889,7 +1889,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'The adventures of a Time Lord who travels through time and space.',
                 'released_date' => '2005-03-26',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/w8enSKCf6Zm0topeQ2XPccDqsqp.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=KvCx7q7wVW0',
+                'video_url'     => 'https://www.youtube.com/watch?v=9vIsQ25Krq8',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
@@ -1901,14 +1901,14 @@ class UploadSeeder extends Seeder
                     <li><strong>Rating:</strong> 8.6/10</li>
                     <li><strong>Year:</strong> 2005</li>
                     <li><strong>Season:</strong> Spring</li>
-                    <li><strong>Genres:</strong> Adventure, Drama, Sci-Fi</li>
+                    <li><strong>Genres:</strong> Adventure, Drama, Science-Fiction</li>
                 </ul>
                 <hr>
                 <p>The Doctor travels through time and space in the TARDIS with companions.</p>
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/KvCx7q7wVW0"
+                    src="https://www.youtube.com/embed/9vIsQ25Krq8"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1919,7 +1919,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A father recounts to his children the events that led to meeting their mother.',
                 'released_date' => '2005-09-19',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/b34jPzmB0wZy7EjUZoleXOl2RRI.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=aJtD2FZRkeg',
+                'video_url'     => 'https://www.youtube.com/watch?v=cjJLEYMzpjc',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
@@ -1938,7 +1938,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/aJtD2FZRkeg"
+                    src="https://www.youtube.com/embed/cjJLEYMzpjc"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -1979,7 +1979,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'The absurd antics of public officials in a Parks and Recreation department.',
                 'released_date' => '2009-04-09',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/dFs6yHxheEGoZSoA0Fdkgy6Jxh0.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=2l2Hl2kzW98',
+                'video_url'     => 'https://www.youtube.com/watch?v=5IZWeAwdJ-s',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
@@ -1998,7 +1998,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/2l2Hl2kzW98"
+                    src="https://www.youtube.com/embed/5IZWeAwdJ-s"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -2009,7 +2009,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A lawyer suspended from his firm is forced to enroll in a community college.',
                 'released_date' => '2009-09-17',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/3KUjDt8XY7w2Ku70UE0SECmv1zP.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=3dA7ZgXbHpQ',
+                'video_url'     => 'https://www.youtube.com/watch?v=C4W4L9TLJa8',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
@@ -2028,7 +2028,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/3dA7ZgXbHpQ"
+                    src="https://www.youtube.com/embed/C4W4L9TLJa8"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -2039,7 +2039,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'Three different but related families face trials and tribulations in their own ways.',
                 'released_date' => '2009-09-23',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/k5Qg5rgPoKdh3yTJJrLtyoyYGwC.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=Ub_lN3WW_4w',
+                'video_url'     => 'https://www.youtube.com/watch?v=Ub_lfN2VMIo',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
@@ -2058,7 +2058,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/Ub_lN3WW_4w"
+                    src="https://www.youtube.com/embed/Ub_lfN2VMIo"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -2069,7 +2069,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'After a bad breakup, a quirky teacher moves in with three single guys.',
                 'released_date' => '2011-09-20',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/v5S58vtEV0fM0Chf9Pws9yfXOXT.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=4EN8xRURff0',
+                'video_url'     => 'https://www.youtube.com/watch?v=KKFVKcDjel0',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
@@ -2088,7 +2088,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/4EN8xRURff0"
+                    src="https://www.youtube.com/embed/KKFVKcDjel0"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -2129,7 +2129,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A group of kids witness supernatural forces and secret government exploits.',
                 'released_date' => '2016-07-15',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/cVxVGwHce6xnW8UaVUggaPXbmoE.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=b9EkMc79ZSU',
+                'video_url'     => 'https://www.youtube.com/watch?v=mnd7sFt5c3A',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
@@ -2148,7 +2148,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/b9EkMc79ZSU"
+                    src="https://www.youtube.com/embed/mnd7sFt5c3A"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -2159,7 +2159,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A woman wakes up in the afterlife and is introduced to "The Good Place".',
                 'released_date' => '2016-09-19',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/qIhsuhoIYR5yTnDta0IL4senbeN.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=RfBgT5djaQw',
+                'video_url'     => 'https://www.youtube.com/watch?v=29iKAAeRvI4',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
@@ -2178,7 +2178,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/RfBgT5djaQw"
+                    src="https://www.youtube.com/embed/29iKAAeRvI4"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -2220,7 +2220,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'Agatha Harkness navigates the magical underworld of Los Angeles.',
                 'released_date' => '2025-08-20',
                 'image_url'     => 'https://upload.wikimedia.org/wikipedia/en/7/70/Agatha_All_Along_logo.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=YsjDH5HhD84',
+                'video_url'     => 'https://www.youtube.com/watch?v=R9pXbNz6Vbw',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
@@ -2239,7 +2239,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/YsjDH5HhD84"
+                    src="https://www.youtube.com/embed/R9pXbNz6Vbw"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -2250,7 +2250,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'Employees undergo a procedure to separate their work and personal memories.',
                 'released_date' => '2025-09-15',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=7c8wKdZ2oPw',
+                'video_url'     => 'https://www.youtube.com/watch?v=_UXKlYvLGJY',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
@@ -2262,14 +2262,14 @@ class UploadSeeder extends Seeder
                     <li><strong>Rating:</strong> 8.8/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Drama, Sci-Fi, Thriller</li>
+                    <li><strong>Genres:</strong> Drama, Science-Fiction, Thriller</li>
                 </ul>
                 <hr>
                 <p>Mark Scout continues to unravel the mysteries of Lumon Industries\' severance program.</p>
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/7c8wKdZ2oPw"
+                    src="https://www.youtube.com/embed/_UXKlYvLGJY"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -2280,7 +2280,7 @@ class UploadSeeder extends Seeder
                 'brief'         => "Follows Oswald Cobblepot's rise to power in Gotham's criminal underworld.",
                 'released_date' => '2025-09-22',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/vOWcqC4oDQws1doDWLO7d3dh5qc.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=kQb2tqXBRzQ',
+                'video_url'     => 'https://www.youtube.com/watch?v=DQghiGQi6Lo',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
@@ -2299,7 +2299,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/kQb2tqXBRzQ"
+                    src="https://www.youtube.com/embed/DQghiGQi6Lo"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -2310,7 +2310,7 @@ class UploadSeeder extends Seeder
                 'brief'         => "Animated film exploring the history of Rohan and Helm's Deep.",
                 'released_date' => '2025-09-30',
                 'image_url'     => 'https://m.media-amazon.com/images/I/81CrLvuTZqL._AC_SL1500_.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=5uR_K6dYtYk',
+                'video_url'     => 'https://www.youtube.com/watch?v=gCUg6Td5fgQ',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
@@ -2329,7 +2329,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/5uR_K6dYtYk"
+                    src="https://www.youtube.com/embed/gCUg6Td5fgQ"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -2340,7 +2340,7 @@ class UploadSeeder extends Seeder
                 'brief'         => "Matt Murdock returns as Daredevil to protect Hell's Kitchen.",
                 'released_date' => '2025-10-01',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/9lLuhV703HGCbnz6FxnqCwIwzAZ.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=8p5m2j8E3aY',
+                'video_url'     => 'https://www.youtube.com/watch?v=7xALolZzhSM',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
@@ -2359,7 +2359,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/8p5m2j8E3aY"
+                    src="https://www.youtube.com/embed/7xALolZzhSM"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -2370,7 +2370,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'A group of kids get lost in the galaxy and try to find their way home.',
                 'released_date' => '2025-10-08',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/srQbJhLRKoAwRrNN5ga7webPHbC.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=2a5c5fZ9K4w',
+                'video_url'     => 'https://www.youtube.com/watch?v=f19gfOMZTtg',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
@@ -2382,14 +2382,14 @@ class UploadSeeder extends Seeder
                     <li><strong>Rating:</strong> 8.3/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Adventure, Sci-Fi, Family</li>
+                    <li><strong>Genres:</strong> Adventure, Science-Fiction, Family</li>
                 </ul>
                 <hr>
                 <p>Four kids from a small planet get lost in the galaxy and embark on an epic adventure.</p>
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/2a5c5fZ9K4w"
+                    src="https://www.youtube.com/embed/f19gfOMZTtg"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -2400,7 +2400,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'Sisters Vi and Jinx face escalating conflict between Piltover and Zaun.',
                 'released_date' => '2025-10-15',
                 'image_url'     => 'https://thecosmiccircus.com/wp-content/uploads/2024/11/Arcane-s2-banner.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=5hQ4NkZ2w3Y',
+                'video_url'     => 'https://www.youtube.com/watch?v=ysqiEC6bLUI',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
@@ -2419,7 +2419,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/5hQ4NkZ2w3Y"
+                    src="https://www.youtube.com/embed/ysqiEC6bLUI"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -2431,7 +2431,7 @@ class UploadSeeder extends Seeder
                 'brief'         => 'Wednesday Addams navigates supernatural mysteries at Nevermore Academy.',
                 'released_date' => '2025-10-22',
                 'image_url'     => 'https://image.tmdb.org/t/p/w600_and_h900_face/36xXlhEpQqVVPuiZhfoQuaY4OlA.jpg',
-                'video_url'     => 'https://www.youtube.com/watch?v=9k2L5mZ3w4Y',
+                'video_url'     => 'https://www.youtube.com/watch?v=03u4xyj0TH4',
                 'description'   => '
                 <h3>TV Series Information</h3>
                 <ul>
@@ -2450,7 +2450,7 @@ class UploadSeeder extends Seeder
                 <hr>
                 <h3>Trailer</h3>
                 <iframe width="100%" height="400"
-                    src="https://www.youtube.com/embed/9k2L5mZ3w4Y"
+                    src="https://www.youtube.com/embed/03u4xyj0TH4"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
                 </iframe>
             ',
@@ -2505,7 +2505,7 @@ class UploadSeeder extends Seeder
                     <li><strong>Rating:</strong> 8.5/10</li>
                     <li><strong>Year:</strong> 1985</li>
                     <li><strong>Season:</strong> Summer</li>
-                    <li><strong>Genres:</strong> Adventure, Comedy, Sci-Fi</li>
+                    <li><strong>Genres:</strong> Adventure, Comedy, Science-Fiction</li>
                 </ul>
                 <hr>
                 <p>Marty must ensure his parents fall in love or he will cease to exist in the future.</p>
@@ -2561,7 +2561,7 @@ class UploadSeeder extends Seeder
                     <li><strong>Rating:</strong> 8.2/10</li>
                     <li><strong>Year:</strong> 1993</li>
                     <li><strong>Season:</strong> Summer</li>
-                    <li><strong>Genres:</strong> Adventure, Sci-Fi, Thriller</li>
+                    <li><strong>Genres:</strong> Adventure, Science-Fiction, Thriller</li>
                 </ul>
                 <hr>
                 <p>Scientists create a theme park with cloned dinosaurs, but the creatures break free.</p>
@@ -2729,7 +2729,7 @@ class UploadSeeder extends Seeder
                     <li><strong>Rating:</strong> 8.7/10</li>
                     <li><strong>Year:</strong> 1999</li>
                     <li><strong>Season:</strong> Spring</li>
-                    <li><strong>Genres:</strong> Action, Sci-Fi</li>
+                    <li><strong>Genres:</strong> Action, Science-Fiction</li>
                 </ul>
                 <hr>
                 <p>Neo discovers that his entire reality is a computer simulation created by machines.</p>
@@ -2897,7 +2897,7 @@ class UploadSeeder extends Seeder
                     <li><strong>Rating:</strong> 8.8/10</li>
                     <li><strong>Year:</strong> 2010</li>
                     <li><strong>Season:</strong> Summer</li>
-                    <li><strong>Genres:</strong> Action, Sci-Fi, Thriller</li>
+                    <li><strong>Genres:</strong> Action, Science-Fiction, Thriller</li>
                 </ul>
                 <hr>
                 <p>Cobb steals secrets from deep within the subconscious during the dream state.</p>
@@ -2925,7 +2925,7 @@ class UploadSeeder extends Seeder
                     <li><strong>Rating:</strong> 8.0/10</li>
                     <li><strong>Year:</strong> 2012</li>
                     <li><strong>Season:</strong> Spring</li>
-                    <li><strong>Genres:</strong> Action, Adventure, Sci-Fi</li>
+                    <li><strong>Genres:</strong> Action, Adventure, Science-Fiction</li>
                 </ul>
                 <hr>
                 <p>Iron Man, Captain America, Thor, Hulk, Black Widow, and Hawkeye unite to save the world.</p>
@@ -2953,7 +2953,7 @@ class UploadSeeder extends Seeder
                     <li><strong>Rating:</strong> 8.6/10</li>
                     <li><strong>Year:</strong> 2014</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Adventure, Drama, Sci-Fi</li>
+                    <li><strong>Genres:</strong> Adventure, Drama, Science-Fiction</li>
                 </ul>
                 <hr>
                 <p>Cooper must leave his family to pilot a spacecraft searching for a new home for humanity.</p>
@@ -3038,7 +3038,7 @@ class UploadSeeder extends Seeder
                     <li><strong>Rating:</strong> 7.8/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Summer</li>
-                    <li><strong>Genres:</strong> Action, Sci-Fi, Thriller</li>
+                    <li><strong>Genres:</strong> Action, Science-Fiction, Thriller</li>
                 </ul>
                 <hr>
                 <p>Eddie and Venom go on the run while being pursued by both human and alien forces.</p>
@@ -3066,7 +3066,7 @@ class UploadSeeder extends Seeder
                     <li><strong>Rating:</strong> 8.1/10</li>
                     <li><strong>Year:</strong> 2025</li>
                     <li><strong>Season:</strong> Fall</li>
-                    <li><strong>Genres:</strong> Drama, Sci-Fi, Thriller</li>
+                    <li><strong>Genres:</strong> Drama, Science-Fiction, Thriller</li>
                 </ul>
                 <hr>
                 <p>Mickey Barnes is cloned multiple times to perform dangerous work on an ice planet.</p>
