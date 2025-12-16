@@ -68,6 +68,10 @@ class PageService
             $query->newReleased();
         }
 
+        if ($request->filled('is_newly_added') && $request->boolean('is_newly_added')) {
+            $query->scopeNewAdded();
+        }
+
         $query = $query
             ->where('is_active', true)
             ->orderBy('id', 'desc')

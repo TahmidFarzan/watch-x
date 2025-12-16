@@ -46,7 +46,7 @@ class Upload extends Model
 
     protected $hidden = [];
 
-    protected $appends = ["public_url", "is_recent_created", "is_new_released", "is_popular", "show_hit_count"];
+    protected $appends = ["public_url", "is_recent_created", "is_new_released", "is_popular", "show_hit_count","is_newly_added"];
 
     protected $casts = [
         "is_trending" => 'boolean',
@@ -121,6 +121,13 @@ class Upload extends Model
                     ->where('released_date', '>=', now()->subMonth(config("util.upload.is_new_released_month_threshold")));
     }
 
+
+    public function scopeNewAdded($query)
+    {
+        return $query->whereNotNull('created_at')
+                    ->where('created_at', '>=', now()->subDays(config("util.upload.is_newly_added_days_threshold")));
+    }
+
     public function getPublicUrlAttribute(): ?string
     {
         $publicUrl = null;
@@ -164,6 +171,14 @@ class Upload extends Model
         $showHitCountReachThreshold = (int) config('util.upload.show_hit_count_after_reach_threshold', 0);
 
         return ($showHitCount == true) && ($hitCount > 0) && $hitCount >= $showHitCountReachThreshold;
+    }
+
+    public function getIsNewlyAddedAttribute()
+    {
+        if(!$this->created_at){
+            return false;
+        }
+        return $this->created_at->gte(now()->subDays(config("util.upload.is_newly_added_days_threshold"))) ?? false;
     }
 
     public function createdBy(): BelongsTo
