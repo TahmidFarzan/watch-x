@@ -115,14 +115,14 @@ class Upload extends Model
                     ->where('hit_count', '>=',$isPopulerThreshold);
     }
 
-    public function scopeNewReleased($query)
+    public function scopeLatestRelease($query)
     {
         return $query->whereNotNull('released_date')
                     ->where('released_date', '>=', now()->subMonth(config("util.upload.is_latest_release_month_threshold")));
     }
 
 
-    public function scopeNewAdded($query)
+    public function scopeLatestAdded($query)
     {
         return $query->whereNotNull('created_at')
                     ->where('created_at', '>=', now()->subDays(config("util.upload.is_latest_added_days_threshold")));
@@ -147,7 +147,7 @@ class Upload extends Model
         return $intervalInHours < 72;
     }
 
-    public function getIsLatestReleasedAttribute(): bool
+    public function getIsLatestReleaseAttribute(): bool
     {
         if (! $this->released_date) {
             return false;
@@ -173,7 +173,7 @@ class Upload extends Model
         return ($showHitCount == true) && ($hitCount > 0) && $hitCount >= $showHitCountReachThreshold;
     }
 
-    public function getIsNewlyAddedAttribute()
+    public function getIsLatestAddedAttribute()
     {
         if(!$this->created_at){
             return false;
