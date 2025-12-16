@@ -68,7 +68,7 @@ class PageService
             $query->newReleased();
         }
 
-        if ($request->filled('is_newly_added') && $request->boolean('is_newly_added')) {
+        if ($request->filled('is_latest_added') && $request->boolean('is_latest_added')) {
             $query->scopeNewAdded();
         }
 
