@@ -64,7 +64,7 @@ class PageService
             $query->popular();
         }
 
-        if ($request->filled('is_new_released') && $request->boolean('is_new_released')) {
+        if ($request->filled('is_latest_release') && $request->boolean('is_latest_release')) {
             $query->newReleased();
         }
 
@@ -125,7 +125,7 @@ class PageService
             $query->popular();
         }
 
-        if ($request->filled('is_new_released') && $request->boolean('is_new_released')) {
+        if ($request->filled('is_latest_release') && $request->boolean('is_latest_release')) {
             $query->newReleased();
         }
 
@@ -195,7 +195,7 @@ class PageService
             $query->popular();
         }
 
-        if ($request->filled('is_new_released') && $request->boolean('is_new_released')) {
+        if ($request->filled('is_latest_release') && $request->boolean('is_latest_release')) {
             $query->newReleased();
         }
 

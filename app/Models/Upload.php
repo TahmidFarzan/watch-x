@@ -46,7 +46,7 @@ class Upload extends Model
 
     protected $hidden = [];
 
-    protected $appends = ["public_url", "is_recent_created", "is_new_released", "is_popular", "show_hit_count","is_newly_added"];
+    protected $appends = ["public_url", "is_recent_created", "is_latest_release", "is_popular", "show_hit_count","is_newly_added"];
 
     protected $casts = [
         "is_trending" => 'boolean',
@@ -118,7 +118,7 @@ class Upload extends Model
     public function scopeNewReleased($query)
     {
         return $query->whereNotNull('released_date')
-                    ->where('released_date', '>=', now()->subMonth(config("util.upload.is_new_released_month_threshold")));
+                    ->where('released_date', '>=', now()->subMonth(config("util.upload.is_latest_release_month_threshold")));
     }
 
 
@@ -147,13 +147,13 @@ class Upload extends Model
         return $intervalInHours < 72;
     }
 
-    public function getIsNewReleasedAttribute(): bool
+    public function getIsLatestReleasedAttribute(): bool
     {
         if (! $this->released_date) {
             return false;
         }
 
-        return Carbon::parse($this->released_date)->gte(now()->subMonths(config("util.upload.is_new_released_month_threshold"))) ?? false;
+        return Carbon::parse($this->released_date)->gte(now()->subMonths(config("util.upload.is_latest_release_month_threshold"))) ?? false;
     }
 
     public function getIsPopularAttribute(): bool

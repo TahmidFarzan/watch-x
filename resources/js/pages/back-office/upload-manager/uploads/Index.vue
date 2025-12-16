@@ -56,7 +56,7 @@
                                         Populer
                                     </BFormRadio>
 
-                                    <BFormRadio v-model="filterForm.is_new_released" :value="true">
+                                    <BFormRadio v-model="filterForm.is_latest_release" :value="true">
                                         New released
                                     </BFormRadio>
                                 </div>
@@ -243,7 +243,7 @@ const filterForm = useForm({
     is_inactive: null,
     is_trending:null,
     is_populer:null,
-    is_new_released:null,
+    is_latest_release:null,
 })
 
 const applyFilter = () => {
@@ -312,7 +312,7 @@ onMounted(async () => {
     filterForm.is_inactive = urlParams.get('is_inactive') === 'true' ? true : null
     filterForm.is_trending = urlParams.get('is_trending') === 'true' ? true : null
     filterForm.is_populer = urlParams.get('is_populer') === 'true' ? true : null
-    filterForm.is_new_released = urlParams.get('is_new_released') === 'true' ? true : null
+    filterForm.is_latest_release = urlParams.get('is_latest_release') === 'true' ? true : null
 
     if (filterForm.parent_id) {
         const rParent = await fetchFromApi(

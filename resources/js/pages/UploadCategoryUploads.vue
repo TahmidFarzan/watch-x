@@ -99,7 +99,7 @@
                                                 Populer
                                             </BFormCheckbox>
 
-                                            <BFormCheckbox v-model="filterForm.is_new_released" switch>
+                                            <BFormCheckbox v-model="filterForm.is_latest_release" switch>
                                                 New released
                                             </BFormCheckbox>
                                         </div>
@@ -184,7 +184,7 @@ const filterForm = useForm({
     upload_category_id: '',
     upload_tag_ids: '',
     is_trending: null,
-    is_new_released: null,
+    is_latest_release: null,
     is_populer: null
 })
 
@@ -258,7 +258,7 @@ onMounted(async () => {
     }
 
     filterForm.is_trending = urlParams.get('is_trending') === 'true' ? true : null
-    filterForm.is_new_released = urlParams.get('is_new_released') === 'true' ? true : null
+    filterForm.is_latest_release = urlParams.get('is_latest_release') === 'true' ? true : null
     filterForm.is_populer = urlParams.get('is_populer') === 'true' ? true : null
 
     await nextTick()
