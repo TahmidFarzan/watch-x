@@ -118,14 +118,14 @@ class Upload extends Model
     public function scopeLatestRelease($query)
     {
         return $query->whereNotNull('released_date')
-                    ->where('released_date', '>=', now()->subMonth(config("util.upload.is_latest_release_month_threshold")));
+                    ->where('released_date', '>=', now()->subMonth(config("util.upload.latest_release_month_threshold")));
     }
 
 
     public function scopeLatestAdded($query)
     {
         return $query->whereNotNull('created_at')
-                    ->where('created_at', '>=', now()->subDays(config("util.upload.is_latest_added_days_threshold")));
+                    ->where('created_at', '>=', now()->subDays(config("util.upload.latest_added_days_threshold")));
     }
 
     public function getPublicUrlAttribute(): ?string
@@ -153,7 +153,7 @@ class Upload extends Model
             return false;
         }
 
-        return Carbon::parse($this->released_date)->gte(now()->subMonths(config("util.upload.is_latest_release_month_threshold"))) ?? false;
+        return Carbon::parse($this->released_date)->gte(now()->subMonths(config("util.upload.latest_release_month_threshold"))) ?? false;
     }
 
     public function getIsPopularAttribute(): bool
@@ -178,7 +178,7 @@ class Upload extends Model
         if(!$this->created_at){
             return false;
         }
-        return $this->created_at->gte(now()->subDays(config("util.upload.is_latest_added_days_threshold"))) ?? false;
+        return $this->created_at->gte(now()->subDays(config("util.upload.latest_added_days_threshold"))) ?? false;
     }
 
     public function createdBy(): BelongsTo

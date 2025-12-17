@@ -1,152 +1,294 @@
 <template>
-
     <Head title="Home" />
-    <BRow>
-        <!-- Left sidebar: Categories -->
-        <BCol md="12" lg="3">
-            <BCard class="mb-3 p-2">
-                <BNav vertical>
-                    <BNavItem href="#" @click.prevent="goHome">Main Menu</BNavItem>
 
-                    <template v-for="category in categories.items" :key="category.id">
-                        <CategoryItem :category="category" @selectCategory="onCategorySelect" />
-                    </template>
+    <BRow class="g-3">
 
-                    <!-- Load more categories -->
-                    <div v-if="hasMoreCategories" class="text-center my-2">
-                        <BButton size="sm" variant="outline-primary" @click="loadMainCategories(categoryPage + 1)">
-                            Load More Categories
+        <BCol md="12">
+            <BRow class="g-3">
+
+                <BCol md="8" lg="9">
+                    <Swiper
+                        :slides-per-view="1"
+                        :space-between="16"
+                        :autoplay="{ delay: 3500, disableOnInteraction: false }"
+                        :pagination="{ clickable: true }"
+                        :breakpoints="sliderBreakpoints"
+                        modules="[Autoplay, Pagination]"
+                        @swiper="latestSwiper = $event"
+                        @reachEnd="onLatestReachEnd"
+                    >
+                        <SwiperSlide
+                            v-for="upload in currentLatestSet"
+                            :key="upload.id"
+                        >
+                            <SingleItemCard2 :upload="upload" />
+                        </SwiperSlide>
+                    </Swiper>
+
+                    <div class="d-flex justify-content-between mt-2">
+                        <BButton size="sm" @click="prevLatestSet">Prev</BButton>
+                        <span>Set {{ latestSetIndex + 1 }}</span>
+                        <BButton size="sm" @click="nextLatestSet">Next</BButton>
+                    </div>
+                </BCol>
+
+                <BCol md="4" lg="3">
+                    <BListGroup>
+                        <BListGroupItem
+                            v-for="upload in populerUploads"
+                            :key="upload.id"
+                        >
+                            {{ upload.name }}
+                        </BListGroupItem>
+                    </BListGroup>
+
+                    <div class="text-center mt-2">
+                        <BButton
+                            size="sm"
+                            :disabled="populerLoading"
+                            @click="loadMorePopular"
+                        >
+                            Load More
                         </BButton>
                     </div>
-                </BNav>
+                </BCol>
+
+            </BRow>
+        </BCol>
+
+        <BCol md="12">
+            <BCard title="Trending">
+                <Swiper
+                    :slides-per-view="1"
+                    :space-between="20"
+                    :autoplay="{ delay: 4000, disableOnInteraction: false }"
+                    :pagination="{ clickable: true }"
+                    :breakpoints="sliderBreakpoints"
+                    modules="[Autoplay, Pagination]"
+                    @swiper="trendingSwiper = $event"
+                    @reachEnd="onTrendingReachEnd"
+                >
+                    <SwiperSlide
+                        v-for="upload in currentTrendingSet"
+                        :key="upload.id"
+                    >
+                        <SingleItemCard :upload="upload" />
+                    </SwiperSlide>
+                </Swiper>
+
+                <div class="d-flex justify-content-between mt-2">
+                    <BButton size="sm" @click="prevTrendingSet">Prev</BButton>
+                    <span>Set {{ trendingSetIndex + 1 }}</span>
+                    <BButton size="sm" @click="nextTrendingSet">Next</BButton>
+                </div>
             </BCard>
         </BCol>
 
-        <!-- Right content: Uploads -->
-        <BCol md="12" lg="9">
-            <BCard>
-                <div class="mb-2">
-                    <input type="text" class="form-control" placeholder="Search uploads..." v-model="searchText"
-                        @input="onSearch" />
-                </div>
+        <BCol md="12">
+            <BCard title="Latest">
+                <BRow class="g-3" cols="1" cols-md="2" cols-lg="3">
+                    <BCol
+                        v-for="upload in latestReleaseUploads"
+                        :key="upload.id"
+                    >
+                        <SingleItemCard :upload="upload" />
+                    </BCol>
+                </BRow>
 
-                <h5>Uploads</h5>
-                <div ref="uploadList" style="max-height: 500px; overflow-y: auto;" @scroll="onScrollUploads">
-                    <ul>
-                        <li v-for="upload in uploads" :key="upload.id">
-                            {{ upload.name }}
-                        </li>
-                    </ul>
-                    <div v-if="loadingUploads" class="text-center py-2">Loading...</div>
-                    <div v-if="!uploads.length && !loadingUploads" class="text-center py-2">
-                        No uploads found.
-                    </div>
+                <div class="text-center mt-3">
+                    <BButton
+                        size="sm"
+                        :disabled="latestReleaseLoading"
+                        @click="loadMoreLatestRelease"
+                    >
+                        Load More
+                    </BButton>
                 </div>
             </BCard>
         </BCol>
+
     </BRow>
 </template>
 
 <script setup>
 import Layout from '@/pages/layouts/PublicLayout.vue'
-import CategoryItem from '@/components/common/page/CategoryItem.vue'
-import { ref, onMounted, inject, computed } from 'vue'
-import { Inertia } from '@inertiajs/inertia'
+import SingleItemCard from '@/components/common/upload/SingleItemCard.vue'
+import SingleItemCard2 from '@/components/common/upload/SingleItemCard2.vue'
+
 import { Head } from '@inertiajs/vue3'
+import { ref, computed, onMounted, nextTick, inject } from 'vue'
 import { fetchFromApi } from '@/composables/useSystemApi'
+
+import { Swiper, SwiperSlide } from 'swiper/vue'
+import { Autoplay, Pagination } from 'swiper/modules'
+import 'swiper/css'
+import 'swiper/css/pagination'
 
 defineOptions({ layout: Layout })
 
 const pageReady = inject('pageReady')
 
-// Categories state
-const categories = ref({ items: [], current_page: 1, last_page: 1 })
-const categoryPage = ref(1)
-const loadingCategories = ref(false)
+const sliderBreakpoints = {
+    768: { slidesPerView: 2 },
+    1200: { slidesPerView: 3 }
+}
 
-const hasMoreCategories = computed(
-    () => categoryPage.value < categories.value.last_page
+/* ---------- LATEST ADDED (DATASETS) ---------- */
+const latestSets = ref([])
+const latestCursor = ref(null)
+const latestSetIndex = ref(0)
+const latestSwiper = ref(null)
+
+const currentLatestSet = computed(
+    () => latestSets.value[latestSetIndex.value] || []
 )
 
-// Uploads state
-const uploads = ref([])
-const searchText = ref('')
-let uploadPage = 1
-let uploadLastPage = 1
-const loadingUploads = ref(false)
-let selectedCategory = null
-
-// Load main categories with pagination
-const loadMainCategories = async (page = 1) => {
-    if (loadingCategories.value) return
-    loadingCategories.value = true
-
-    const res = await fetchFromApi(route("search.upload-categories"), {
-        only_main: true,
-        page,
-        per_page: 20
+async function loadLatestSet() {
+    const res = await fetchFromApi(route('home'), {
+        is_latest_added: true,
+        per_page: 10,
+        cursor: latestCursor.value
     })
 
-    if (res?.items) {
-        if (page === 1) categories.value = res
-        else categories.value.items.push(...res.items)
-
-        categoryPage.value = res.current_page
+    if (res?.data?.length) {
+        latestSets.value.push(res.data)
+        latestCursor.value = res.next_cursor
     }
-
-    loadingCategories.value = false
 }
 
-// Load uploads
-const loadUploads = async (category = null, page = 1) => {
-    if (loadingUploads.value) return
-    loadingUploads.value = true
+async function onLatestReachEnd() {
+    if (latestSetIndex.value === latestSets.value.length - 1) {
+        await loadLatestSet()
+    }
+    nextLatestSet()
+}
 
-    selectedCategory = category
-    const categoryId = category ? category.id : null
+function nextLatestSet() {
+    if (latestSetIndex.value < latestSets.value.length - 1) {
+        latestSetIndex.value++
+        resetLatestSwiper()
+    }
+}
 
-    const res = await fetchFromApi(route("search.uploads"), {
-        upload_category_id: categoryId,
-        search: searchText.value,
-        page,
-        per_page: 10
+function prevLatestSet() {
+    if (latestSetIndex.value > 0) {
+        latestSetIndex.value--
+        resetLatestSwiper()
+    }
+}
+
+function resetLatestSwiper() {
+    nextTick(() => {
+        latestSwiper.value.slideTo(0, 0)
+        latestSwiper.value.autoplay.stop()
+        latestSwiper.value.autoplay.start()
+    })
+}
+
+/* ---------- TRENDING (DATASETS) ---------- */
+const trendingSets = ref([])
+const trendingCursor = ref(null)
+const trendingSetIndex = ref(0)
+const trendingSwiper = ref(null)
+
+const currentTrendingSet = computed(
+    () => trendingSets.value[trendingSetIndex.value] || []
+)
+
+async function loadTrendingSet() {
+    const res = await fetchFromApi(route('home'), {
+        is_trending: true,
+        per_page: 10,
+        cursor: trendingCursor.value
     })
 
-    if (res?.items?.length) {
-        if (page === 1) uploads.value = res.items
-        else uploads.value.push(...res.items)
-    } else if (page === 1) {
-        uploads.value = []
-    }
-
-    uploadPage = res.current_page
-    uploadLastPage = res.last_page
-    loadingUploads.value = false
-}
-
-// Infinite scroll handler for uploads
-const onScrollUploads = (event) => {
-    const el = event.target
-    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 5) {
-        if (uploadPage < uploadLastPage) loadUploads(selectedCategory, uploadPage + 1)
+    if (res?.data?.length) {
+        trendingSets.value.push(res.data)
+        trendingCursor.value = res.next_cursor
     }
 }
 
-// When category is selected
-const onCategorySelect = (category) => {
-    loadUploads(category, 1)
+async function onTrendingReachEnd() {
+    if (trendingSetIndex.value === trendingSets.value.length - 1) {
+        await loadTrendingSet()
+    }
+    nextTrendingSet()
 }
 
-// Reset uploads when search changes
-const onSearch = () => {
-    loadUploads(selectedCategory, 1)
+function nextTrendingSet() {
+    if (trendingSetIndex.value < trendingSets.value.length - 1) {
+        trendingSetIndex.value++
+        resetTrendingSwiper()
+    }
 }
 
-const goHome = () => Inertia.visit(route('home'))
+function prevTrendingSet() {
+    if (trendingSetIndex.value > 0) {
+        trendingSetIndex.value--
+        resetTrendingSwiper()
+    }
+}
+
+function resetTrendingSwiper() {
+    nextTick(() => {
+        trendingSwiper.value.slideTo(0, 0)
+        trendingSwiper.value.autoplay.stop()
+        trendingSwiper.value.autoplay.start()
+    })
+}
+
+/* ---------- POPULAR ---------- */
+const populerUploads = ref([])
+const populerCursor = ref(null)
+const populerLoading = ref(false)
+
+async function loadMorePopular() {
+    if (populerLoading.value) return
+    populerLoading.value = true
+
+    const res = await fetchFromApi(route('home'), {
+        is_populer: true,
+        per_page: 10,
+        cursor: populerCursor.value
+    })
+
+    if (res?.data?.length) {
+        populerUploads.value.push(...res.data)
+        populerCursor.value = res.next_cursor
+    }
+
+    populerLoading.value = false
+}
+
+/* ---------- LATEST RELEASE ---------- */
+const latestReleaseUploads = ref([])
+const latestReleaseCursor = ref(null)
+const latestReleaseLoading = ref(false)
+
+async function loadMoreLatestRelease() {
+    if (latestReleaseLoading.value) return
+    latestReleaseLoading.value = true
+
+    const res = await fetchFromApi(route('home'), {
+        is_latest_release: true,
+        per_page: 12,
+        cursor: latestReleaseCursor.value
+    })
+
+    if (res?.data?.length) {
+        latestReleaseUploads.value.push(...res.data)
+        latestReleaseCursor.value = res.next_cursor
+    }
+
+    latestReleaseLoading.value = false
+}
 
 onMounted(async () => {
-    await loadMainCategories(1)
+    await loadLatestSet()
+    await loadTrendingSet()
+    await loadMorePopular()
+    await loadMoreLatestRelease()
+    await nextTick()
     pageReady.value = true
-    loadUploads(null, 1)
 })
 </script>

@@ -148,7 +148,7 @@ class PageService
         return $query;
     }
 
-    public function uploads(Request $request)
+    public function uploads(Request $request, $useCursurPagination = false, $sendJsonResponce = false)
     {
         $perPage = $request->input('per_page', 15);
 
@@ -203,11 +203,42 @@ class PageService
             $query->latestAdded();
         }
 
-        $query = $query
-            ->where('is_active', true)
-            ->orderBy('id', 'desc')
-            ->paginate($perPage)
-            ->appends($request->all());
+        if ($useCursurPagination == true) {
+            if ($sendJsonResponce == true) {
+                return response()->json(
+                    $query
+                        ->where('is_active', true)
+                        ->orderBy('id')
+                        ->cursorPaginate($perPage)
+                        ->withQueryString()
+                );
+            } else {
+                $query
+                    ->where('is_active', true)
+                    ->orderBy('id')
+                    ->cursorPaginate($perPage)
+                    ->withQueryString();
+            }
+
+        } else {
+
+            if ($sendJsonResponce == true) {
+                return response()->json(
+                    $query = $query
+                        ->where('is_active', true)
+                        ->orderBy('id', 'desc')
+                        ->paginate($perPage)
+                        ->appends($request->all())
+                );
+            } else {
+                $query = $query
+                    ->where('is_active', true)
+                    ->orderBy('id', 'desc')
+                    ->paginate($perPage)
+                    ->appends($request->all());
+            }
+
+        }
 
         return $query;
     }

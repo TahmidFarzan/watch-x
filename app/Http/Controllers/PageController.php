@@ -17,15 +17,18 @@ class PageController extends Controller
 
     public function home(Request $request)
     {
+        if ($request->query()) {
+            return $this->pageService->uploads($request, true, true);
+        }
         return Inertia::render('Home');
     }
 
     public function latest(Request $request)
     {
-        $uploads        = $this->pageService->uploads($request);
+        $uploads = $this->pageService->uploads($request, false, false);
 
         return Inertia::render('Latest', [
-            'uploads'        => $uploads,
+            'uploads' => $uploads,
         ]);
     }
 
