@@ -1,4 +1,5 @@
 <template>
+
     <Head title="Home" />
 
     <div class="dynamic-page">
@@ -6,21 +7,13 @@
             <BCol md="12">
                 <BRow class="g-3">
                     <BCol md="8" lg="9">
-                        <Swiper
-                            :slides-per-view="1"
-                            :space-between="16"
+                        <Swiper :slides-per-view="1" :space-between="16"
                             :autoplay="{ delay: 3500, disableOnInteraction: false }"
                             :pagination="{ el: '.latest-pagination', clickable: true }"
-                            :modules="[Autoplay, Pagination]"
-                            @swiper="onLatestSwiper"
-                            @slideChange="latestHasSlid = true"
-                            @reachEnd="onLatestReachEnd"
-                            @reachBeginning="onLatestReachBeginning"
-                        >
-                            <SwiperSlide
-                                v-for="upload in currentLatestItems"
-                                :key="upload.id"
-                            >
+                            :modules="[Autoplay, Pagination]" @swiper="onLatestSwiper"
+                            @slideChange="latestHasSlid = true" @reachEnd="onLatestReachEnd"
+                            @reachBeginning="onLatestReachBeginning">
+                            <SwiperSlide v-for="upload in currentLatestItems" :key="upload.id">
                                 <SingleItemCard2 :upload="upload" />
                             </SwiperSlide>
                         </Swiper>
@@ -30,7 +23,7 @@
                         <div class="d-flex justify-content-between align-items-center mt-2">
                             <div>
                                 <BButton v-if="showLatestPrev" size="sm" @click="prevLatestSet">
-                                    Prev
+                                    <FontAwesomeIcon icon="angle-left" />
                                 </BButton>
                             </div>
 
@@ -38,7 +31,7 @@
 
                             <div>
                                 <BButton v-if="showLatestNext" size="sm" @click="nextLatestSet">
-                                    Next
+                                    <FontAwesomeIcon icon="angle-right" />
                                 </BButton>
                             </div>
                         </div>
@@ -46,22 +39,15 @@
 
                     <BCol md="4" lg="3">
                         <BListGroup>
-                            <BListGroupItem
-                                v-for="upload in populerUploads"
-                                :key="upload.id"
-                            >
+                            <BListGroupItem v-for="upload in populerUploads" :key="upload.id">
                                 {{ upload.name }}
                             </BListGroupItem>
                         </BListGroup>
 
                         <div class="text-center mt-2">
-                            <BButton
-                                v-if="showPopularLoadMore"
-                                size="sm"
-                                :disabled="populerLoading"
-                                @click="loadMorePopular"
-                            >
-                                Load More
+                            <BButton v-if="showPopularLoadMore" size="sm" :disabled="populerLoading"
+                                @click="loadMorePopular">
+                                <FontAwesomeIcon icon="angle-down" />
                             </BButton>
                         </div>
                     </BCol>
@@ -70,22 +56,13 @@
 
             <BCol md="12">
                 <BCard title="Trending">
-                    <Swiper
-                        :slides-per-view="1"
-                        :space-between="20"
+                    <Swiper :slides-per-view="1" :space-between="20"
                         :autoplay="{ delay: 4000, disableOnInteraction: false }"
-                        :pagination="{ el: '.trending-pagination', clickable: true }"
-                        :breakpoints="sliderBreakpoints"
-                        :modules="[Autoplay, Pagination]"
-                        @swiper="onTrendingSwiper"
-                        @slideChange="trendingHasSlid = true"
-                        @reachEnd="onTrendingReachEnd"
-                        @reachBeginning="onTrendingReachBeginning"
-                    >
-                        <SwiperSlide
-                            v-for="upload in currentTrendingItems"
-                            :key="upload.id"
-                        >
+                        :pagination="{ el: '.trending-pagination', clickable: true }" :breakpoints="sliderBreakpoints"
+                        :modules="[Autoplay, Pagination]" @swiper="onTrendingSwiper"
+                        @slideChange="trendingHasSlid = true" @reachEnd="onTrendingReachEnd"
+                        @reachBeginning="onTrendingReachBeginning">
+                        <SwiperSlide v-for="upload in currentTrendingItems" :key="upload.id">
                             <SingleItemCard :upload="upload" />
                         </SwiperSlide>
                     </Swiper>
@@ -95,7 +72,7 @@
                     <div class="d-flex justify-content-between align-items-center mt-2">
                         <div>
                             <BButton v-if="showTrendingPrev" size="sm" @click="prevTrendingSet">
-                                Prev
+                                <FontAwesomeIcon icon="angle-left" />
                             </BButton>
                         </div>
 
@@ -103,7 +80,7 @@
 
                         <div>
                             <BButton v-if="showTrendingNext" size="sm" @click="nextTrendingSet">
-                                Next
+                                <FontAwesomeIcon icon="angle-right" />
                             </BButton>
                         </div>
                     </div>
@@ -113,22 +90,15 @@
             <BCol md="12">
                 <BCard title="Latest">
                     <BRow class="g-3" cols="1" cols-md="2" cols-lg="3">
-                        <BCol
-                            v-for="upload in latestReleaseUploads"
-                            :key="upload.id"
-                        >
+                        <BCol v-for="upload in latestReleaseUploads" :key="upload.id">
                             <SingleItemCard :upload="upload" />
                         </BCol>
                     </BRow>
 
                     <div class="text-center mt-3">
-                        <BButton
-                            v-if="showLatestReleaseLoadMore"
-                            size="sm"
-                            :disabled="latestReleaseLoading"
-                            @click="loadMoreLatestRelease"
-                        >
-                            Load More
+                        <BButton v-if="showLatestReleaseLoadMore" size="sm" :disabled="latestReleaseLoading"
+                            @click="loadMoreLatestRelease">
+                            <FontAwesomeIcon icon="angle-down" />
                         </BButton>
                     </div>
                 </BCard>
@@ -146,10 +116,16 @@ import { Head } from '@inertiajs/vue3'
 import { ref, computed, onMounted, nextTick, inject } from 'vue'
 import { fetchFromApi } from '@/composables/useSystemApi'
 
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
+import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
+import { faAngleDown, faAngleLeft, faAngleRight } from '@fortawesome/free-solid-svg-icons'
+
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import { Autoplay, Pagination } from 'swiper/modules'
 import 'swiper/css'
 import 'swiper/css/pagination'
+
+FontAwesomeLibrary.add(faAngleLeft , faAngleRight, faAngleDown)
 
 defineOptions({ layout: Layout })
 
