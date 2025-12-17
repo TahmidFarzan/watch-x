@@ -29,11 +29,7 @@
 
                         <div class="d-flex justify-content-between align-items-center mt-2">
                             <div>
-                                <BButton
-                                    v-if="showLatestPrev"
-                                    size="sm"
-                                    @click="prevLatestSet"
-                                >
+                                <BButton v-if="showLatestPrev" size="sm" @click="prevLatestSet">
                                     Prev
                                 </BButton>
                             </div>
@@ -41,21 +37,8 @@
                             <span>Set {{ latestSetIndex + 1 }}</span>
 
                             <div>
-                                <BButton
-                                    v-if="showLatestNext"
-                                    size="sm"
-                                    @click="nextLatestSet"
-                                >
+                                <BButton v-if="showLatestNext" size="sm" @click="nextLatestSet">
                                     Next
-                                </BButton>
-
-                                <BButton
-                                    v-else-if="showLatestLoadMore"
-                                    size="sm"
-                                    variant="outline-primary"
-                                    @click="nextLatestSet"
-                                >
-                                    Load More
                                 </BButton>
                             </div>
                         </div>
@@ -111,11 +94,7 @@
 
                     <div class="d-flex justify-content-between align-items-center mt-2">
                         <div>
-                            <BButton
-                                v-if="showTrendingPrev"
-                                size="sm"
-                                @click="prevTrendingSet"
-                            >
+                            <BButton v-if="showTrendingPrev" size="sm" @click="prevTrendingSet">
                                 Prev
                             </BButton>
                         </div>
@@ -123,21 +102,8 @@
                         <span>Set {{ trendingSetIndex + 1 }}</span>
 
                         <div>
-                            <BButton
-                                v-if="showTrendingNext"
-                                size="sm"
-                                @click="nextTrendingSet"
-                            >
+                            <BButton v-if="showTrendingNext" size="sm" @click="nextTrendingSet">
                                 Next
-                            </BButton>
-
-                            <BButton
-                                v-else-if="showTrendingLoadMore"
-                                size="sm"
-                                variant="outline-primary"
-                                @click="nextTrendingSet"
-                            >
-                                Load More
                             </BButton>
                         </div>
                     </div>
@@ -189,14 +155,20 @@ defineOptions({ layout: Layout })
 
 const pageReady = inject('pageReady')
 
-const SLIDE_WAIT_DELAY = 1500
+/* ===================== REQUIRED BREAKPOINTS ===================== */
 
 const sliderBreakpoints = {
     768: { slidesPerView: 2 },
     1200: { slidesPerView: 3 }
 }
 
-/* ===================== LATEST (Slider 1) ===================== */
+const SLIDE_WAIT_DELAY = 1500
+
+function isLastSet(index, sets) {
+    return index === sets.length - 1
+}
+
+/* ===================== LATEST SLIDER ===================== */
 
 const latestSets = ref([])
 const latestCursor = ref(null)
@@ -209,9 +181,9 @@ let latestEndTimer = null
 const currentLatestMeta = computed(() => latestSets.value[latestSetIndex.value] || {})
 const currentLatestItems = computed(() => currentLatestMeta.value.items || [])
 
-const showLatestPrev = computed(() => !!currentLatestMeta.value.prev_cursor)
-const showLatestNext = computed(() => !!currentLatestMeta.value.next_cursor)
-const showLatestLoadMore = computed(() => !currentLatestMeta.value.next_cursor && !!latestCursor.value)
+const showLatestPrev = computed(() => true)
+const showLatestNext = computed(() => true)
+const showLatestLoadMore = computed(() => false)
 
 function onLatestSwiper(swiper) {
     latestSwiper.value = swiper
@@ -225,11 +197,7 @@ async function loadLatestSet() {
     })
 
     if (res?.data?.length) {
-        latestSets.value.push({
-            items: res.data,
-            prev_cursor: res.prev_cursor ?? null,
-            next_cursor: res.next_cursor ?? null
-        })
+        latestSets.value.push({ items: res.data })
         latestCursor.value = res.next_cursor ?? null
         return true
     }
@@ -255,50 +223,43 @@ async function goLatestSet(index, { startAtEnd = false } = {}) {
         s.autoplay?.start()
     }
 
-    await nextTick()
     latestSwitching.value = false
 }
 
 async function nextLatestSet() {
-    if (latestSwitching.value) return
-
-    if (latestSetIndex.value === latestSets.value.length - 1) {
-        if (!latestCursor.value) return
-        const loaded = await loadLatestSet()
-        if (!loaded) return
+    if (isLastSet(latestSetIndex.value, latestSets.value)) {
+        if (latestCursor.value && (await loadLatestSet())) {
+            await goLatestSet(latestSetIndex.value + 1)
+            return
+        }
+        await goLatestSet(0)
+        return
     }
 
-    if (latestSetIndex.value < latestSets.value.length - 1) {
-        await goLatestSet(latestSetIndex.value + 1, { startAtEnd: false })
-    }
+    await goLatestSet(latestSetIndex.value + 1)
 }
 
 async function prevLatestSet() {
     clearTimeout(latestEndTimer)
-    if (latestSwitching.value) return
-
-    if (latestSetIndex.value > 0) {
-        await goLatestSet(latestSetIndex.value - 1, { startAtEnd: true })
-    }
+    await goLatestSet(
+        latestSetIndex.value === 0
+            ? latestSets.value.length - 1
+            : latestSetIndex.value - 1,
+        { startAtEnd: true }
+    )
 }
 
 function onLatestReachEnd() {
     if (!latestHasSlid.value) return
-    if (latestSwitching.value) return
-
     clearTimeout(latestEndTimer)
-
-    latestEndTimer = setTimeout(() => {
-        nextLatestSet()
-    }, SLIDE_WAIT_DELAY)
+    latestEndTimer = setTimeout(nextLatestSet, SLIDE_WAIT_DELAY)
 }
 
 function onLatestReachBeginning() {
     clearTimeout(latestEndTimer)
-    prevLatestSet()
 }
 
-/* ===================== TRENDING (Slider 2) ===================== */
+/* ===================== TRENDING SLIDER ===================== */
 
 const trendingSets = ref([])
 const trendingCursor = ref(null)
@@ -311,9 +272,9 @@ let trendingEndTimer = null
 const currentTrendingMeta = computed(() => trendingSets.value[trendingSetIndex.value] || {})
 const currentTrendingItems = computed(() => currentTrendingMeta.value.items || [])
 
-const showTrendingPrev = computed(() => !!currentTrendingMeta.value.prev_cursor)
-const showTrendingNext = computed(() => !!currentTrendingMeta.value.next_cursor)
-const showTrendingLoadMore = computed(() => !currentTrendingMeta.value.next_cursor && !!trendingCursor.value)
+const showTrendingPrev = computed(() => true)
+const showTrendingNext = computed(() => true)
+const showTrendingLoadMore = computed(() => false)
 
 function onTrendingSwiper(swiper) {
     trendingSwiper.value = swiper
@@ -327,11 +288,7 @@ async function loadTrendingSet() {
     })
 
     if (res?.data?.length) {
-        trendingSets.value.push({
-            items: res.data,
-            prev_cursor: res.prev_cursor ?? null,
-            next_cursor: res.next_cursor ?? null
-        })
+        trendingSets.value.push({ items: res.data })
         trendingCursor.value = res.next_cursor ?? null
         return true
     }
@@ -357,57 +314,52 @@ async function goTrendingSet(index, { startAtEnd = false } = {}) {
         s.autoplay?.start()
     }
 
-    await nextTick()
     trendingSwitching.value = false
 }
 
 async function nextTrendingSet() {
-    if (trendingSwitching.value) return
-
-    if (trendingSetIndex.value === trendingSets.value.length - 1) {
-        if (!trendingCursor.value) return
-        const loaded = await loadTrendingSet()
-        if (!loaded) return
+    if (isLastSet(trendingSetIndex.value, trendingSets.value)) {
+        if (trendingCursor.value && (await loadTrendingSet())) {
+            await goTrendingSet(trendingSetIndex.value + 1)
+            return
+        }
+        await goTrendingSet(0)
+        return
     }
 
-    if (trendingSetIndex.value < trendingSets.value.length - 1) {
-        await goTrendingSet(trendingSetIndex.value + 1, { startAtEnd: false })
-    }
+    await goTrendingSet(trendingSetIndex.value + 1)
 }
 
 async function prevTrendingSet() {
     clearTimeout(trendingEndTimer)
-    if (trendingSwitching.value) return
-
-    if (trendingSetIndex.value > 0) {
-        await goTrendingSet(trendingSetIndex.value - 1, { startAtEnd: true })
-    }
+    await goTrendingSet(
+        trendingSetIndex.value === 0
+            ? trendingSets.value.length - 1
+            : trendingSetIndex.value - 1,
+        { startAtEnd: true }
+    )
 }
 
 function onTrendingReachEnd() {
     if (!trendingHasSlid.value) return
-    if (trendingSwitching.value) return
-
     clearTimeout(trendingEndTimer)
-
-    trendingEndTimer = setTimeout(() => {
-        nextTrendingSet()
-    }, SLIDE_WAIT_DELAY)
+    trendingEndTimer = setTimeout(nextTrendingSet, SLIDE_WAIT_DELAY)
 }
 
 function onTrendingReachBeginning() {
     clearTimeout(trendingEndTimer)
-    prevTrendingSet()
 }
 
-/* ===================== POPULAR (Right list) ===================== */
+/* ===================== POPULAR LIST ===================== */
 
 const populerUploads = ref([])
 const populerCursor = ref(null)
 const populerLoading = ref(false)
 const populerLoadedOnce = ref(false)
 
-const showPopularLoadMore = computed(() => populerLoadedOnce.value && !!populerCursor.value)
+const showPopularLoadMore = computed(
+    () => populerLoadedOnce.value && !!populerCursor.value
+)
 
 async function loadMorePopular() {
     if (populerLoading.value) return
@@ -431,7 +383,7 @@ async function loadMorePopular() {
     populerLoading.value = false
 }
 
-/* ===================== LATEST RELEASE (Section 3 grid) ===================== */
+/* ===================== LATEST RELEASE GRID ===================== */
 
 const latestReleaseUploads = ref([])
 const latestReleaseCursor = ref(null)
@@ -475,6 +427,7 @@ onMounted(async () => {
     pageReady.value = true
 })
 </script>
+
 
 <style scoped>
 .dynamic-page .swiper-pagination {
