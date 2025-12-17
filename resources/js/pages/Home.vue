@@ -69,7 +69,7 @@
                         @slideChange="trendingHasSlid = true" @reachEnd="onTrendingReachEnd"
                         @reachBeginning="onTrendingReachBeginning">
                         <SwiperSlide v-for="upload in currentTrendingItems" :key="upload.id" class="p-1">
-                            <SingleItemCard :upload="upload" />
+                            <SingleItemCard :upload="upload" :showTrendingBadge="false"/>
                         </SwiperSlide>
                     </Swiper>
 
@@ -97,7 +97,7 @@
                 <BCard title="Latest">
                     <BRow class="g-3" cols="1" cols-md="2" cols-lg="3">
                         <BCol v-for="upload in latestReleaseUploads" :key="upload.id">
-                            <SingleItemCard :upload="upload" />
+                            <SingleItemCard :upload="upload" :showLatestReleaseBadge="false"/>
                         </BCol>
                     </BRow>
 

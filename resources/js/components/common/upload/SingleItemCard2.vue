@@ -10,7 +10,7 @@
             <BCol md="8" lg="9">
                 <div class="mt-2">
                     <div @click.stop>
-                        <Badge :upload="upload" :showBadge="true" />
+                        <Badge :upload="upload" :showBadge="true" :showTrendingBadge="showTrendingBadge" :showLatestReleaseBadge="showLatestReleaseBadge" :showPopulerBadge="showPopulerBadge" :showLatestAddedBadge="showLatestAddedBadge"/>
                     </div>
 
                     <BCardTitle class="mt-1 mb-1">
@@ -42,7 +42,11 @@ import BlurImage from '@/components/common/media/BlurImage.vue'
 import { router } from '@inertiajs/vue3'
 
 const { upload } = defineProps({
-    upload: { type: Object, required: true }
+    upload: { type: Object, required: true },
+    showTrendingBadge: { type: Boolean, default: true },
+    showLatestReleaseBadge: { type: Boolean, default: true },
+    showPopulerBadge: { type: Boolean, default: true },
+    showLatestAddedBadge: { type: Boolean, default: true },
 })
 const isBriefExpanded = ref(false)
 

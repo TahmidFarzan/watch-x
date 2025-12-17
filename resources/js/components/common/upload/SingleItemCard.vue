@@ -8,7 +8,7 @@
         <div class="mt-2">
             <!-- BADGE (STOP CLICK) -->
             <div @click.stop>
-                <Badge :upload="upload" :showBadge="true" />
+                <Badge :upload="upload" :showBadge="true" :showTrendingBadge="showTrendingBadge" :showLatestReleaseBadge="showLatestReleaseBadge" :showPopulerBadge="showPopulerBadge" :showLatestAddedBadge="showLatestAddedBadge"/>
             </div>
 
             <!-- TITLE -->
@@ -33,7 +33,12 @@ import BlurImage from '@/components/common/media/BlurImage.vue'
 import { router } from '@inertiajs/vue3'
 
 const { upload } = defineProps({
-    upload: { type: Object, required: true }
+    upload: { type: Object, required: true },
+
+    showTrendingBadge: { type: Boolean, default: true },
+    showLatestReleaseBadge: { type: Boolean, default: true },
+    showPopulerBadge: { type: Boolean, default: true },
+    showLatestAddedBadge: { type: Boolean, default: true },
 })
 
 function goToUpload() {
