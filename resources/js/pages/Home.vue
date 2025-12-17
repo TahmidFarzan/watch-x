@@ -1,5 +1,4 @@
 <template>
-
     <Head title="Home" />
 
     <div class="dynamic-page">
@@ -7,13 +6,21 @@
             <BCol md="12">
                 <BRow class="g-3">
                     <BCol md="8" lg="9">
-                        <Swiper :slides-per-view="1" :space-between="16"
+                        <Swiper
+                            :slides-per-view="1"
+                            :space-between="16"
                             :autoplay="{ delay: 3500, disableOnInteraction: false }"
                             :pagination="{ el: '.latest-pagination', clickable: true }"
-                            :modules="[Autoplay, Pagination]" @swiper="onLatestSwiper"
-                            @slideChange="latestHasSlid = true" @reachEnd="onLatestReachEnd"
-                            @reachBeginning="onLatestReachBeginning">
-                            <SwiperSlide v-for="upload in currentLatestItems" :key="upload.id">
+                            :modules="[Autoplay, Pagination]"
+                            @swiper="onLatestSwiper"
+                            @slideChange="latestHasSlid = true"
+                            @reachEnd="onLatestReachEnd"
+                            @reachBeginning="onLatestReachBeginning"
+                        >
+                            <SwiperSlide
+                                v-for="upload in currentLatestItems"
+                                :key="upload.id"
+                            >
                                 <SingleItemCard2 :upload="upload" />
                             </SwiperSlide>
                         </Swiper>
@@ -39,14 +46,21 @@
 
                     <BCol md="4" lg="3">
                         <BListGroup>
-                            <BListGroupItem v-for="upload in populerUploads" :key="upload.id">
+                            <BListGroupItem
+                                v-for="upload in populerUploads"
+                                :key="upload.id"
+                            >
                                 {{ upload.name }}
                             </BListGroupItem>
                         </BListGroup>
 
                         <div class="text-center mt-2">
-                            <BButton v-if="showPopularLoadMore" size="sm" :disabled="populerLoading"
-                                @click="loadMorePopular">
+                            <BButton
+                                v-if="showPopularLoadMore"
+                                size="sm"
+                                :disabled="populerLoading"
+                                @click="loadMorePopular"
+                            >
                                 <FontAwesomeIcon icon="angle-down" />
                             </BButton>
                         </div>
@@ -56,13 +70,22 @@
 
             <BCol md="12">
                 <BCard title="Trending">
-                    <Swiper :slides-per-view="1" :space-between="20"
+                    <Swiper
+                        :slides-per-view="1"
+                        :space-between="20"
                         :autoplay="{ delay: 4000, disableOnInteraction: false }"
-                        :pagination="{ el: '.trending-pagination', clickable: true }" :breakpoints="sliderBreakpoints"
-                        :modules="[Autoplay, Pagination]" @swiper="onTrendingSwiper"
-                        @slideChange="trendingHasSlid = true" @reachEnd="onTrendingReachEnd"
-                        @reachBeginning="onTrendingReachBeginning">
-                        <SwiperSlide v-for="upload in currentTrendingItems" :key="upload.id">
+                        :pagination="{ el: '.trending-pagination', clickable: true }"
+                        :breakpoints="sliderBreakpoints"
+                        :modules="[Autoplay, Pagination]"
+                        @swiper="onTrendingSwiper"
+                        @slideChange="trendingHasSlid = true"
+                        @reachEnd="onTrendingReachEnd"
+                        @reachBeginning="onTrendingReachBeginning"
+                    >
+                        <SwiperSlide
+                            v-for="upload in currentTrendingItems"
+                            :key="upload.id"
+                        >
                             <SingleItemCard :upload="upload" />
                         </SwiperSlide>
                     </Swiper>
@@ -90,14 +113,21 @@
             <BCol md="12">
                 <BCard title="Latest">
                     <BRow class="g-3" cols="1" cols-md="2" cols-lg="3">
-                        <BCol v-for="upload in latestReleaseUploads" :key="upload.id">
+                        <BCol
+                            v-for="upload in latestReleaseUploads"
+                            :key="upload.id"
+                        >
                             <SingleItemCard :upload="upload" />
                         </BCol>
                     </BRow>
 
                     <div class="text-center mt-3">
-                        <BButton v-if="showLatestReleaseLoadMore" size="sm" :disabled="latestReleaseLoading"
-                            @click="loadMoreLatestRelease">
+                        <BButton
+                            v-if="showLatestReleaseLoadMore"
+                            size="sm"
+                            :disabled="latestReleaseLoading"
+                            @click="loadMoreLatestRelease"
+                        >
                             <FontAwesomeIcon icon="angle-down" />
                         </BButton>
                     </div>
@@ -116,7 +146,7 @@ import { Head } from '@inertiajs/vue3'
 import { ref, computed, onMounted, nextTick, inject } from 'vue'
 import { fetchFromApi } from '@/composables/useSystemApi'
 
-import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
 import { faAngleDown, faAngleLeft, faAngleRight } from '@fortawesome/free-solid-svg-icons'
 
@@ -125,7 +155,7 @@ import { Autoplay, Pagination } from 'swiper/modules'
 import 'swiper/css'
 import 'swiper/css/pagination'
 
-FontAwesomeLibrary.add(faAngleLeft , faAngleRight, faAngleDown)
+FontAwesomeLibrary.add(faAngleLeft, faAngleRight, faAngleDown)
 
 defineOptions({ layout: Layout })
 
@@ -152,8 +182,6 @@ function getSlidesPerView(swiper) {
     }
     return 1
 }
-
-/* ===================== LATEST SLIDER ===================== */
 
 const latestSets = ref([])
 const latestCursor = ref(null)
@@ -244,8 +272,6 @@ function onLatestReachBeginning() {
     clearTimeout(latestEndTimer)
 }
 
-/* ===================== TRENDING SLIDER ===================== */
-
 const trendingSets = ref([])
 const trendingCursor = ref(null)
 const trendingSetIndex = ref(0)
@@ -281,7 +307,6 @@ function maybeAutoAdvanceTrendingShortSet() {
 
     const spv = getSlidesPerView(s)
 
-    // If items <= slidesPerView, Swiper cannot move -> no reachEnd -> auto advance by timer.
     if (itemsLen <= spv) {
         const autoplayDelay =
             typeof s.params?.autoplay?.delay === 'number'
@@ -379,8 +404,6 @@ function onTrendingReachBeginning() {
     clearTrendingTimers()
 }
 
-/* ===================== POPULAR LIST ===================== */
-
 const populerUploads = ref([])
 const populerCursor = ref(null)
 const populerLoading = ref(false)
@@ -412,8 +435,6 @@ async function loadMorePopular() {
     populerLoading.value = false
 }
 
-/* ===================== LATEST RELEASE GRID ===================== */
-
 const latestReleaseUploads = ref([])
 const latestReleaseCursor = ref(null)
 const latestReleaseLoading = ref(false)
@@ -444,8 +465,6 @@ async function loadMoreLatestRelease() {
 
     latestReleaseLoading.value = false
 }
-
-/* ===================== MOUNT ===================== */
 
 onMounted(async () => {
     await loadLatestSet()
