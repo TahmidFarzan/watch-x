@@ -15,7 +15,7 @@
                                     :modules="[Autoplay, Pagination]" @swiper="onLatestSwiper"
                                     @slideChange="latestHasSlid = true" @reachEnd="onLatestReachEnd"
                                     @reachBeginning="onLatestReachBeginning">
-                                    <SwiperSlide v-for="upload in currentLatestItems" :key="upload.id">
+                                    <SwiperSlide v-for="upload in currentLatestItems" :key="upload.id" class="p-1">
                                         <SingleItemCard2 :upload="upload" />
                                     </SwiperSlide>
                                 </Swiper>
@@ -42,9 +42,9 @@
 
                         <BCol md="4" lg="3">
                             <BCard title="Populer" class="h-100">
-                                <BListGroup>
+                                <BListGroup class="popular-scroll">
                                     <BListGroupItem v-for="upload in populerUploads" :key="upload.id" class="p-1">
-                                        <SingleItemListItem :upload="upload"/>
+                                        <SingleItemListItem :upload="upload" />
                                     </BListGroupItem>
                                 </BListGroup>
 
@@ -457,5 +457,29 @@ onMounted(async () => {
 .dynamic-page .swiper-pagination {
     position: static !important;
     text-align: center;
+}
+
+.dynamic-page .popular-scroll {
+    max-height: calc(3 * 72px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #cfd4da transparent;
+}
+
+.dynamic-page .popular-scroll::-webkit-scrollbar {
+    width: 6px;
+}
+
+.dynamic-page.popular-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.dynamic-page .popular-scroll::-webkit-scrollbar-thumb {
+    background-color: #cfd4da;
+    border-radius: 6px;
+}
+
+.dynamic-page .popular-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: #adb5bd;
 }
 </style>
