@@ -1,5 +1,4 @@
 <template>
-
     <Head title="Home" />
 
     <div class="dynamic-page">
@@ -7,35 +6,77 @@
             <BCol md="12">
                 <BRow class="g-3">
                     <BCol md="8" lg="9">
-                        <Swiper :slides-per-view="1" :space-between="16"
-                            :autoplay="{ delay: 3500, disableOnInteraction: false }" :pagination="{
-                                el: '.latest-pagination',
-                                clickable: true
-                            }" :modules="[Autoplay, Pagination]" @swiper="onLatestSwiper" @reachEnd="onLatestReachEnd"
-                            @reachBeginning="onLatestReachBeginning">
-                            <SwiperSlide v-for="upload in currentLatestSet" :key="upload.id">
+                        <Swiper
+                            :slides-per-view="1"
+                            :space-between="16"
+                            :autoplay="{ delay: 3500, disableOnInteraction: false }"
+                            :pagination="{ el: '.latest-pagination', clickable: true }"
+                            :modules="[Autoplay, Pagination]"
+                            @swiper="onLatestSwiper"
+                            @reachEnd="onLatestReachEnd"
+                            @reachBeginning="onLatestReachBeginning"
+                        >
+                            <SwiperSlide
+                                v-for="upload in currentLatestItems"
+                                :key="upload.id"
+                            >
                                 <SingleItemCard2 :upload="upload" />
                             </SwiperSlide>
                         </Swiper>
 
                         <div class="swiper-pagination latest-pagination mb-2"></div>
 
-                        <div class="d-flex justify-content-between mt-2">
-                            <BButton size="sm" @click="prevLatestSet">Prev</BButton>
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <div>
+                                <BButton
+                                    v-if="showLatestPrev"
+                                    size="sm"
+                                    @click="prevLatestSet"
+                                >
+                                    Prev
+                                </BButton>
+                            </div>
+
                             <span>Set {{ latestSetIndex + 1 }}</span>
-                            <BButton size="sm" @click="nextLatestSet">Next</BButton>
+
+                            <div>
+                                <BButton
+                                    v-if="showLatestNext"
+                                    size="sm"
+                                    @click="nextLatestSet"
+                                >
+                                    Next
+                                </BButton>
+
+                                <BButton
+                                    v-else-if="showLatestLoadMore"
+                                    size="sm"
+                                    variant="outline-primary"
+                                    @click="nextLatestSet"
+                                >
+                                    Load More
+                                </BButton>
+                            </div>
                         </div>
                     </BCol>
 
                     <BCol md="4" lg="3">
                         <BListGroup>
-                            <BListGroupItem v-for="upload in populerUploads" :key="upload.id">
+                            <BListGroupItem
+                                v-for="upload in populerUploads"
+                                :key="upload.id"
+                            >
                                 {{ upload.name }}
                             </BListGroupItem>
                         </BListGroup>
 
                         <div class="text-center mt-2">
-                            <BButton size="sm" :disabled="populerLoading" @click="loadMorePopular">
+                            <BButton
+                                v-if="showPopularLoadMore"
+                                size="sm"
+                                :disabled="populerLoading"
+                                @click="loadMorePopular"
+                            >
                                 Load More
                             </BButton>
                         </div>
@@ -45,37 +86,80 @@
 
             <BCol md="12">
                 <BCard title="Trending">
-                    <Swiper :slides-per-view="1" :space-between="20"
-                        :autoplay="{ delay: 4000, disableOnInteraction: false }" :pagination="{
-                            el: '.trending-pagination',
-                            clickable: true
-                        }" :breakpoints="sliderBreakpoints" :modules="[Autoplay, Pagination]" @swiper="onTrendingSwiper"
-                        @reachEnd="onTrendingReachEnd" @reachBeginning="onTrendingReachBeginning">
-                        <SwiperSlide v-for="upload in currentTrendingSet" :key="upload.id">
+                    <Swiper
+                        :slides-per-view="1"
+                        :space-between="20"
+                        :autoplay="{ delay: 4000, disableOnInteraction: false }"
+                        :pagination="{ el: '.trending-pagination', clickable: true }"
+                        :breakpoints="sliderBreakpoints"
+                        :modules="[Autoplay, Pagination]"
+                        @swiper="onTrendingSwiper"
+                        @reachEnd="onTrendingReachEnd"
+                        @reachBeginning="onTrendingReachBeginning"
+                    >
+                        <SwiperSlide
+                            v-for="upload in currentTrendingItems"
+                            :key="upload.id"
+                        >
                             <SingleItemCard :upload="upload" />
                         </SwiperSlide>
                     </Swiper>
 
                     <div class="swiper-pagination trending-pagination mb-2"></div>
-                    <div class="d-flex justify-content-between mt-2">
-                        <BButton size="sm" @click="prevTrendingSet">Prev</BButton>
-                        <span>Set {{ trendingSetIndex + 1 }}</span>
-                        <BButton size="sm" @click="nextTrendingSet">Next</BButton>
-                    </div>
 
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <div>
+                            <BButton
+                                v-if="showTrendingPrev"
+                                size="sm"
+                                @click="prevTrendingSet"
+                            >
+                                Prev
+                            </BButton>
+                        </div>
+
+                        <span>Set {{ trendingSetIndex + 1 }}</span>
+
+                        <div>
+                            <BButton
+                                v-if="showTrendingNext"
+                                size="sm"
+                                @click="nextTrendingSet"
+                            >
+                                Next
+                            </BButton>
+
+                            <BButton
+                                v-else-if="showTrendingLoadMore"
+                                size="sm"
+                                variant="outline-primary"
+                                @click="nextTrendingSet"
+                            >
+                                Load More
+                            </BButton>
+                        </div>
+                    </div>
                 </BCard>
             </BCol>
 
             <BCol md="12">
                 <BCard title="Latest">
                     <BRow class="g-3" cols="1" cols-md="2" cols-lg="3">
-                        <BCol v-for="upload in latestReleaseUploads" :key="upload.id">
+                        <BCol
+                            v-for="upload in latestReleaseUploads"
+                            :key="upload.id"
+                        >
                             <SingleItemCard :upload="upload" />
                         </BCol>
                     </BRow>
 
                     <div class="text-center mt-3">
-                        <BButton size="sm" :disabled="latestReleaseLoading" @click="loadMoreLatestRelease">
+                        <BButton
+                            v-if="showLatestReleaseLoadMore"
+                            size="sm"
+                            :disabled="latestReleaseLoading"
+                            @click="loadMoreLatestRelease"
+                        >
                             Load More
                         </BButton>
                     </div>
@@ -83,7 +167,6 @@
             </BCol>
         </BRow>
     </div>
-
 </template>
 
 <script setup>
@@ -109,14 +192,18 @@ const sliderBreakpoints = {
     1200: { slidesPerView: 3 }
 }
 
-/* ---------- LATEST ADDED (DATASETS) ---------- */
 const latestSets = ref([])
 const latestCursor = ref(null)
 const latestSetIndex = ref(0)
 const latestSwiper = ref(null)
 const latestSwitching = ref(false)
 
-const currentLatestSet = computed(() => latestSets.value[latestSetIndex.value] || [])
+const currentLatestMeta = computed(() => latestSets.value[latestSetIndex.value] || {})
+const currentLatestItems = computed(() => currentLatestMeta.value.items || [])
+
+const showLatestPrev = computed(() => !!currentLatestMeta.value.prev_cursor)
+const showLatestNext = computed(() => !!currentLatestMeta.value.next_cursor)
+const showLatestLoadMore = computed(() => !currentLatestMeta.value.next_cursor && !!latestCursor.value)
 
 function onLatestSwiper(swiper) {
     latestSwiper.value = swiper
@@ -130,12 +217,16 @@ async function loadLatestSet() {
     })
 
     if (res?.data?.length) {
-        latestSets.value.push(res.data)
+        latestSets.value.push({
+            items: res.data,
+            prev_cursor: res.prev_cursor ?? null,
+            next_cursor: res.next_cursor ?? null
+        })
         latestCursor.value = res.next_cursor ?? null
         return true
     }
 
-    latestCursor.value = res?.next_cursor ?? null
+    latestCursor.value = null
     return false
 }
 
@@ -149,33 +240,25 @@ function restartLatestAutoplay() {
 async function goLatestSet(index, { startAtEnd = false } = {}) {
     if (latestSwitching.value) return
     latestSwitching.value = true
-
     latestSetIndex.value = index
-
     await nextTick()
-
     const s = latestSwiper.value
     if (s) {
-        const lastIndex = Math.max((currentLatestSet.value?.length || 1) - 1, 0)
+        const lastIndex = Math.max(currentLatestItems.value.length - 1, 0)
         s.slideTo(startAtEnd ? lastIndex : 0, 0)
         restartLatestAutoplay()
     }
-
     await nextTick()
     latestSwitching.value = false
 }
 
 async function nextLatestSet() {
     if (latestSwitching.value) return
-
-    const isLastLoadedSet = latestSetIndex.value === latestSets.value.length - 1
-
-    if (isLastLoadedSet) {
+    if (latestSetIndex.value === latestSets.value.length - 1) {
         if (!latestCursor.value) return
         const loaded = await loadLatestSet()
         if (!loaded) return
     }
-
     if (latestSetIndex.value < latestSets.value.length - 1) {
         await goLatestSet(latestSetIndex.value + 1, { startAtEnd: false })
     }
@@ -198,14 +281,18 @@ async function onLatestReachBeginning() {
     await prevLatestSet()
 }
 
-/* ---------- TRENDING (DATASETS) ---------- */
 const trendingSets = ref([])
 const trendingCursor = ref(null)
 const trendingSetIndex = ref(0)
 const trendingSwiper = ref(null)
 const trendingSwitching = ref(false)
 
-const currentTrendingSet = computed(() => trendingSets.value[trendingSetIndex.value] || [])
+const currentTrendingMeta = computed(() => trendingSets.value[trendingSetIndex.value] || {})
+const currentTrendingItems = computed(() => currentTrendingMeta.value.items || [])
+
+const showTrendingPrev = computed(() => !!currentTrendingMeta.value.prev_cursor)
+const showTrendingNext = computed(() => !!currentTrendingMeta.value.next_cursor)
+const showTrendingLoadMore = computed(() => !currentTrendingMeta.value.next_cursor && !!trendingCursor.value)
 
 function onTrendingSwiper(swiper) {
     trendingSwiper.value = swiper
@@ -219,12 +306,16 @@ async function loadTrendingSet() {
     })
 
     if (res?.data?.length) {
-        trendingSets.value.push(res.data)
+        trendingSets.value.push({
+            items: res.data,
+            prev_cursor: res.prev_cursor ?? null,
+            next_cursor: res.next_cursor ?? null
+        })
         trendingCursor.value = res.next_cursor ?? null
         return true
     }
 
-    trendingCursor.value = res?.next_cursor ?? null
+    trendingCursor.value = null
     return false
 }
 
@@ -238,33 +329,25 @@ function restartTrendingAutoplay() {
 async function goTrendingSet(index, { startAtEnd = false } = {}) {
     if (trendingSwitching.value) return
     trendingSwitching.value = true
-
     trendingSetIndex.value = index
-
     await nextTick()
-
     const s = trendingSwiper.value
     if (s) {
-        const lastIndex = Math.max((currentTrendingSet.value?.length || 1) - 1, 0)
+        const lastIndex = Math.max(currentTrendingItems.value.length - 1, 0)
         s.slideTo(startAtEnd ? lastIndex : 0, 0)
         restartTrendingAutoplay()
     }
-
     await nextTick()
     trendingSwitching.value = false
 }
 
 async function nextTrendingSet() {
     if (trendingSwitching.value) return
-
-    const isLastLoadedSet = trendingSetIndex.value === trendingSets.value.length - 1
-
-    if (isLastLoadedSet) {
+    if (trendingSetIndex.value === trendingSets.value.length - 1) {
         if (!trendingCursor.value) return
         const loaded = await loadTrendingSet()
         if (!loaded) return
     }
-
     if (trendingSetIndex.value < trendingSets.value.length - 1) {
         await goTrendingSet(trendingSetIndex.value + 1, { startAtEnd: false })
     }
@@ -287,10 +370,12 @@ async function onTrendingReachBeginning() {
     await prevTrendingSet()
 }
 
-/* ---------- POPULAR ---------- */
 const populerUploads = ref([])
 const populerCursor = ref(null)
 const populerLoading = ref(false)
+const populerLoadedOnce = ref(false)
+
+const showPopularLoadMore = computed(() => populerLoadedOnce.value && !!populerCursor.value)
 
 async function loadMorePopular() {
     if (populerLoading.value) return
@@ -302,20 +387,26 @@ async function loadMorePopular() {
         cursor: populerCursor.value
     })
 
+    if (!populerLoadedOnce.value) populerLoadedOnce.value = true
+
     if (res?.data?.length) {
         populerUploads.value.push(...res.data)
         populerCursor.value = res.next_cursor ?? null
     } else {
-        populerCursor.value = res?.next_cursor ?? null
+        populerCursor.value = null
     }
 
     populerLoading.value = false
 }
 
-/* ---------- LATEST RELEASE ---------- */
 const latestReleaseUploads = ref([])
 const latestReleaseCursor = ref(null)
 const latestReleaseLoading = ref(false)
+const latestReleaseLoadedOnce = ref(false)
+
+const showLatestReleaseLoadMore = computed(
+    () => latestReleaseLoadedOnce.value && !!latestReleaseCursor.value
+)
 
 async function loadMoreLatestRelease() {
     if (latestReleaseLoading.value) return
@@ -327,11 +418,13 @@ async function loadMoreLatestRelease() {
         cursor: latestReleaseCursor.value
     })
 
+    if (!latestReleaseLoadedOnce.value) latestReleaseLoadedOnce.value = true
+
     if (res?.data?.length) {
         latestReleaseUploads.value.push(...res.data)
         latestReleaseCursor.value = res.next_cursor ?? null
     } else {
-        latestReleaseCursor.value = res?.next_cursor ?? null
+        latestReleaseCursor.value = null
     }
 
     latestReleaseLoading.value = false
