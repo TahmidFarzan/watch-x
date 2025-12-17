@@ -69,7 +69,11 @@ class UploadManagementService
         }
 
         if ($request->filled('is_latest_release') && $request->boolean('is_latest_release')) {
-            $query->newReleased();
+            $query->latestRelease();
+        }
+
+        if ($request->filled('is_latest_added') && $request->boolean('is_latest_added')) {
+            $query->latestAdded();
         }
 
         if ($request->filled('created_by_id')) {

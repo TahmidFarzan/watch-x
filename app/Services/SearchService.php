@@ -363,7 +363,11 @@ class SearchService
         }
 
         if ($request->filled('is_latest_release') && $request->boolean('is_latest_release')) {
-            $query->newReleased();
+            $query->latestRelease();
+        }
+
+        if ($request->filled('is_latest_added') && $request->boolean('is_latest_added')) {
+            $query->latestAdded();
         }
 
         $query->where('is_active', true)->orderByDesc('id');
