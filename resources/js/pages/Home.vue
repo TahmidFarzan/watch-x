@@ -1,91 +1,74 @@
 <template>
+
     <Head title="Home" />
 
     <div class="dynamic-page">
         <BRow class="g-3">
             <BCol md="12">
-                <BRow class="g-3">
-                    <BCol md="8" lg="9">
-                        <Swiper
-                            :slides-per-view="1"
-                            :space-between="16"
-                            :autoplay="{ delay: 3500, disableOnInteraction: false }"
-                            :pagination="{ el: '.latest-pagination', clickable: true }"
-                            :modules="[Autoplay, Pagination]"
-                            @swiper="onLatestSwiper"
-                            @slideChange="latestHasSlid = true"
-                            @reachEnd="onLatestReachEnd"
-                            @reachBeginning="onLatestReachBeginning"
-                        >
-                            <SwiperSlide
-                                v-for="upload in currentLatestItems"
-                                :key="upload.id"
-                            >
-                                <SingleItemCard2 :upload="upload" />
-                            </SwiperSlide>
-                        </Swiper>
+                <BCard>
+                    <BRow class="g-3">
+                        <BCol md="8" lg="9">
+                            <BCard class="h-100">
+                                <Swiper :slides-per-view="1" :space-between="16"
+                                    :autoplay="{ delay: 3500, disableOnInteraction: false }"
+                                    :pagination="{ el: '.latest-pagination', clickable: true }"
+                                    :modules="[Autoplay, Pagination]" @swiper="onLatestSwiper"
+                                    @slideChange="latestHasSlid = true" @reachEnd="onLatestReachEnd"
+                                    @reachBeginning="onLatestReachBeginning">
+                                    <SwiperSlide v-for="upload in currentLatestItems" :key="upload.id">
+                                        <SingleItemCard2 :upload="upload" />
+                                    </SwiperSlide>
+                                </Swiper>
 
-                        <div class="swiper-pagination latest-pagination mb-2"></div>
+                                <div class="swiper-pagination latest-pagination mb-2"></div>
 
-                        <div class="d-flex justify-content-between align-items-center mt-2">
-                            <div>
-                                <BButton v-if="showLatestPrev" size="sm" @click="prevLatestSet">
-                                    <FontAwesomeIcon icon="angle-left" />
-                                </BButton>
-                            </div>
+                                <div class="d-flex justify-content-between align-items-center mt-2">
+                                    <div>
+                                        <BButton v-if="showLatestPrev" size="sm" @click="prevLatestSet">
+                                            <FontAwesomeIcon icon="angle-left" />
+                                        </BButton>
+                                    </div>
 
-                            <span>Set {{ latestSetIndex + 1 }}</span>
+                                    <span>Set {{ latestSetIndex + 1 }}</span>
 
-                            <div>
-                                <BButton v-if="showLatestNext" size="sm" @click="nextLatestSet">
-                                    <FontAwesomeIcon icon="angle-right" />
-                                </BButton>
-                            </div>
-                        </div>
-                    </BCol>
+                                    <div>
+                                        <BButton v-if="showLatestNext" size="sm" @click="nextLatestSet">
+                                            <FontAwesomeIcon icon="angle-right" />
+                                        </BButton>
+                                    </div>
+                                </div>
+                            </BCard>
+                        </BCol>
 
-                    <BCol md="4" lg="3">
-                        <BListGroup>
-                            <BListGroupItem
-                                v-for="upload in populerUploads"
-                                :key="upload.id"
-                            >
-                                {{ upload.name }}
-                            </BListGroupItem>
-                        </BListGroup>
+                        <BCol md="4" lg="3">
+                            <BCard title="Populer" class="h-100">
+                                <BListGroup>
+                                    <BListGroupItem v-for="upload in populerUploads" :key="upload.id" class="p-1">
+                                        <SingleItemListItem :upload="upload"/>
+                                    </BListGroupItem>
+                                </BListGroup>
 
-                        <div class="text-center mt-2">
-                            <BButton
-                                v-if="showPopularLoadMore"
-                                size="sm"
-                                :disabled="populerLoading"
-                                @click="loadMorePopular"
-                            >
-                                <FontAwesomeIcon icon="angle-down" />
-                            </BButton>
-                        </div>
-                    </BCol>
-                </BRow>
+                                <div class="text-center mt-2">
+                                    <BButton v-if="showPopularLoadMore" size="sm" :disabled="populerLoading"
+                                        @click="loadMorePopular">
+                                        <FontAwesomeIcon icon="angle-down" />
+                                    </BButton>
+                                </div>
+                            </BCard>
+                        </BCol>
+                    </BRow>
+                </BCard>
             </BCol>
 
             <BCol md="12">
                 <BCard title="Trending">
-                    <Swiper
-                        :slides-per-view="1"
-                        :space-between="20"
+                    <Swiper :slides-per-view="1" :space-between="20"
                         :autoplay="{ delay: 4000, disableOnInteraction: false }"
-                        :pagination="{ el: '.trending-pagination', clickable: true }"
-                        :breakpoints="sliderBreakpoints"
-                        :modules="[Autoplay, Pagination]"
-                        @swiper="onTrendingSwiper"
-                        @slideChange="trendingHasSlid = true"
-                        @reachEnd="onTrendingReachEnd"
-                        @reachBeginning="onTrendingReachBeginning"
-                    >
-                        <SwiperSlide
-                            v-for="upload in currentTrendingItems"
-                            :key="upload.id"
-                        >
+                        :pagination="{ el: '.trending-pagination', clickable: true }" :breakpoints="sliderBreakpoints"
+                        :modules="[Autoplay, Pagination]" @swiper="onTrendingSwiper"
+                        @slideChange="trendingHasSlid = true" @reachEnd="onTrendingReachEnd"
+                        @reachBeginning="onTrendingReachBeginning">
+                        <SwiperSlide v-for="upload in currentTrendingItems" :key="upload.id">
                             <SingleItemCard :upload="upload" />
                         </SwiperSlide>
                     </Swiper>
@@ -113,21 +96,14 @@
             <BCol md="12">
                 <BCard title="Latest">
                     <BRow class="g-3" cols="1" cols-md="2" cols-lg="3">
-                        <BCol
-                            v-for="upload in latestReleaseUploads"
-                            :key="upload.id"
-                        >
+                        <BCol v-for="upload in latestReleaseUploads" :key="upload.id">
                             <SingleItemCard :upload="upload" />
                         </BCol>
                     </BRow>
 
                     <div class="text-center mt-3">
-                        <BButton
-                            v-if="showLatestReleaseLoadMore"
-                            size="sm"
-                            :disabled="latestReleaseLoading"
-                            @click="loadMoreLatestRelease"
-                        >
+                        <BButton v-if="showLatestReleaseLoadMore" size="sm" :disabled="latestReleaseLoading"
+                            @click="loadMoreLatestRelease">
                             <FontAwesomeIcon icon="angle-down" />
                         </BButton>
                     </div>
@@ -141,6 +117,7 @@
 import Layout from '@/pages/layouts/PublicLayout.vue'
 import SingleItemCard from '@/components/common/upload/SingleItemCard.vue'
 import SingleItemCard2 from '@/components/common/upload/SingleItemCard2.vue'
+import SingleItemListItem from '@/components/common/upload/SingleItemListItem.vue'
 
 import { Head } from '@inertiajs/vue3'
 import { ref, computed, onMounted, nextTick, inject } from 'vue'

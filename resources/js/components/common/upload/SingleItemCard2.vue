@@ -19,6 +19,10 @@
                         </BLink>
                     </BCardTitle>
 
+                    <p class="brief text-muted" :class="{ expanded: isBriefExpanded }" @click.stop="toggleBrief">
+                        {{ upload?.brief }}
+                    </p>
+
                     <div @click.stop>
                         <MetaView :upload="upload" />
                     </div>
@@ -30,6 +34,8 @@
 </template>
 
 <script setup>
+
+import { ref } from 'vue'
 import MetaView from './MetaView.vue'
 import Badge from './Badge.vue'
 import BlurImage from '@/components/common/media/BlurImage.vue'
@@ -38,6 +44,11 @@ import { router } from '@inertiajs/vue3'
 const { upload } = defineProps({
     upload: { type: Object, required: true }
 })
+const isBriefExpanded = ref(false)
+
+function toggleBrief() {
+    isBriefExpanded.value = !isBriefExpanded.value
+}
 
 function goToUpload() {
     if (!upload?.public_url) return
@@ -96,4 +107,20 @@ function goToUpload() {
     color: #0d6efd;
     background-size: 100% 1px;
 }
+
+.upload-card .brief {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.upload-card .brief.expanded {
+    -webkit-line-clamp: unset;
+    overflow: visible;
+}
+
 </style>
