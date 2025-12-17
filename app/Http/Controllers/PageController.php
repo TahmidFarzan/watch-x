@@ -23,11 +23,11 @@ class PageController extends Controller
         return Inertia::render('Home');
     }
 
-    public function latest(Request $request)
+    public function search(Request $request)
     {
         $uploads = $this->pageService->uploads($request, false, false);
 
-        return Inertia::render('Latest', [
+        return Inertia::render('Search', [
             'uploads' => $uploads,
         ]);
     }
