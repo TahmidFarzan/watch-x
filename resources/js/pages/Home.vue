@@ -13,6 +13,7 @@
                             :pagination="{ el: '.latest-pagination', clickable: true }"
                             :modules="[Autoplay, Pagination]"
                             @swiper="onLatestSwiper"
+                            @slideChange="latestHasSlid = true"
                             @reachEnd="onLatestReachEnd"
                             @reachBeginning="onLatestReachBeginning"
                         >
@@ -94,6 +95,7 @@
                         :breakpoints="sliderBreakpoints"
                         :modules="[Autoplay, Pagination]"
                         @swiper="onTrendingSwiper"
+                        @slideChange="trendingHasSlid = true"
                         @reachEnd="onTrendingReachEnd"
                         @reachBeginning="onTrendingReachBeginning"
                     >
@@ -187,16 +189,22 @@ defineOptions({ layout: Layout })
 
 const pageReady = inject('pageReady')
 
+const SLIDE_WAIT_DELAY = 1500
+
 const sliderBreakpoints = {
     768: { slidesPerView: 2 },
     1200: { slidesPerView: 3 }
 }
+
+/* ===================== LATEST (Slider 1) ===================== */
 
 const latestSets = ref([])
 const latestCursor = ref(null)
 const latestSetIndex = ref(0)
 const latestSwiper = ref(null)
 const latestSwitching = ref(false)
+const latestHasSlid = ref(false)
+let latestEndTimer = null
 
 const currentLatestMeta = computed(() => latestSets.value[latestSetIndex.value] || {})
 const currentLatestItems = computed(() => currentLatestMeta.value.items || [])
@@ -230,62 +238,75 @@ async function loadLatestSet() {
     return false
 }
 
-function restartLatestAutoplay() {
-    const s = latestSwiper.value
-    if (!s) return
-    if (s.autoplay?.running) s.autoplay.stop()
-    if (s.params?.autoplay) s.autoplay.start()
-}
-
 async function goLatestSet(index, { startAtEnd = false } = {}) {
     if (latestSwitching.value) return
+
+    latestHasSlid.value = false
     latestSwitching.value = true
     latestSetIndex.value = index
+
     await nextTick()
+
     const s = latestSwiper.value
     if (s) {
         const lastIndex = Math.max(currentLatestItems.value.length - 1, 0)
         s.slideTo(startAtEnd ? lastIndex : 0, 0)
-        restartLatestAutoplay()
+        s.autoplay?.stop()
+        s.autoplay?.start()
     }
+
     await nextTick()
     latestSwitching.value = false
 }
 
 async function nextLatestSet() {
     if (latestSwitching.value) return
+
     if (latestSetIndex.value === latestSets.value.length - 1) {
         if (!latestCursor.value) return
         const loaded = await loadLatestSet()
         if (!loaded) return
     }
+
     if (latestSetIndex.value < latestSets.value.length - 1) {
         await goLatestSet(latestSetIndex.value + 1, { startAtEnd: false })
     }
 }
 
 async function prevLatestSet() {
+    clearTimeout(latestEndTimer)
     if (latestSwitching.value) return
+
     if (latestSetIndex.value > 0) {
         await goLatestSet(latestSetIndex.value - 1, { startAtEnd: true })
     }
 }
 
-async function onLatestReachEnd() {
+function onLatestReachEnd() {
+    if (!latestHasSlid.value) return
     if (latestSwitching.value) return
-    await nextLatestSet()
+
+    clearTimeout(latestEndTimer)
+
+    latestEndTimer = setTimeout(() => {
+        nextLatestSet()
+    }, SLIDE_WAIT_DELAY)
 }
 
-async function onLatestReachBeginning() {
-    if (latestSwitching.value) return
-    await prevLatestSet()
+function onLatestReachBeginning() {
+    clearTimeout(latestEndTimer)
+    prevLatestSet()
 }
+
+/* ===================== TRENDING (Slider 2) ===================== */
 
 const trendingSets = ref([])
 const trendingCursor = ref(null)
 const trendingSetIndex = ref(0)
 const trendingSwiper = ref(null)
 const trendingSwitching = ref(false)
+const trendingHasSlid = ref(false)
+let trendingEndTimer = null
 
 const currentTrendingMeta = computed(() => trendingSets.value[trendingSetIndex.value] || {})
 const currentTrendingItems = computed(() => currentTrendingMeta.value.items || [])
@@ -319,56 +340,67 @@ async function loadTrendingSet() {
     return false
 }
 
-function restartTrendingAutoplay() {
-    const s = trendingSwiper.value
-    if (!s) return
-    if (s.autoplay?.running) s.autoplay.stop()
-    if (s.params?.autoplay) s.autoplay.start()
-}
-
 async function goTrendingSet(index, { startAtEnd = false } = {}) {
     if (trendingSwitching.value) return
+
+    trendingHasSlid.value = false
     trendingSwitching.value = true
     trendingSetIndex.value = index
+
     await nextTick()
+
     const s = trendingSwiper.value
     if (s) {
         const lastIndex = Math.max(currentTrendingItems.value.length - 1, 0)
         s.slideTo(startAtEnd ? lastIndex : 0, 0)
-        restartTrendingAutoplay()
+        s.autoplay?.stop()
+        s.autoplay?.start()
     }
+
     await nextTick()
     trendingSwitching.value = false
 }
 
 async function nextTrendingSet() {
     if (trendingSwitching.value) return
+
     if (trendingSetIndex.value === trendingSets.value.length - 1) {
         if (!trendingCursor.value) return
         const loaded = await loadTrendingSet()
         if (!loaded) return
     }
+
     if (trendingSetIndex.value < trendingSets.value.length - 1) {
         await goTrendingSet(trendingSetIndex.value + 1, { startAtEnd: false })
     }
 }
 
 async function prevTrendingSet() {
+    clearTimeout(trendingEndTimer)
     if (trendingSwitching.value) return
+
     if (trendingSetIndex.value > 0) {
         await goTrendingSet(trendingSetIndex.value - 1, { startAtEnd: true })
     }
 }
 
-async function onTrendingReachEnd() {
+function onTrendingReachEnd() {
+    if (!trendingHasSlid.value) return
     if (trendingSwitching.value) return
-    await nextTrendingSet()
+
+    clearTimeout(trendingEndTimer)
+
+    trendingEndTimer = setTimeout(() => {
+        nextTrendingSet()
+    }, SLIDE_WAIT_DELAY)
 }
 
-async function onTrendingReachBeginning() {
-    if (trendingSwitching.value) return
-    await prevTrendingSet()
+function onTrendingReachBeginning() {
+    clearTimeout(trendingEndTimer)
+    prevTrendingSet()
 }
+
+/* ===================== POPULAR (Right list) ===================== */
 
 const populerUploads = ref([])
 const populerCursor = ref(null)
@@ -398,6 +430,8 @@ async function loadMorePopular() {
 
     populerLoading.value = false
 }
+
+/* ===================== LATEST RELEASE (Section 3 grid) ===================== */
 
 const latestReleaseUploads = ref([])
 const latestReleaseCursor = ref(null)
@@ -429,6 +463,8 @@ async function loadMoreLatestRelease() {
 
     latestReleaseLoading.value = false
 }
+
+/* ===================== MOUNT ===================== */
 
 onMounted(async () => {
     await loadLatestSet()
