@@ -12,10 +12,10 @@
                                 <Swiper :slides-per-view="1" :space-between="16"
                                     :autoplay="{ delay: 3500, disableOnInteraction: false }"
                                     :pagination="{ el: '.latest-pagination', clickable: true }"
-                                    :modules="[Autoplay, Pagination]" @swiper="onLatestSwiper"
-                                    @slideChange="latestHasSlid = true" @reachEnd="onLatestReachEnd"
-                                    @reachBeginning="onLatestReachBeginning">
-                                    <SwiperSlide v-for="upload in currentLatestItems" :key="upload.id" class="p-1">
+                                    :modules="[Autoplay, Pagination]" @swiper="onLatestAddedSwiper"
+                                    @slideChange="latestAddedHasSlide = true" @reachEnd="onLatestAddedReachEnd"
+                                    @reachBeginning="onLatestAddedReachBeginning">
+                                    <SwiperSlide v-for="upload in currentLatestAddedItems" :key="upload.id" class="p-1">
                                         <SingleItemCard2 :upload="upload" />
                                     </SwiperSlide>
                                 </Swiper>
@@ -24,15 +24,15 @@
 
                                 <div class="d-flex justify-content-between align-items-center mt-2">
                                     <div>
-                                        <BButton v-if="showLatestPrev" size="sm" @click="prevLatestSet">
+                                        <BButton v-if="showLatestAddedPrev" size="sm" @click="prevLatestAddedSet">
                                             <FontAwesomeIcon icon="angle-left" />
                                         </BButton>
                                     </div>
 
-                                    <span>Set {{ latestSetIndex + 1 }}</span>
+                                    <span>Set {{ latestAddedSetIndex + 1 }}</span>
 
                                     <div>
-                                        <BButton v-if="showLatestNext" size="sm" @click="nextLatestSet">
+                                        <BButton v-if="showLatestAddedNext" size="sm" @click="nextLatestAddedSet">
                                             <FontAwesomeIcon icon="angle-right" />
                                         </BButton>
                                     </div>
@@ -68,7 +68,7 @@
                         :modules="[Autoplay, Pagination]" @swiper="onTrendingSwiper"
                         @slideChange="trendingHasSlid = true" @reachEnd="onTrendingReachEnd"
                         @reachBeginning="onTrendingReachBeginning">
-                        <SwiperSlide v-for="upload in currentTrendingItems" :key="upload.id">
+                        <SwiperSlide v-for="upload in currentTrendingItems" :key="upload.id" class="p-1">
                             <SingleItemCard :upload="upload" />
                         </SwiperSlide>
                     </Swiper>
@@ -160,93 +160,93 @@ function getSlidesPerView(swiper) {
     return 1
 }
 
-const latestSets = ref([])
-const latestCursor = ref(null)
-const latestSetIndex = ref(0)
-const latestSwiper = ref(null)
-const latestSwitching = ref(false)
-const latestHasSlid = ref(false)
-let latestEndTimer = null
+const latestAddedSets = ref([])
+const latestAddedCursor = ref(null)
+const latestAddedSetIndex = ref(0)
+const latestAddedSwiper = ref(null)
+const latestAddedSwitching = ref(false)
+const latestAddedHasSlide = ref(false)
+let latestAddedEndTimer = null
 
-const currentLatestMeta = computed(() => latestSets.value[latestSetIndex.value] || {})
-const currentLatestItems = computed(() => currentLatestMeta.value.items || [])
+const currentLatestAddedMeta = computed(() => latestAddedSets.value[latestAddedSetIndex.value] || {})
+const currentLatestAddedItems = computed(() => currentLatestAddedMeta.value.items || [])
 
-const showLatestPrev = computed(() => true)
-const showLatestNext = computed(() => true)
-const showLatestLoadMore = computed(() => false)
+const showLatestAddedPrev = computed(() => true)
+const showLatestAddedNext = computed(() => true)
+const showLatestAddedLoadMore = computed(() => false)
 
-function onLatestSwiper(swiper) {
-    latestSwiper.value = swiper
+function onLatestAddedSwiper(swiper) {
+    latestAddedSwiper.value = swiper
 }
 
-async function loadLatestSet() {
+async function loadLatestAddedSet() {
     const res = await fetchFromApi(route('home'), {
         is_latest_added: true,
         per_page: 10,
-        cursor: latestCursor.value
+        cursor: latestAddedCursor.value
     })
 
     if (res?.data?.length) {
-        latestSets.value.push({ items: res.data })
-        latestCursor.value = res.next_cursor ?? null
+        latestAddedSets.value.push({ items: res.data })
+        latestAddedCursor.value = res.next_cursor ?? null
         return true
     }
 
-    latestCursor.value = null
+    latestAddedCursor.value = null
     return false
 }
 
-async function goLatestSet(index, { startAtEnd = false } = {}) {
-    if (latestSwitching.value) return
+async function goLatestAddedSet(index, { startAtEnd = false } = {}) {
+    if (latestAddedSwitching.value) return
 
-    latestHasSlid.value = false
-    latestSwitching.value = true
-    latestSetIndex.value = index
+    latestAddedHasSlide.value = false
+    latestAddedSwitching.value = true
+    latestAddedSetIndex.value = index
 
     await nextTick()
 
-    const s = latestSwiper.value
+    const s = latestAddedSwiper.value
     if (s) {
-        const lastIndex = Math.max(currentLatestItems.value.length - 1, 0)
+        const lastIndex = Math.max(currentLatestAddedItems.value.length - 1, 0)
         s.slideTo(startAtEnd ? lastIndex : 0, 0)
         s.autoplay?.stop()
         s.autoplay?.start()
     }
 
-    latestSwitching.value = false
+    latestAddedSwitching.value = false
 }
 
-async function nextLatestSet() {
-    if (isLastSet(latestSetIndex.value, latestSets.value)) {
-        if (latestCursor.value && (await loadLatestSet())) {
-            await goLatestSet(latestSetIndex.value + 1)
+async function nextLatestAddedSet() {
+    if (isLastSet(latestAddedSetIndex.value, latestAddedSets.value)) {
+        if (latestAddedCursor.value && (await loadLatestAddedSet())) {
+            await goLatestAddedSet(latestAddedSetIndex.value + 1)
             return
         }
-        await goLatestSet(0)
+        await goLatestAddedSet(0)
         return
     }
 
-    await goLatestSet(latestSetIndex.value + 1)
+    await goLatestAddedSet(latestAddedSetIndex.value + 1)
 }
 
-async function prevLatestSet() {
-    clearTimeout(latestEndTimer)
-    await goLatestSet(
-        latestSetIndex.value === 0
-            ? latestSets.value.length - 1
-            : latestSetIndex.value - 1,
+async function prevLatestAddedSet() {
+    clearTimeout(latestAddedEndTimer)
+    await goLatestAddedSet(
+        latestAddedSetIndex.value === 0
+            ? latestAddedSets.value.length - 1
+            : latestAddedSetIndex.value - 1,
         { startAtEnd: true }
     )
 }
 
-function onLatestReachEnd() {
-    if (!latestHasSlid.value) return
-    clearTimeout(latestEndTimer)
-    latestEndTimer = setTimeout(nextLatestSet, SLIDE_WAIT_DELAY)
+function onLatestAddedReachEnd() {
+    if (!latestAddedHasSlide.value) return
+    clearTimeout(latestAddedEndTimer)
+    latestAddedEndTimer = setTimeout(nextLatestAddedSet, SLIDE_WAIT_DELAY)
 }
 
-function onLatestReachBeginning() {
-    clearTimeout(latestEndTimer)
+function onLatestAddedReachBeginning() {
+    clearTimeout(latestAddedEndTimer)
 }
 
 const trendingSets = ref([])
@@ -444,7 +444,7 @@ async function loadMoreLatestRelease() {
 }
 
 onMounted(async () => {
-    await loadLatestSet()
+    await loadLatestAddedSet()
     await loadTrendingSet()
     await loadMorePopular()
     await loadMoreLatestRelease()
