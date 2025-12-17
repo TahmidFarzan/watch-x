@@ -155,8 +155,6 @@ defineOptions({ layout: Layout })
 
 const pageReady = inject('pageReady')
 
-/* ===================== REQUIRED BREAKPOINTS ===================== */
-
 const sliderBreakpoints = {
     768: { slidesPerView: 2 },
     1200: { slidesPerView: 3 }
@@ -166,6 +164,17 @@ const SLIDE_WAIT_DELAY = 1500
 
 function isLastSet(index, sets) {
     return index === sets.length - 1
+}
+
+function getSlidesPerView(swiper) {
+    if (!swiper) return 1
+    const spv = swiper.params?.slidesPerView
+    if (typeof spv === 'number') return spv
+    if (typeof swiper.slidesPerViewDynamic === 'function') {
+        const v = swiper.slidesPerViewDynamic()
+        return typeof v === 'number' && v > 0 ? v : 1
+    }
+    return 1
 }
 
 /* ===================== LATEST SLIDER ===================== */
@@ -267,7 +276,9 @@ const trendingSetIndex = ref(0)
 const trendingSwiper = ref(null)
 const trendingSwitching = ref(false)
 const trendingHasSlid = ref(false)
+const trendingCycleStarted = ref(false)
 let trendingEndTimer = null
+let trendingShortSetTimer = null
 
 const currentTrendingMeta = computed(() => trendingSets.value[trendingSetIndex.value] || {})
 const currentTrendingItems = computed(() => currentTrendingMeta.value.items || [])
@@ -275,6 +286,37 @@ const currentTrendingItems = computed(() => currentTrendingMeta.value.items || [
 const showTrendingPrev = computed(() => true)
 const showTrendingNext = computed(() => true)
 const showTrendingLoadMore = computed(() => false)
+
+function clearTrendingTimers() {
+    clearTimeout(trendingEndTimer)
+    clearTimeout(trendingShortSetTimer)
+}
+
+function maybeAutoAdvanceTrendingShortSet() {
+    clearTimeout(trendingShortSetTimer)
+
+    if (!trendingCycleStarted.value) return
+
+    const s = trendingSwiper.value
+    if (!s) return
+
+    const itemsLen = currentTrendingItems.value.length
+    if (!itemsLen) return
+
+    const spv = getSlidesPerView(s)
+
+    // If items <= slidesPerView, Swiper cannot move -> no reachEnd -> auto advance by timer.
+    if (itemsLen <= spv) {
+        const autoplayDelay =
+            typeof s.params?.autoplay?.delay === 'number'
+                ? s.params.autoplay.delay
+                : 4000
+
+        trendingShortSetTimer = setTimeout(() => {
+            nextTrendingSet()
+        }, autoplayDelay + SLIDE_WAIT_DELAY)
+    }
+}
 
 function onTrendingSwiper(swiper) {
     trendingSwiper.value = swiper
@@ -300,6 +342,8 @@ async function loadTrendingSet() {
 async function goTrendingSet(index, { startAtEnd = false } = {}) {
     if (trendingSwitching.value) return
 
+    clearTrendingTimers()
+
     trendingHasSlid.value = false
     trendingSwitching.value = true
     trendingSetIndex.value = index
@@ -315,9 +359,14 @@ async function goTrendingSet(index, { startAtEnd = false } = {}) {
     }
 
     trendingSwitching.value = false
+
+    await nextTick()
+    maybeAutoAdvanceTrendingShortSet()
 }
 
 async function nextTrendingSet() {
+    trendingCycleStarted.value = true
+
     if (isLastSet(trendingSetIndex.value, trendingSets.value)) {
         if (trendingCursor.value && (await loadTrendingSet())) {
             await goTrendingSet(trendingSetIndex.value + 1)
@@ -331,7 +380,9 @@ async function nextTrendingSet() {
 }
 
 async function prevTrendingSet() {
-    clearTimeout(trendingEndTimer)
+    trendingCycleStarted.value = true
+    clearTrendingTimers()
+
     await goTrendingSet(
         trendingSetIndex.value === 0
             ? trendingSets.value.length - 1
@@ -341,13 +392,15 @@ async function prevTrendingSet() {
 }
 
 function onTrendingReachEnd() {
+    trendingCycleStarted.value = true
+
     if (!trendingHasSlid.value) return
     clearTimeout(trendingEndTimer)
     trendingEndTimer = setTimeout(nextTrendingSet, SLIDE_WAIT_DELAY)
 }
 
 function onTrendingReachBeginning() {
-    clearTimeout(trendingEndTimer)
+    clearTrendingTimers()
 }
 
 /* ===================== POPULAR LIST ===================== */
@@ -427,7 +480,6 @@ onMounted(async () => {
     pageReady.value = true
 })
 </script>
-
 
 <style scoped>
 .dynamic-page .swiper-pagination {
