@@ -99,8 +99,8 @@
 
 <script setup>
 import Layout from '@/pages/layouts/PublicLayout.vue'
-import UploadMetaView from '@/components/common/page/upload/UploadMetaView.vue'
-import UploadBadge from '@/components/common/page/upload/UploadBadge.vue'
+import UploadMetaView from '@/components/page/upload/UploadMetaView.vue'
+import UploadBadge from '@/components/page/upload/UploadBadge.vue'
 
 import BlurImage from '@/components/common/media/BlurImage.vue'
 

@@ -99,7 +99,7 @@
 import Layout from '@/pages/layouts/PublicLayout.vue'
 
 import Pagination from '@/components/common/model/Pagination.vue'
-import SingleItemCard from '@/components/common/page/upload/SingleItemCard.vue'
+import SingleItemCard from '@/components/page/upload/SingleItemCard.vue'
 import VSelectInfinityLoadingApi from '@/components/common/v-select/VSelectInfinityLoadingApi.vue'
 
 import { inject, onMounted, computed, nextTick, watch } from 'vue'
