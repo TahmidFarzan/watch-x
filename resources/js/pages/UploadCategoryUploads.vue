@@ -126,7 +126,7 @@
                         <BCol>
                             <BRow class="g-3 mb-2" cols="1" cols-md="2" cols-lg="3">
                                 <BCol v-for="(upload, index) in uploads.data" :key="index">
-                                    <SingleItemCard :upload="upload" />
+                                    <UploadSingleItemCard :upload="upload" />
                                 </BCol>
                             </BRow>
 
@@ -143,7 +143,7 @@
 import Layout from '@/pages/layouts/PublicLayout.vue'
 
 import ModelPagination from '@/components/common/model/ModelPagination.vue'
-import SingleItemCard from '@/components/page/upload/SingleItemCard.vue'
+import UploadSingleItemCard from '@/components/page/upload/UploadSingleItemCard.vue'
 import MediaBlurImage from '@/components/common/media/MediaBlurImage.vue'
 import VSelectInfinityLoadingApi from '@/components/common/v-select/VSelectInfinityLoadingApi.vue'
 
