@@ -101,7 +101,7 @@
                 <BRow>
                     <BCol md="3" lg="2" :class="{ 'd-none d-md-block': offcanvasSidebarEnable }">
                         <div class="border-end h-100 p-2" :class="{ 'd-none d-md-block': offcanvasSidebarEnable }">
-                            <AuthMenuItems :authUser="authUser" />
+                            <LayoutAuthMenuItems :authUser="authUser" />
                         </div>
                     </BCol>
 
@@ -145,7 +145,7 @@
 
         <BOffcanvas id="offcanvasMobileMenu" title="Menu" placement="start" v-model="offcanvasSidebarShow" backdrop
             body-scrolling class="p-sm-1 d-md-none" responsive="md">
-            <AuthMenuItems :authUser="authUser" />
+            <LayoutAuthMenuItems :authUser="authUser" />
         </BOffcanvas>
 
         <!-- Toast -->
@@ -166,7 +166,7 @@
 </template>
 
 <script setup>
-import AuthMenuItems from '@/components/common/layout/AuthMenuItems.vue'
+import LayoutAuthMenuItems from '@/components/common/layout/LayoutAuthMenuItems.vue'
 
 import { usePage, router as intertiaJsRoute } from "@inertiajs/vue3";
 import { useToastController } from "bootstrap-vue-next";

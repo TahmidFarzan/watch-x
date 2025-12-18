@@ -93,7 +93,7 @@
                         <div class="overflow-y-hidden overflow-x-auto">
                             <ul class="d-none d-md-flex flex-row flex-nowrap align-items-center list-unstyled m-0 p-0 ">
                                 <template v-for="menu in headerMenus" :key="menu.id">
-                                    <HeaderMenuItem :menu="menu" :dropdownPortalEl="dropdownPortalEl" />
+                                    <LayoutHeaderMenuItem :menu="menu" :dropdownPortalEl="dropdownPortalEl" />
                                 </template>
                             </ul>
                         </div>
@@ -124,7 +124,7 @@
             body-scrolling>
             <ul class="list-unstyled mb-0">
                 <template v-for="menu in headerMenus" :key="menu.id">
-                    <OffcanvasMenuItem :menu="menu" />
+                    <LayoutOffcanvasMenuItem :menu="menu" />
                 </template>
             </ul>
         </BOffcanvas>
@@ -177,8 +177,8 @@
 </template>
 
 <script setup>
-import HeaderMenuItem from '@/components/common/layout/HeaderMenuItem.vue'
-import OffcanvasMenuItem from '@/components/common/layout/OffcanvasMenuItem.vue'
+import LayoutHeaderMenuItem from '@/components/common/layout/LayoutHeaderMenuItem.vue'
+import LayoutOffcanvasMenuItem from '@/components/common/layout/LayoutOffcanvasMenuItem.vue'
 
 import { ref, onMounted, onBeforeUnmount, computed, nextTick, watch, provide } from "vue";
 import { usePage, router as intertiaJsRoute } from '@inertiajs/vue3'

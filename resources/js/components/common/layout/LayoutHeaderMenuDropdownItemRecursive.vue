@@ -15,7 +15,7 @@
             <div v-if="showSub" class="sub-dropdown">
                 <ul class="dropdown-list list-unstyled mb-0">
                     <template v-for="child in menu.children" :key="child.id">
-                        <HeaderMenuDropdownItemRecursive :menu="child" />
+                        <LayoutHeaderMenuDropdownItemRecursive :menu="child" />
                     </template>
                 </ul>
             </div>
@@ -25,7 +25,7 @@
 
 <script setup>
 import { ref } from 'vue'
-import HeaderMenuDropdownItemRecursive from './HeaderMenuDropdownItemRecursive.vue'
+import LayoutHeaderMenuDropdownItemRecursive from './LayoutHeaderMenuDropdownItemRecursive.vue'
 
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'

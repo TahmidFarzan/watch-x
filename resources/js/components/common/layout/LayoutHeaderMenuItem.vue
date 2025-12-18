@@ -15,7 +15,7 @@
                     @mouseleave="close">
                     <ul class="dropdown-list list-unstyled mb-0">
                         <template v-for="child in menu.children" :key="child.id">
-                            <HeaderMenuDropdownItemRecursive :menu="child" :parentRect="computedParentRect" />
+                            <LayoutHeaderMenuDropdownItemRecursive :menu="child" :parentRect="computedParentRect" />
                         </template>
                     </ul>
                 </div>
@@ -26,7 +26,7 @@
 
 <script setup>
 import { ref, computed, onBeforeUnmount } from 'vue'
-import HeaderMenuDropdownItemRecursive from './HeaderMenuDropdownItemRecursive.vue'
+import LayoutHeaderMenuDropdownItemRecursive from './LayoutHeaderMenuDropdownItemRecursive.vue'
 
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'

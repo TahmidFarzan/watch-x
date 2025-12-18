@@ -24,7 +24,7 @@
         <transition name="slide">
             <ul v-show="open" class="offcanvas-submenu list-unstyled ps-3">
                 <template v-for="child in menu.children" :key="child.id">
-                    <OffcanvasMenuItem :menu="child" />
+                    <LayoutOffcanvasMenuItem :menu="child" />
                 </template>
             </ul>
         </transition>
