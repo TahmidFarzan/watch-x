@@ -130,7 +130,7 @@
                                 </BCol>
                             </BRow>
 
-                            <Pagination :pagination="paginationOnly" />
+                            <ModelPagination :pagination="paginationOnly" />
                         </BCol>
                     </BRow>
                 </BCard>
@@ -142,7 +142,7 @@
 <script setup>
 import Layout from '@/pages/layouts/PublicLayout.vue'
 
-import Pagination from '@/components/common/model/Pagination.vue'
+import ModelPagination from '@/components/common/model/ModelPagination.vue'
 import SingleItemCard from '@/components/page/upload/SingleItemCard.vue'
 import BlurImage from '@/components/common/media/BlurImage.vue'
 import VSelectInfinityLoadingApi from '@/components/common/v-select/VSelectInfinityLoadingApi.vue'
