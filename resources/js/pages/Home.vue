@@ -5,9 +5,21 @@
     <div class="dynamic-page">
         <BRow class="g-3">
             <BCol md="12">
+                <BForm @submit.prevent="handleSearch" name="searchForm" value="searchForm">
+                    <BInputGroup class="mt-3">
+                        <BFormInput type="search" v-model="searchForm.search" placeholder="Search..." />
+                        <BButton type="submit" variant="primary" :disabled="searchForm.processing">
+                            <BSpinner small class="me-2" v-if="searchForm.processing" />
+                            <FontAwesomeIcon icon="magnifying-glass"/>
+                        </BButton>
+                    </BInputGroup>
+                </BForm>
+            </BCol>
+
+            <BCol md="12">
                 <BCard>
                     <BRow class="g-3">
-                        <BCol md="8" lg="9">
+                        <BCol :md="hasPopular ? 8 : 12" :lg="hasPopular? 9 : 12">
                             <BCard class="h-100">
                                 <Swiper :slides-per-view="1" :space-between="16"
                                     :autoplay="{ delay: 3500, disableOnInteraction: false }"
@@ -40,7 +52,7 @@
                             </BCard>
                         </BCol>
 
-                        <BCol md="4" lg="3">
+                        <BCol v-if="hasPopular" md="4" lg="3">
                             <BCard title="Populer" class="h-100">
                                 <BListGroup class="popular-scroll">
                                     <BListGroupItem v-for="upload in populerUploads" :key="upload.id" class="p-1">
@@ -69,7 +81,7 @@
                         @slideChange="trendingHasSlid = true" @reachEnd="onTrendingReachEnd"
                         @reachBeginning="onTrendingReachBeginning">
                         <SwiperSlide v-for="upload in currentTrendingItems" :key="upload.id" class="p-1">
-                            <SingleItemCard :upload="upload" :showTrendingBadge="false"/>
+                            <SingleItemCard :upload="upload" :showTrendingBadge="false" />
                         </SwiperSlide>
                     </Swiper>
 
@@ -97,7 +109,7 @@
                 <BCard title="Latest">
                     <BRow class="g-3" cols="1" cols-md="2" cols-lg="3">
                         <BCol v-for="upload in latestReleaseUploads" :key="upload.id">
-                            <SingleItemCard :upload="upload" :showLatestReleaseBadge="false"/>
+                            <SingleItemCard :upload="upload" :showLatestReleaseBadge="false" />
                         </BCol>
                     </BRow>
 
@@ -119,20 +131,22 @@ import SingleItemCard from '@/components/common/upload/SingleItemCard.vue'
 import SingleItemCard2 from '@/components/common/upload/SingleItemCard2.vue'
 import SingleItemListItem from '@/components/common/upload/SingleItemListItem.vue'
 
-import { Head } from '@inertiajs/vue3'
+import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'
 import { ref, computed, onMounted, nextTick, inject } from 'vue'
 import { fetchFromApi } from '@/composables/useSystemApi'
 
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
-import { faAngleDown, faAngleLeft, faAngleRight } from '@fortawesome/free-solid-svg-icons'
+import { faAngleDown, faAngleLeft, faAngleRight, faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
+
+import { itemListFilterParameters } from '@/composables/useUtil'
 
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import { Autoplay, Pagination } from 'swiper/modules'
 import 'swiper/css'
 import 'swiper/css/pagination'
 
-FontAwesomeLibrary.add(faAngleLeft, faAngleRight, faAngleDown)
+FontAwesomeLibrary.add(faAngleLeft, faAngleRight, faAngleDown, faMagnifyingGlass)
 
 defineOptions({ layout: Layout })
 
@@ -144,6 +158,25 @@ const sliderBreakpoints = {
 }
 
 const SLIDE_WAIT_DELAY = 1500
+const currentUrl = computed(() => window.location.href)
+
+const searchForm = useForm({
+    search: null,
+})
+
+const handleSearch = () => {
+    if (searchForm.processing) return
+
+    const cleanParams = itemListFilterParameters(currentUrl, searchForm.data())
+    intertiaJsRoute.get(route('search'), cleanParams, {
+        replace: true,
+        preserveScroll: true,
+        preserveState: true,
+        onFinish: () => {
+            searchForm.processing = false
+        },
+    })
+}
 
 function isLastSet(index, sets) {
     return index === sets.length - 1
@@ -385,6 +418,7 @@ const populerUploads = ref([])
 const populerCursor = ref(null)
 const populerLoading = ref(false)
 const populerLoadedOnce = ref(false)
+const hasPopular = computed(() => Array.isArray(populerUploads.value) && populerUploads.value.length > 0)
 
 const showPopularLoadMore = computed(
     () => populerLoadedOnce.value && !!populerCursor.value
