@@ -23,7 +23,7 @@
 
                         <!-- CONTENT -->
                         <BCol md="8">
-                            <Badge :upload="upload" :showBadge="true" />
+                            <UploadBadge :upload="upload" :showBadge="true" />
 
                             <h3 class="mb-1">{{ upload?.name }}</h3>
 
@@ -36,7 +36,7 @@
                                 {{ formatDate(upload.released_date) }}
                             </p>
 
-                            <MetaView :upload="upload" :showUploadTag="true" />
+                            <UploadMetaView :upload="upload" :showUploadTag="true" />
                             <p v-if="upload?.show_hit_count" class="text-muted mb-t">
                                 <b>Views:</b>
                                 {{ upload?.hit_count }}
@@ -99,8 +99,11 @@
 
 <script setup>
 import Layout from '@/pages/layouts/PublicLayout.vue'
-import MetaView from '@/components/common/upload/MetaView.vue'
-import Badge from '@/components/common/upload/Badge.vue'
+import UploadMetaView from '@/components/common/page/upload/UploadMetaView.vue'
+import UploadBadge from '@/components/common/page/upload/UploadBadge.vue'
+import UploadBadge from '@/components/common/page/upload/UploadBadge.vue'
+
+
 import BlurImage from '@/components/common/media/BlurImage.vue'
 
 import VueEasyLightbox from 'vue-easy-lightbox'

@@ -10,7 +10,7 @@
                         @swiper="onSwiper" @slideChange="hasSlid = true" @reachEnd="onReachEnd"
                         @reachBeginning="onReachBeginning">
                         <SwiperSlide v-for="upload in currentItems" :key="upload.id" class="p-1">
-                            <SingleItemCard2 :upload="upload" />
+                            <UploadSingleItemCard2 :upload="upload" />
                         </SwiperSlide>
                     </Swiper>
 
@@ -35,7 +35,7 @@
                 <BCard title="Popular" class="h-100 popular-section">
                     <BListGroup class="popular-scroll">
                         <BListGroupItem v-for="upload in popularItems" :key="upload.id" class="p-1">
-                            <SingleItemListItem :upload="upload" />
+                            <UploadSingleItemListItem :upload="upload" />
                         </BListGroupItem>
                     </BListGroup>
 
@@ -55,8 +55,8 @@
 import { ref, computed, onMounted, nextTick } from 'vue'
 import { fetchFromApi } from '@/composables/useSystemApi'
 
-import SingleItemCard2 from '@/components/common/upload/SingleItemCard2.vue'
-import SingleItemListItem from '@/components/common/upload/SingleItemListItem.vue'
+import UploadSingleItemCard2 from '@/components/common/page/upload/UploadSingleItemCard2.vue'
+import UploadSingleItemListItem from '@/components/common/page/upload/UploadSingleItemListItem.vue'
 
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import { Autoplay, Pagination } from 'swiper/modules'

@@ -37,10 +37,6 @@
                                     </BListGroup>
                                 </BCard>
                             </BCol>
-
-                            <BCol md="6">
-                                <View :uploadDownloadLink="uploadDownloadLink" />
-                            </BCol>
                         </BRow>
                     </BCard>
                 </BCol>
@@ -123,7 +119,7 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import View from '@/components/common/upload-download-link/View.vue'
+
 import RecentActivities from '@/components/back-office/activity-log/RecentModelActivities.vue'
 
 import { ref, onMounted, nextTick, inject } from 'vue'

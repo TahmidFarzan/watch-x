@@ -1,45 +1,58 @@
 <template>
     <BCard class="upload-card h-100 shadow-sm" body-class="p-2" role="button" @click="goToUpload">
-        <!-- IMAGE -->
-        <div class="image-box">
-            <BlurImage :src="upload?.feature_image_url" :alt="upload?.name" />
-        </div>
+        <BRow class="g-3">
+            <BCol md="4" lg="3">
+                <div class="image-box">
+                    <BlurImage :src="upload?.feature_image_url" :alt="upload?.name" />
+                </div>
+            </BCol>
 
-        <div class="mt-2">
-            <!-- BADGE (STOP CLICK) -->
-            <div @click.stop>
-                <Badge :upload="upload" :showBadge="true" :showTrendingBadge="showTrendingBadge" :showLatestReleaseBadge="showLatestReleaseBadge" :showPopulerBadge="showPopulerBadge" :showLatestAddedBadge="showLatestAddedBadge"/>
-            </div>
+            <BCol md="8" lg="9">
+                <div class="mt-2">
+                    <div @click.stop>
+                        <UploadBadge :upload="upload" :showBadge="true" :showTrendingBadge="showTrendingBadge" :showLatestReleaseBadge="showLatestReleaseBadge" :showPopulerBadge="showPopulerBadge" :showLatestAddedBadge="showLatestAddedBadge"/>
+                    </div>
 
-            <!-- TITLE -->
-            <BCardTitle class="mt-1 mb-1">
-                <BLink :href="upload?.public_url" class="text-dark text-decoration-none card-title" @click.stop>
-                    {{ upload?.name }}
-                </BLink>
-            </BCardTitle>
+                    <BCardTitle class="mt-1 mb-1">
+                        <BLink :href="upload?.public_url" class="text-dark text-decoration-none card-title" @click.stop>
+                            {{ upload?.name }}
+                        </BLink>
+                    </BCardTitle>
 
-            <!-- META (STOP CLICK) -->
-            <div @click.stop>
-                <MetaView :upload="upload" />
-            </div>
-        </div>
+                    <p class="brief text-muted" :class="{ expanded: isBriefExpanded }" @click.stop="toggleBrief">
+                        {{ upload?.brief }}
+                    </p>
+
+                    <div @click.stop>
+                        <UploadMetaView :upload="upload" />
+                    </div>
+                </div>
+            </BCol>
+        </BRow>
+
     </BCard>
 </template>
 
 <script setup>
-import MetaView from './MetaView.vue'
-import Badge from './Badge.vue'
+
+import { ref } from 'vue'
+import UploadMetaView from './UploadMetaView.vue'
+import UploadBadge from './UploadBadge.vue'
 import BlurImage from '@/components/common/media/BlurImage.vue'
 import { router } from '@inertiajs/vue3'
 
 const { upload } = defineProps({
     upload: { type: Object, required: true },
-
     showTrendingBadge: { type: Boolean, default: true },
     showLatestReleaseBadge: { type: Boolean, default: true },
     showPopulerBadge: { type: Boolean, default: true },
     showLatestAddedBadge: { type: Boolean, default: true },
 })
+const isBriefExpanded = ref(false)
+
+function toggleBrief() {
+    isBriefExpanded.value = !isBriefExpanded.value
+}
 
 function goToUpload() {
     if (!upload?.public_url) return
@@ -98,4 +111,20 @@ function goToUpload() {
     color: #0d6efd;
     background-size: 100% 1px;
 }
+
+.upload-card .brief {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.upload-card .brief.expanded {
+    -webkit-line-clamp: unset;
+    overflow: visible;
+}
+
 </style>

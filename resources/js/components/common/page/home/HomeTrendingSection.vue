@@ -4,7 +4,7 @@
             :pagination="{ el: '.trending-pagination', clickable: true }" :breakpoints="breakpoints" :modules="modules"
             @swiper="onSwiper" @slideChange="hasSlid = true" @reachEnd="onReachEnd" @reachBeginning="onReachBeginning">
             <SwiperSlide v-for="upload in currentItems" :key="upload.id" class="p-1">
-                <SingleItemCard :upload="upload" :showTrendingBadge="false" />
+                <UploadSingleItemCard :upload="upload" :showTrendingBadge="false" />
             </SwiperSlide>
         </Swiper>
 
@@ -28,7 +28,7 @@
 import { ref, computed, onMounted, nextTick } from 'vue'
 import { fetchFromApi } from '@/composables/useSystemApi'
 
-import SingleItemCard from '@/components/common/upload/SingleItemCard.vue'
+import UploadSingleItemCard from '@/components/common/page/upload/UploadSingleItemCard.vue'
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import { Autoplay, Pagination } from 'swiper/modules'
 
@@ -155,7 +155,7 @@ const onReachBeginning = () => {
 
 onMounted(async () => {
     await loadSet()
-     emit('ready')
+    emit('ready')
 })
 </script>
 

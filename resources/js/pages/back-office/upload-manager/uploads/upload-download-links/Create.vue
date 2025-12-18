@@ -46,8 +46,6 @@
                                 {{ saveForm.errors.url }}
                             </BFormInvalidFeedback>
                         </BFormGroup>
-
-                        <View v-if="saveForm.url" :uploadDownloadLink="uploadDownloadLink" class="mt-2" />
                     </BCol>
 
                     <BCol md="6">
@@ -76,7 +74,6 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import View from '@/components/common/upload-download-link/View.vue'
 import VSelectInfinityLoadingApi from '@/components/common/v-select/VSelectInfinityLoadingApi.vue'
 
 import { computed, onMounted, nextTick, inject } from 'vue'

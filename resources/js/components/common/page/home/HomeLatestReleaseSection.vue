@@ -2,7 +2,7 @@
     <BCard title="Latest">
         <BRow class="g-3" cols="1" cols-md="2" cols-lg="3">
             <BCol v-for="upload in items" :key="upload.id">
-                <SingleItemCard :upload="upload" :showLatestReleaseBadge="false" />
+                <UploadSingleItemCard :upload="upload" :showLatestReleaseBadge="false" />
             </BCol>
         </BRow>
 
@@ -18,7 +18,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { fetchFromApi } from '@/composables/useSystemApi'
 
-import SingleItemCard from '@/components/common/upload/SingleItemCard.vue'
+import UploadSingleItemCard from '@/components/common/page/upload/UploadSingleItemCard.vue'
 
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
