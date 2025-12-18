@@ -11,23 +11,23 @@
                                 <BCard>
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>Name</strong>: 
+                                            <strong>Name</strong>:
                                             {{ theme?.name || 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Topbar menu</strong>: 
+                                            <strong>Topbar menu</strong>:
                                             {{ theme?.topbar_menu?.name || "N/A" }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Header menu</strong>: 
+                                            <strong>Header menu</strong>:
                                             {{ theme?.header_menu?.name || "N/A" }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Footer menu</strong>: 
+                                            <strong>Footer menu</strong>:
                                             {{ theme?.footer_menu?.name || "N/A" }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Active</strong>: 
+                                            <strong>Active</strong>:
                                             {{ theme?.is_active ? 'Yes' : 'No' }}
                                         </BListGroupItem>
                                     </BListGroup>
@@ -44,11 +44,11 @@
                                 <div class="p-2 border border-1 rounded-2">
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>Created At</strong>: 
+                                            <strong>Created At</strong>:
                                             {{ theme?.created_at ? formatDateTime(theme?.created_at) : 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Created By</strong>: 
+                                            <strong>Created By</strong>:
                                             {{ theme?.created_by?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
@@ -59,11 +59,11 @@
                                 <div class="p-2 border border-1 rounded-2">
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>Updated At</strong>: 
+                                            <strong>Updated At</strong>:
                                             {{ theme?.updated_at ? formatDateTime(theme?.updated_at) : 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Updated By</strong>: 
+                                            <strong>Updated By</strong>:
                                             {{ theme?.updated_by?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
@@ -123,7 +123,7 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import RecentActivities from '@/components/back-office/activity-log/RecentModelActivities.vue'
+import RecentActivities from '@/components/back-office/activity-log/ActivityLogRecentModelActivities.vue'
 
 import { ref, onMounted, nextTick, inject } from 'vue'
 import { Head, router as intertiaJsRoute } from '@inertiajs/vue3'

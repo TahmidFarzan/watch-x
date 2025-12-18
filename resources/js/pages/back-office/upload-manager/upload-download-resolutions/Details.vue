@@ -11,7 +11,7 @@
                                 <BCard>
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>Name</strong>: 
+                                            <strong>Name</strong>:
                                             {{ uploadDownloadResolution?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
@@ -36,11 +36,11 @@
                                 <div class="p-2 border border-1 rounded-2">
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>Created At</strong>: 
+                                            <strong>Created At</strong>:
                                             {{ uploadDownloadResolution?.created_at ? formatDateTime(uploadDownloadResolution?.created_at) : 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Created By</strong>: 
+                                            <strong>Created By</strong>:
                                             {{ uploadDownloadResolution?.created_by?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
@@ -51,11 +51,11 @@
                                 <div class="p-2 border border-1 rounded-2">
                                     <BListGroup flush>
                                         <BListGroupItem>
-                                            <strong>Updated At</strong>: 
+                                            <strong>Updated At</strong>:
                                             {{ uploadDownloadResolution?.updated_at ? formatDateTime(uploadDownloadResolution?.updated_at) : 'N/A' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
-                                            <strong>Updated By</strong>: 
+                                            <strong>Updated By</strong>:
                                             {{ uploadDownloadResolution?.updated_by?.name || 'N/A' }}
                                         </BListGroupItem>
                                     </BListGroup>
@@ -105,7 +105,7 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import RecentActivities from '@/components/back-office/activity-log/RecentModelActivities.vue'
+import RecentActivities from '@/components/back-office/activity-log/ActivityLogRecentModelActivities.vue'
 
 import { ref, onMounted, nextTick, inject } from 'vue'
 import { Head, router as intertiaJsRoute } from '@inertiajs/vue3'

@@ -175,7 +175,7 @@
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
 import MediaBlurImage from '@/components/common/media/MediaBlurImage.vue'
-import RecentActivities from '@/components/back-office/activity-log/RecentModelActivities.vue'
+import RecentActivities from '@/components/back-office/activity-log/ActivityLogRecentModelActivities.vue'
 
 
 import { ref, onMounted, nextTick, inject } from 'vue'

@@ -31,7 +31,7 @@
                                     <h4 class=" text-center border-bottom border-bottom-1">
                                         {{ titleFormat(propertyIndex) }}
                                     </h4>
-                                    <ModelPropertieAttributes :property="property" :activityLog="activityLog" />
+                                    <ActivityLogModelPropertieAttributes :property="property" :activityLog="activityLog" />
                                 </div>
                             </BCol>
                         </BRow>
@@ -80,7 +80,7 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import ModelPropertieAttributes from '@/components/back-office/activity-log/ModelPropertieAttributes.vue'
+import ActivityLogModelPropertieAttributes from '@/components/back-office/activity-log/ActivityLogModelPropertieAttributes.vue'
 
 import { ref, onMounted, computed, nextTick, inject } from 'vue'
 import { Head, router as intertiaJsRoute } from '@inertiajs/vue3'

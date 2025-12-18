@@ -66,7 +66,7 @@
 
                 <BCol md="12">
                     <BCard header="Menu items" header-tag="header">
-                        <RecentMenuItemList :menu="menu" />
+                        <MenuRecentMenuItemList :menu="menu" />
                     </BCard>
                 </BCol>
 
@@ -125,8 +125,8 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import RecentActivities from '@/components/back-office/activity-log/RecentModelActivities.vue'
-import RecentMenuItemList from '@/components/back-office/menu/RecentMenuItemList.vue'
+import RecentActivities from '@/components/back-office/activity-log/ActivityLogRecentModelActivities.vue'
+import MenuRecentMenuItemList from '@/components/back-office/menu/MenuRecentMenuItemList.vue'
 
 import { ref, onMounted, nextTick, inject } from 'vue'
 import { Head, router as intertiaJsRoute } from '@inertiajs/vue3'
