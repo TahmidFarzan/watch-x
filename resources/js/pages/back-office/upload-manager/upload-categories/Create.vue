@@ -84,7 +84,7 @@
                                         {{ saveForm.errors.thumbnail_url }}
                                     </BFormInvalidFeedback>
                                 </BFormGroup>
-                                <BlurImage v-if="saveForm.thumbnail_url" :src="saveForm.thumbnail_url" :alt="saveForm?.name" />
+                                <MediaBlurImage v-if="saveForm.thumbnail_url" :src="saveForm.thumbnail_url" :alt="saveForm?.name" />
                             </BCol>
                         </BRow>
                     </BCol>
@@ -151,7 +151,7 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import BlurImage from '@/components/common/media/BlurImage.vue'
+import MediaBlurImage from '@/components/common/media/MediaBlurImage.vue'
 import VSelectInfinityLoadingApi from '@/components/common/v-select/VSelectInfinityLoadingApi.vue'
 
 import { computed, onMounted, nextTick, inject } from 'vue'

@@ -114,7 +114,7 @@
                                     {{ saveForm.errors.thumbnail_url }}
                                 </BFormInvalidFeedback>
 
-                                <BlurImage v-if="saveForm.feature_image_url" :src="saveForm.feature_image_url" :alt="saveForm?.name"/>
+                                <MediaBlurImage v-if="saveForm.feature_image_url" :src="saveForm.feature_image_url" :alt="saveForm?.name"/>
                             </BCol>
 
                         </BRow>
@@ -136,7 +136,7 @@
                                         {{ saveForm.errors.social_thumbnail_url }}
                                     </BFormInvalidFeedback>
                                 </BFormGroup>
-                                <BlurImage v-if="saveForm.social_thumbnail_url" :src="saveForm.social_thumbnail_url" :alt="saveForm.name"/>
+                                <MediaBlurImage v-if="saveForm.social_thumbnail_url" :src="saveForm.social_thumbnail_url" :alt="saveForm.name"/>
                             </BCol>
                         </BRow>
                     </BCol>
@@ -203,7 +203,7 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import BlurImage from '@/components/common/media/BlurImage.vue'
+import MediaBlurImage from '@/components/common/media/MediaBlurImage.vue'
 import TinyMCEEditor from '@/components/common/tinymce/TinyMCEEditor.vue'
 import VSelectInfinityLoadingApi from '@/components/common/v-select/VSelectInfinityLoadingApi.vue'
 

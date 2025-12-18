@@ -31,7 +31,7 @@
                                 <BCard>
                                     <div class="d-flex justify-content-center">
                                         <figure class="figure">
-                                            <BlurImage :src="uploadCategory.thumbnail_url" :alt="uploadCategory?.name" />
+                                            <MediaBlurImage :src="uploadCategory.thumbnail_url" :alt="uploadCategory?.name" />
                                             <figcaption class="figure-caption text-center">
                                                 {{ uploadCategory?.name }}
                                             </figcaption>
@@ -174,7 +174,7 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import BlurImage from '@/components/common/media/BlurImage.vue'
+import MediaBlurImage from '@/components/common/media/MediaBlurImage.vue'
 import RecentActivities from '@/components/back-office/activity-log/RecentModelActivities.vue'
 
 

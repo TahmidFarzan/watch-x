@@ -17,7 +17,7 @@
                         <!-- IMAGE -->
                         <BCol md="4" class="text-center">
                             <div v-if="upload?.feature_image_url" class="upload-thumb-small" @click="openLightboxAt(0)">
-                                <BlurImage :src="upload.feature_image_url" :alt="upload?.name" />
+                                <MediaBlurImage :src="upload.feature_image_url" :alt="upload?.name" />
                             </div>
                         </BCol>
 
@@ -102,7 +102,7 @@ import Layout from '@/pages/layouts/PublicLayout.vue'
 import UploadMetaView from '@/components/page/upload/UploadMetaView.vue'
 import UploadBadge from '@/components/page/upload/UploadBadge.vue'
 
-import BlurImage from '@/components/common/media/BlurImage.vue'
+import MediaBlurImage from '@/components/common/media/MediaBlurImage.vue'
 
 import VueEasyLightbox from 'vue-easy-lightbox'
 import { Head } from '@inertiajs/vue3'

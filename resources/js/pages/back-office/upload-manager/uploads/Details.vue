@@ -93,7 +93,7 @@
 
                                             <div class="d-flex justify-content-center">
                                                 <figure class="figure">
-                                                    <BlurImage :src="upload?.feature_image_url" :alt="upload?.name" />
+                                                    <MediaBlurImage :src="upload?.feature_image_url" :alt="upload?.name" />
 
                                                     <figcaption class="figure-caption text-center">
                                                         {{ upload?.name }}
@@ -108,7 +108,7 @@
                                             <h3>Social thumbnail</h3>
                                             <div class="d-flex justify-content-center">
                                                 <figure class="figure">
-                                                    <BlurImage :src="upload?.social_thumbnail_url"
+                                                    <MediaBlurImage :src="upload?.social_thumbnail_url"
                                                         :poster="upload?.social_thumbnail_url" :alt="upload?.name" />
                                                     <figcaption class="figure-caption text-center">
                                                         {{ upload?.name }}
@@ -242,7 +242,7 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import BlurImage from '@/components/common/media/BlurImage.vue'
+import MediaBlurImage from '@/components/common/media/MediaBlurImage.vue'
 
 import RecentUploadDownloadLinks from '@/components/back-office/upload/RecentUploadDownloadLinks.vue'
 import RecentActivities from '@/components/back-office/activity-log/RecentModelActivities.vue'

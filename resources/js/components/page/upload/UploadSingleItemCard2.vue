@@ -3,7 +3,7 @@
         <BRow class="g-3">
             <BCol md="4" lg="3">
                 <div class="image-box">
-                    <BlurImage :src="upload?.feature_image_url" :alt="upload?.name" />
+                    <MediaBlurImage :src="upload?.feature_image_url" :alt="upload?.name" />
                 </div>
             </BCol>
 
@@ -38,7 +38,7 @@
 import { ref } from 'vue'
 import UploadMetaView from './UploadMetaView.vue'
 import UploadBadge from './UploadBadge.vue'
-import BlurImage from '@/components/common/media/BlurImage.vue'
+import MediaBlurImage from '@/components/common/media/MediaBlurImage.vue'
 import { router } from '@inertiajs/vue3'
 
 const { upload } = defineProps({

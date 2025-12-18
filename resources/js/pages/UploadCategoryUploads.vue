@@ -34,7 +34,7 @@
                 <BCard>
                     <BRow class="g-2">
                         <BCol md="3">
-                            <BlurImage v-if="uploadCategory?.thumbnail_url" :src="uploadCategory?.thumbnail_url"
+                            <MediaBlurImage v-if="uploadCategory?.thumbnail_url" :src="uploadCategory?.thumbnail_url"
                                 :alt="uploadCategory?.name" />
                         </BCol>
 
@@ -144,7 +144,7 @@ import Layout from '@/pages/layouts/PublicLayout.vue'
 
 import ModelPagination from '@/components/common/model/ModelPagination.vue'
 import SingleItemCard from '@/components/page/upload/SingleItemCard.vue'
-import BlurImage from '@/components/common/media/BlurImage.vue'
+import MediaBlurImage from '@/components/common/media/MediaBlurImage.vue'
 import VSelectInfinityLoadingApi from '@/components/common/v-select/VSelectInfinityLoadingApi.vue'
 
 import { inject, onMounted, computed, nextTick, watch } from 'vue'

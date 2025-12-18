@@ -2,7 +2,7 @@
     <BCard class="upload-card h-100 shadow-sm" body-class="p-2" role="button" @click="goToUpload">
         <!-- IMAGE -->
         <div class="image-box">
-            <BlurImage :src="upload?.feature_image_url" :alt="upload?.name" />
+            <MediaBlurImage :src="upload?.feature_image_url" :alt="upload?.name" />
         </div>
 
         <div class="mt-2">
@@ -29,7 +29,7 @@
 <script setup>
 import UploadMetaView from './UploadMetaView.vue'
 import UploadBadge from './UploadBadge.vue'
-import BlurImage from '@/components/common/media/BlurImage.vue'
+import MediaBlurImage from '@/components/common/media/MediaBlurImage.vue'
 import { router } from '@inertiajs/vue3'
 
 const { upload } = defineProps({
