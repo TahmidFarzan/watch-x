@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Unit\BackOffice;
+namespace Tests\Unit\Services\BackOffice;
 
 use App\Services\BackOffice\SettingManagementService;
 use App\Helpers\ArtisanCommandHelper;

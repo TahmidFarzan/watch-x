@@ -1,5 +1,5 @@
 <?php
-namespace Tests\Unit\BackOffice;
+namespace Tests\Unit\Services\BackOffice;
 
 use App\Models\ActivityLog;
 use App\Models\User;
