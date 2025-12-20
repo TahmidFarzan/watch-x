@@ -1,0 +1,184 @@
+<?php
+
+namespace Tests\Unit\BackOffice;
+
+use App\Http\Requests\UploadCategoryRequest;
+use App\Models\UploadCategory;
+use App\Models\User;
+use App\Services\BackOffice\UploadCategoryManagementService;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Tests\TestCase;
+
+class UploadCategoryManagementServiceTest extends TestCase
+{
+    use DatabaseMigrations;
+
+    protected UploadCategoryManagementService $uploadCategoryManagementService;
+    protected User $administrator;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Log::spy();
+
+        $this->uploadCategoryManagementService = app(UploadCategoryManagementService::class);
+
+        $this->administrator = User::factory()->create([
+            'is_administrator' => true,
+        ]);
+
+        $this->actingAs($this->administrator);
+    }
+
+    public function test_creates_new_upload_category_instance(): void
+    {
+        $uploadCategory = $this->uploadCategoryManagementService->new();
+
+        $this->assertInstanceOf(UploadCategory::class, $uploadCategory);
+    }
+
+    public function test_finds_upload_category_by_slug(): void
+    {
+        $uploadCategory = UploadCategory::factory()->create();
+
+        $found = $this->uploadCategoryManagementService
+            ->findBySlug($uploadCategory->slug);
+
+        $this->assertEquals($uploadCategory->id, $found->id);
+    }
+
+    public function test_loads_upload_category_relations(): void
+    {
+        $uploadCategory = UploadCategory::factory()->create();
+
+        $loaded = $this->uploadCategoryManagementService
+            ->loadRelations($uploadCategory);
+
+        $this->assertTrue($loaded->relationLoaded('parent'));
+        $this->assertTrue($loaded->relationLoaded('bloodline'));
+        $this->assertTrue($loaded->relationLoaded('createdBy'));
+        $this->assertTrue($loaded->relationLoaded('activities'));
+    }
+
+    public function test_returns_tree_ids_by_id(): void
+    {
+        $parent = UploadCategory::factory()->create();
+        $child  = UploadCategory::factory()->create([
+            'parent_id' => $parent->id,
+        ]);
+
+        $treeIds = $this->uploadCategoryManagementService
+            ->treeById($child->id);
+
+        $this->assertContains($parent->id, $treeIds);
+        $this->assertContains($child->id, $treeIds);
+    }
+
+    public function test_search_upload_categories(): void
+    {
+        UploadCategory::factory()->count(3)->create();
+
+        $request = new Request(['per_page' => 10]);
+
+        $result = $this->uploadCategoryManagementService->search($request);
+
+        $this->assertGreaterThanOrEqual(3, $result->total());
+    }
+
+    public function test_creates_upload_category_successfully(): void
+    {
+        $request = UploadCategoryRequest::create('/', 'POST', [
+            'name'        => 'Movies',
+            'is_active'   => true,
+            'brief'       => 'Movies brief',
+            'description' => 'Movies description',
+            'has_parent'  => false,
+        ]);
+
+        $uploadCategory = new UploadCategory();
+
+        $result = $this->uploadCategoryManagementService
+            ->save($request, $uploadCategory);
+
+        $this->assertEquals('success', $result['status']);
+
+        $this->assertDatabaseHas('upload_categories', [
+            'name' => 'Movies',
+            'created_by_id' => $this->administrator->id,
+        ]);
+    }
+
+    public function test_updates_upload_category_successfully(): void
+    {
+        $uploadCategory = UploadCategory::factory()->create([
+            'name' => 'Old Name',
+        ]);
+
+        $request = UploadCategoryRequest::create('/', 'POST', [
+            'name'       => 'New Name',
+            'is_active'  => false,
+            'has_parent' => false,
+        ]);
+
+        $result = $this->uploadCategoryManagementService
+            ->save($request, $uploadCategory);
+
+        $this->assertEquals('success', $result['status']);
+
+        $this->assertDatabaseHas('upload_categories', [
+            'id'   => $uploadCategory->id,
+            'name' => 'New Name',
+        ]);
+    }
+
+    public function test_activates_upload_category_successfully(): void
+    {
+        $uploadCategory = UploadCategory::factory()->create([
+            'is_active' => false,
+        ]);
+
+        $result = $this->uploadCategoryManagementService
+            ->activate($uploadCategory);
+
+        $this->assertEquals('success', $result['status']);
+
+        $this->assertDatabaseHas('upload_categories', [
+            'id' => $uploadCategory->id,
+            'is_active' => true,
+        ]);
+    }
+
+    public function test_deactivates_upload_category_successfully(): void
+    {
+        $uploadCategory = UploadCategory::factory()->create([
+            'is_active' => true,
+        ]);
+
+        $result = $this->uploadCategoryManagementService
+            ->deactivate($uploadCategory);
+
+        $this->assertEquals('success', $result['status']);
+
+        $this->assertDatabaseHas('upload_categories', [
+            'id' => $uploadCategory->id,
+            'is_active' => false,
+        ]);
+    }
+
+    public function test_deletes_upload_category_successfully(): void
+    {
+        $uploadCategory = UploadCategory::factory()->create();
+
+        $result = $this->uploadCategoryManagementService
+            ->delete($uploadCategory);
+
+        $this->assertEquals('success', $result['status']);
+
+        $this->assertDatabaseMissing('upload_categories', [
+            'id' => $uploadCategory->id,
+        ]);
+    }
+}
