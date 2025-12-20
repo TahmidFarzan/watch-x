@@ -1,13 +1,13 @@
 <?php
-
 namespace Tests\Unit\Services\BackOffice;
 
+use App\Http\Requests\ThemeRequest;
+use App\Models\Menu;
 use App\Models\Theme;
 use App\Models\User;
 use App\Services\BackOffice\ThemeManagementService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
-use App\Http\Requests\ThemeRequest;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 
@@ -17,6 +17,7 @@ class ThemeManagementServiceTest extends TestCase
 
     protected ThemeManagementService $themeManagementService;
     protected User $administrator;
+    protected Menu $menu;
 
     protected function setUp(): void
     {
@@ -27,7 +28,14 @@ class ThemeManagementServiceTest extends TestCase
         $this->themeManagementService = app(ThemeManagementService::class);
 
         $this->administrator = User::factory()->create([
+            'name'             => 'Testcase Administrator',
+            'email'            => 'menu.admin@test.com',
             'is_administrator' => true,
+            'is_default'       => false,
+        ]);
+
+        $this->menu = Menu::factory()->create([
+            "is_active" => true,
         ]);
 
         $this->actingAs($this->administrator);
@@ -76,8 +84,11 @@ class ThemeManagementServiceTest extends TestCase
     public function test_creates_theme_successfully(): void
     {
         $request = ThemeRequest::create('/', 'POST', [
-            'name' => 'Test Theme',
-            'is_active' => true,
+            "topbar_menu_id" => $this->menu->id,
+            "header_menu_id" => $this->menu->id,
+            "footer_menu_id" => $this->menu->id,
+            'name'           => 'Test Theme',
+            'is_active'      => true,
         ]);
 
         $theme = new Theme();
@@ -87,7 +98,7 @@ class ThemeManagementServiceTest extends TestCase
         $this->assertEquals('success', $result['status']);
 
         $this->assertDatabaseHas('themes', [
-            'name' => 'Test Theme',
+            'name'          => 'Test Theme',
             'created_by_id' => $this->administrator->id,
         ]);
     }
@@ -95,12 +106,18 @@ class ThemeManagementServiceTest extends TestCase
     public function test_updates_theme_successfully(): void
     {
         $theme = Theme::factory()->create([
-            'name' => 'Old Theme',
+            "topbar_menu_id" => $this->menu->id,
+            "header_menu_id" => $this->menu->id,
+            "footer_menu_id" => $this->menu->id,
+            'name'           => 'Old Theme',
         ]);
 
         $request = ThemeRequest::create('/', 'POST', [
-            'name' => 'Updated Theme',
-            'is_active' => false,
+            'name'           => 'Updated Theme',
+            "topbar_menu_id" => $this->menu->id,
+            "header_menu_id" => $this->menu->id,
+            "footer_menu_id" => $this->menu->id,
+            'is_active'      => false,
         ]);
 
         $result = $this->themeManagementService->save($request, $theme);
@@ -108,34 +125,49 @@ class ThemeManagementServiceTest extends TestCase
         $this->assertEquals('success', $result['status']);
 
         $this->assertDatabaseHas('themes', [
-            'id' => $theme->id,
+            'id'   => $theme->id,
             'name' => 'Updated Theme',
         ]);
     }
 
     public function test_activates_theme_and_deactivates_others(): void
     {
-        $theme1 = Theme::factory()->create(['is_active' => true]);
-        $theme2 = Theme::factory()->create(['is_active' => false]);
+        $theme1 = Theme::factory()->create([
+            'is_active' => true,
+            "topbar_menu_id" => $this->menu->id,
+            "header_menu_id" => $this->menu->id,
+            "footer_menu_id" => $this->menu->id,
+        ]);
+        $theme2 = Theme::factory()->create([
+            'is_active' => false,
+            "topbar_menu_id" => $this->menu->id,
+            "header_menu_id" => $this->menu->id,
+            "footer_menu_id" => $this->menu->id,
+        ]);
 
         $result = $this->themeManagementService->active($theme2);
 
         $this->assertEquals('success', $result['status']);
 
         $this->assertDatabaseHas('themes', [
-            'id' => $theme2->id,
+            'id'        => $theme2->id,
             'is_active' => true,
         ]);
 
         $this->assertDatabaseHas('themes', [
-            'id' => $theme1->id,
+            'id'        => $theme1->id,
             'is_active' => false,
         ]);
     }
 
     public function test_cannot_inactivate_last_active_theme(): void
     {
-        $theme = Theme::factory()->create(['is_active' => true]);
+        $theme = Theme::factory()->create([
+            'is_active' => true,
+            "topbar_menu_id" => $this->menu->id,
+            "header_menu_id" => $this->menu->id,
+            "footer_menu_id" => $this->menu->id,
+        ]);
 
         $result = $this->themeManagementService->inactive($theme);
 
@@ -144,7 +176,12 @@ class ThemeManagementServiceTest extends TestCase
 
     public function test_inactivates_theme_successfully(): void
     {
-        Theme::factory()->create(['is_active' => true]);
+        Theme::factory()->create([
+            'is_active' => true,
+            "topbar_menu_id" => $this->menu->id,
+            "header_menu_id" => $this->menu->id,
+            "footer_menu_id" => $this->menu->id,
+        ]);
 
         $theme = Theme::factory()->create(['is_active' => true]);
 
@@ -153,14 +190,19 @@ class ThemeManagementServiceTest extends TestCase
         $this->assertEquals('success', $result['status']);
 
         $this->assertDatabaseHas('themes', [
-            'id' => $theme->id,
+            'id'        => $theme->id,
             'is_active' => false,
         ]);
     }
 
     public function test_cannot_delete_active_theme(): void
     {
-        $theme = Theme::factory()->create(['is_active' => true]);
+        $theme = Theme::factory()->create([
+            'is_active' => true,
+            "topbar_menu_id" => $this->menu->id,
+            "header_menu_id" => $this->menu->id,
+            "footer_menu_id" => $this->menu->id,
+        ]);
 
         $result = $this->themeManagementService->delete($theme);
 
@@ -169,7 +211,12 @@ class ThemeManagementServiceTest extends TestCase
 
     public function test_deletes_inactive_theme_successfully(): void
     {
-        $theme = Theme::factory()->create(['is_active' => false]);
+        $theme = Theme::factory()->create([
+            'is_active' => false,
+            "topbar_menu_id" => $this->menu->id,
+            "header_menu_id" => $this->menu->id,
+            "footer_menu_id" => $this->menu->id,
+        ]);
 
         $result = $this->themeManagementService->delete($theme);
 

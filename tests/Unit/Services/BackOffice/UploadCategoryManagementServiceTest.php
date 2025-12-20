@@ -27,7 +27,10 @@ class UploadCategoryManagementServiceTest extends TestCase
         $this->uploadCategoryManagementService = app(UploadCategoryManagementService::class);
 
         $this->administrator = User::factory()->create([
+            'name'             => 'Testcase Administrator',
+            'email'            => 'menu.admin@test.com',
             'is_administrator' => true,
+            'is_default'       => false,
         ]);
 
         $this->actingAs($this->administrator);
