@@ -1,10 +1,10 @@
 <?php
-
 namespace Tests\Unit\Services\BackOffice;
 
 use App\Http\Requests\UploadRequest;
 use App\Models\Upload;
 use App\Models\UploadCategory;
+use App\Models\UploadTag;
 use App\Models\User;
 use App\Services\BackOffice\UploadManagementService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
@@ -19,6 +19,7 @@ class UploadManagementServiceTest extends TestCase
     protected UploadManagementService $uploadManagementService;
     protected User $administrator;
     protected UploadCategory $uploadCategory;
+    protected $uploadTags;
 
     protected function setUp(): void
     {
@@ -35,6 +36,8 @@ class UploadManagementServiceTest extends TestCase
         $this->actingAs($this->administrator);
 
         $this->uploadCategory = UploadCategory::factory()->create();
+        UploadTag::factory(5)->create(['is_active' => true]);
+        $this->uploadTags = UploadTag::get();
     }
 
     public function test_creates_new_upload_instance(): void
@@ -85,13 +88,18 @@ class UploadManagementServiceTest extends TestCase
 
     public function test_creates_upload_successfully(): void
     {
+        $uploadTagIds= [];
+        foreach($this->uploadTags as $uploadTag){
+            $uploadTagIds[] = $uploadTag->id;
+        }
         $request = UploadRequest::create('/', 'POST', [
-            'name' => 'Test Upload',
-            'is_active' => true,
-            'is_trending' => false,
-            'brief' => 'Brief',
-            'description' => 'Description',
+            'name'               => 'Test Upload',
+            'is_active'          => true,
+            'is_trending'        => false,
+            'brief'              => 'Brief',
+            'description'        => 'Description',
             'upload_category_id' => $this->uploadCategory->id,
+            'upload_tag_ids'     => $uploadTagIds,
         ]);
 
         $upload = new Upload();
@@ -101,23 +109,29 @@ class UploadManagementServiceTest extends TestCase
         $this->assertEquals('success', $result['status']);
 
         $this->assertDatabaseHas('uploads', [
-            'name' => 'Test Upload',
+            'name'               => 'Test Upload',
             'upload_category_id' => $this->uploadCategory->id,
-            'created_by_id' => $this->administrator->id,
+            'created_by_id'      => $this->administrator->id,
         ]);
     }
 
     public function test_updates_upload_successfully(): void
     {
         $upload = Upload::factory()->create([
-            'name' => 'Old Upload',
+            'name'               => 'Old Upload',
             'upload_category_id' => $this->uploadCategory->id,
         ]);
 
+        $uploadTagIds= [];
+        foreach($this->uploadTags as $uploadTag){
+            $uploadTagIds[] = $uploadTag->id;
+        }
+
         $request = UploadRequest::create('/', 'POST', [
-            'name' => 'Updated Upload',
-            'is_active' => false,
+            'name'               => 'Updated Upload',
+            'is_active'          => false,
             'upload_category_id' => $this->uploadCategory->id,
+            'upload_tag_ids'     => $uploadTagIds,
         ]);
 
         $result = $this->uploadManagementService->save($request, $upload);
@@ -125,7 +139,7 @@ class UploadManagementServiceTest extends TestCase
         $this->assertEquals('success', $result['status']);
 
         $this->assertDatabaseHas('uploads', [
-            'id' => $upload->id,
+            'id'   => $upload->id,
             'name' => 'Updated Upload',
         ]);
     }
@@ -141,7 +155,7 @@ class UploadManagementServiceTest extends TestCase
         $this->assertEquals('success', $result['status']);
 
         $this->assertDatabaseHas('uploads', [
-            'id' => $upload->id,
+            'id'        => $upload->id,
             'is_active' => true,
         ]);
     }
@@ -157,7 +171,7 @@ class UploadManagementServiceTest extends TestCase
         $this->assertEquals('success', $result['status']);
 
         $this->assertDatabaseHas('uploads', [
-            'id' => $upload->id,
+            'id'        => $upload->id,
             'is_active' => false,
         ]);
     }
