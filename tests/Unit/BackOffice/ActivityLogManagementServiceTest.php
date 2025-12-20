@@ -1,0 +1,77 @@
+<?php
+
+namespace Tests\Unit\BackOffice;
+
+use App\Models\ActivityLog;
+use App\Services\BackOffice\ActivityLogManagementService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Tests\TestCase;
+
+class ActivityLogManagementServiceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected ActivityLogManagementService $activityLogManagementService;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->activityLogManagementService = app(ActivityLogManagementService::class);
+    }
+
+    public function it_creates_new_activity_log_instance()
+    {
+        $activityLog = $this->activityLogManagementService->new();
+
+        $this->assertInstanceOf(ActivityLog::class, $activityLog);
+    }
+
+    public function it_finds_activity_log_by_slug()
+    {
+        $activityLog = ActivityLog::factory()->create();
+
+        $found = $this->activityLogManagementService->findBySlug($activityLog->slug);
+
+        $this->assertEquals($activityLog->id, $found->id);
+    }
+
+    public function it_loads_activity_log_relations()
+    {
+        $activityLog = ActivityLog::factory()->create();
+
+        $loaded = $this->activityLogManagementService->loadRelations($activityLog);
+
+        $this->assertTrue($loaded->relationLoaded('causer'));
+        $this->assertTrue($loaded->relationLoaded('subject'));
+    }
+
+    public function it_searches_activity_logs_with_filters()
+    {
+        ActivityLog::factory()->count(3)->create([
+            'event' => 'created',
+        ]);
+
+        $request = new Request([
+            'event' => 'created',
+            'per_page' => 10,
+        ]);
+
+        $result = $this->activityLogManagementService->search(null, null, $request);
+
+        $this->assertEquals(3, $result->total());
+    }
+
+    public function it_deletes_activity_log_successfully()
+    {
+        $activityLog = ActivityLog::factory()->create();
+
+        $response = $this->activityLogManagementService->delete($activityLog);
+
+        $this->assertEquals('success', $response['status']);
+        $this->assertDatabaseMissing('activity_logs', [
+            'id' => $activityLog->id,
+        ]);
+    }
+}
