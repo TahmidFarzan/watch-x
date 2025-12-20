@@ -42,7 +42,7 @@ class UploadCategoryCacheService
         return (int) ceil($this->dbRecordsCount() / $perPage);
     }
 
-    private function dbRecords($perPage = null, $page = 1)
+    public function dbRecords($perPage = null, $page = 1)
     {
         $perPage = $perPage ?? $this->perPage;
 
