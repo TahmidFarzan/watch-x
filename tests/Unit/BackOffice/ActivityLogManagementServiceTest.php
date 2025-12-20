@@ -3,6 +3,7 @@
 namespace Tests\Unit\BackOffice;
 
 use App\Models\ActivityLog;
+use App\Models\User;
 use App\Services\BackOffice\ActivityLogManagementService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -12,6 +13,7 @@ class ActivityLogManagementServiceTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected User $user;
     protected ActivityLogManagementService $activityLogManagementService;
 
     protected function setUp(): void
@@ -19,6 +21,13 @@ class ActivityLogManagementServiceTest extends TestCase
         parent::setUp();
 
         $this->activityLogManagementService = app(ActivityLogManagementService::class);
+
+        $this->user = User::factory()->create([
+            "name" => "Activity log testing",
+            'is_administrator' => true,
+            'is_default'       => false,
+        ]);
+        $this->actingAs($this->user);
     }
 
     public function test_creates_new_activity_log_instance()

@@ -177,7 +177,7 @@ class MenuItemManagementService
 
     private function setPosition(Menu $menu, MenuItem $item, $position = null): int
     {
-        if ($position === $item->position) {
+        if (!($position === null )&& $position === $item->position) {
             return $item->position;
         }
 
