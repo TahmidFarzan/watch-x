@@ -33,6 +33,10 @@ class UploadTagManagementServiceTest extends TestCase
         $this->actingAs($this->administrator);
     }
 
+    /* -------------------------------------------------
+    | TESTS
+    |-------------------------------------------------*/
+
     public function test_creates_new_upload_tag_instance(): void
     {
         $uploadTag = $this->uploadTagManagementService->new();
@@ -42,19 +46,20 @@ class UploadTagManagementServiceTest extends TestCase
 
     public function test_finds_upload_tag_by_slug(): void
     {
-        $uploadTag = UploadTag::factory()->create();
+        $uploadTag = $this->createUploadTag();
 
         $found = $this->uploadTagManagementService
             ->findBySlug($uploadTag->slug);
 
-        $this->assertEquals($uploadTag->id, $found->id);
+        $this->assertSame($uploadTag->id, $found->id);
     }
 
     public function test_loads_upload_tag_relations(): void
     {
-        $uploadTag = UploadTag::factory()->create();
+        $uploadTag = $this->createUploadTag();
 
-        $loaded = $this->uploadTagManagementService->loadRelations($uploadTag);
+        $loaded = $this->uploadTagManagementService
+            ->loadRelations($uploadTag);
 
         $this->assertTrue($loaded->relationLoaded('createdBy'));
         $this->assertTrue($loaded->relationLoaded('activities'));
@@ -62,12 +67,11 @@ class UploadTagManagementServiceTest extends TestCase
 
     public function test_search_upload_tags(): void
     {
-        UploadTag::factory()->count(3)->create();
+        $this->createUploadTags(3);
 
         $request = new Request(['per_page' => 10]);
 
-        $result = $this->uploadTagManagementService
-            ->search($request);
+        $result = $this->uploadTagManagementService->search($request);
 
         $this->assertGreaterThanOrEqual(3, $result->total());
     }
@@ -75,9 +79,9 @@ class UploadTagManagementServiceTest extends TestCase
     public function test_creates_upload_tag_successfully(): void
     {
         $request = UploadTagRequest::create('/', 'POST', [
-            'name' => 'Action',
-            'is_active' => true,
-            'brief' => 'Action brief',
+            'name'        => 'Action',
+            'is_active'   => true,
+            'brief'       => 'Action brief',
             'description' => 'Action description',
         ]);
 
@@ -85,77 +89,93 @@ class UploadTagManagementServiceTest extends TestCase
 
         $result = $this->uploadTagManagementService->save($request, $uploadTag);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseHas('upload_tags', [
-            'name' => 'Action',
+        $this->assertDatabaseHas($uploadTag->getTable(), [
+            'name'          => 'Action',
             'created_by_id' => $this->administrator->id,
         ]);
     }
 
     public function test_updates_upload_tag_successfully(): void
     {
-        $uploadTag = UploadTag::factory()->create([
+        $uploadTag = $this->createUploadTag([
             'name' => 'Old Tag',
         ]);
 
         $request = UploadTagRequest::create('/', 'POST', [
-            'name' => 'New Tag',
+            'name'      => 'New Tag',
             'is_active' => false,
         ]);
 
         $result = $this->uploadTagManagementService->save($request, $uploadTag);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseHas('upload_tags', [
-            'id' => $uploadTag->id,
+        $this->assertDatabaseHas($uploadTag->getTable(), [
+            'id'   => $uploadTag->id,
             'name' => 'New Tag',
         ]);
     }
 
     public function test_activates_upload_tag_successfully(): void
     {
-        $uploadTag = UploadTag::factory()->create([
+        $uploadTag = $this->createUploadTag([
             'is_active' => false,
         ]);
 
         $result = $this->uploadTagManagementService->active($uploadTag);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseHas('upload_tags', [
-            'id' => $uploadTag->id,
+        $this->assertDatabaseHas($uploadTag->getTable(), [
+            'id'        => $uploadTag->id,
             'is_active' => true,
         ]);
     }
 
     public function test_inactivates_upload_tag_successfully(): void
     {
-        $uploadTag = UploadTag::factory()->create([
+        $uploadTag = $this->createUploadTag([
             'is_active' => true,
         ]);
 
         $result = $this->uploadTagManagementService->inactive($uploadTag);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseHas('upload_tags', [
-            'id' => $uploadTag->id,
+        $this->assertDatabaseHas($uploadTag->getTable(), [
+            'id'        => $uploadTag->id,
             'is_active' => false,
         ]);
     }
 
     public function test_deletes_upload_tag_successfully(): void
     {
-        $uploadTag = UploadTag::factory()->create();
+        $uploadTag = $this->createUploadTag();
 
         $result = $this->uploadTagManagementService->delete($uploadTag);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseMissing('upload_tags', [
+        $this->assertDatabaseMissing($uploadTag->getTable(), [
             'id' => $uploadTag->id,
         ]);
+    }
+
+    /* -------------------------------------------------
+    | HELPERS
+    |-------------------------------------------------*/
+
+    private function createUploadTag(array $attributes = []): UploadTag
+    {
+        return UploadTag::factory()->create($attributes);
+    }
+
+    private function createUploadTags(int $count = 3, array $attributes = []): void
+    {
+        UploadTag::factory()
+            ->count($count)
+            ->create($attributes);
     }
 }

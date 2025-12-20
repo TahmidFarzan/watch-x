@@ -6,8 +6,8 @@ use App\Models\User;
 use App\Services\BackOffice\ActivityLogManagementService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
-use Tests\TestCase;
 use Illuminate\Support\Facades\Log;
+use Tests\TestCase;
 
 class ActivityLogManagementServiceTest extends TestCase
 {
@@ -21,6 +21,7 @@ class ActivityLogManagementServiceTest extends TestCase
         parent::setUp();
 
         Log::spy();
+
         $this->activityLogManagementService = app(ActivityLogManagementService::class);
 
         $this->administrator = User::factory()->create([
@@ -33,6 +34,10 @@ class ActivityLogManagementServiceTest extends TestCase
         $this->actingAs($this->administrator);
     }
 
+    /* -------------------------------------------------
+    | TESTS
+    |-------------------------------------------------*/
+
     public function test_creates_new_activity_log_instance(): void
     {
         $activityLog = $this->activityLogManagementService->new();
@@ -42,19 +47,18 @@ class ActivityLogManagementServiceTest extends TestCase
 
     public function test_finds_activity_log_by_slug(): void
     {
-        $activityLog = ActivityLog::factory()->create();
+        $activityLog = $this->createActivityLog();
 
         $found = $this->activityLogManagementService->findBySlug($activityLog->slug);
 
-        $this->assertEquals($activityLog->id, $found->id);
+        $this->assertSame($activityLog->id, $found->id);
     }
 
     public function test_loads_activity_log_relations(): void
     {
-        $activityLog = ActivityLog::factory()->create();
+        $activityLog = $this->createActivityLog();
 
-        $loaded = $this->activityLogManagementService
-            ->loadRelations($activityLog);
+        $loaded = $this->activityLogManagementService->loadRelations($activityLog);
 
         $this->assertTrue($loaded->relationLoaded('causer'));
         $this->assertTrue($loaded->relationLoaded('subject'));
@@ -62,7 +66,7 @@ class ActivityLogManagementServiceTest extends TestCase
 
     public function test_searches_activity_logs_with_filters(): void
     {
-        ActivityLog::factory()->count(3)->create([
+        $this->createActivityLogs(3, [
             'event' => 'created',
         ]);
 
@@ -78,14 +82,28 @@ class ActivityLogManagementServiceTest extends TestCase
 
     public function test_deletes_activity_log_successfully(): void
     {
-        $activityLog = ActivityLog::factory()->create();
+        $activityLog = $this->createActivityLog();
 
         $response = $this->activityLogManagementService->delete($activityLog);
 
-        $this->assertEquals('success', $response['status']);
+        $this->assertSame('success', $response['status']);
 
-        $this->assertDatabaseMissing('activity_logs', [
+        $this->assertDatabaseMissing($activityLog->getTable(), [
             'id' => $activityLog->id,
         ]);
+    }
+
+    /* -------------------------------------------------
+    | HELPERS
+    |-------------------------------------------------*/
+
+    private function createActivityLog(array $attributes = []): ActivityLog
+    {
+        return ActivityLog::factory()->create($attributes);
+    }
+
+    private function createActivityLogs(int $count = 3, array $attributes = []): void
+    {
+        ActivityLog::factory()->count($count)->create($attributes);
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 namespace Tests\Unit\Services\BackOffice;
 
 use App\Http\Requests\UploadRequest;
@@ -35,10 +36,13 @@ class UploadManagementServiceTest extends TestCase
 
         $this->actingAs($this->administrator);
 
-        $this->uploadCategory = UploadCategory::factory()->create();
-        UploadTag::factory(5)->create(['is_active' => true]);
-        $this->uploadTags = UploadTag::get();
+        $this->uploadCategory = $this->createUploadCategory();
+        $this->uploadTags     = $this->createUploadTags();
     }
+
+    /* -------------------------------------------------
+    | TESTS
+    |-------------------------------------------------*/
 
     public function test_creates_new_upload_instance(): void
     {
@@ -49,19 +53,16 @@ class UploadManagementServiceTest extends TestCase
 
     public function test_finds_upload_by_slug(): void
     {
-        $upload = Upload::factory()->create();
+        $upload = $this->createUpload();
 
-        $found = $this->uploadManagementService
-            ->findBySlug($upload->slug);
+        $found = $this->uploadManagementService->findBySlug($upload->slug);
 
-        $this->assertEquals($upload->id, $found->id);
+        $this->assertSame($upload->id, $found->id);
     }
 
     public function test_loads_upload_relations(): void
     {
-        $upload = Upload::factory()->create([
-            'upload_category_id' => $this->uploadCategory->id,
-        ]);
+        $upload = $this->createUpload();
 
         $loaded = $this->uploadManagementService->loadRelations($upload);
 
@@ -74,24 +75,17 @@ class UploadManagementServiceTest extends TestCase
 
     public function test_search_uploads(): void
     {
-        Upload::factory()->count(3)->create([
-            'upload_category_id' => $this->uploadCategory->id,
-        ]);
+        $this->createUploads(3);
 
         $request = new Request(['per_page' => 10]);
 
-        $result = $this->uploadManagementService
-            ->search($request);
+        $result = $this->uploadManagementService->search($request);
 
         $this->assertGreaterThanOrEqual(3, $result->total());
     }
 
     public function test_creates_upload_successfully(): void
     {
-        $uploadTagIds= [];
-        foreach($this->uploadTags as $uploadTag){
-            $uploadTagIds[] = $uploadTag->id;
-        }
         $request = UploadRequest::create('/', 'POST', [
             'name'               => 'Test Upload',
             'is_active'          => true,
@@ -99,16 +93,16 @@ class UploadManagementServiceTest extends TestCase
             'brief'              => 'Brief',
             'description'        => 'Description',
             'upload_category_id' => $this->uploadCategory->id,
-            'upload_tag_ids'     => $uploadTagIds,
+            'upload_tag_ids'     => $this->uploadTags->pluck('id')->all(),
         ]);
 
         $upload = new Upload();
 
         $result = $this->uploadManagementService->save($request, $upload);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseHas('uploads', [
+        $this->assertDatabaseHas($upload->getTable(), [
             'name'               => 'Test Upload',
             'upload_category_id' => $this->uploadCategory->id,
             'created_by_id'      => $this->administrator->id,
@@ -117,28 +111,22 @@ class UploadManagementServiceTest extends TestCase
 
     public function test_updates_upload_successfully(): void
     {
-        $upload = Upload::factory()->create([
-            'name'               => 'Old Upload',
-            'upload_category_id' => $this->uploadCategory->id,
+        $upload = $this->createUpload([
+            'name' => 'Old Upload',
         ]);
-
-        $uploadTagIds= [];
-        foreach($this->uploadTags as $uploadTag){
-            $uploadTagIds[] = $uploadTag->id;
-        }
 
         $request = UploadRequest::create('/', 'POST', [
             'name'               => 'Updated Upload',
             'is_active'          => false,
             'upload_category_id' => $this->uploadCategory->id,
-            'upload_tag_ids'     => $uploadTagIds,
+            'upload_tag_ids'     => $this->uploadTags->pluck('id')->all(),
         ]);
 
         $result = $this->uploadManagementService->save($request, $upload);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseHas('uploads', [
+        $this->assertDatabaseHas($upload->getTable(), [
             'id'   => $upload->id,
             'name' => 'Updated Upload',
         ]);
@@ -146,15 +134,15 @@ class UploadManagementServiceTest extends TestCase
 
     public function test_activates_upload_successfully(): void
     {
-        $upload = Upload::factory()->create([
+        $upload = $this->createUpload([
             'is_active' => false,
         ]);
 
         $result = $this->uploadManagementService->activate($upload);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseHas('uploads', [
+        $this->assertDatabaseHas($upload->getTable(), [
             'id'        => $upload->id,
             'is_active' => true,
         ]);
@@ -162,15 +150,15 @@ class UploadManagementServiceTest extends TestCase
 
     public function test_deactivates_upload_successfully(): void
     {
-        $upload = Upload::factory()->create([
+        $upload = $this->createUpload([
             'is_active' => true,
         ]);
 
         $result = $this->uploadManagementService->deactivate($upload);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseHas('uploads', [
+        $this->assertDatabaseHas($upload->getTable(), [
             'id'        => $upload->id,
             'is_active' => false,
         ]);
@@ -178,14 +166,52 @@ class UploadManagementServiceTest extends TestCase
 
     public function test_deletes_upload_successfully(): void
     {
-        $upload = Upload::factory()->create();
+        $upload = $this->createUpload();
 
         $result = $this->uploadManagementService->delete($upload);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseMissing('uploads', [
+        $this->assertDatabaseMissing($upload->getTable(), [
             'id' => $upload->id,
         ]);
+    }
+
+    /* -------------------------------------------------
+    | HELPERS
+    |-------------------------------------------------*/
+
+    private function createUploadCategory(array $attributes = []): UploadCategory
+    {
+        return UploadCategory::factory()->create($attributes);
+    }
+
+    private function createUploadTags(int $count = 5)
+    {
+        UploadTag::factory()
+            ->count($count)
+            ->create(['is_active' => true]);
+
+        return UploadTag::get();
+    }
+
+    private function createUpload(array $attributes = []): Upload
+    {
+        return Upload::factory()->create(
+            array_merge([
+                'upload_category_id' => $this->uploadCategory->id,
+            ], $attributes)
+        );
+    }
+
+    private function createUploads(int $count = 3, array $attributes = []): void
+    {
+        Upload::factory()
+            ->count($count)
+            ->create(
+                array_merge([
+                    'upload_category_id' => $this->uploadCategory->id,
+                ], $attributes)
+            );
     }
 }

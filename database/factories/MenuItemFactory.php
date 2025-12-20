@@ -28,11 +28,9 @@ class MenuItemFactory extends Factory
             $uploadCategory = UploadCategory::where("is_active", true)->whereNull("parent_id")->inRandomOrder()->first() ?? null;
             if ($uploadCategory) {
                 $name          = $uploadCategory->name;
-                $isActive      = $uploadCategory->is_active;
                 $menuModelId   = $uploadCategory->id ?? null;
                 $menuModelType = $uploadCategory->getMorphClass() ?? null;
             }
-
         }
 
         return [

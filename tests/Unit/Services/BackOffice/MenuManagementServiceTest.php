@@ -2,14 +2,14 @@
 
 namespace Tests\Unit\Services\BackOffice;
 
+use App\Http\Requests\MenuRequest;
 use App\Models\Menu;
 use App\Models\User;
 use App\Services\BackOffice\MenuManagementService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
-use App\Http\Requests\MenuRequest;
-use Tests\TestCase;
 use Illuminate\Support\Facades\Log;
+use Tests\TestCase;
 
 class MenuManagementServiceTest extends TestCase
 {
@@ -23,6 +23,7 @@ class MenuManagementServiceTest extends TestCase
         parent::setUp();
 
         Log::spy();
+
         $this->menuManagementService = app(MenuManagementService::class);
 
         $this->administrator = User::factory()->create([
@@ -35,6 +36,10 @@ class MenuManagementServiceTest extends TestCase
         $this->actingAs($this->administrator);
     }
 
+    /* -------------------------------------------------
+    | TESTS
+    |-------------------------------------------------*/
+
     public function test_creates_new_menu_instance(): void
     {
         $menu = $this->menuManagementService->new();
@@ -44,16 +49,16 @@ class MenuManagementServiceTest extends TestCase
 
     public function test_finds_menu_by_slug(): void
     {
-        $menu = Menu::factory()->create();
+        $menu = $this->createMenu();
 
         $found = $this->menuManagementService->findBySlug($menu->slug);
 
-        $this->assertEquals($menu->id, $found->id);
+        $this->assertSame($menu->id, $found->id);
     }
 
     public function test_loads_menu_relations(): void
     {
-        $menu = Menu::factory()->create();
+        $menu = $this->createMenu();
 
         $loaded = $this->menuManagementService->loadRelations($menu);
 
@@ -64,7 +69,7 @@ class MenuManagementServiceTest extends TestCase
 
     public function test_searches_menus(): void
     {
-        Menu::factory()->count(3)->create([
+        $this->createMenus(3, [
             'is_active' => true,
         ]);
 
@@ -92,16 +97,16 @@ class MenuManagementServiceTest extends TestCase
 
         $result = $this->menuManagementService->save($request, $menu);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseHas('menus', [
+        $this->assertDatabaseHas($menu->getTable(), [
             'name' => 'Main Menu',
         ]);
     }
 
     public function test_updates_menu_successfully(): void
     {
-        $menu = Menu::factory()->create([
+        $menu = $this->createMenu([
             'name' => 'Old Menu',
         ]);
 
@@ -115,9 +120,9 @@ class MenuManagementServiceTest extends TestCase
 
         $result = $this->menuManagementService->save($request, $menu);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseHas('menus', [
+        $this->assertDatabaseHas($menu->getTable(), [
             'id'   => $menu->id,
             'name' => 'Updated Menu',
         ]);
@@ -125,15 +130,15 @@ class MenuManagementServiceTest extends TestCase
 
     public function test_activates_menu(): void
     {
-        $menu = Menu::factory()->create([
+        $menu = $this->createMenu([
             'is_active' => false,
         ]);
 
         $result = $this->menuManagementService->active($menu);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseHas('menus', [
+        $this->assertDatabaseHas($menu->getTable(), [
             'id'        => $menu->id,
             'is_active' => true,
         ]);
@@ -141,15 +146,15 @@ class MenuManagementServiceTest extends TestCase
 
     public function test_deactivates_menu(): void
     {
-        $menu = Menu::factory()->create([
+        $menu = $this->createMenu([
             'is_active' => true,
         ]);
 
         $result = $this->menuManagementService->inactive($menu);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseHas('menus', [
+        $this->assertDatabaseHas($menu->getTable(), [
             'id'        => $menu->id,
             'is_active' => false,
         ]);
@@ -157,14 +162,28 @@ class MenuManagementServiceTest extends TestCase
 
     public function test_deletes_menu_successfully(): void
     {
-        $menu = Menu::factory()->create();
+        $menu = $this->createMenu();
 
         $result = $this->menuManagementService->delete($menu);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseMissing('menus', [
+        $this->assertDatabaseMissing($menu->getTable(), [
             'id' => $menu->id,
         ]);
+    }
+
+    /* -------------------------------------------------
+    | HELPERS
+    |-------------------------------------------------*/
+
+    private function createMenu(array $attributes = []): Menu
+    {
+        return Menu::factory()->create($attributes);
+    }
+
+    private function createMenus(int $count = 3, array $attributes = []): void
+    {
+        Menu::factory()->count($count)->create($attributes);
     }
 }

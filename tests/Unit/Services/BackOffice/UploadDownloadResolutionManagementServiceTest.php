@@ -1,4 +1,5 @@
 <?php
+
 namespace Tests\Unit\Services\BackOffice;
 
 use App\Http\Requests\UploadDownloadResolutionRequest;
@@ -23,8 +24,7 @@ class UploadDownloadResolutionManagementServiceTest extends TestCase
 
         Log::spy();
 
-        $this->uploadDownloadResolutionManagementService =
-            app(UploadDownloadResolutionManagementService::class);
+        $this->uploadDownloadResolutionManagementService = app(UploadDownloadResolutionManagementService::class);
 
         $this->administrator = User::factory()->create([
             'is_administrator' => true,
@@ -33,36 +33,33 @@ class UploadDownloadResolutionManagementServiceTest extends TestCase
         $this->actingAs($this->administrator);
     }
 
+    /* -------------------------------------------------
+    | TESTS
+    |-------------------------------------------------*/
+
     public function test_creates_new_upload_download_resolution_instance(): void
     {
-        $uploadDownloadResolution =
-        $this->uploadDownloadResolutionManagementService->new();
+        $uploadDownloadResolution = $this->uploadDownloadResolutionManagementService->new();
 
-        $this->assertInstanceOf(
-            UploadDownloadResolution::class,
-            $uploadDownloadResolution
-        );
+        $this->assertInstanceOf(UploadDownloadResolution::class, $uploadDownloadResolution);
     }
 
     public function test_finds_upload_download_resolution_by_slug(): void
     {
-        $uploadDownloadResolution =
-        UploadDownloadResolution::factory()->create();
+        $uploadDownloadResolution = $this->createUploadDownloadResolution();
 
-        $found = $this->uploadDownloadResolutionManagementService->findBySlug($uploadDownloadResolution->slug);
+        $found = $this->uploadDownloadResolutionManagementService
+            ->findBySlug($uploadDownloadResolution->slug);
 
-        $this->assertEquals(
-            $uploadDownloadResolution->id,
-            $found->id
-        );
+        $this->assertSame($uploadDownloadResolution->id, $found->id);
     }
 
     public function test_loads_upload_download_resolution_relations(): void
     {
-        $uploadDownloadResolution =
-        UploadDownloadResolution::factory()->create();
+        $uploadDownloadResolution = $this->createUploadDownloadResolution();
 
-        $loaded = $this->uploadDownloadResolutionManagementService->loadRelations($uploadDownloadResolution);
+        $loaded = $this->uploadDownloadResolutionManagementService
+            ->loadRelations($uploadDownloadResolution);
 
         $this->assertTrue($loaded->relationLoaded('createdBy'));
         $this->assertTrue($loaded->relationLoaded('activities'));
@@ -70,7 +67,7 @@ class UploadDownloadResolutionManagementServiceTest extends TestCase
 
     public function test_search_upload_download_resolutions(): void
     {
-        UploadDownloadResolution::factory()->count(3)->create();
+        $this->createUploadDownloadResolutions(3);
 
         $request = new Request(['per_page' => 10]);
 
@@ -88,12 +85,11 @@ class UploadDownloadResolutionManagementServiceTest extends TestCase
 
         $uploadDownloadResolution = new UploadDownloadResolution();
 
-        $result = $this->uploadDownloadResolutionManagementService
-            ->save($request, $uploadDownloadResolution);
+        $result = $this->uploadDownloadResolutionManagementService->save($request, $uploadDownloadResolution);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseHas('upload_download_resolutions', [
+        $this->assertDatabaseHas($uploadDownloadResolution->getTable(), [
             'name'          => '1080p',
             'created_by_id' => $this->administrator->id,
         ]);
@@ -101,8 +97,7 @@ class UploadDownloadResolutionManagementServiceTest extends TestCase
 
     public function test_updates_upload_download_resolution_successfully(): void
     {
-        $uploadDownloadResolution =
-        UploadDownloadResolution::factory()->create([
+        $uploadDownloadResolution = $this->createUploadDownloadResolution([
             'name' => '720p',
         ]);
 
@@ -113,9 +108,9 @@ class UploadDownloadResolutionManagementServiceTest extends TestCase
 
         $result = $this->uploadDownloadResolutionManagementService->save($request, $uploadDownloadResolution);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseHas('upload_download_resolutions', [
+        $this->assertDatabaseHas($uploadDownloadResolution->getTable(), [
             'id'   => $uploadDownloadResolution->id,
             'name' => '1440p',
         ]);
@@ -123,15 +118,30 @@ class UploadDownloadResolutionManagementServiceTest extends TestCase
 
     public function test_deletes_upload_download_resolution_successfully(): void
     {
-        $uploadDownloadResolution =
-        UploadDownloadResolution::factory()->create();
+        $uploadDownloadResolution = $this->createUploadDownloadResolution();
 
         $result = $this->uploadDownloadResolutionManagementService->delete($uploadDownloadResolution);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseMissing('upload_download_resolutions', [
+        $this->assertDatabaseMissing($uploadDownloadResolution->getTable(), [
             'id' => $uploadDownloadResolution->id,
         ]);
+    }
+
+    /* -------------------------------------------------
+    | HELPERS
+    |-------------------------------------------------*/
+
+    private function createUploadDownloadResolution(array $attributes = []): UploadDownloadResolution
+    {
+        return UploadDownloadResolution::factory()->create($attributes);
+    }
+
+    private function createUploadDownloadResolutions(int $count = 3, array $attributes = []): void
+    {
+        UploadDownloadResolution::factory()
+            ->count($count)
+            ->create($attributes);
     }
 }

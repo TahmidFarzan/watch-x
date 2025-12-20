@@ -1,4 +1,5 @@
 <?php
+
 namespace Tests\Unit\Services\BackOffice;
 
 use App\Http\Requests\UploadDownloadLinkRequest;
@@ -40,17 +41,14 @@ class UploadDownloadLinkManagementServiceTest extends TestCase
 
         $this->actingAs($this->administrator);
 
-        $this->uploadCategory = UploadCategory::factory()->create([
-            "is_active" => true,
-        ]);
-
-        $this->uploadDownloadResolution = UploadDownloadResolution::factory()->create();
-
-        $this->upload = Upload::factory([
-            'upload_category_id' => $this->uploadCategory->id,
-            "is_active"          => true,
-        ])->create();
+        $this->uploadCategory = $this->createUploadCategory();
+        $this->uploadDownloadResolution = $this->createUploadDownloadResolution();
+        $this->upload = $this->createUpload();
     }
+
+    /* -------------------------------------------------
+    | TESTS
+    |-------------------------------------------------*/
 
     public function test_creates_new_upload_download_link_instance(): void
     {
@@ -61,20 +59,16 @@ class UploadDownloadLinkManagementServiceTest extends TestCase
 
     public function test_finds_upload_download_link_by_slug(): void
     {
-        $uploadDownloadLink = UploadDownloadLink::factory()->create([
-            'upload_id' => $this->upload->id,
-        ]);
+        $uploadDownloadLink = $this->createUploadDownloadLink();
 
         $found = $this->uploadDownloadLinkManagementService->findBySlug($this->upload, $uploadDownloadLink->slug);
 
-        $this->assertEquals($uploadDownloadLink->id, $found->id);
+        $this->assertSame($uploadDownloadLink->id, $found->id);
     }
 
     public function test_loads_upload_download_link_relations(): void
     {
-        $uploadDownloadLink = UploadDownloadLink::factory()->create([
-            'upload_id' => $this->upload->id,
-        ]);
+        $uploadDownloadLink = $this->createUploadDownloadLink();
 
         $loaded = $this->uploadDownloadLinkManagementService->loadRelations($uploadDownloadLink);
 
@@ -86,10 +80,7 @@ class UploadDownloadLinkManagementServiceTest extends TestCase
 
     public function test_search_upload_download_links(): void
     {
-        UploadDownloadLink::factory()->count(3)->create([
-            'upload_id'                     => $this->upload->id,
-            'upload_download_resolution_id' => $this->uploadDownloadResolution->id,
-        ]);
+        $this->createUploadDownloadLinks(3);
 
         $request = new Request(['per_page' => 10]);
 
@@ -112,9 +103,9 @@ class UploadDownloadLinkManagementServiceTest extends TestCase
 
         $result = $this->uploadDownloadLinkManagementService->save($request, $this->upload, $uploadDownloadLink);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseHas('upload_download_links', [
+        $this->assertDatabaseHas($uploadDownloadLink->getTable(), [
             'name'          => 'Google Drive',
             'upload_id'     => $this->upload->id,
             'created_by_id' => $this->administrator->id,
@@ -123,10 +114,8 @@ class UploadDownloadLinkManagementServiceTest extends TestCase
 
     public function test_updates_upload_download_link_successfully(): void
     {
-        $uploadDownloadLink = UploadDownloadLink::factory()->create([
-            'upload_id'                     => $this->upload->id,
-            'upload_download_resolution_id' => $this->uploadDownloadResolution->id,
-            'name'                          => 'Old Link',
+        $uploadDownloadLink = $this->createUploadDownloadLink([
+            'name' => 'Old Link',
         ]);
 
         $request = UploadDownloadLinkRequest::create('/', 'POST', [
@@ -139,9 +128,9 @@ class UploadDownloadLinkManagementServiceTest extends TestCase
 
         $result = $this->uploadDownloadLinkManagementService->save($request, $this->upload, $uploadDownloadLink);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseHas('upload_download_links', [
+        $this->assertDatabaseHas($uploadDownloadLink->getTable(), [
             'id'   => $uploadDownloadLink->id,
             'name' => 'New Link',
         ]);
@@ -149,17 +138,62 @@ class UploadDownloadLinkManagementServiceTest extends TestCase
 
     public function test_deletes_upload_download_link_successfully(): void
     {
-        $uploadDownloadLink = UploadDownloadLink::factory()->create([
-            'upload_id'                     => $this->upload->id,
-            'upload_download_resolution_id' => $this->uploadDownloadResolution->id,
-        ]);
+        $uploadDownloadLink = $this->createUploadDownloadLink();
 
         $result = $this->uploadDownloadLinkManagementService->delete($uploadDownloadLink);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseMissing('upload_download_links', [
+        $this->assertDatabaseMissing($uploadDownloadLink->getTable(), [
             'id' => $uploadDownloadLink->id,
         ]);
+    }
+
+    /* -------------------------------------------------
+    | HELPERS
+    |-------------------------------------------------*/
+
+    private function createUploadCategory(array $attributes = []): UploadCategory
+    {
+        return UploadCategory::factory()->create(
+            array_merge(['is_active' => true], $attributes)
+        );
+    }
+
+    private function createUploadDownloadResolution(array $attributes = []): UploadDownloadResolution
+    {
+        return UploadDownloadResolution::factory()->create($attributes);
+    }
+
+    private function createUpload(array $attributes = []): Upload
+    {
+        return Upload::factory()->create(
+            array_merge([
+                'upload_category_id' => $this->uploadCategory->id,
+                'is_active'          => true,
+            ], $attributes)
+        );
+    }
+
+    private function createUploadDownloadLink(array $attributes = []): UploadDownloadLink
+    {
+        return UploadDownloadLink::factory()->create(
+            array_merge([
+                'upload_id'                     => $this->upload->id,
+                'upload_download_resolution_id' => $this->uploadDownloadResolution->id,
+            ], $attributes)
+        );
+    }
+
+    private function createUploadDownloadLinks(int $count = 3, array $attributes = []): void
+    {
+        UploadDownloadLink::factory()
+            ->count($count)
+            ->create(
+                array_merge([
+                    'upload_id'                     => $this->upload->id,
+                    'upload_download_resolution_id' => $this->uploadDownloadResolution->id,
+                ], $attributes)
+            );
     }
 }

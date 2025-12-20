@@ -36,6 +36,10 @@ class UploadCategoryManagementServiceTest extends TestCase
         $this->actingAs($this->administrator);
     }
 
+    /* -------------------------------------------------
+    | TESTS
+    |-------------------------------------------------*/
+
     public function test_creates_new_upload_category_instance(): void
     {
         $uploadCategory = $this->uploadCategoryManagementService->new();
@@ -45,17 +49,17 @@ class UploadCategoryManagementServiceTest extends TestCase
 
     public function test_finds_upload_category_by_slug(): void
     {
-        $uploadCategory = UploadCategory::factory()->create();
+        $uploadCategory = $this->createUploadCategory();
 
         $found = $this->uploadCategoryManagementService
             ->findBySlug($uploadCategory->slug);
 
-        $this->assertEquals($uploadCategory->id, $found->id);
+        $this->assertSame($uploadCategory->id, $found->id);
     }
 
     public function test_loads_upload_category_relations(): void
     {
-        $uploadCategory = UploadCategory::factory()->create();
+        $uploadCategory = $this->createUploadCategory();
 
         $loaded = $this->uploadCategoryManagementService
             ->loadRelations($uploadCategory);
@@ -68,13 +72,12 @@ class UploadCategoryManagementServiceTest extends TestCase
 
     public function test_returns_tree_ids_by_id(): void
     {
-        $parent = UploadCategory::factory()->create();
-        $child  = UploadCategory::factory()->create([
+        $parent = $this->createUploadCategory();
+        $child  = $this->createUploadCategory([
             'parent_id' => $parent->id,
         ]);
 
-        $treeIds = $this->uploadCategoryManagementService
-            ->treeById($child->id);
+        $treeIds = $this->uploadCategoryManagementService->treeById($child->id);
 
         $this->assertContains($parent->id, $treeIds);
         $this->assertContains($child->id, $treeIds);
@@ -82,7 +85,7 @@ class UploadCategoryManagementServiceTest extends TestCase
 
     public function test_search_upload_categories(): void
     {
-        UploadCategory::factory()->count(3)->create();
+        $this->createUploadCategories(3);
 
         $request = new Request(['per_page' => 10]);
 
@@ -93,45 +96,47 @@ class UploadCategoryManagementServiceTest extends TestCase
 
     public function test_creates_upload_category_successfully(): void
     {
+        $parent = $this->createParent();
         $request = UploadCategoryRequest::create('/', 'POST', [
             'name'        => 'Movies',
             'is_active'   => true,
             'brief'       => 'Movies brief',
             'description' => 'Movies description',
-            'has_parent'  => false,
+            'has_parent' => true,
+            "parent_id" => $parent?->id
         ]);
 
         $uploadCategory = new UploadCategory();
 
-        $result = $this->uploadCategoryManagementService
-            ->save($request, $uploadCategory);
+        $result = $this->uploadCategoryManagementService->save($request, $uploadCategory);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseHas('upload_categories', [
-            'name' => 'Movies',
+        $this->assertDatabaseHas($uploadCategory->getTable(), [
+            'name'          => 'Movies',
             'created_by_id' => $this->administrator->id,
         ]);
     }
 
     public function test_updates_upload_category_successfully(): void
     {
-        $uploadCategory = UploadCategory::factory()->create([
+        $parent = $this->createParent();
+        $uploadCategory = $this->createUploadCategory([
             'name' => 'Old Name',
         ]);
 
         $request = UploadCategoryRequest::create('/', 'POST', [
             'name'       => 'New Name',
             'is_active'  => false,
-            'has_parent' => false,
+            'has_parent' => true,
+            "parent_id" => $parent?->id
         ]);
 
-        $result = $this->uploadCategoryManagementService
-            ->save($request, $uploadCategory);
+        $result = $this->uploadCategoryManagementService->save($request, $uploadCategory);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseHas('upload_categories', [
+        $this->assertDatabaseHas($uploadCategory->getTable(), [
             'id'   => $uploadCategory->id,
             'name' => 'New Name',
         ]);
@@ -139,49 +144,66 @@ class UploadCategoryManagementServiceTest extends TestCase
 
     public function test_activates_upload_category_successfully(): void
     {
-        $uploadCategory = UploadCategory::factory()->create([
+        $uploadCategory = $this->createUploadCategory([
             'is_active' => false,
         ]);
 
-        $result = $this->uploadCategoryManagementService
-            ->activate($uploadCategory);
+        $result = $this->uploadCategoryManagementService->activate($uploadCategory);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseHas('upload_categories', [
-            'id' => $uploadCategory->id,
+        $this->assertDatabaseHas($uploadCategory->getTable(), [
+            'id'        => $uploadCategory->id,
             'is_active' => true,
         ]);
     }
 
     public function test_deactivates_upload_category_successfully(): void
     {
-        $uploadCategory = UploadCategory::factory()->create([
+        $uploadCategory = $this->createUploadCategory([
             'is_active' => true,
         ]);
 
-        $result = $this->uploadCategoryManagementService
-            ->deactivate($uploadCategory);
+        $result = $this->uploadCategoryManagementService->deactivate($uploadCategory);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseHas('upload_categories', [
-            'id' => $uploadCategory->id,
+        $this->assertDatabaseHas($uploadCategory->getTable(), [
+            'id'        => $uploadCategory->id,
             'is_active' => false,
         ]);
     }
 
     public function test_deletes_upload_category_successfully(): void
     {
-        $uploadCategory = UploadCategory::factory()->create();
+        $uploadCategory = $this->createUploadCategory();
 
-        $result = $this->uploadCategoryManagementService
-            ->delete($uploadCategory);
+        $result = $this->uploadCategoryManagementService->delete($uploadCategory);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseMissing('upload_categories', [
+
+        $this->assertDatabaseMissing($uploadCategory->getTable(), [
             'id' => $uploadCategory->id,
         ]);
+    }
+
+    /* -------------------------------------------------
+    | HELPERS
+    |-------------------------------------------------*/
+
+    private function createUploadCategory(array $attributes = []): UploadCategory
+    {
+        return UploadCategory::factory()->create($attributes);
+    }
+
+    private function createParent(array $attributes = []): UploadCategory
+    {
+        return $this->createUploadCategory(array_merge($attributes, ['is_active' => true]));
+    }
+
+    private function createUploadCategories(int $count = 3, array $attributes = []): void
+    {
+        UploadCategory::factory()->count($count)->create($attributes);
     }
 }

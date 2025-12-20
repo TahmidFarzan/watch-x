@@ -1,16 +1,15 @@
 <?php
-
 namespace Tests\Unit\Services\BackOffice;
 
+use App\Http\Requests\MenuItemRequest;
 use App\Models\Menu;
 use App\Models\MenuItem;
 use App\Models\User;
 use App\Services\BackOffice\MenuItemManagementService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
-use App\Http\Requests\MenuItemRequest;
-use Tests\TestCase;
 use Illuminate\Support\Facades\Log;
+use Tests\TestCase;
 
 class MenuItemManagementServiceTest extends TestCase
 {
@@ -25,6 +24,7 @@ class MenuItemManagementServiceTest extends TestCase
         parent::setUp();
 
         Log::spy();
+
         $this->menuItemManagementService = app(MenuItemManagementService::class);
 
         $this->administrator = User::factory()->create([
@@ -36,10 +36,12 @@ class MenuItemManagementServiceTest extends TestCase
 
         $this->actingAs($this->administrator);
 
-        $this->menu = Menu::factory()->create([
-            "name" => "Test Menu: Test Menu Item"
-        ]);
+        $this->menu = $this->createMenu();
     }
+
+    /* -------------------------------------------------
+    | TESTS
+    |-------------------------------------------------*/
 
     public function test_creates_new_menu_item_instance(): void
     {
@@ -50,19 +52,18 @@ class MenuItemManagementServiceTest extends TestCase
 
     public function test_finds_menu_item_by_slug(): void
     {
-        $menuItem = MenuItem::factory()->create([
+        $menuItem = $this->createMenuItem([
             'menu_id' => $this->menu->id,
         ]);
 
-        $found = $this->menuItemManagementService
-            ->findBySlug($this->menu, $menuItem->slug);
+        $found = $this->menuItemManagementService->findBySlug($this->menu, $menuItem->slug);
 
-        $this->assertEquals($menuItem->id, $found->id);
+        $this->assertSame($menuItem->id, $found->id);
     }
 
     public function test_loads_menu_item_relations(): void
     {
-        $menuItem = MenuItem::factory()->create([
+        $menuItem = $this->createMenuItem([
             'menu_id' => $this->menu->id,
         ]);
 
@@ -77,7 +78,7 @@ class MenuItemManagementServiceTest extends TestCase
 
     public function test_searches_menu_items(): void
     {
-        MenuItem::factory()->count(3)->create([
+        $this->createMenuItems(3, [
             'menu_id' => $this->menu->id,
         ]);
 
@@ -90,20 +91,22 @@ class MenuItemManagementServiceTest extends TestCase
 
     public function test_creates_menu_item_successfully(): void
     {
+        $parent = $this->createParent();
         $request = MenuItemRequest::create('/', 'POST', [
-            'name'      => 'Home',
-            'is_custom' => true,
-            'url'       => '/',
+            'name'       => 'Home',
+            'is_custom'  => true,
+            'url'        => '/',
+            'has_parent' => true,
+            "parent_id" => $parent?->id
         ]);
 
         $menuItem = new MenuItem();
 
-        $result = $this->menuItemManagementService
-            ->save($request, $this->menu, $menuItem);
+        $result = $this->menuItemManagementService->save($request, $this->menu, $menuItem);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseHas('menu_items', [
+        $this->assertDatabaseHas($menuItem->getTable(), [
             'name'    => 'Home',
             'menu_id' => $this->menu->id,
         ]);
@@ -111,23 +114,25 @@ class MenuItemManagementServiceTest extends TestCase
 
     public function test_updates_menu_item_successfully(): void
     {
-        $menuItem = MenuItem::factory()->create([
+        $parent = $this->createParent();
+        $menuItem = $this->createMenuItem([
             'menu_id' => $this->menu->id,
             'name'    => 'Old Name',
         ]);
 
         $request = MenuItemRequest::create('/', 'POST', [
-            'name'      => 'New Name',
-            'is_custom' => true,
-            'url'       => '/new',
+            'name'       => 'New Name',
+            'is_custom'  => true,
+            'url'        => '/new',
+            'has_parent' => true,
+            "parent_id" => $parent?->id
         ]);
 
-        $result = $this->menuItemManagementService
-            ->save($request, $this->menu, $menuItem);
+        $result = $this->menuItemManagementService->save($request, $this->menu, $menuItem);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseHas('menu_items', [
+        $this->assertDatabaseHas($menuItem->getTable(), [
             'id'   => $menuItem->id,
             'name' => 'New Name',
         ]);
@@ -135,17 +140,42 @@ class MenuItemManagementServiceTest extends TestCase
 
     public function test_deletes_menu_item_successfully(): void
     {
-        $menuItem = MenuItem::factory()->create([
+        $menuItem = $this->createMenuItem([
             'menu_id' => $this->menu->id,
         ]);
 
-        $result = $this->menuItemManagementService
-            ->delete($this->menu, $menuItem);
+        $result = $this->menuItemManagementService->delete($this->menu, $menuItem);
 
-        $this->assertEquals('success', $result['status']);
+        $this->assertSame('success', $result['status']);
 
-        $this->assertDatabaseMissing('menu_items', [
+        $this->assertDatabaseMissing($menuItem->getTable(), [
             'id' => $menuItem->id,
         ]);
+    }
+
+    /* -------------------------------------------------
+    | HELPERS
+    |-------------------------------------------------*/
+
+    private function createMenu(array $attributes = []): Menu
+    {
+        return Menu::factory()->create(
+            array_merge($attributes, ['is_active' => true])
+        );
+    }
+
+    private function createMenuItem(array $attributes = []): MenuItem
+    {
+        return MenuItem::factory()->create($attributes);
+    }
+
+    private function createParent(array $attributes = []): MenuItem
+    {
+        return $this->createMenuItem($attributes);
+    }
+
+    private function createMenuItems(int $count = 3, array $attributes = []): void
+    {
+        MenuItem::factory()->count($count)->create($attributes);
     }
 }

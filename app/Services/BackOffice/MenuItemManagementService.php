@@ -89,7 +89,7 @@ class MenuItemManagementService
             $item->is_only_guest = (bool) $request->input('is_only_guest');
             $item->is_only_auth = (bool) $request->input('is_only_auth');
             $item->url = $request->input('is_custom') ? $request->input('url', '#') : null;
-            $item->parent_id = $request->input('is_parent') ? $request->input('parent_id') : null;
+            $item->parent_id = $request->boolean('has_parent') ? $request->input('parent_id') : null;
 
             $item->menu_model_type = null;
             $item->menu_model_id = null;
