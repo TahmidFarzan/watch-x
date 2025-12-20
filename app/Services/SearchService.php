@@ -440,7 +440,7 @@ class SearchService
 
     public function menuItemTree(Request $request): array
     {
-        $query = MenuItem::whereNull('parent_id')->where('is_active', true);
+        $query = MenuItem::whereNull('parent_id');
 
         if ($request->filled('search')) {
             $query->where('name', 'like', '%' . $request->input('search') . '%');
@@ -451,7 +451,7 @@ class SearchService
         }
 
         $records = $query->orderBy('id', 'asc')
-            ->with(['children' => fn($q) => $q->where('is_active', true)])
+            ->with(['children'])
             ->orderBy('id', 'desc')
             ->paginate($request->input('per_page', 25));
 
