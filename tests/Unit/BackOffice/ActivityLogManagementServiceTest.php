@@ -21,14 +21,14 @@ class ActivityLogManagementServiceTest extends TestCase
         $this->activityLogManagementService = app(ActivityLogManagementService::class);
     }
 
-    public function it_creates_new_activity_log_instance()
+    public function test_creates_new_activity_log_instance()
     {
         $activityLog = $this->activityLogManagementService->new();
 
         $this->assertInstanceOf(ActivityLog::class, $activityLog);
     }
 
-    public function it_finds_activity_log_by_slug()
+    public function test_finds_activity_log_by_slug()
     {
         $activityLog = ActivityLog::factory()->create();
 
@@ -37,7 +37,7 @@ class ActivityLogManagementServiceTest extends TestCase
         $this->assertEquals($activityLog->id, $found->id);
     }
 
-    public function it_loads_activity_log_relations()
+    public function test_loads_activity_log_relations()
     {
         $activityLog = ActivityLog::factory()->create();
 
@@ -47,7 +47,7 @@ class ActivityLogManagementServiceTest extends TestCase
         $this->assertTrue($loaded->relationLoaded('subject'));
     }
 
-    public function it_searches_activity_logs_with_filters()
+    public function test_searches_activity_logs_with_filters()
     {
         ActivityLog::factory()->count(3)->create([
             'event' => 'created',
@@ -63,7 +63,7 @@ class ActivityLogManagementServiceTest extends TestCase
         $this->assertEquals(3, $result->total());
     }
 
-    public function it_deletes_activity_log_successfully()
+    public function test_deletes_activity_log_successfully()
     {
         $activityLog = ActivityLog::factory()->create();
 
