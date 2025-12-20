@@ -10,6 +10,7 @@ use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use App\Http\Requests\MenuItemRequest;
 use Tests\TestCase;
+use Illuminate\Support\Facades\Log;
 
 class MenuItemManagementServiceTest extends TestCase
 {
@@ -23,6 +24,7 @@ class MenuItemManagementServiceTest extends TestCase
     {
         parent::setUp();
 
+        Log::spy();
         $this->menuItemManagementService = app(MenuItemManagementService::class);
 
         $this->administrator = User::factory()->create([

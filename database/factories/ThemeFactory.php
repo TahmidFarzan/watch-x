@@ -19,9 +19,9 @@ class ThemeFactory extends Factory
         $isActive   = $this->faker->boolean(50);
         return [
             'name'            => $name,
-            "topbar_menu_id"  => $headerMenu?->id ?? "1",
-            "header_menu_id'" => $topbarMenu?->id ?? "2",
-            "footer_menu_id"  => $footerMenu?->id ?? "3",
+            "topbar_menu_id"  => $headerMenu?->id ?? null,
+            "header_menu_id" => $topbarMenu?->id ?? null,
+            "footer_menu_id"  => $footerMenu?->id ?? null,
 
             "created_by_id"   => $user?->id ?? "1",
             'is_active'       => $isActive,

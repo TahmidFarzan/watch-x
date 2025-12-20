@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use App\Http\Requests\MenuRequest;
 use Tests\TestCase;
+use Illuminate\Support\Facades\Log;
 
 class MenuManagementServiceTest extends TestCase
 {
@@ -21,6 +22,7 @@ class MenuManagementServiceTest extends TestCase
     {
         parent::setUp();
 
+        Log::spy();
         $this->menuManagementService = app(MenuManagementService::class);
 
         $this->administrator = User::factory()->create([

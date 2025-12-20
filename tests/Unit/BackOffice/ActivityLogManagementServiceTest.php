@@ -7,6 +7,7 @@ use App\Services\BackOffice\ActivityLogManagementService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Tests\TestCase;
+use Illuminate\Support\Facades\Log;
 
 class ActivityLogManagementServiceTest extends TestCase
 {
@@ -19,6 +20,7 @@ class ActivityLogManagementServiceTest extends TestCase
     {
         parent::setUp();
 
+        Log::spy();
         $this->activityLogManagementService = app(ActivityLogManagementService::class);
 
         $this->administrator = User::factory()->create([
