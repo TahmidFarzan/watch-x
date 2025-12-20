@@ -1,0 +1,165 @@
+<?php
+namespace Tests\Unit\Services\BackOffice;
+
+use App\Http\Requests\UploadDownloadLinkRequest;
+use App\Models\Upload;
+use App\Models\UploadCategory;
+use App\Models\UploadDownloadLink;
+use App\Models\UploadDownloadResolution;
+use App\Models\User;
+use App\Services\BackOffice\UploadDownloadLinkManagementService;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Tests\TestCase;
+
+class UploadDownloadLinkManagementServiceTest extends TestCase
+{
+    use DatabaseMigrations;
+
+    protected UploadDownloadLinkManagementService $uploadDownloadLinkManagementService;
+    protected User $administrator;
+    protected Upload $upload;
+    protected UploadCategory $uploadCategory;
+    protected UploadDownloadResolution $uploadDownloadResolution;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Log::spy();
+
+        $this->uploadDownloadLinkManagementService = app(UploadDownloadLinkManagementService::class);
+
+        $this->administrator = User::factory()->create([
+            'name'             => 'Testcase Administrator',
+            'email'            => 'menu.admin@test.com',
+            'is_administrator' => true,
+            'is_default'       => false,
+        ]);
+
+        $this->actingAs($this->administrator);
+
+        $this->uploadCategory = UploadCategory::factory()->create([
+            "is_active" => true,
+        ]);
+
+        $this->uploadDownloadResolution = UploadDownloadResolution::factory()->create();
+
+        $this->upload = Upload::factory([
+            'upload_category_id' => $this->uploadCategory->id,
+            "is_active"          => true,
+        ])->create();
+    }
+
+    public function test_creates_new_upload_download_link_instance(): void
+    {
+        $uploadDownloadLink = $this->uploadDownloadLinkManagementService->new();
+
+        $this->assertInstanceOf(UploadDownloadLink::class, $uploadDownloadLink);
+    }
+
+    public function test_finds_upload_download_link_by_slug(): void
+    {
+        $uploadDownloadLink = UploadDownloadLink::factory()->create([
+            'upload_id' => $this->upload->id,
+        ]);
+
+        $found = $this->uploadDownloadLinkManagementService->findBySlug($this->upload, $uploadDownloadLink->slug);
+
+        $this->assertEquals($uploadDownloadLink->id, $found->id);
+    }
+
+    public function test_loads_upload_download_link_relations(): void
+    {
+        $uploadDownloadLink = UploadDownloadLink::factory()->create([
+            'upload_id' => $this->upload->id,
+        ]);
+
+        $loaded = $this->uploadDownloadLinkManagementService->loadRelations($uploadDownloadLink);
+
+        $this->assertTrue($loaded->relationLoaded('upload'));
+        $this->assertTrue($loaded->relationLoaded('createdBy'));
+        $this->assertTrue($loaded->relationLoaded('uploadDownloadResolution'));
+        $this->assertTrue($loaded->relationLoaded('activities'));
+    }
+
+    public function test_search_upload_download_links(): void
+    {
+        UploadDownloadLink::factory()->count(3)->create([
+            'upload_id'                     => $this->upload->id,
+            'upload_download_resolution_id' => $this->uploadDownloadResolution->id,
+        ]);
+
+        $request = new Request(['per_page' => 10]);
+
+        $result = $this->uploadDownloadLinkManagementService->search($request, $this->upload);
+
+        $this->assertGreaterThanOrEqual(3, $result->total());
+    }
+
+    public function test_creates_upload_download_link_successfully(): void
+    {
+        $request = UploadDownloadLinkRequest::create('/', 'POST', [
+            'name'                          => 'Google Drive',
+            'url'                           => 'https://drive.google.com/file',
+            'is_direct_url'                 => true,
+            'upload_id'                     => $this->upload->id,
+            'upload_download_resolution_id' => $this->uploadDownloadResolution->id,
+        ]);
+
+        $uploadDownloadLink = new UploadDownloadLink();
+
+        $result = $this->uploadDownloadLinkManagementService->save($request, $this->upload, $uploadDownloadLink);
+
+        $this->assertEquals('success', $result['status']);
+
+        $this->assertDatabaseHas('upload_download_links', [
+            'name'          => 'Google Drive',
+            'upload_id'     => $this->upload->id,
+            'created_by_id' => $this->administrator->id,
+        ]);
+    }
+
+    public function test_updates_upload_download_link_successfully(): void
+    {
+        $uploadDownloadLink = UploadDownloadLink::factory()->create([
+            'upload_id'                     => $this->upload->id,
+            'upload_download_resolution_id' => $this->uploadDownloadResolution->id,
+            'name'                          => 'Old Link',
+        ]);
+
+        $request = UploadDownloadLinkRequest::create('/', 'POST', [
+            'name'                          => 'New Link',
+            'url'                           => 'https://example.com',
+            'is_direct_url'                 => false,
+            'upload_id'                     => $this->upload->id,
+            'upload_download_resolution_id' => $this->uploadDownloadResolution->id,
+        ]);
+
+        $result = $this->uploadDownloadLinkManagementService->save($request, $this->upload, $uploadDownloadLink);
+
+        $this->assertEquals('success', $result['status']);
+
+        $this->assertDatabaseHas('upload_download_links', [
+            'id'   => $uploadDownloadLink->id,
+            'name' => 'New Link',
+        ]);
+    }
+
+    public function test_deletes_upload_download_link_successfully(): void
+    {
+        $uploadDownloadLink = UploadDownloadLink::factory()->create([
+            'upload_id'                     => $this->upload->id,
+            'upload_download_resolution_id' => $this->uploadDownloadResolution->id,
+        ]);
+
+        $result = $this->uploadDownloadLinkManagementService->delete($uploadDownloadLink);
+
+        $this->assertEquals('success', $result['status']);
+
+        $this->assertDatabaseMissing('upload_download_links', [
+            'id' => $uploadDownloadLink->id,
+        ]);
+    }
+}
