@@ -139,9 +139,9 @@ npm run build
 
       php artisan test --filter={TestCaseName}
 
-### 📌 Run all BackOffice tests
+### 📌 Run all tests inside a folder
 
-    php artisan test tests/Unit/BackOffice
+    php artisan test tests/Unit/{FolderName}
 
 ### 📌 Run all unit tests
 
