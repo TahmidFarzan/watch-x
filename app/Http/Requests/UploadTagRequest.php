@@ -14,20 +14,20 @@ class UploadTagRequest extends FormRequest
     public function rules()
     {
         return [
-            "name"                               => ["required", "string", "max:200"],
-            "brief"                              => ["nullable"],
-            "description"                        => ["nullable"],
+            "name"        => ["required", "string", "max:200"],
+            "brief"       => ["nullable"],
+            "description" => ["nullable"],
         ];
     }
 
     public function messages()
     {
         return [
-            "name.required"                     => __("form-requests.upload_tag.name.required"),
-            "name.string"                       => __("form-requests.upload_tag.name.string"),
-            "name.max"                          => __("form-requests.upload_tag.name.max"),
+            "name.required"  => __("form-requests.upload_tag.name.required"),
+            "name.string"    => __("form-requests.upload_tag.name.string"),
+            "name.max"       => __("form-requests.upload_tag.name.max"),
 
-            'brief.required'                    => __("form-requests.upload_tag.brief.required"),
+            'brief.required' => __("form-requests.upload_tag.brief.required"),
         ];
     }
 

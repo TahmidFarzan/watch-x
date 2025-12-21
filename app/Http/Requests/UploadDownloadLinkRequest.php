@@ -38,10 +38,7 @@ class UploadDownloadLinkRequest extends FormRequest
 
     public function withValidator($validator)
     {
-        $upload             = Upload::where('slug', $this->route('slug'))->first();
-        $uploadDownloadLink = UploadDownloadLink::where('slug', $this->route('uploadSlug'))->first();
-
-        $validator->after(function ($validator) use ($upload, $uploadDownloadLink) {
+        $validator->after(function ($validator){
             $aVData = $validator->getData();
 
             if (isset($aVData["upload_download_resolution_id"])) {

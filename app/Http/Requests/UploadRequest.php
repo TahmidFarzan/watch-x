@@ -18,7 +18,7 @@ class UploadRequest extends FormRequest
 
             "brief"                => ["nullable"],
             "description"          => ["nullable"],
-            "released_date"    => ["nullable", 'date'],
+            "released_date"        => ["nullable", 'date'],
 
             "upload_category_id"   => ["required", "exists:upload_categories,id"],
 
@@ -38,7 +38,7 @@ class UploadRequest extends FormRequest
             "name.string"                 => __("form-requests.upload_category.name.string"),
             "name.max"                    => __("form-requests.upload_category.name.max"),
 
-            "released_date.date"  => __("form-requests.upload.released_date.date"),
+            "released_date.date"          => __("form-requests.upload.released_date.date"),
 
             "upload_category_id.required" => __("form-requests.upload.upload_category_id.required"),
             "upload_category_id.exists"   => __("form-requests.uploadupload_category_id.exists"),

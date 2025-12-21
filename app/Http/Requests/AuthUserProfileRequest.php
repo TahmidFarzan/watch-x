@@ -13,38 +13,38 @@ class AuthUserProfileRequest extends FormRequest
     public function rules()
     {
         return [
-            'name'           => ["required", "max:255"],
-            'birth_date'     => ["nullable", "date"],
-            'gender'         => ["required", "in:Male,Female,Other"],
-            'religion'       => ["required", "in:Islam,Hindu,Chistian,Other"],
-            'marital_status' => ["required", "in:Single,Married,Divorce,Separated,Other"],
-            'mobile'         => ["nullable", "max:20", "regex:/^[+0-9 ]+$/"],
+            'name'              => ["required", "max:255"],
+            'birth_date'        => ["nullable", "date"],
+            'gender'            => ["required", "in:Male,Female,Other"],
+            'religion'          => ["required", "in:Islam,Hindu,Chistian,Other"],
+            'marital_status'    => ["required", "in:Single,Married,Divorce,Separated,Other"],
+            'mobile'            => ["nullable", "max:20", "regex:/^[+0-9 ]+$/"],
 
-            'profession'    => ["nullable", "max:255"],
-            'profile_image_url'  => ["nullable", "url"],
+            'profession'        => ["nullable", "max:255"],
+            'profile_image_url' => ["nullable", "url"],
         ];
     }
 
     public function messages()
     {
         return [
-            'name.required'            => __('form-requests.auth.user_profile.name.required'),
-            'name.max'                 => __('form-requests.auth.user_profile.name.max'),
+            'name.required'           => __('form-requests.auth.user_profile.name.required'),
+            'name.max'                => __('form-requests.auth.user_profile.name.max'),
 
-            'birth_date.date'          => __('form-requests.auth.user_profile.birth_date.date'),
+            'birth_date.date'         => __('form-requests.auth.user_profile.birth_date.date'),
 
-            'gender.required'          => __('form-requests.auth.user_profile.gender.required'),
-            'religion.required'        => __('form-requests.auth.user_profile.religion.required'),
-            'marital_status.required'  => __('form-requests.auth.user_profile.marital_status.required'),
+            'gender.required'         => __('form-requests.auth.user_profile.gender.required'),
+            'religion.required'       => __('form-requests.auth.user_profile.religion.required'),
+            'marital_status.required' => __('form-requests.auth.user_profile.marital_status.required'),
 
-            'mobile.max'               => __('form-requests.auth.user_profile.mobile.max'),
-            'mobile.regex'             => __('form-requests.auth.user_profile.mobile.regex'),
+            'mobile.max'              => __('form-requests.auth.user_profile.mobile.max'),
+            'mobile.regex'            => __('form-requests.auth.user_profile.mobile.regex'),
 
             'profession.required'     => __('form-requests.auth.user_profile.profession.required'),
             'profession.string'       => __('form-requests.auth.user_profile.profession.string'),
             'profession.max'          => __('form-requests.auth.user_profile.profession.max'),
 
-            'profile_image_url.image'      => __('form-requests.auth.user_profile.profile_image_url.url'),
+            'profile_image_url.image' => __('form-requests.auth.user_profile.profile_image_url.url'),
         ];
     }
 }

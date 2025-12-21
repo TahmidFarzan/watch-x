@@ -17,12 +17,12 @@ class MenuItemRequest extends FormRequest
     public function rules(): array
     {
         return [
-            "name"                => ["required", "string", "max:200"],
-            "position"            => ["nullable", "numeric"],
+            "name"               => ["required", "string", "max:200"],
+            "position"           => ["nullable", "numeric"],
 
-            "url"                 => ["nullable", "required_if_accepted:custom", "url"],
-            "menu_model"          => ["nullable", "required_without:custom", "in:UploadCategory"],
-            "parent_id"           => ["nullable", "required_if_accepted:has_parent", "integer"],
+            "url"                => ["nullable", "required_if_accepted:is_custom", "url"],
+            "menu_model"         => ["nullable", "required_without:is_custom", "in:UploadCategory"],
+            "parent_id"          => ["nullable", "required_if_accepted:has_parent", "integer"],
 
             "upload_category_id" => ["nullable", "required_if:menu_model,UploadCategory"],
         ];
@@ -49,7 +49,7 @@ class MenuItemRequest extends FormRequest
 
     public function withValidator($validator)
     {
-        $menu   = Menu::where('slug', $this->route('menuSlug'))->first();
+        $menu     = Menu::where('slug', $this->route('menuSlug'))->first();
         $menuItem = MenuItem::where('slug', $this->route('slug'))->first();
 
         $validator->after(function ($validator) use ($menu, $menuItem) {
@@ -131,7 +131,7 @@ class MenuItemRequest extends FormRequest
                 break;
 
             default:
-                $model= UploadCategory::where("id", $menuModelId)->first() ?? null;
+                $model = UploadCategory::where("id", $menuModelId)->first() ?? null;
                 break;
         }
 

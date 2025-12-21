@@ -74,7 +74,11 @@ return [
                 'required' => 'Change password is required.',
             ],
             'password_confirmation' => [
-                'required_if' => 'Password confirmation is required.',
+                'required' => 'Password confirmation is required.',
+            ],
+
+            'current_password'              => [
+                'required'  => 'Please enter a current password.',
             ],
 
             'password'              => [

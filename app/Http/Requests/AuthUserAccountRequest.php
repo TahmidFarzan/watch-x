@@ -1,10 +1,8 @@
 <?php
 namespace App\Http\Requests;
 
-use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
 class AuthUserAccountRequest extends FormRequest
@@ -21,9 +19,9 @@ class AuthUserAccountRequest extends FormRequest
             'email'                 => ["email", "max:255", Rule::unique('users')->ignore(Auth::id(), 'id')],
 
             "change_password"       => ["required", "boolean"],
-            "password"              => ["nullable","required_if:change_password,1", "string", "min:8", "confirmed"],
-            "current_password"      => ["nullable", "required_if:change_password,1","string"],
-            "password_confirmation" => ["nullable", "required_if:change_password,1","string"],
+            "password"              => ["nullable", "string", "min:8", "confirmed"],
+            "current_password"      => ["nullable", "string"],
+            "password_confirmation" => ["nullable", "string"],
         ];
     }
 
@@ -41,12 +39,44 @@ class AuthUserAccountRequest extends FormRequest
 
             'change_password.required'          => __('form-requests.auth.user_account.change_password.required'),
 
-            'password.required_if' => __('form-requests.auth.user_account.password.required_if'),
-            'password.string' => __('form-requests.auth.user_account.password.string'),
-            'password.min' => __('form-requests.auth.user_account.password.min'),
-            'password.confirmed' => __('form-requests.auth.user_account.password.confirmed'),
+            'password.required_if'              => __('form-requests.auth.user_account.password.required_if'),
+            'password.string'                   => __('form-requests.auth.user_account.password.string'),
+            'password.min'                      => __('form-requests.auth.user_account.password.min'),
+            'password.confirmed'                => __('form-requests.auth.user_account.password.confirmed'),
 
             'password_confirmation.required_if' => __('form-requests.auth.user_account.password_confirmation.required_if'),
         ];
     }
+
+    public function withValidator($validator)
+    {
+        $validator->after(function ($validator) {
+            $aVData = $validator->getData();
+
+            if (isset($aVData["change_password"]) && $aVData["change_password"] == true) {
+                if (! isset($aVData["password"]) || empty($aVData['password'])) {
+                    $validator->errors()->add(
+                        'password', __("form-requests.auth.user_account.change_password.required"),
+                    );
+                }
+
+                if (! isset($aVData["current_password"]) || empty($aVData['current_password'])) {
+                    $validator->errors()->add(
+                        'current_password',
+                        __("form-requests.auth.user_account.current_password.required"),
+                    );
+                }
+
+                if (! isset($aVData["password_confirmation"]) || empty($aVData['password_confirmation'])) {
+                    $validator->errors()->add(
+                        'password_confirmation',
+                        __("form-requests.auth.user_account.password_confirmation.required"),
+                    );
+                }
+
+            }
+
+        });
+    }
+
 }
