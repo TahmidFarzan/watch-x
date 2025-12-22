@@ -37,14 +37,10 @@ class AuthUserAccountRequest extends FormRequest
             'email.max'                         => __('form-requests.auth.user_account.email.max'),
             'email.unique'                      => __('form-requests.auth.user_account.email.unique'),
 
-            'change_password.required'          => __('form-requests.auth.user_account.change_password.required'),
-
             'password.required_if'              => __('form-requests.auth.user_account.password.required_if'),
             'password.string'                   => __('form-requests.auth.user_account.password.string'),
             'password.min'                      => __('form-requests.auth.user_account.password.min'),
             'password.confirmed'                => __('form-requests.auth.user_account.password.confirmed'),
-
-            'password_confirmation.required_if' => __('form-requests.auth.user_account.password_confirmation.required_if'),
         ];
     }
 
@@ -56,7 +52,7 @@ class AuthUserAccountRequest extends FormRequest
             if (isset($aVData["change_password"]) && $aVData["change_password"] == true) {
                 if (! isset($aVData["password"]) || empty($aVData['password'])) {
                     $validator->errors()->add(
-                        'password', __("form-requests.auth.user_account.change_password.required"),
+                        'password', __("form-requests.auth.user_account.password.required"),
                     );
                 }
 
