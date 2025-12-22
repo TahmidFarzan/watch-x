@@ -1,5 +1,4 @@
 <?php
-
 namespace Tests\Unit\Request;
 
 use App\Http\Requests\UploadCategoryRequest;
@@ -64,7 +63,7 @@ class UploadCategoryRequestTest extends TestCase
     protected function validateCreate(array $data): void
     {
         $routeName = 'back-office.upload-manager.categories.save';
-        $params = [];
+        $params    = [];
 
         $request = UploadCategoryRequest::create(
             route($routeName),
@@ -78,7 +77,7 @@ class UploadCategoryRequestTest extends TestCase
     protected function validateUpdate(array $data): void
     {
         $routeName = 'back-office.upload-manager.categories.update';
-        $params = [
+        $params    = [
             'slug' => $this->uploadCategory->slug,
         ];
 
@@ -111,10 +110,10 @@ class UploadCategoryRequestTest extends TestCase
             $boundRoute->setParameter($key, $value);
         }
 
-        $request->setRouteResolver(fn (): IlluminateRoute => $boundRoute);
+        $request->setRouteResolver(fn(): IlluminateRoute => $boundRoute);
         $request->setContainer(app());
         $request->setRedirector(app('redirect'));
-        $request->setUserResolver(fn () => $this->administrator);
+        $request->setUserResolver(fn() => $this->administrator);
 
         $request->validateResolved();
     }
@@ -218,7 +217,9 @@ class UploadCategoryRequestTest extends TestCase
     public function test_validation_fails_when_name_duplicate_on_create(): void
     {
         UploadCategory::factory()->create([
-            'name' => 'Duplicate Category',
+            'name'       => 'Duplicate Category',
+            'parent_id'  => null,
+            "is_active"  => true,
         ]);
 
         $this->expectException(ValidationException::class);

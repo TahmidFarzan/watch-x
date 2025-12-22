@@ -85,16 +85,16 @@ class MenuItemManagementService
             $item->menu_id = $menu->id;
             $item->name = $request->input('name');
             $item->position = $this->setPosition($menu, $item, $request->input('position'));
-            $item->is_custom = (bool) $request->input('is_custom');
-            $item->is_only_guest = (bool) $request->input('is_only_guest');
-            $item->is_only_auth = (bool) $request->input('is_only_auth');
-            $item->url = $request->input('is_custom') ? $request->input('url', '#') : null;
+            $item->is_custom = $request->boolean('is_custom');
+            $item->is_only_guest = $request->boolean('is_only_guest');
+            $item->is_only_auth = $request->boolean('is_only_auth');
+            $item->url = $request->boolean('is_custom') ? $request->input('url', '#') : null;
             $item->parent_id = $request->boolean('has_parent') ? $request->input('parent_id') : null;
 
             $item->menu_model_type = null;
             $item->menu_model_id = null;
 
-            if (!$request->input('is_custom') && $request->filled('menu_model')) {
+            if (!$request->boolean('is_custom') && $request->filled('menu_model')) {
                 $modelType = $request->input('menu_model');
                 $modelIdField = Str::snake($modelType) . '_id';
 
@@ -177,7 +177,7 @@ class MenuItemManagementService
 
     private function setPosition(Menu $menu, MenuItem $item, $position = null): int
     {
-        if (!($position === null )&& $position === $item->position) {
+        if (!($position === null ) && $position === $item->position) {
             return $item->position;
         }
 

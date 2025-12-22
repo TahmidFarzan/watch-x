@@ -38,14 +38,11 @@ class UploadCategoryRequest extends FormRequest
             "parent_id.required_if_accepted"                => __("form-requests.upload_category.parent_id.required"),
 
             "thumbnail_url.url"                             => __("form-requests.upload_category.thumbnail_url.url"),
-
-
         ];
     }
 
     public function withValidator($validator)
     {
-
         $uploadCategory = UploadCategory::where('slug', $this->route('slug'))->first();
 
         $validator->after(function ($validator) use ($uploadCategory) {

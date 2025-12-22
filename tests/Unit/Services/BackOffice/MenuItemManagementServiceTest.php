@@ -52,9 +52,7 @@ class MenuItemManagementServiceTest extends TestCase
 
     public function test_finds_menu_item_by_slug(): void
     {
-        $menuItem = $this->createMenuItem([
-            'menu_id' => $this->menu->id,
-        ]);
+        $menuItem = $this->createMenuItem();
 
         $found = $this->menuItemManagementService->findBySlug($this->menu, $menuItem->slug);
 
@@ -63,9 +61,7 @@ class MenuItemManagementServiceTest extends TestCase
 
     public function test_loads_menu_item_relations(): void
     {
-        $menuItem = $this->createMenuItem([
-            'menu_id' => $this->menu->id,
-        ]);
+        $menuItem = $this->createMenuItem();
 
         $loaded = $this->menuItemManagementService->loadRelations($menuItem);
 
@@ -78,9 +74,7 @@ class MenuItemManagementServiceTest extends TestCase
 
     public function test_searches_menu_items(): void
     {
-        $this->createMenuItems(3, [
-            'menu_id' => $this->menu->id,
-        ]);
+        $this->createMenuItems(3);
 
         $request = new Request(['per_page' => 10]);
 
@@ -92,12 +86,14 @@ class MenuItemManagementServiceTest extends TestCase
     public function test_creates_menu_item_successfully(): void
     {
         $parent = $this->createParent();
+
         $request = MenuItemRequest::create('/', 'POST', [
             'name'       => 'Home',
             'is_custom'  => true,
             'url'        => '/',
             'has_parent' => true,
-            "parent_id" => $parent?->id
+            'position'   => null,
+            'parent_id'  => $parent->id,
         ]);
 
         $menuItem = new MenuItem();
@@ -115,9 +111,9 @@ class MenuItemManagementServiceTest extends TestCase
     public function test_updates_menu_item_successfully(): void
     {
         $parent = $this->createParent();
+
         $menuItem = $this->createMenuItem([
-            'menu_id' => $this->menu->id,
-            'name'    => 'Old Name',
+            'name' => 'Old Name',
         ]);
 
         $request = MenuItemRequest::create('/', 'POST', [
@@ -125,7 +121,8 @@ class MenuItemManagementServiceTest extends TestCase
             'is_custom'  => true,
             'url'        => '/new',
             'has_parent' => true,
-            "parent_id" => $parent?->id
+            'position'   => null,
+            'parent_id'  => $parent->id,
         ]);
 
         $result = $this->menuItemManagementService->save($request, $this->menu, $menuItem);
@@ -140,9 +137,7 @@ class MenuItemManagementServiceTest extends TestCase
 
     public function test_deletes_menu_item_successfully(): void
     {
-        $menuItem = $this->createMenuItem([
-            'menu_id' => $this->menu->id,
-        ]);
+        $menuItem = $this->createMenuItem();
 
         $result = $this->menuItemManagementService->delete($this->menu, $menuItem);
 
@@ -154,19 +149,21 @@ class MenuItemManagementServiceTest extends TestCase
     }
 
     /* -------------------------------------------------
-    | HELPERS
+    | HELPERS (FIXED)
     |-------------------------------------------------*/
 
     private function createMenu(array $attributes = []): Menu
     {
         return Menu::factory()->create(
-            array_merge($attributes, ['is_active' => true])
+            array_merge(['is_active' => true], $attributes)
         );
     }
 
     private function createMenuItem(array $attributes = []): MenuItem
     {
-        return MenuItem::factory()->create($attributes);
+        return MenuItem::factory()->create(
+            array_merge(['menu_id' => $this->menu->id], $attributes)
+        );
     }
 
     private function createParent(array $attributes = []): MenuItem
@@ -176,6 +173,8 @@ class MenuItemManagementServiceTest extends TestCase
 
     private function createMenuItems(int $count = 3, array $attributes = []): void
     {
-        MenuItem::factory()->count($count)->create($attributes);
+        MenuItem::factory()
+            ->count($count)
+            ->create(array_merge(['menu_id' => $this->menu->id], $attributes));
     }
 }
