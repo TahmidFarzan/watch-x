@@ -44,7 +44,7 @@ class CleanupUploadRelationsJob implements ShouldQueue, ShouldBeUnique
     {
         $upload = Upload::find($this->uploadId);
 
-        if ($upload && ($upload->activities()->exists() || ($upload->uploadDownloadLinks()->count() > 0))) {
+        if ($upload && ($upload->activities()->exists() || ($upload->uploadDownloadLinks()->count() > 0) || ($upload->uploadTags()->count() > 0))) {
             DB::beginTransaction();
             try {
                 LogBatch::startBatch();
@@ -55,6 +55,10 @@ class CleanupUploadRelationsJob implements ShouldQueue, ShouldBeUnique
 
                 if ($upload->uploadDownloadLinks()->count() > 0) {
                     $upload->uploadDownloadLinks()->delete();
+                }
+
+                if ($upload->uploadTags()->count() > 0) {
+                    $upload->uploadTags()->detach();
                 }
 
                 LogBatch::endBatch();
