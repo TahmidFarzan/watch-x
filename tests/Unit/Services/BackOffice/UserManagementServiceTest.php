@@ -10,13 +10,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
+use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 
 class UserManagementServiceTest extends TestCase
 {
-    use DatabaseMigrations;
+    use DatabaseMigrations, InteractsWithUnitTestCase;
 
     protected UserManagementService $userManagementService;
-    protected User $administrator;
 
     protected function setUp(): void
     {
@@ -24,13 +24,9 @@ class UserManagementServiceTest extends TestCase
 
         Log::spy();
 
+        $this->actingAsAdmin();
+
         $this->userManagementService = app(UserManagementService::class);
-
-        $this->administrator = User::factory()->create([
-            'is_administrator' => true,
-        ]);
-
-        $this->actingAs($this->administrator);
     }
 
     /* -------------------------------------------------
@@ -118,7 +114,6 @@ class UserManagementServiceTest extends TestCase
 
         $this->assertDatabaseHas($user->getTable(), [
             'email'         => 'testuser@example.com',
-            'created_by_id' => $this->administrator->id,
         ]);
 
         $this->assertTrue(

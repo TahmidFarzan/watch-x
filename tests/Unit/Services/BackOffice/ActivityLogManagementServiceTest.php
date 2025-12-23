@@ -2,19 +2,18 @@
 namespace Tests\Unit\Services\BackOffice;
 
 use App\Models\ActivityLog;
-use App\Models\User;
 use App\Services\BackOffice\ActivityLogManagementService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 use Tests\TestCase;
 
 class ActivityLogManagementServiceTest extends TestCase
 {
-    use DatabaseMigrations;
+    use DatabaseMigrations, InteractsWithUnitTestCase;
 
     protected ActivityLogManagementService $activityLogManagementService;
-    protected User $administrator;
 
     protected function setUp(): void
     {
@@ -22,16 +21,9 @@ class ActivityLogManagementServiceTest extends TestCase
 
         Log::spy();
 
+        $this->actingAsAdmin();
+
         $this->activityLogManagementService = app(ActivityLogManagementService::class);
-
-        $this->administrator = User::factory()->create([
-            'name'             => 'Testcase Test Administrator',
-            'email'            => 'testcase.admin@gmail.com',
-            'is_administrator' => true,
-            'is_default'       => false,
-        ]);
-
-        $this->actingAs($this->administrator);
     }
 
     /* -------------------------------------------------

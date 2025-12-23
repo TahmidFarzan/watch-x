@@ -3,27 +3,22 @@
 namespace Tests\Unit\Services\Cache;
 
 use App\Models\UploadTag;
-use App\Models\User;
 use App\Services\Cache\UploadTagCacheService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Tests\TestCase;
+use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 
 class UploadTagCacheServiceTest extends TestCase
 {
-    use DatabaseMigrations;
+    use DatabaseMigrations, InteractsWithUnitTestCase;
 
-    protected User $administrator;
     protected UploadTagCacheService $uploadTagCacheService;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->administrator = User::factory()->create([
-            'is_administrator' => true,
-        ]);
-
-        $this->actingAs($this->administrator);
+        $this->actingAsAdmin();
 
         $this->uploadTagCacheService = new UploadTagCacheService();
     }

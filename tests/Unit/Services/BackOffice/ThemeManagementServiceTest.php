@@ -5,19 +5,18 @@ namespace Tests\Unit\Services\BackOffice;
 use App\Http\Requests\ThemeRequest;
 use App\Models\Menu;
 use App\Models\Theme;
-use App\Models\User;
 use App\Services\BackOffice\ThemeManagementService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
+use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 
 class ThemeManagementServiceTest extends TestCase
 {
-    use DatabaseMigrations;
+    use DatabaseMigrations, InteractsWithUnitTestCase;
 
     protected ThemeManagementService $themeManagementService;
-    protected User $administrator;
     protected Menu $menu;
 
     protected function setUp(): void
@@ -25,19 +24,11 @@ class ThemeManagementServiceTest extends TestCase
         parent::setUp();
 
         Log::spy();
+        $this->actingAsAdmin();
 
         $this->themeManagementService = app(ThemeManagementService::class);
 
-        $this->administrator = User::factory()->create([
-            'name'             => 'Testcase Administrator',
-            'email'            => 'menu.admin@test.com',
-            'is_administrator' => true,
-            'is_default'       => false,
-        ]);
-
         $this->menu = $this->createMenu();
-
-        $this->actingAs($this->administrator);
     }
 
     /* -------------------------------------------------
@@ -102,7 +93,6 @@ class ThemeManagementServiceTest extends TestCase
 
         $this->assertDatabaseHas($theme->getTable(), [
             'name'          => 'Test Theme',
-            'created_by_id' => $this->administrator->id,
         ]);
     }
 

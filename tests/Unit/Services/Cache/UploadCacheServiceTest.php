@@ -4,16 +4,15 @@ namespace Tests\Unit\Services\Cache;
 
 use App\Models\Upload;
 use App\Models\UploadCategory;
-use App\Models\User;
 use App\Services\Cache\UploadCacheService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Tests\TestCase;
+use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 
 class UploadCacheServiceTest extends TestCase
 {
-    use DatabaseMigrations;
+    use DatabaseMigrations, InteractsWithUnitTestCase;
 
-    protected User $administrator;
     protected UploadCategory $uploadCategory;
     protected UploadCacheService $uploadCacheService;
 
@@ -21,11 +20,7 @@ class UploadCacheServiceTest extends TestCase
     {
         parent::setUp();
 
-        $this->administrator = User::factory()->create([
-            'is_administrator' => true,
-        ]);
-
-        $this->actingAs($this->administrator);
+        $this->actingAsAdmin();
 
         $this->uploadCategory = UploadCategory::factory()->create();
 

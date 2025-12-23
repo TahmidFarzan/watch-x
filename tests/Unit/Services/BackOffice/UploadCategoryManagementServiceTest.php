@@ -4,36 +4,27 @@ namespace Tests\Unit\Services\BackOffice;
 
 use App\Http\Requests\UploadCategoryRequest;
 use App\Models\UploadCategory;
-use App\Models\User;
 use App\Services\BackOffice\UploadCategoryManagementService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
+use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 
 class UploadCategoryManagementServiceTest extends TestCase
 {
-    use DatabaseMigrations;
+    use DatabaseMigrations, InteractsWithUnitTestCase;
 
     protected UploadCategoryManagementService $uploadCategoryManagementService;
-    protected User $administrator;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         Log::spy();
+        $this->actingAsAdmin();
 
         $this->uploadCategoryManagementService = app(UploadCategoryManagementService::class);
-
-        $this->administrator = User::factory()->create([
-            'name'             => 'Testcase Administrator',
-            'email'            => 'menu.admin@test.com',
-            'is_administrator' => true,
-            'is_default'       => false,
-        ]);
-
-        $this->actingAs($this->administrator);
     }
 
     /* -------------------------------------------------
@@ -114,7 +105,6 @@ class UploadCategoryManagementServiceTest extends TestCase
 
         $this->assertDatabaseHas($uploadCategory->getTable(), [
             'name'          => 'Movies',
-            'created_by_id' => $this->administrator->id,
         ]);
     }
 

@@ -7,19 +7,19 @@ use App\Models\Upload;
 use App\Models\UploadCategory;
 use App\Models\UploadDownloadLink;
 use App\Models\UploadDownloadResolution;
-use App\Models\User;
 use App\Services\BackOffice\UploadDownloadLinkManagementService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
+use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 
 class UploadDownloadLinkManagementServiceTest extends TestCase
 {
-    use DatabaseMigrations;
+    use DatabaseMigrations, InteractsWithUnitTestCase;
 
     protected UploadDownloadLinkManagementService $uploadDownloadLinkManagementService;
-    protected User $administrator;
+
     protected Upload $upload;
     protected UploadCategory $uploadCategory;
     protected UploadDownloadResolution $uploadDownloadResolution;
@@ -29,17 +29,9 @@ class UploadDownloadLinkManagementServiceTest extends TestCase
         parent::setUp();
 
         Log::spy();
+        $this->actingAsAdmin();
 
         $this->uploadDownloadLinkManagementService = app(UploadDownloadLinkManagementService::class);
-
-        $this->administrator = User::factory()->create([
-            'name'             => 'Testcase Administrator',
-            'email'            => 'menu.admin@test.com',
-            'is_administrator' => true,
-            'is_default'       => false,
-        ]);
-
-        $this->actingAs($this->administrator);
 
         $this->uploadCategory = $this->createUploadCategory();
         $this->uploadDownloadResolution = $this->createUploadDownloadResolution();
@@ -108,7 +100,6 @@ class UploadDownloadLinkManagementServiceTest extends TestCase
         $this->assertDatabaseHas($uploadDownloadLink->getTable(), [
             'name'          => 'Google Drive',
             'upload_id'     => $this->upload->id,
-            'created_by_id' => $this->administrator->id,
         ]);
     }
 

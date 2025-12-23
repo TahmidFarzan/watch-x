@@ -4,18 +4,17 @@ namespace Tests\Unit\Services;
 
 use App\Models\UploadCategory;
 use App\Models\UploadTag;
-use App\Models\User;
 use App\Services\FeedsService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
+use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 
 class FeedsServiceTest extends TestCase
 {
-    use DatabaseMigrations;
+    use DatabaseMigrations, InteractsWithUnitTestCase;
 
     protected FeedsService $feedsService;
-    protected User $administrator;
 
     protected function setUp(): void
     {
@@ -23,16 +22,9 @@ class FeedsServiceTest extends TestCase
 
         Log::spy();
 
+        $this->actingAsAdmin();
+
         $this->feedsService = app(FeedsService::class);
-
-        $this->administrator = User::factory()->create([
-            'name'             => 'Testcase Test Administrator',
-            'email'            => 'testcase.admin@gmail.com',
-            'is_administrator' => true,
-            'is_default'       => false,
-        ]);
-
-        $this->actingAs($this->administrator);
     }
 
     /* -------------------------------------------------

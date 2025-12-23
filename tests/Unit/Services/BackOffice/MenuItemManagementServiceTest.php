@@ -4,39 +4,30 @@ namespace Tests\Unit\Services\BackOffice;
 use App\Http\Requests\MenuItemRequest;
 use App\Models\Menu;
 use App\Models\MenuItem;
-use App\Models\User;
 use App\Services\BackOffice\MenuItemManagementService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
+use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 
 class MenuItemManagementServiceTest extends TestCase
 {
-    use DatabaseMigrations;
+    use DatabaseMigrations, InteractsWithUnitTestCase;
 
     protected MenuItemManagementService $menuItemManagementService;
     protected Menu $menu;
-    protected User $administrator;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         Log::spy();
-
-        $this->menuItemManagementService = app(MenuItemManagementService::class);
-
-        $this->administrator = User::factory()->create([
-            'name'             => 'Testcase Test Administrator',
-            'email'            => 'testcase.admin@gmail.com',
-            'is_administrator' => true,
-            'is_default'       => false,
-        ]);
-
-        $this->actingAs($this->administrator);
+        $this->actingAsAdmin();
 
         $this->menu = $this->createMenu();
+
+        $this->menuItemManagementService = app(MenuItemManagementService::class);
     }
 
     /* -------------------------------------------------

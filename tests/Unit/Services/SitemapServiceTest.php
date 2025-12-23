@@ -3,18 +3,17 @@
 namespace Tests\Unit\Services;
 
 use App\Services\SitemapService;
-use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
+use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 
 class SitemapServiceTest extends TestCase
 {
-    use DatabaseMigrations;
+    use DatabaseMigrations, InteractsWithUnitTestCase;
 
     protected SitemapService $sitemapService;
-    protected User $administrator;
 
     protected function setUp(): void
     {
@@ -22,16 +21,9 @@ class SitemapServiceTest extends TestCase
 
         Log::spy();
 
+        $this->actingAsAdmin();
+
         $this->sitemapService = app(SitemapService::class);
-
-        $this->administrator = User::factory()->create([
-            'name'             => 'Testcase Administrator',
-            'email'            => 'sitemap.admin@test.com',
-            'is_administrator' => true,
-            'is_default'       => false,
-        ]);
-
-        $this->actingAs($this->administrator);
     }
 
     /* -------------------------------------------------

@@ -7,23 +7,19 @@ use App\Models\User;
 use App\Services\Cache\UploadCategoryCacheService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Tests\TestCase;
+use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 
 class UploadCategoryCacheServiceTest extends TestCase
 {
-    use DatabaseMigrations;
+    use DatabaseMigrations, InteractsWithUnitTestCase;
 
-    protected User $administrator;
     protected UploadCategoryCacheService $uploadCategoryCacheService;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->administrator = User::factory()->create([
-            'is_administrator' => true,
-        ]);
-
-        $this->actingAs($this->administrator);
+        $this->actingAsAdmin();
 
         $this->uploadCategoryCacheService = new UploadCategoryCacheService();
     }

@@ -5,19 +5,18 @@ namespace Tests\Unit\Services;
 use App\Models\Menu;
 use App\Models\MenuItem;
 use App\Models\Theme;
-use App\Models\User;
 use App\Services\SiteService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
+use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 
 class SiteServiceTest extends TestCase
 {
-    use DatabaseMigrations;
+    use DatabaseMigrations, InteractsWithUnitTestCase;
 
     protected SiteService $siteService;
-    protected User $administrator;
     protected Menu $menu;
 
     protected function setUp(): void
@@ -26,16 +25,9 @@ class SiteServiceTest extends TestCase
 
         Log::spy();
 
+        $this->actingAsAdmin();
+
         $this->siteService = app(SiteService::class);
-
-        $this->administrator = User::factory()->create([
-            'name'             => 'Testcase Administrator',
-            'email'            => 'site.admin@test.com',
-            'is_administrator' => true,
-            'is_default'       => false,
-        ]);
-
-        $this->actingAs($this->administrator);
 
         $this->menu = Menu::factory()->create([
             'is_active' => true,

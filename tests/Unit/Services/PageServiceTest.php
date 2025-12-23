@@ -4,20 +4,19 @@ namespace Tests\Unit\Services;
 use App\Models\Upload;
 use App\Models\UploadCategory;
 use App\Models\UploadTag;
-use App\Models\User;
 use App\Services\PageService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
+use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 
 class PageServiceTest extends TestCase
 {
-    use DatabaseMigrations;
+    use DatabaseMigrations, InteractsWithUnitTestCase;
 
     protected PageService $pageService;
-    protected User $administrator;
 
     protected function setUp(): void
     {
@@ -27,14 +26,7 @@ class PageServiceTest extends TestCase
 
         $this->pageService = app(PageService::class);
 
-        $this->administrator = User::factory()->create([
-            'name'             => 'Testcase Test Administrator',
-            'email'            => 'testcase.admin@gmail.com',
-            'is_administrator' => true,
-            'is_default'       => false,
-        ]);
-
-        $this->actingAs($this->administrator);
+        $this->actingAsAdmin();
     }
 
     /* -------------------------------------------------

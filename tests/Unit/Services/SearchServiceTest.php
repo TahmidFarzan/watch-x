@@ -14,13 +14,13 @@ use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
+use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 
 class SearchServiceTest extends TestCase
 {
-    use DatabaseMigrations;
+    use DatabaseMigrations, InteractsWithUnitTestCase;
 
     protected SearchService $searchService;
-    protected User $administrator;
 
     protected function setUp(): void
     {
@@ -28,13 +28,9 @@ class SearchServiceTest extends TestCase
 
         Log::spy();
 
+        $this->actingAsAdmin();
+
         $this->searchService = app(SearchService::class);
-
-        $this->administrator = User::factory()->create([
-            'is_administrator' => true,
-        ]);
-
-        $this->actingAs($this->administrator);
     }
 
     /* -------------------------------------------------

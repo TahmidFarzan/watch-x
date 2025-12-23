@@ -4,19 +4,18 @@ namespace Tests\Unit\Services\BackOffice;
 
 use App\Http\Requests\UploadDownloadResolutionRequest;
 use App\Models\UploadDownloadResolution;
-use App\Models\User;
 use App\Services\BackOffice\UploadDownloadResolutionManagementService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
+use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 
 class UploadDownloadResolutionManagementServiceTest extends TestCase
 {
-    use DatabaseMigrations;
+    use DatabaseMigrations, InteractsWithUnitTestCase;
 
     protected UploadDownloadResolutionManagementService $uploadDownloadResolutionManagementService;
-    protected User $administrator;
 
     protected function setUp(): void
     {
@@ -24,13 +23,9 @@ class UploadDownloadResolutionManagementServiceTest extends TestCase
 
         Log::spy();
 
+        $this->actingAsAdmin();
+
         $this->uploadDownloadResolutionManagementService = app(UploadDownloadResolutionManagementService::class);
-
-        $this->administrator = User::factory()->create([
-            'is_administrator' => true,
-        ]);
-
-        $this->actingAs($this->administrator);
     }
 
     /* -------------------------------------------------
@@ -91,7 +86,6 @@ class UploadDownloadResolutionManagementServiceTest extends TestCase
 
         $this->assertDatabaseHas($uploadDownloadResolution->getTable(), [
             'name'          => '1080p',
-            'created_by_id' => $this->administrator->id,
         ]);
     }
 

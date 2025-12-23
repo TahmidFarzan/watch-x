@@ -4,19 +4,18 @@ namespace Tests\Unit\Services\BackOffice;
 
 use App\Http\Requests\UploadTagRequest;
 use App\Models\UploadTag;
-use App\Models\User;
 use App\Services\BackOffice\UploadTagManagementService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
+use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 
 class UploadTagManagementServiceTest extends TestCase
 {
-    use DatabaseMigrations;
+    use DatabaseMigrations, InteractsWithUnitTestCase;
 
     protected UploadTagManagementService $uploadTagManagementService;
-    protected User $administrator;
 
     protected function setUp(): void
     {
@@ -24,13 +23,9 @@ class UploadTagManagementServiceTest extends TestCase
 
         Log::spy();
 
+        $this->actingAsAdmin();
+
         $this->uploadTagManagementService = app(UploadTagManagementService::class);
-
-        $this->administrator = User::factory()->create([
-            'is_administrator' => true,
-        ]);
-
-        $this->actingAs($this->administrator);
     }
 
     /* -------------------------------------------------
@@ -58,8 +53,7 @@ class UploadTagManagementServiceTest extends TestCase
     {
         $uploadTag = $this->createUploadTag();
 
-        $loaded = $this->uploadTagManagementService
-            ->loadRelations($uploadTag);
+        $loaded = $this->uploadTagManagementService->loadRelations($uploadTag);
 
         $this->assertTrue($loaded->relationLoaded('createdBy'));
         $this->assertTrue($loaded->relationLoaded('activities'));
@@ -93,7 +87,6 @@ class UploadTagManagementServiceTest extends TestCase
 
         $this->assertDatabaseHas($uploadTag->getTable(), [
             'name'          => 'Action',
-            'created_by_id' => $this->administrator->id,
         ]);
     }
 

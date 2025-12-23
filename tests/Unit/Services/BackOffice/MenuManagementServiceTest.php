@@ -4,36 +4,27 @@ namespace Tests\Unit\Services\BackOffice;
 
 use App\Http\Requests\MenuRequest;
 use App\Models\Menu;
-use App\Models\User;
 use App\Services\BackOffice\MenuManagementService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
+use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 
 class MenuManagementServiceTest extends TestCase
 {
-    use DatabaseMigrations;
+    use DatabaseMigrations, InteractsWithUnitTestCase;
 
     protected MenuManagementService $menuManagementService;
-    protected User $administrator;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         Log::spy();
+        $this->actingAsAdmin();
 
         $this->menuManagementService = app(MenuManagementService::class);
-
-        $this->administrator = User::factory()->create([
-            'name'             => 'Testcase Administrator',
-            'email'            => 'menu.admin@test.com',
-            'is_administrator' => true,
-            'is_default'       => false,
-        ]);
-
-        $this->actingAs($this->administrator);
     }
 
     /* -------------------------------------------------

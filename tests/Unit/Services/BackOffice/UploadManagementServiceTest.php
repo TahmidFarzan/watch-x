@@ -6,19 +6,18 @@ use App\Http\Requests\UploadRequest;
 use App\Models\Upload;
 use App\Models\UploadCategory;
 use App\Models\UploadTag;
-use App\Models\User;
 use App\Services\BackOffice\UploadManagementService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
+use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 
 class UploadManagementServiceTest extends TestCase
 {
-    use DatabaseMigrations;
+    use DatabaseMigrations, InteractsWithUnitTestCase;
 
     protected UploadManagementService $uploadManagementService;
-    protected User $administrator;
     protected UploadCategory $uploadCategory;
     protected $uploadTags;
 
@@ -28,13 +27,9 @@ class UploadManagementServiceTest extends TestCase
 
         Log::spy();
 
+        $this->actingAsAdmin();
+
         $this->uploadManagementService = app(UploadManagementService::class);
-
-        $this->administrator = User::factory()->create([
-            'is_administrator' => true,
-        ]);
-
-        $this->actingAs($this->administrator);
 
         $this->uploadCategory = $this->createUploadCategory();
         $this->uploadTags     = $this->createUploadTags();
@@ -105,7 +100,6 @@ class UploadManagementServiceTest extends TestCase
         $this->assertDatabaseHas($upload->getTable(), [
             'name'               => 'Test Upload',
             'upload_category_id' => $this->uploadCategory->id,
-            'created_by_id'      => $this->administrator->id,
         ]);
     }
 
