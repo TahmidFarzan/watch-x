@@ -11,7 +11,7 @@
                 <name>{{ config('app.name') }}</name>
             </author>
 
-            @include('feeds.partials.upload-list', ['uploads' => $records, 'feedType' => $feedType])
+            @include('feeds.partials.upload-list', ['uploads' => $uploads, 'feedType' => $feedType])
         </feed>
     @break
 
@@ -27,7 +27,7 @@
                 <atom:link href="{{ route('feeds.latest-uploads', ['feedType' => 'rss']) }}" rel="self"
                     type="application/rss+xml" />
 
-                @include('feeds.partials.upload-list', ['uploads' => $records, 'feedType' => $feedType])
+                @include('feeds.partials.upload-list', ['uploads' => $uploads, 'feedType' => $feedType])
             </channel>
         </rss>
 @endswitch

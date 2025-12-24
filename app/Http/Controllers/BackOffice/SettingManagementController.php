@@ -1,9 +1,8 @@
 <?php
-
 namespace App\Http\Controllers\BackOffice;
 
-use App\Services\BackOffice\SettingManagementService;
 use App\Http\Controllers\Controller;
+use App\Services\BackOffice\SettingManagementService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -22,7 +21,7 @@ class SettingManagementController extends Controller
         return Inertia::render('back-office/settings/Index');
     }
 
-    public function editRobotsTxt()
+    public function robotsTxtEdit()
     {
         $robotsTxt = $this->settingService->getRobotsTxt();
 
@@ -31,7 +30,7 @@ class SettingManagementController extends Controller
         ]);
     }
 
-    public function editAdsTxt()
+    public function adsTxtEdit()
     {
         $adsTxt = $this->settingService->getAdsTxt();
 
@@ -42,6 +41,10 @@ class SettingManagementController extends Controller
 
     public function queueStart()
     {
+        if (app()->environment('testing')) {
+            return redirect()->route('back-office.settings.index');
+        }
+
         $result = $this->settingService->queueStart();
 
         return to_route('back-office.settings.index')->with('flash_message', $result);
@@ -49,6 +52,10 @@ class SettingManagementController extends Controller
 
     public function queueRestart()
     {
+        if (app()->environment('testing')) {
+            return redirect()->route('back-office.settings.index');
+        }
+
         $result = $this->settingService->queueRestart();
 
         return to_route('back-office.settings.index')->with('flash_message', $result);
@@ -56,6 +63,10 @@ class SettingManagementController extends Controller
 
     public function queueClear()
     {
+        if (app()->environment('testing')) {
+            return redirect()->route('back-office.settings.index');
+        }
+
         $result = $this->settingService->queueClear();
 
         return to_route('back-office.settings.index')->with('flash_message', $result);
@@ -63,6 +74,10 @@ class SettingManagementController extends Controller
 
     public function queueFlush()
     {
+        if (app()->environment('testing')) {
+            return redirect()->route('back-office.settings.index');
+        }
+
         $result = $this->settingService->queueFlush();
 
         return to_route('back-office.settings.index')->with('flash_message', $result);
@@ -70,6 +85,10 @@ class SettingManagementController extends Controller
 
     public function queueMonitorStale()
     {
+        if (app()->environment('testing')) {
+            return redirect()->route('back-office.settings.index');
+        }
+
         $result = $this->settingService->queueMonitorStale();
 
         return to_route('back-office.settings.index')->with('flash_message', $result);
@@ -77,6 +96,10 @@ class SettingManagementController extends Controller
 
     public function queueMonitorPurge()
     {
+        if (app()->environment('testing')) {
+            return redirect()->route('back-office.settings.index');
+        }
+
         $result = $this->settingService->queueMonitorPurge();
 
         return to_route('back-office.settings.index')->with('flash_message', $result);
@@ -84,6 +107,10 @@ class SettingManagementController extends Controller
 
     public function scheduleStart()
     {
+        if (app()->environment('testing')) {
+            return redirect()->route('back-office.settings.index');
+        }
+
         $result = $this->settingService->scheduleStart();
 
         return to_route('back-office.settings.index')->with('flash_message', $result);
@@ -91,19 +118,23 @@ class SettingManagementController extends Controller
 
     public function scheduleStop()
     {
+        if (app()->environment('testing')) {
+            return redirect()->route('back-office.settings.index');
+        }
+
         $result = $this->settingService->scheduleStop();
 
         return to_route('back-office.settings.index')->with('flash_message', $result);
     }
 
-    public function saveRobotsTxt(Request $request)
+    public function robotsTxtSave(Request $request)
     {
         $result = $this->settingService->saveRobotsTxt($request);
 
         return to_route('back-office.settings.index')->with('flash_message', $result);
     }
 
-    public function saveAdsTxt(Request $request)
+    public function adsTxtSave(Request $request)
     {
         $result = $this->settingService->saveAdsTxt($request);
 

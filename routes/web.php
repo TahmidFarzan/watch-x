@@ -201,7 +201,7 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
             Route::get('edit/{slug}', [UserManagerController::class, 'userEdit'])->name('edit');
             Route::get('details/{slug}', [UserManagerController::class, 'userDetails'])->name('details');
 
-            Route::post('save', [UserManagerController::class, 'save'])->name('save');
+            Route::post('save', [UserManagerController::class, 'userSave'])->name('save');
             Route::patch('update/{slug}', [UserManagerController::class, 'userUpdate'])->name('update');
             Route::delete('delete/{slug}', [UserManagerController::class, 'userDelete'])->name('delete');
             Route::patch('active/{slug}', [UserManagerController::class, 'userActive'])->name('active');
@@ -251,7 +251,7 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
         Route::get('details/{slug}', [ActivityLogManagementController::class, 'details'])->name('details');
         Route::get('{modelSlug}/show-all/{recordSlug}', [ActivityLogManagementController::class, 'indexForModel'])->name('show-all');
 
-        Route::delete('delete', [ActivityLogManagementController::class, 'delete'])->name('delete');
+        Route::delete('delete/{slug}', [ActivityLogManagementController::class, 'delete'])->name('delete');
     });
 
     Route::prefix('queue-monitor')->name('queue-monitor.')->middleware('auth')->group(function () {

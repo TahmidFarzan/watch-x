@@ -48,7 +48,7 @@ class ActivityLogManagementController extends Controller
         ]);
     }
 
-    public function details(Request $request, string $slug)
+    public function details(string $slug)
     {
         $activityLog = $this->service->findBySlug($slug);
         $activityLog = $this->service->loadRelations($activityLog);

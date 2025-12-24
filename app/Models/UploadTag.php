@@ -97,12 +97,20 @@ class UploadTag extends Model
 
     public function getFeedsAtomUrlAttribute() :string
     {
-        return route("feeds.upload-tags.uploads", ['feedType' => 'atom', 'slug' => $this->slug]) ?? "";
+        $url = null;
+        if($this->slug){
+            $url = route("feeds.upload-tags.uploads", ['feedType' => 'atom', 'slug' => $this?->slug]);
+        }
+        return $url ?? "";
     }
 
     public function getFeedsRSSUrlAttribute() :string
     {
-        return route("feeds.upload-tags.uploads", ['feedType' => 'rss', 'slug' => $this->slug]) ?? "";
+        $url = null;
+        if($this->slug){
+            $url = route("feeds.upload-tags.uploads", ['feedType' => 'rss', 'slug' => $this?->slug]);
+        }
+        return $url ?? "";
     }
 
     public function getIsRecentCreatedAttribute(): bool

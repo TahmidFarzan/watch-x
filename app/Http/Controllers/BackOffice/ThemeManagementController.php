@@ -94,7 +94,7 @@ class ThemeManagementController extends Controller
         ]);
     }
 
-    public function activate(string $slug)
+    public function active(string $slug)
     {
         $theme = $this->themes->findBySlug($slug);
 

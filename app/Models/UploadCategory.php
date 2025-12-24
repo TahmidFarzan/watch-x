@@ -156,12 +156,20 @@ class UploadCategory extends Model
 
     public function getFeedsAtomUrlAttribute(): string
     {
-        return route("feeds.upload-categories.uploads", ['feedType' => 'atom', 'slug' => $this->slug]) ?? "";
+        $url = null;
+        if($this->slug){
+            $url = route("feeds.upload-categories.uploads", ['feedType' => 'atom', 'slug' => $this?->slug]);
+        }
+        return $url ?? "";
     }
 
     public function getFeedsRSSUrlAttribute(): string
     {
-        return route("feeds.upload-categories.uploads", ['feedType' => 'rss', 'slug' => $this->slug]) ?? "";
+        $url = null;
+        if($this->slug){
+            $url = route("feeds.upload-categories.uploads", ['feedType' => 'rss', 'slug' => $this?->slug]);
+        }
+        return $url ?? "";
     }
 
     public function createdBy(): BelongsTo
