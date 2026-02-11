@@ -1,5 +1,5 @@
 <?php
-namespace Tests\Feature\Controller\BackOffice;
+namespace Tests\Feature\Controllers\BackOffice;
 
 use App\Models\Upload;
 use App\Models\UploadCategory;

@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Controller\BackOffice;
+namespace Tests\Feature\Controllers\BackOffice;
 
 use App\Models\ActivityLog;
 use App\Models\User;

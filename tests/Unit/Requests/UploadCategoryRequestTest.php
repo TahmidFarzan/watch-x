@@ -1,5 +1,5 @@
 <?php
-namespace Tests\Unit\Request;
+namespace Tests\Unit\Requests;
 
 use App\Http\Requests\UploadCategoryRequest;
 use App\Models\UploadCategory;

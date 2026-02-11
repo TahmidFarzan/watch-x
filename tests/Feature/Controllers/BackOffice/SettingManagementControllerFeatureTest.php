@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Controller\BackOffice;
+namespace Tests\Feature\Controllers\BackOffice;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Concerns\InteractsWithFeatureTestCase;

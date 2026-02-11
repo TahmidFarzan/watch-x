@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Controller;
+namespace Tests\Feature\Controllers;
 
 use App\Models\Theme;
 use Illuminate\Foundation\Testing\RefreshDatabase;

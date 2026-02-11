@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Unit\Request;
+namespace Tests\Unit\Requests;
 
 use App\Http\Requests\UploadTagRequest;
 use App\Models\UploadTag;
