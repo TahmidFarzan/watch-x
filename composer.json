@@ -13,6 +13,7 @@
         "opcodesio/log-viewer": "^3.19",
         "romanzipp/laravel-queue-monitor": "^5.4",
         "spatie/laravel-activitylog": "^4.10",
+        "spatie/laravel-backup": "^9.4",
         "spatie/laravel-sluggable": "^3.7",
         "staudenmeir/laravel-adjacency-list": "^1.25",
         "tightenco/ziggy": "^2.5"
