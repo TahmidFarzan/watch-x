@@ -95,8 +95,8 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import ModelPagination from '@/components/common/model/ModelPagination.vue'
-import VSelectInfinityLoadingApi from '@/components/common/v-select/VSelectInfinityLoadingApi.vue'
+import ModelPagination from '@/components/common/model/Pagination.vue'
+import VSelectInfinityLoadingApi from '@/components/common/v-select/InfinityLoadingApi.vue'
 
 import { ref, computed, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm ,router as intertiaJsRoute } from '@inertiajs/vue3'

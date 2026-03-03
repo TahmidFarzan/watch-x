@@ -55,8 +55,8 @@
 import { ref, computed, onMounted, nextTick } from 'vue'
 import { fetchFromApi } from '@/composables/useSystemApi'
 
-import UploadSingleItemCard2 from '@/components/page/upload/UploadSingleItemCard2.vue'
-import UploadSingleItemListItem from '@/components/page/upload/UploadSingleItemListItem.vue'
+import UploadSingleItemCard2 from '@/components/page/upload/SingleItemCard2.vue'
+import UploadSingleItemListItem from '@/components/page/upload/SingleItemListItem.vue'
 
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import { Autoplay, Pagination } from 'swiper/modules'

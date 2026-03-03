@@ -142,10 +142,10 @@
 <script setup>
 import Layout from '@/pages/layouts/PublicLayout.vue'
 
-import ModelPagination from '@/components/common/model/ModelPagination.vue'
-import UploadSingleItemCard from '@/components/page/upload/UploadSingleItemCard.vue'
-import MediaBlurImage from '@/components/common/media/MediaBlurImage.vue'
-import VSelectInfinityLoadingApi from '@/components/common/v-select/VSelectInfinityLoadingApi.vue'
+import ModelPagination from '@/components/common/model/Pagination.vue'
+import UploadSingleItemCard from '@/components/page/upload/SingleItemCard.vue'
+import MediaBlurImage from '@/components/common/media/BlurImage.vue'
+import VSelectInfinityLoadingApi from '@/components/common/v-select/InfinityLoadingApi.vue'
 
 import { inject, onMounted, computed, nextTick, watch } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'

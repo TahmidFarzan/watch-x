@@ -166,7 +166,7 @@
 </template>
 
 <script setup>
-import LayoutAuthMenuItems from '@/components/common/layout/LayoutAuthMenuItems.vue'
+import LayoutAuthMenuItems from '@/components/common/layout/AuthMenuItems.vue'
 
 import { usePage, router as intertiaJsRoute } from "@inertiajs/vue3";
 import { useToastController } from "bootstrap-vue-next";

@@ -29,10 +29,10 @@ import Layout from '@/pages/layouts/PublicLayout.vue'
 import { Head } from '@inertiajs/vue3'
 import { inject, ref } from 'vue'
 
-import HomeSearch from '@/components/page/home/HomeSearch.vue'
-import HomeTopSection from '@/components/page/home/HomeTopSection.vue'
-import HomeTrendingSection from '@/components/page/home/HomeTrendingSection.vue'
-import HomeLatestReleaseSection from '@/components/page/home/HomeLatestReleaseSection.vue'
+import HomeSearch from '@/components/page/home/Search.vue'
+import HomeTopSection from '@/components/page/home/TopSection.vue'
+import HomeTrendingSection from '@/components/page/home/TrendingSection.vue'
+import HomeLatestReleaseSection from '@/components/page/home/LatestReleaseSection.vue'
 
 defineOptions({ layout: Layout })
 

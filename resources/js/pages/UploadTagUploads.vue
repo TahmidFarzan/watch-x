@@ -99,7 +99,7 @@
                         <BCol>
                             <BRow class="g-3 mb-2" cols="1" cols-md="2" cols-lg="3">
                                 <BCol v-for="(upload, index) in uploads.data" :key="index">
-                                    <SingleItemCard :upload="upload" />
+                                    <UploadSingleItemCard :upload="upload" />
                                 </BCol>
                             </BRow>
 
@@ -115,9 +115,9 @@
 <script setup>
 import Layout from '@/pages/layouts/PublicLayout.vue'
 
-import ModelPagination from '@/components/common/model/ModelPagination.vue'
-import SingleItemCard from '@/components/page/upload/SingleItemCard.vue'
-import VSelectInfinityLoadingApi from '@/components/common/v-select/VSelectInfinityLoadingApi.vue'
+import ModelPagination from '@/components/common/model/Pagination.vue'
+import UploadSingleItemCard from '@/components/page/upload/SingleItemCard.vue'
+import VSelectInfinityLoadingApi from '@/components/common/v-select/InfinityLoadingApi.vue'
 
 import { inject, onMounted, computed, nextTick, watch } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'

@@ -242,10 +242,10 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import MediaBlurImage from '@/components/common/media/MediaBlurImage.vue'
+import MediaBlurImage from '@/components/common/media/BlurImage.vue'
 
-import UploadRecentUploadDownloadLinks from '@/components/back-office/upload/UploadRecentUploadDownloadLinks.vue'
-import RecentActivities from '@/components/back-office/activity-log/ActivityLogRecentModelActivities.vue'
+import UploadRecentUploadDownloadLinks from '@/components/back-office/upload/RecentUploadDownloadLinks.vue'
+import RecentActivities from '@/components/back-office/activity-log/RecentModelActivities.vue'
 
 import { ref, onMounted, nextTick, inject } from 'vue'
 import { Head, router as intertiaJsRoute } from '@inertiajs/vue3'

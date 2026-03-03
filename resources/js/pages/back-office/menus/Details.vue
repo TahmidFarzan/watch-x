@@ -125,8 +125,8 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import RecentActivities from '@/components/back-office/activity-log/ActivityLogRecentModelActivities.vue'
-import MenuRecentMenuItemList from '@/components/back-office/menu/MenuRecentMenuItemList.vue'
+import RecentActivities from '@/components/back-office/activity-log/RecentModelActivities.vue'
+import MenuRecentMenuItemList from '@/components/back-office/menu/RecentMenuItemList.vue'
 
 import { ref, onMounted, nextTick, inject } from 'vue'
 import { Head, router as intertiaJsRoute } from '@inertiajs/vue3'

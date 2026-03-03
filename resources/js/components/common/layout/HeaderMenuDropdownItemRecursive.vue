@@ -25,7 +25,7 @@
 
 <script setup>
 import { ref } from 'vue'
-import LayoutHeaderMenuDropdownItemRecursive from './LayoutHeaderMenuDropdownItemRecursive.vue'
+import LayoutHeaderMenuDropdownItemRecursive from './HeaderMenuDropdownItemRecursive.vue'
 
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'

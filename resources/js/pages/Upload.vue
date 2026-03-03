@@ -99,10 +99,10 @@
 
 <script setup>
 import Layout from '@/pages/layouts/PublicLayout.vue'
-import UploadMetaView from '@/components/page/upload/UploadMetaView.vue'
-import UploadBadge from '@/components/page/upload/UploadBadge.vue'
+import UploadMetaView from '@/components/page/upload/MetaView.vue'
+import UploadBadge from '@/components/page/upload/Badge.vue'
 
-import MediaBlurImage from '@/components/common/media/MediaBlurImage.vue'
+import MediaBlurImage from '@/components/common/media/BlurImage.vue'
 
 import VueEasyLightbox from 'vue-easy-lightbox'
 import { Head } from '@inertiajs/vue3'

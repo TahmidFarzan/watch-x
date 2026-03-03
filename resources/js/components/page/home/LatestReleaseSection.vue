@@ -18,7 +18,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { fetchFromApi } from '@/composables/useSystemApi'
 
-import UploadSingleItemCard from '@/components/page/upload/UploadSingleItemCard.vue'
+import UploadSingleItemCard from '@/components/page/upload/SingleItemCard.vue'
 
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'

@@ -177,8 +177,8 @@
 </template>
 
 <script setup>
-import LayoutHeaderMenuItem from '@/components/common/layout/LayoutHeaderMenuItem.vue'
-import LayoutOffcanvasMenuItem from '@/components/common/layout/LayoutOffcanvasMenuItem.vue'
+import LayoutHeaderMenuItem from '@/components/common/layout/HeaderMenuItem.vue'
+import LayoutOffcanvasMenuItem from '@/components/common/layout/OffcanvasMenuItem.vue'
 
 import { ref, onMounted, onBeforeUnmount, computed, nextTick, watch, provide } from "vue";
 import { usePage, router as intertiaJsRoute } from '@inertiajs/vue3'

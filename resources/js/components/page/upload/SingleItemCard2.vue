@@ -36,9 +36,9 @@
 <script setup>
 
 import { ref } from 'vue'
-import UploadMetaView from './UploadMetaView.vue'
-import UploadBadge from './UploadBadge.vue'
-import MediaBlurImage from '@/components/common/media/MediaBlurImage.vue'
+import UploadMetaView from './MetaView.vue'
+import UploadBadge from './Badge.vue'
+import MediaBlurImage from '@/components/common/media/BlurImage.vue'
 import { router } from '@inertiajs/vue3'
 
 const { upload } = defineProps({

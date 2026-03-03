@@ -192,8 +192,8 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import VSelectInfinityLoadingApi from '@/components/common/v-select/VSelectInfinityLoadingApi.vue'
-import RecentActivities from '@/components/back-office/activity-log/ActivityLogRecentModelActivities.vue'
+import VSelectInfinityLoadingApi from '@/components/common/v-select/InfinityLoadingApi.vue'
+import RecentActivities from '@/components/back-office/activity-log/RecentModelActivities.vue'
 
 import { onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'
