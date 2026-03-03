@@ -56,6 +56,9 @@ class UploadSeeder extends Seeder
                 $this->storeFromRemote($uploadCategory, $uploadData);
             }
         }
+
+        $this->checkTrending();
+
     }
 
     private function storeFromRemote(UploadCategory $uploadCategory, $uploadData): void
@@ -121,7 +124,6 @@ class UploadSeeder extends Seeder
     public static function getAnimeList()
     {
         return collect([
-            // Oldest first
             (object) [
                 'name'          => 'Cowboy Bebop',
                 'brief'         => 'Bounty hunters travel through space chasing criminals.',
@@ -146,8 +148,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/OhNwckCLzis"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -174,8 +175,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/d6kBeJjTGnY"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -202,8 +202,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/LV-nazLVmgo"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -230,8 +229,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/JOGp2c7-cKc"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -258,8 +256,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/rj63TDpaBWk"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -286,8 +283,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/YUH1mfV3IEU"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -314,8 +310,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/FwE87GX3dEc"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -342,8 +337,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/nTze7vAdRpM"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -370,8 +364,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/kqBNQEUI8dM"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -398,8 +391,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/Ph50sNkApVM"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -426,8 +418,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/x7uLutVRBfI"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -454,8 +445,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/pkKu9hLT-t8"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -482,8 +472,7 @@ class UploadSeeder extends Seeder
                 <iframe width='100%' height='400'
                     src='https://www.youtube.com/embed/Fwyc8XhXVSA'
                     frameborder='0' allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture' allowfullscreen>
-                </iframe>
-            ",
+                </iframe>",
             ],
 
             (object) [
@@ -510,8 +499,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/M-3YqJA6UlM"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -538,8 +526,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/GJ1jrCnm-t8"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -566,8 +553,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/JtqIas3bYhg"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -594,8 +580,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/IVsII3dLbWc"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -622,11 +607,9 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/Iwr1aLEDpe4"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
-            // Latest releases (2025) - Updated with verified working trailers/teasers
             (object) [
                 'name'          => 'The Rising of the Shield Hero Season 4',
                 'brief'         => 'Naofumi continues to protect his world from waves of catastrophe.',
@@ -651,8 +634,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/UML6cYPzcAo"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -679,8 +661,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/gg5uZ56VmAo"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -735,8 +716,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/IikTjpZoM6Y"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -791,8 +771,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/PI3rsW8j_xM"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -819,11 +798,9 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/KPL8K8Rfyxc"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
-            // Last record: Most recent release (October 2025)
             (object) [
                 'name'          => 'Spy x Family Season 3',
                 'brief'         => 'A spy, an assassin, and a telepath maintain their pretend family for a mission.',
@@ -848,8 +825,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/5ASJJI_RkiA"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
         ]);
     }
@@ -857,7 +833,6 @@ class UploadSeeder extends Seeder
     private function getCartoonList()
     {
         return collect([
-            // Oldest first
             (object) [
                 'name'          => "Dexter's Laboratory",
                 'brief'         => 'A child genius conducts experiments in his secret laboratory.',
@@ -882,8 +857,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/Ya3Q9OLk25g"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -910,8 +884,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/qRJogSKK-3U"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -938,8 +911,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/f7MiaSr-0ug"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -966,8 +938,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/FV3359nKpNM"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -994,8 +965,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/ZHN5Lg0SJyI"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1022,8 +992,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/zxz5_OlpbUI"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1050,8 +1019,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/no8vgXg_rlw"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1078,8 +1046,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/sBlh6g0X5wA"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1106,8 +1073,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/yL75mtNZ6PA"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1134,8 +1100,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/gO_xfruuY2k"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1162,8 +1127,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/r6GRGEw7P9I"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1218,8 +1182,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/DRaLQ3kKz_k"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1246,8 +1209,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/Mm-Zc1_I1_8"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1274,8 +1236,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/GDcOfvVVyzE"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1302,8 +1263,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/yfUDIPUETUg"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1330,8 +1290,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/ySYnTO7leqI"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1358,8 +1317,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/uGBTUdTMubs"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             // Latest releases (2025)
@@ -1387,8 +1345,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/djJS79GmsG0"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1415,8 +1372,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/Ro311cUw5b0"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1443,8 +1399,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/3HraByA23eA"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1471,8 +1426,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/3ciOn_4XFfE"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1499,8 +1453,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/l0c-esgUaHY"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1527,8 +1480,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/5lqHdKV8lBc"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1555,8 +1507,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/BoJoRpTsmR8"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             // Last record: Most recent release (October 2025)
@@ -1584,8 +1535,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/SWGSLxqy4Ms"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
         ]);
     }
@@ -1619,8 +1569,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/ubkpnXTamI0"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1648,8 +1597,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/SDP7__2F1YE"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1677,8 +1625,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/2jn-e2jWJLs"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1706,8 +1653,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/mPAVXDo0VV4"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1735,8 +1681,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/Zg2LCD5QOJs"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1764,8 +1709,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/o6gPg-P5FPg"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1793,8 +1737,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/VBK6ciLtd1I"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1822,8 +1765,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/C2z-nshFts"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1851,8 +1793,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/9vIsQ25Krq8"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1880,8 +1821,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/cjJLEYMzpjc"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1909,8 +1849,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/WBb3fojgW0Q"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1938,8 +1877,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/5IZWeAwdJ-s"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1967,8 +1905,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/C4W4L9TLJa8"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -1996,8 +1933,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/Ub_lfN2VMIo"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2025,8 +1961,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/KKFVKcDjel0"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2054,8 +1989,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/sEOuJ4z5aTc"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2083,8 +2017,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/mnd7sFt5c3A"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2112,8 +2045,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/29iKAAeRvI4"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2141,8 +2073,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/3u7EIiohs6U"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             // Latest releases (2025)
@@ -2171,8 +2102,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/R9pXbNz6Vbw"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2200,8 +2130,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/_UXKlYvLGJY"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2229,8 +2158,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/DQghiGQi6Lo"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2258,8 +2186,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/gCUg6Td5fgQ"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2287,8 +2214,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/7xALolZzhSM"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2316,8 +2242,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/f19gfOMZTtg"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2345,8 +2270,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/ysqiEC6bLUI"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             // Last record: Most recent release (October 2025)
@@ -2375,8 +2299,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/03u4xyj0TH4"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
         ]);
     }
@@ -2409,8 +2332,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/JNwNXF9Y6kY"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2437,8 +2359,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/qvsgGtivCgs"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2493,8 +2414,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/lc0UehYemQA"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2521,8 +2441,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/bLvqoHBptjg"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2549,8 +2468,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/lFzVJEksoDY"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2577,8 +2495,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/s7EdQ4FqbhY"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2605,8 +2522,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/6hB3S9bIaco"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2633,8 +2549,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/2e-eXJ6HgkQ"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2661,8 +2576,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/vKQi3bBA1y8"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2689,8 +2603,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/qtRKdVHc-cE"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2717,8 +2630,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/P5ieIbInFpg"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2745,8 +2657,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/V75dMMIW2B4"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2773,8 +2684,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/EXeTwQWrcwY"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2829,8 +2739,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/YoHD9XEInc0"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2857,8 +2766,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/eOrNdBpGMv8"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2885,8 +2793,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/zSWdZVtXT7E"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2913,8 +2820,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/g4Hbz2jLxvQ"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2941,8 +2847,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/5xH0HfJHsaY"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             // Latest releases (2025)
@@ -2970,8 +2875,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/HyIyd9joTTc"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -2998,8 +2902,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/osYpGSz_0i4"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -3026,8 +2929,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/4n6BL0bmOl8"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -3054,8 +2956,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/RwXDphhQ9Tg"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -3082,8 +2983,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/U8XH3W0cMss"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -3110,8 +3010,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/0HY6QFlBzUY"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             (object) [
@@ -3138,8 +3037,7 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/6COmYeLsz4c"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
 
             // Last record: Most recent release (October 2025)
@@ -3167,10 +3065,27 @@ class UploadSeeder extends Seeder
                 <iframe width="100%" height="400"
                     src="https://www.youtube.com/embed/ZHK6WghyWGY"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            ',
+                </iframe>',
             ],
         ]);
+    }
+
+    private function checkTrending()
+    {
+        $uploadCounts = Upload::where('is_trending', true)
+            ->where('is_active', true)
+            ->count();
+
+        if ($uploadCounts === 0) {
+
+            $ids = Upload::where('is_active', true)
+                ->inRandomOrder()
+                ->limit(25)
+                ->pluck('id');
+
+            Upload::whereIn('id', $ids)
+                ->update(['is_trending' => true]);
+        }
     }
 
 }
