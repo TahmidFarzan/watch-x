@@ -49,9 +49,6 @@ const breakpoints = {
     1200: { slidesPerView: 3 }
 }
 
-/* --------------------------------------------------------------------------
-| State
-* -------------------------------------------------------------------------- */
 
 const sets = ref([])
 const cursor = ref(null)
@@ -70,9 +67,6 @@ const currentItems = computed(
     () => currentMeta.value.items || []
 )
 
-/* --------------------------------------------------------------------------
-| Logic
-* -------------------------------------------------------------------------- */
 
 const onSwiper = s => {
     swiper.value = s
@@ -111,15 +105,26 @@ const goSet = async (index, startAtEnd = false) => {
         swiper.value.autoplay?.start()
     }
 
+    scheduleNextIfCannotSlide()
     switching.value = false
 }
 
 const nextSet = async () => {
-    if (setIndex.value === sets.value.length - 1) {
-        if (cursor.value && await loadSet()) {
-            await goSet(setIndex.value + 1)
-            return
+    if (switching.value) return
+
+    const lastSetIndex = sets.value.length - 1
+
+    if (setIndex.value >= lastSetIndex) {
+
+        if (cursor.value) {
+            const loaded = await loadSet()
+
+            if (loaded) {
+                await goSet(lastSetIndex + 1)
+                return
+            }
         }
+
         await goSet(0)
         return
     }
@@ -138,6 +143,21 @@ const prevSet = async () => {
     )
 }
 
+const scheduleNextIfCannotSlide = () => {
+    clearTimeout(endTimer)
+
+    if (!swiper.value) return
+
+    const spv = Number(swiper.value.params?.slidesPerView) || 1
+    const total = currentItems.value.length
+
+    if (total <= spv) {
+        endTimer = setTimeout(() => {
+            nextSet()
+        }, SLIDE_WAIT_DELAY)
+    }
+}
+
 const onReachEnd = () => {
     if (!hasSlid.value) return
 
@@ -148,10 +168,6 @@ const onReachEnd = () => {
 const onReachBeginning = () => {
     clearTimeout(endTimer)
 }
-
-/* --------------------------------------------------------------------------
-| Init
-* -------------------------------------------------------------------------- */
 
 onMounted(async () => {
     await loadSet()
