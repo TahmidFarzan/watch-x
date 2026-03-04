@@ -1,78 +1,54 @@
 <template>
     <BCard title="Latest">
-        <BRow class="g-3" cols="1" cols-md="2" cols-lg="3">
-            <BCol v-for="upload in items" :key="upload.id">
+        <Swiper :modules="modules" :slides-per-view="3" :space-between="16" :loop="true" :autoplay="{ delay: 4000 }"
+            navigation :breakpoints="breakpoints" @reachEnd="loadMore">
+            <SwiperSlide v-for="upload in items" :key="upload.id">
                 <UploadSingleItemCard :upload="upload" :showLatestReleaseBadge="false" />
-            </BCol>
-        </BRow>
-
-        <div class="text-center mt-3">
-            <BButton v-if="showLoadMore" size="sm" :disabled="loading" @click="loadMore">
-                <FontAwesomeIcon icon="angle-down" />
-            </BButton>
-        </div>
+            </SwiperSlide>
+        </Swiper>
     </BCard>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { fetchFromApi } from '@/composables/useSystemApi'
-
 import UploadSingleItemCard from '@/components/page/upload/SingleItemCard.vue'
 
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
-import { faAngleDown} from '@fortawesome/free-solid-svg-icons'
-FontAwesomeLibrary.add(faAngleDown)
+import { Swiper, SwiperSlide } from 'swiper/vue'
+import { Navigation, Autoplay } from 'swiper/modules'
 
-/* --------------------------------------------------------------------------
-| State
-* -------------------------------------------------------------------------- */
+import 'swiper/css'
+import 'swiper/css/navigation'
+
+const modules = [Navigation, Autoplay]
 
 const items = ref([])
 const cursor = ref(null)
-const loading = ref(false)
-const loadedOnce = ref(false)
-const emit = defineEmits(['ready'])
 
-const showLoadMore = computed(
-    () => loadedOnce.value && !!cursor.value
-)
-
-/* --------------------------------------------------------------------------
-| Logic
-* -------------------------------------------------------------------------- */
+const breakpoints = {
+    0: {
+        slidesPerView: 1
+    },
+    768: {
+        slidesPerView: 2
+    },
+    1200: {
+        slidesPerView: 3
+    }
+}
 
 const loadMore = async () => {
-    if (loading.value) return
-    loading.value = true
-
     const res = await fetchFromApi(route('home'), {
         is_latest_release: true,
-        per_page: 12,
+        per_page: 6,
         cursor: cursor.value
     })
-
-    if (!loadedOnce.value) {
-        loadedOnce.value = true
-    }
 
     if (res?.data?.length) {
         items.value.push(...res.data)
         cursor.value = res.next_cursor ?? null
-    } else {
-        cursor.value = null
     }
-
-    loading.value = false
 }
-
-/* --------------------------------------------------------------------------
-| Init
-* -------------------------------------------------------------------------- */
-onMounted(() => {
-    emit('ready')
-})
 
 onMounted(async () => {
     await loadMore()

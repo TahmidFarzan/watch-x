@@ -20,6 +20,10 @@
                 <HomeLatestReleaseSection @ready="onSectionReady" />
             </BCol>
 
+            <BCol md="12">
+                <HomeAllReleaseSection @ready="onSectionReady" />
+            </BCol>
+
         </BRow>
     </div>
 </template>
@@ -33,6 +37,7 @@ import HomeSearch from '@/components/page/home/Search.vue'
 import HomeTopSection from '@/components/page/home/TopSection.vue'
 import HomeTrendingSection from '@/components/page/home/TrendingSection.vue'
 import HomeLatestReleaseSection from '@/components/page/home/LatestReleaseSection.vue'
+import HomeAllReleaseSection from '@/components/page/home/AllReleaseSection.vue'
 
 defineOptions({ layout: Layout })
 
