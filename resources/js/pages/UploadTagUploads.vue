@@ -37,6 +37,10 @@
             </BCol>
 
             <BCol md="12">
+                <GoogleAd :key="'upload-tag-separator-1-' + $page.url" />
+            </BCol>
+
+            <BCol md="12">
                 <BCard>
                     <BRow class="g-3" cols="1" cols-md="1">
 
@@ -114,6 +118,7 @@
 
 <script setup>
 import Layout from '@/pages/layouts/PublicLayout.vue'
+import GoogleAd from '@/components/common/util/GoogleAd.vue'
 
 import ModelPagination from '@/components/common/model/Pagination.vue'
 import UploadSingleItemCard from '@/components/page/upload/SingleItemCard.vue'

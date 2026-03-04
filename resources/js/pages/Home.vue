@@ -12,6 +12,8 @@
                 <HomeTopSection @ready="onSectionReady" />
             </BCol>
 
+            <GoogleAd :key="'section-separator-1-' + $page.url"/>
+
             <BCol md="12">
                 <HomeTrendingSection @ready="onSectionReady" />
             </BCol>
@@ -19,6 +21,8 @@
             <BCol md="12">
                 <HomeLatestReleaseSection @ready="onSectionReady" />
             </BCol>
+
+            <GoogleAd :key="'section-separator-2-' + $page.url"/>
 
             <BCol md="12">
                 <HomeAllReleaseSection @ready="onSectionReady" />
@@ -30,6 +34,8 @@
 
 <script setup>
 import Layout from '@/pages/layouts/PublicLayout.vue'
+import GoogleAd from '@/components/common/util/GoogleAd.vue'
+
 import { Head } from '@inertiajs/vue3'
 import { inject, ref } from 'vue'
 

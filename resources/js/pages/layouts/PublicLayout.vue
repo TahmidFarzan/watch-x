@@ -135,7 +135,13 @@
             <div v-if="!pageReady" class="overlay d-flex justify-content-center align-items-center page-loader">
                 <BSpinner variant="primary" label="Loading..." class="spinner" />
             </div>
+
+            <GoogleAd :key="'top-' + $page.url" />
+
             <slot />
+
+            <GoogleAd :key="'bottom-' + $page.url"/>
+
         </BContainer>
 
         <!-- Footer -->
@@ -152,7 +158,8 @@
                                 <template v-for="item in footerMenus" :key="item.id">
                                     <BLink
                                         v-if="(!item.is_only_guest && !item.is_only_auth) || (item.is_only_guest && !authUser) || (item.is_only_auth && authUser)"
-                                        :href="item.menu_url" class="btn btn-link text-secondary text-decoration-none text-nowrap">
+                                        :href="item.menu_url"
+                                        class="btn btn-link text-secondary text-decoration-none text-nowrap">
                                         {{ item.name }}
                                     </BLink>
                                 </template>
@@ -177,6 +184,7 @@
 </template>
 
 <script setup>
+import GoogleAd from '@/components/common/util/GoogleAd.vue'
 import LayoutHeaderMenuItem from '@/components/common/layout/HeaderMenuItem.vue'
 import LayoutOffcanvasMenuItem from '@/components/common/layout/OffcanvasMenuItem.vue'
 

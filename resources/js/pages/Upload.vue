@@ -9,53 +9,58 @@
     <div class="dynamic-page">
         <BRow class="g-3">
 
-            <!-- MAIN CARD -->
             <BCol md="12">
                 <BCard>
                     <BRow class="g-4 align-items-start">
 
-                        <!-- IMAGE -->
                         <BCol md="4" class="text-center">
                             <div v-if="upload?.feature_image_url" class="upload-thumb-small" @click="openLightboxAt(0)">
                                 <MediaBlurImage :src="upload.feature_image_url" :alt="upload?.name" />
                             </div>
                         </BCol>
 
-                        <!-- CONTENT -->
                         <BCol md="8">
-                            <UploadBadge :upload="upload" :showBadge="true" />
+                            <div class="d-flex flex-column h-100">
+                                <UploadBadge :upload="upload" :showBadge="true" />
 
-                            <h3 class="mb-1">{{ upload?.name }}</h3>
+                                <h3 class="mb-1">{{ upload?.name }}</h3>
 
-                            <p v-if="upload?.brief" class="text-muted mb-1">
-                                {{ upload.brief }}
-                            </p>
+                                <p v-if="upload?.brief" class="text-muted mb-1">
+                                    {{ upload.brief }}
+                                </p>
 
-                            <p v-if="upload?.released_date" class="text-muted mb-2">
-                                <b>Released:</b>
-                                {{ formatDate(upload.released_date) }}
-                            </p>
+                                <p v-if="upload?.released_date" class="text-muted mb-2">
+                                    <b>Released:</b>
+                                    {{ formatDate(upload.released_date) }}
+                                </p>
 
-                            <UploadMetaView :upload="upload" :showUploadTag="true" />
-                            <p v-if="upload?.show_hit_count" class="text-muted mb-t">
-                                <b>Views:</b>
-                                {{ upload?.hit_count }}
-                            </p>
+                                <UploadMetaView :upload="upload" :showUploadTag="true" />
+                                <p v-if="upload?.show_hit_count" class="text-muted mb-t">
+                                    <b>Views:</b>
+                                    {{ upload?.hit_count }}
+                                </p>
 
-                            <div v-if="showSocialShare==true" class="share-box mt-3 d-flex align-items-center flex-wrap gap-2">
-                                <span class="fw-semibold me-2">Share:</span>
+                                <div v-if="showSocialShare == true"
+                                    class="share-box mt-3 d-flex align-items-center flex-wrap gap-2">
+                                    <span class="fw-semibold me-2">Share:</span>
 
-                                <ShareNetwork v-for="network in shareNetworks" :key="network" :network="network"
-                                    :url="upload?.public_url" :title="upload?.name"
-                                    :description="upload?.seo_brief || upload?.brief"
-                                    :media="upload?.social_thumbnail_url || upload?.feature_image_url"
-                                    class="share-btn">
-                                    <BButton size="sm" variant="outline-primary"
-                                        class="d-flex align-items-center gap-2">
-                                        <FontAwesomeIcon :icon="shareIcons[network]" />
-                                    </BButton>
-                                </ShareNetwork>
+                                    <ShareNetwork v-for="network in shareNetworks" :key="network" :network="network"
+                                        :url="upload?.public_url" :title="upload?.name"
+                                        :description="upload?.seo_brief || upload?.brief"
+                                        :media="upload?.social_thumbnail_url || upload?.feature_image_url"
+                                        class="share-btn">
+                                        <BButton size="sm" variant="outline-primary"
+                                            class="d-flex align-items-center gap-2">
+                                            <FontAwesomeIcon :icon="shareIcons[network]" />
+                                        </BButton>
+                                    </ShareNetwork>
+                                </div>
+
+                                <div class="mt-auto">
+
+                                </div>
                             </div>
+
 
                         </BCol>
 
@@ -63,7 +68,10 @@
                 </BCard>
             </BCol>
 
-            <!-- DESCRIPTION -->
+            <BCol md="12">
+                <GoogleAd :key="'upload-separator-1-' + $page.url" />
+            </BCol>
+
             <BCol md="12" v-if="upload?.description">
                 <BCard>
                     <h5>Description</h5>
@@ -72,7 +80,10 @@
                 </BCard>
             </BCol>
 
-            <!-- DOWNLOAD LINKS -->
+            <BCol md="12">
+                <GoogleAd :key="'upload-separator-2-' + $page.url" />
+            </BCol>
+
             <BCol md="12" v-if="upload?.upload_download_links?.length">
                 <BCard>
                     <h5 class="mb-3">Download Links</h5>
@@ -92,7 +103,6 @@
         </BRow>
     </div>
 
-    <!-- LIGHTBOX -->
     <vue-easy-lightbox :visible="lightboxVisible" :imgs="allLightboxImages" :index="lightboxIndex"
         @hide="lightboxVisible = false" />
 </template>
@@ -103,6 +113,7 @@ import UploadMetaView from '@/components/page/upload/MetaView.vue'
 import UploadBadge from '@/components/page/upload/Badge.vue'
 
 import MediaBlurImage from '@/components/common/media/BlurImage.vue'
+import GoogleAd from '@/components/common/util/GoogleAd.vue'
 
 import VueEasyLightbox from 'vue-easy-lightbox'
 import { Head } from '@inertiajs/vue3'
@@ -235,11 +246,31 @@ onMounted(async () => {
     transform: translateY(-2px);
 }
 
-.dynamic-page .share-btn .fa-facebook-f { color: #1877f2; }
-.dynamic-page .share-btn .fa-twitter { color: #1da1f2; }
-.dynamic-page .share-btn .fa-whatsapp { color: #25d366; }
-.dynamic-page .share-btn .fa-telegram { color: #0088cc; }
-.dynamic-page .share-btn .fa-linkedin-in { color: #0a66c2; }
-.dynamic-page .share-btn .fa-reddit-alien { color: #ff4500; }
-.dynamic-page .share-btn .fa-envelope { color: #6c757d; }
+.dynamic-page .share-btn .fa-facebook-f {
+    color: #1877f2;
+}
+
+.dynamic-page .share-btn .fa-twitter {
+    color: #1da1f2;
+}
+
+.dynamic-page .share-btn .fa-whatsapp {
+    color: #25d366;
+}
+
+.dynamic-page .share-btn .fa-telegram {
+    color: #0088cc;
+}
+
+.dynamic-page .share-btn .fa-linkedin-in {
+    color: #0a66c2;
+}
+
+.dynamic-page .share-btn .fa-reddit-alien {
+    color: #ff4500;
+}
+
+.dynamic-page .share-btn .fa-envelope {
+    color: #6c757d;
+}
 </style>

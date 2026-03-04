@@ -146,3 +146,7 @@ npm run build
 ### 📌 Run all unit tests
 
     php artisan test --testsuite=Unit
+
+##  GoogleAds
+Test ClientId: ca-pub-3940256099942544
+Test AdSlot: 3940256099942544
