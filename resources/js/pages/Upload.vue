@@ -40,9 +40,8 @@
                                     {{ upload?.hit_count }}
                                 </p>
 
-                                <div v-if="showSocialShare == true"
-                                    class="share-box mt-3 d-flex align-items-center flex-wrap gap-2">
-                                    <span class="fw-semibold me-2">Share:</span>
+                            <div v-if="showSocialShare" class="share-box mt-3 d-flex align-items-center flex-wrap gap-2">
+                                <span class="fw-semibold me-2">Share:</span>
 
                                     <ShareNetwork v-for="network in shareNetworks" :key="network" :network="network"
                                         :url="upload?.public_url" :title="upload?.name"
@@ -172,7 +171,7 @@ const shareIcons = {
     email: ['fas', 'envelope']
 }
 
-const showSocialShare = import.meta.env.VITE_UPLOAD_SHOW_SOCIAL_SHARE || false;
+const showSocialShare = import.meta.env.VITE_UPLOAD_SHOW_SOCIAL_SHARE === 'true'
 
 const allLightboxImages = computed(() => {
     const images = []
