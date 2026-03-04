@@ -80,6 +80,10 @@
                         </BCol>
 
                         <BCol>
+                            <GoogleAd :key="'section-separator-1-' + $page.url"/>
+                        </BCol>
+
+                        <BCol>
                             <BRow class="g-3 mb-2" cols="1" cols-md="2" cols-lg="3">
                                 <BCol v-for="(upload, index) in uploads.data" :key="index">
                                     <UploadSingleItemCard :upload="upload" />
@@ -97,6 +101,7 @@
 
 <script setup>
 import Layout from '@/pages/layouts/PublicLayout.vue'
+import GoogleAd from '@/components/common/util/GoogleAd.vue'
 
 import ModelPagination from '@/components/common/model/Pagination.vue'
 import UploadSingleItemCard from '@/components/page/upload/SingleItemCard.vue'
