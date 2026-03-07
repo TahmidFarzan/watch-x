@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 // Auth
 use App\Http\Controllers\BackOffice\ActivityLogManagementController;
 use App\Http\Controllers\BackOffice\MenuManagementController;
+use App\Http\Controllers\BackOffice\GeminiAIController;
 use App\Http\Controllers\BackOffice\SettingManagementController;
 use App\Http\Controllers\BackOffice\ThemeManagementController;
 use App\Http\Controllers\BackOffice\UploadManagerController;
@@ -127,6 +128,13 @@ Route::middleware('auth')->prefix('auth-user')->name('auth-user.')->group(functi
 });
 
 Route::prefix('back-office')->name('back-office.')->group(function () {
+    Route::prefix('gemini')->name('gemini.')->group(function () {
+        Route::prefix('upload')->name('upload.')->group(function () {
+            Route::prefix('description')->name('description.')->group(function () {
+                Route::post('generate', [GeminiAIController::class, 'generate'] )->name('generate');
+            });
+        });
+    });
 
     Route::prefix('upload-manager')->name('upload-manager.')->group(function () {
         Route::get('/', [UploadManagerController::class, 'index'])->name('index');

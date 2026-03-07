@@ -49,4 +49,15 @@ return [
         'test_ad_slot'   => env('GOOGLE_AD_TEST_AD_SLOT', "3940256099942544"),
         'client_id'      => env('GOOGLE_AD_CLIENT_ID', ""),
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | AI Settings
+    |--------------------------------------------------------------------------
+    */
+    'gemini'    => [
+
+        'api_key' => env('GEMINI_API_KEY'),
+        'api_url' => env('GEMINI_API_URL'),
+    ],
 ];
