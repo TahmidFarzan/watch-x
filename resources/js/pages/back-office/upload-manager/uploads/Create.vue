@@ -75,10 +75,8 @@
                     <BCol md="6">
                         <BFormGroup label="Released date">
                             <BFormInput v-model="saveForm.released_date"
-                                :state="saveForm.errors.released_date ? false : null"
-                                placeholder="Enter released date"
-                                size="sm"
-                                type="date" />
+                                :state="saveForm.errors.released_date ? false : null" placeholder="Enter released date"
+                                size="sm" type="date" />
                             <BFormInvalidFeedback v-if="saveForm.errors.released_date">
                                 {{ saveForm.errors.released_date }}
                             </BFormInvalidFeedback>
@@ -87,12 +85,8 @@
 
                     <BCol md="6">
                         <BFormGroup label="Brief">
-                            <BFormTextarea v-if="pageReady"
-                                v-model="saveForm.brief"
-                                size="sm"
-                                rows="4"
-                                placeholder="Enter brief"
-                                :state="saveForm.errors.brief ? false : null" />
+                            <BFormTextarea v-if="pageReady" v-model="saveForm.brief" size="sm" rows="4"
+                                placeholder="Enter brief" :state="saveForm.errors.brief ? false : null" />
                             <BFormInvalidFeedback v-if="saveForm.errors.brief">
                                 {{ saveForm.errors.brief }}
                             </BFormInvalidFeedback>
@@ -107,13 +101,10 @@
 
                                     <span>Description</span>
 
-                                    <BButton size="sm"
-                                        variant="outline-primary"
-                                        type="button"
-                                        :disabled="aiLoading || !saveForm.name"
-                                        @click="generateAI">
+                                    <BButton size="sm" variant="outline-primary" type="button"
+                                        :disabled="aiLoading || !saveForm.name" @click="generateAI">
 
-                                        <BSpinner small v-if="aiLoading" class="me-1"/>
+                                        <BSpinner small v-if="aiLoading" class="me-1" />
                                         Generate using AI
 
                                     </BButton>
@@ -121,11 +112,8 @@
                                 </div>
                             </template>
 
-                            <TinyMCEEditor :key="editorKey"
-                                inputField="description"
-                                :form="saveForm"
-                                erroField="description"
-                                :isSimple="false" />
+                            <TinyMCEEditor :key="editorKey" inputField="description" :form="saveForm"
+                                erroField="description" :isSimple="false" />
 
                             <BFormInvalidFeedback v-if="saveForm.errors.description">
                                 {{ saveForm.errors.description }}
@@ -139,9 +127,7 @@
 
                             <BCol md="6">
                                 <BFormGroup label="Feature image url" class="mb-2">
-                                    <BFormInput v-model="saveForm.feature_image_url"
-                                        size="sm"
-                                        type="url"
+                                    <BFormInput v-model="saveForm.feature_image_url" size="sm" type="url"
                                         :state="saveForm.errors.feature_image_url ? false : null" />
                                     <BFormInvalidFeedback>
                                         {{ saveForm.errors.feature_image_url }}
@@ -149,35 +135,41 @@
                                 </BFormGroup>
 
                                 Please upload image to a free image server like
-                                <b><BLink href="https://imgbb.com/">Imgbb</BLink></b>
+                                <b>
+                                    <BLink href="https://imgbb.com/">Imgbb</BLink>
+                                </b>
 
-                                <MediaBlurImage v-if="saveForm.feature_image_url"
-                                    :src="saveForm.feature_image_url"
-                                    :alt="saveForm?.name"/>
+                                <div class="d-flex justify-content-center">
+                                    <figure class="figure">
+                                        <MediaBlurImage v-if="saveForm.feature_image_url"
+                                            :src="saveForm.feature_image_url" :alt="saveForm?.name" />
+                                    </figure>
+                                </div>
+
                             </BCol>
-
-                        </BRow>
-                    </BCol>
-
-                    <BCol md="12">
-                        <BRow class="g-3">
 
                             <BCol md="6">
                                 <BFormGroup label="Social thumbnail url" class="mb-2">
-                                    <BFormInput v-model="saveForm.social_thumbnail_url"
-                                        size="sm"
-                                        type="url"
+                                    <BFormInput v-model="saveForm.social_thumbnail_url" size="sm" type="url"
                                         :state="saveForm.errors.social_thumbnail_url ? false : null" />
                                     <BFormInvalidFeedback>
                                         {{ saveForm.errors.social_thumbnail_url }}
                                     </BFormInvalidFeedback>
                                 </BFormGroup>
 
-                                <MediaBlurImage v-if="saveForm.social_thumbnail_url"
-                                    :src="saveForm.social_thumbnail_url"
-                                    :alt="saveForm.name"/>
-                            </BCol>
+                                Please upload image to a free image server like
+                                <b>
+                                    <BLink href="https://imgbb.com/">Imgbb</BLink>
+                                </b>
 
+                                <div class="d-flex justify-content-center">
+                                    <figure class="figure">
+                                        <MediaBlurImage v-if="saveForm.social_thumbnail_url"
+                                            :src="saveForm.social_thumbnail_url" :alt="saveForm.name" />
+                                    </figure>
+                                </div>
+
+                            </BCol>
                         </BRow>
                     </BCol>
 
@@ -186,9 +178,7 @@
 
                             <BCol md="6">
                                 <BFormGroup label="SEO Title">
-                                    <BFormInput v-model="saveForm.seo_title"
-                                        size="sm"
-                                        placeholder="Enter SEO title"
+                                    <BFormInput v-model="saveForm.seo_title" size="sm" placeholder="Enter SEO title"
                                         :state="saveForm.errors.seo_title ? false : null" />
                                     <BFormInvalidFeedback>
                                         {{ saveForm.errors.seo_title }}
@@ -198,9 +188,7 @@
 
                             <BCol md="6">
                                 <BFormGroup label="SEO Brief">
-                                    <BFormTextarea v-if="pageReady" v-model="saveForm.seo_brief"
-                                        size="sm"
-                                        rows="3"
+                                    <BFormTextarea v-if="pageReady" v-model="saveForm.seo_brief" size="sm" rows="3"
                                         placeholder="Enter SEO brief"
                                         :state="saveForm.errors.seo_brief ? false : null" />
                                     <BFormInvalidFeedback>
@@ -211,11 +199,8 @@
 
                             <BCol md="6">
                                 <BFormGroup label="SEO Keywords">
-                                    <BFormTags v-model="saveForm.seo_keywords"
-                                        placeholder="Add keyword"
-                                        separator=","
-                                        :state="saveForm.errors.seo_keywords ? false : null"
-                                        size="sm" />
+                                    <BFormTags v-model="saveForm.seo_keywords" placeholder="Add keyword" separator=","
+                                        :state="saveForm.errors.seo_keywords ? false : null" size="sm" />
                                     <BFormInvalidFeedback>
                                         {{ saveForm.errors.seo_keywords }}
                                     </BFormInvalidFeedback>
@@ -237,10 +222,7 @@
                     </BCol>
 
                     <BCol md="12" class="text-center">
-                        <BButton type="submit"
-                            variant="outline-success"
-                            :disabled="saveForm.processing"
-                            size="sm">
+                        <BButton type="submit" variant="outline-success" :disabled="saveForm.processing" size="sm">
                             <BSpinner small v-if="saveForm.processing" />
                             <FontAwesomeIcon icon="save" v-else class="me-1" />
                             Save
@@ -396,12 +378,12 @@ function validateForm() {
     let valid = true
 
     if (!saveForm.name || saveForm.name.trim() === '') {
-        saveForm.setError('name','Name is required.')
+        saveForm.setError('name', 'Name is required.')
         valid = false
     }
 
     if (!saveForm.upload_category_id) {
-        saveForm.setError('upload_category_id','Upload category is required.')
+        saveForm.setError('upload_category_id', 'Upload category is required.')
         valid = false
     }
 
@@ -436,7 +418,7 @@ function handleSave() {
 
         intertiaJsRoute.post(
             route('back-office.upload-manager.uploads.update', { slug: upload?.slug }),
-            { ...saveForm.data(), _method:'patch' },
+            { ...saveForm.data(), _method: 'patch' },
             requestConfig
         )
 
@@ -471,3 +453,13 @@ onMounted(async () => {
 })
 
 </script>
+
+<style scoped>
+.dynamic-page figure.figure {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #f4f4f4;
+    overflow: hidden;
+    border-radius: 10px;
+}
+</style>
