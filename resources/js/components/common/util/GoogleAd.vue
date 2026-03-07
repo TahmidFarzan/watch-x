@@ -1,5 +1,5 @@
 <template>
-    <div v-if="visible" class="ad-wrapper">
+    <div v-if="visible && !isBackOffice" class="ad-wrapper">
 
         <div class="ad-label">
             Ad
@@ -23,8 +23,8 @@ const props = defineProps({
     adSlot: { type: String, default: '' }
 })
 
-const visible = ref(true)
 const adRef = ref(null)
+const visible = ref(true)
 
 let observer = null
 
@@ -33,8 +33,11 @@ const appDebug = import.meta.env.VITE_APP_DEBUG === 'true'
 
 const testClientId = import.meta.env.VITE_GOOGLE_AD_TEST_CLIENT_ID
 const testSlot = import.meta.env.VITE_GOOGLE_AD_TEST_AD_SLOT
-
 const clientId = import.meta.env.VITE_GOOGLE_AD_CLIENT_ID
+
+const isBackOffice = computed(() => {
+    return page.url.includes('/back-office/')
+})
 
 const useTestAd =
     (appEnv === 'local') ||
@@ -52,9 +55,11 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+
     window.removeEventListener('resize', resizeHandler)
 
     if (observer) observer.disconnect()
+
 })
 
 const computedClient = computed(() =>
@@ -80,7 +85,10 @@ const computedStyle = computed(() => {
     return 'display:inline-block;width:728px;height:90px'
 })
 
+
 const loadAd = async () => {
+
+    if (isBackOffice.value) return
 
     await nextTick()
 
@@ -104,7 +112,13 @@ const loadAd = async () => {
 
 }
 
+
 onMounted(() => {
+
+    if (isBackOffice.value) {
+        visible.value = false
+        return
+    }
 
     observer = new IntersectionObserver((entries) => {
 
@@ -126,8 +140,17 @@ onMounted(() => {
 
 })
 
-watch(() => page.url, () => {
+
+watch(() => page.url, (newUrl) => {
+
+    if (newUrl.includes('/back-office/')) {
+        visible.value = false
+        return
+    }
+
+    visible.value = true
     loadAd()
+
 })
 </script>
 
