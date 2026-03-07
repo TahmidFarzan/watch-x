@@ -98,6 +98,7 @@
 
                     <BCol md="12">
                         <BRow class="g-3">
+
                             <BCol md="6">
                                 <BFormGroup label="Feature image url" class="mb-2">
                                     <BFormInput v-model="saveForm.feature_image_url" size="sm" type="url"
@@ -106,40 +107,46 @@
                                         {{ saveForm.errors.feature_image_url }}
                                     </BFormInvalidFeedback>
                                 </BFormGroup>
-                                Please upload image to a free image server like <b>
+
+                                Please upload image to a free image server like
+                                <b>
                                     <BLink href="https://imgbb.com/">Imgbb</BLink>
                                 </b>
-                                and add the direct link here.
-                                <BFormInvalidFeedback>
-                                    {{ saveForm.errors.thumbnail_url }}
-                                </BFormInvalidFeedback>
 
-                                <MediaBlurImage v-if="saveForm.feature_image_url" :src="saveForm.feature_image_url" :alt="saveForm?.name"/>
+                                <div class="d-flex justify-content-center">
+                                    <figure class="figure">
+                                        <MediaBlurImage v-if="saveForm.feature_image_url"
+                                            :src="saveForm.feature_image_url" :alt="saveForm?.name" />
+                                    </figure>
+                                </div>
+
                             </BCol>
 
-                        </BRow>
-                    </BCol>
-
-                    <BCol md="12">
-                        <BRow class="g-3">
                             <BCol md="6">
                                 <BFormGroup label="Social thumbnail url" class="mb-2">
-                                    <BFormInput v-model="saveForm.social_thumbnail_url" size="sm"
-                                        :state="saveForm.errors.social_thumbnail_url ? false : null" type="url" />
-                                    <p>
-                                        Please upload image to a free image server like <b>
-                                            <BLink href="https://imgbb.com/">Imgbb</BLink>
-                                        </b>
-                                        and add the direct link here.
-                                    </p>
+                                    <BFormInput v-model="saveForm.social_thumbnail_url" size="sm" type="url"
+                                        :state="saveForm.errors.social_thumbnail_url ? false : null" />
                                     <BFormInvalidFeedback>
                                         {{ saveForm.errors.social_thumbnail_url }}
                                     </BFormInvalidFeedback>
                                 </BFormGroup>
-                                <MediaBlurImage v-if="saveForm.social_thumbnail_url" :src="saveForm.social_thumbnail_url" :alt="saveForm.name"/>
+
+                                Please upload image to a free image server like
+                                <b>
+                                    <BLink href="https://imgbb.com/">Imgbb</BLink>
+                                </b>
+
+                                <div class="d-flex justify-content-center">
+                                    <figure class="figure">
+                                        <MediaBlurImage v-if="saveForm.social_thumbnail_url"
+                                            :src="saveForm.social_thumbnail_url" :alt="saveForm.name" />
+                                    </figure>
+                                </div>
+
                             </BCol>
                         </BRow>
                     </BCol>
+
 
                     <BCol md="12">
                         <BRow class="g-3">
@@ -308,3 +315,13 @@ onMounted(async () => {
     pageReady.value = true
 })
 </script>
+
+<style scoped>
+.dynamic-page figure.figure {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #f4f4f4;
+    overflow: hidden;
+    border-radius: 10px;
+}
+</style>

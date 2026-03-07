@@ -314,3 +314,13 @@ onMounted(async () => {
     pageReady.value = true
 })
 </script>
+
+<style scoped>
+.dynamic-page figure.figure {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #f4f4f4;
+    overflow: hidden;
+    border-radius: 10px;
+}
+</style>
