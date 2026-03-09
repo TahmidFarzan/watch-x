@@ -106,8 +106,8 @@
                     </BCol>
 
                     <BCol :md="offcanvasSidebarEnable ? 12 : 9" :lg="offcanvasSidebarEnable ? 12 : 10">
-                        <div v-if="!pageReady"
-                            class="overlay d-flex justify-content-center align-items-center page-loader">
+
+                        <div v-if="!pageReady" class="overlay d-flex justify-content-center align-items-center page-loader">
                             <BSpinner variant="primary" label="Loading..." class="spinner" />
                         </div>
 
@@ -268,6 +268,10 @@ watch(flashMessage, (newVal) => {
     }
 }, { immediate: true });
 
+watch(pageReady, (ready) => {
+    document.body.style.overflow = ready ? '' : 'hidden'
+})
+
 // Lifecycle
 onMounted(() => {
     window.addEventListener("resize", handlePageResize);
@@ -279,3 +283,15 @@ onBeforeUnmount(() => {
     window.removeEventListener("set-breadcrumb", setBreadcrumb);
 });
 </script>
+
+<style scoped>
+.auth-layout .main-container .page-loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(255, 255, 255, 0.9);
+    z-index: 9999;
+}
+</style>

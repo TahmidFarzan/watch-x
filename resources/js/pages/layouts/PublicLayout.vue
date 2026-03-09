@@ -132,6 +132,7 @@
 
         <!-- Main -->
         <BContainer class="my-3 flex-grow-1 main-container">
+
             <div v-if="!pageReady" class="overlay d-flex justify-content-center align-items-center page-loader">
                 <BSpinner variant="primary" label="Loading..." class="spinner" />
             </div>
@@ -140,7 +141,7 @@
 
             <slot />
 
-            <GoogleAd :key="'bottom-' + $page.url"/>
+            <GoogleAd :key="'bottom-' + $page.url" />
 
         </BContainer>
 
@@ -275,6 +276,11 @@ watch(flashMessage, (newVal) => {
         page.props.flashMessage = null;
     }
 }, { immediate: true });
+
+
+watch(pageReady, (ready) => {
+    document.body.style.overflow = ready ? '' : 'hidden'
+})
 
 onMounted(async () => {
     await nextTick()
@@ -442,5 +448,16 @@ onBeforeUnmount(() => {
 .guest-layout .footer .overflow-x-auto::-webkit-scrollbar-thumb {
     background-color: rgba(255, 255, 255, 0.35);
     border-radius: 10px;
+}
+
+
+.guest-layout .main-container .page-loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(255,255,255,0.9);
+    z-index: 9999;
 }
 </style>
