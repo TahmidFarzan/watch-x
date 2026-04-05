@@ -48,10 +48,13 @@
 
                             <BCol md="4">
                                 <div class="d-flex gap-3">
+                                    <BFormRadio v-model="filterForm.is_active" :value="null">
+                                        All
+                                    </BFormRadio>
                                     <BFormRadio v-model="filterForm.is_active" :value="true">
                                         Active
                                     </BFormRadio>
-                                    <BFormRadio v-model="filterForm.is_inactive" :value="true">
+                                    <BFormRadio v-model="filterForm.is_active" :value="false">
                                         Inactive
                                     </BFormRadio>
                                 </div>
@@ -215,7 +218,6 @@ const filterForm = useForm({
     date: null,
     search: null,
     is_active: null,
-    is_inactive: null,
 })
 
 const applyFilter = () => {
@@ -282,7 +284,7 @@ onMounted(async () => {
     filterForm.date = urlParams.get('date') || null
     filterForm.search = urlParams.get('search') || null
     filterForm.is_active = urlParams.get('is_active') === 'true' ? true : null
-    filterForm.is_inactive = urlParams.get('is_inactive') === 'true' ? true : null
+    filterForm.is_active = urlParams.get('is_active') === 'false' ? false : null
 
     if (filterForm.parent_id) {
         const rParent = await fetchFromApi(

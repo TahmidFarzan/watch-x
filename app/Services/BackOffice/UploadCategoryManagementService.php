@@ -51,12 +51,12 @@ class UploadCategoryManagementService
 
         $query = UploadCategory::query()->with('parent');
 
-        if ($request->filled('is_active')) {
-            $query->where('is_active', $request->boolean('is_active'));
+        if ($request->filled('is_active') && $request->boolean('is_active') == true) {
+            $query->where('is_active', true);
         }
 
-        if ($request->filled('is_inactive')) {
-            $query->where('is_active', ! $request->boolean('is_inactive'));
+        if ($request->filled('is_active') && $request->boolean('is_active') == false) {
+            $query->where('is_active', false);
         }
 
         if ($request->filled('parent_id')) {

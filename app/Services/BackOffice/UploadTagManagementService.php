@@ -49,9 +49,12 @@ class UploadTagManagementService
             $perPage = (int) $request->input('per_page', $perPage);
         }
 
-        if ($request->filled('status')) {
-            $isActive = Str::lower($request->input('status')) === 'active';
-            $query->where('is_active', $isActive);
+        if ($request->filled('is_active') && $request->boolean('is_active') == true) {
+            $query->where('is_active', true);
+        }
+
+        if ($request->filled('is_active') && $request->boolean('is_active') == false) {
+            $query->where('is_active', false);
         }
 
         if ($request->filled('created_by_id')) {

@@ -54,11 +54,11 @@ class UserManagementService
 
         $query = User::withTrashed();
 
-        if ($request->boolean('is_active')) {
+        if ($request->filled('is_active') && $request->boolean('is_active') == true) {
             $query->whereNull('deleted_at');
         }
 
-        if ($request->boolean('is_inactive')) {
+        if ($request->filled('is_active') && $request->boolean('is_active') == false) {
             $query->whereNotNull('deleted_at');
         }
 

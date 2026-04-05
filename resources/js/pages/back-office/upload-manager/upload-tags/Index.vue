@@ -38,10 +38,17 @@
                             </BCol>
 
                             <BCol md="4">
-                                <VSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.record-statuses')"
-                                    :multiple="false" fieldName="status" selectedLabelKey="name"
-                                    selectedValueKey="id" apiLabelKey="name" apiValueKey="id" placeholder="Status"
-                                    selectedItem="" error="" v-if="pageReady" />
+                                <div class="d-flex gap-3">
+                                    <BFormRadio v-model="filterForm.is_active" :value="null">
+                                        All
+                                    </BFormRadio>
+                                    <BFormRadio v-model="filterForm.is_active" :value="true">
+                                        Active
+                                    </BFormRadio>
+                                    <BFormRadio v-model="filterForm.is_active" :value="false">
+                                        Inactive
+                                    </BFormRadio>
+                                </div>
                             </BCol>
 
                             <BCol md="12">
@@ -186,7 +193,7 @@ const filterForm = useForm({
     date: '',
     search: '',
     created_by_id: '',
-    status: ''
+    is_active: null
 })
 
 const tableFields = [
@@ -264,7 +271,8 @@ onMounted(async () => {
     filterForm.created_by_id = urlParams.get('created_by_id') || ''
     filterForm.date = urlParams.get('date') || ''
     filterForm.search = urlParams.get('search') || ''
-    filterForm.status = urlParams.get('status') || ''
+    filterForm.is_active = urlParams.get('is_active') === 'true' ? true : null
+    filterForm.is_active = urlParams.get('is_active') === 'false' ? false : null
 
     if (filterForm.created_by_id) {
         const rCreatedBy = await fetchFromApi(

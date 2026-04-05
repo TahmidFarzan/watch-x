@@ -64,10 +64,13 @@
 
                             <BCol md="4">
                                 <div class="d-flex gap-3">
+                                    <BFormRadio v-model="filterForm.is_active" :value="null">
+                                        All
+                                    </BFormRadio>
                                     <BFormRadio v-model="filterForm.is_active" :value="true">
                                         Active
                                     </BFormRadio>
-                                    <BFormRadio v-model="filterForm.is_inactive" :value="true">
+                                    <BFormRadio v-model="filterForm.is_active" :value="false">
                                         Inactive
                                     </BFormRadio>
                                 </div>
@@ -240,7 +243,6 @@ const filterForm = useForm({
     date: null,
     search: null,
     is_active: null,
-    is_inactive: null,
     is_trending:null,
     is_populer:null,
     is_latest_release:null,
@@ -309,7 +311,7 @@ onMounted(async () => {
     filterForm.date = urlParams.get('date') || null
     filterForm.search = urlParams.get('search') || null
     filterForm.is_active = urlParams.get('is_active') === 'true' ? true : null
-    filterForm.is_inactive = urlParams.get('is_inactive') === 'true' ? true : null
+    filterForm.is_active = urlParams.get('is_active') === 'false' ? false : null
     filterForm.is_trending = urlParams.get('is_trending') === 'true' ? true : null
     filterForm.is_populer = urlParams.get('is_populer') === 'true' ? true : null
     filterForm.is_latest_release = urlParams.get('is_latest_release') === 'true' ? true : null
