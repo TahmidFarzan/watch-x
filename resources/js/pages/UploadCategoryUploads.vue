@@ -204,7 +204,7 @@ const applyFilter = () => {
     if (filterForm.processing) return
 
 
-    const cleanParams = itemListFilterParameters(currentUrl.value, filterForm.data())
+    const cleanParams = itemListFilterParameters(filterForm.data())
 
     intertiaJsRoute.get(route('upload-category-uploads', { slugTree: uploadCategory?.slug_tree }), cleanParams, {
         replace: true,

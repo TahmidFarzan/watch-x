@@ -155,7 +155,7 @@ const paginationOnly = computed(() => {
 
 const applyFilter = () => {
     if (searchForm.processing) return
-    const cleanParams = itemListFilterParameters(currentUrl.value, searchForm.data())
+    const cleanParams = itemListFilterParameters(searchForm.data())
 
     intertiaJsRoute.get(route('search'), cleanParams, {
         replace: true,

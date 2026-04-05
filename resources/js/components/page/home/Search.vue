@@ -28,10 +28,7 @@ const getCurrentUrl = () => window.location.href
 const submit = () => {
     if (form.processing) return
 
-    const params = itemListFilterParameters(
-        getCurrentUrl(),
-        form.data()
-    )
+    const params = itemListFilterParameters(form.data())
 
     router.get(route('search'), params, {
         replace: true,

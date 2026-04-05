@@ -176,7 +176,7 @@ const paginationOnly = computed(() => {
 const applyFilter = () => {
     if (filterForm.processing) return
 
-    const cleanParams = itemListFilterParameters(currentUrl.value, filterForm.data())
+    const cleanParams = itemListFilterParameters(filterForm.data())
     intertiaJsRoute.get(route('upload-tag-uploads', { slug: uploadTag?.slug }), cleanParams, {
         replace: true,
         preserveScroll: true,

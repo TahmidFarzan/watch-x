@@ -22,23 +22,16 @@ export const replaceAllOccurrences = (text, search, replace) => {
     return text.replace(regex, replace);
 };
 
-export const itemListFilterParameters = (urlSearch = '', filterForm = {}) => {
-    const urlParams = Object.fromEntries(new URLSearchParams(urlSearch))
-
-    const cleanParams = { ...filterForm }
-
-    cleanParams.page = urlParams.page ? parseInt(urlParams.page, 10) : 1
-
-    for (const key in cleanParams) {
-        const val = cleanParams[key]
-        if (val === null || val === undefined) {
-            delete cleanParams[key]
-        } else if (typeof val === 'string' && val.trim() === '') {
-            delete cleanParams[key]
-        }
-    }
-
-    return cleanParams
+export const itemListFilterParameters = (filterForm = {}) => {
+    return Object.fromEntries(
+        Object.entries(filterForm)
+            .filter(([key, val]) =>
+                key !== 'page' &&
+                val !== null &&
+                val !== undefined &&
+                !(typeof val === 'string' && val.trim() === '')
+            )
+    )
 }
 
 export const formatAmountWithCurrency = (val, currency) => {

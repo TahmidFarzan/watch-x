@@ -210,7 +210,7 @@ const filterForm = useForm({
 const applyFilter = () => {
     if (filterForm.processing) return
 
-    const cleanParams = itemListFilterParameters(window.location.search, filterForm.data())
+    const cleanParams = itemListFilterParameters(filterForm.data())
     intertiaJsRoute.get(route('back-office.user-manager.users.index'), cleanParams, {
         replace: true,
         preserveScroll: true,

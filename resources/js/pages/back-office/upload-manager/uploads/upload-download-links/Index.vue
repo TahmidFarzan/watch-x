@@ -175,7 +175,7 @@ const filterForm = useForm({
 const applyFilter = () => {
     if (filterForm.processing) return
 
-    const cleanParams = itemListFilterParameters(window.location.search, filterForm.data())
+    const cleanParams = itemListFilterParameters(filterForm.data())
     intertiaJsRoute.get(route('back-office.upload-manager.uploads.download-links.index', { uploadSlug: upload?.slug }), cleanParams, {
         replace: true,
         preserveScroll: true,
