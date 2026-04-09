@@ -1,20 +1,7 @@
 <template>
-    <VSelect
-        ref="vselectRef"
-        v-model="proxyModel"
-        :options="formattedOptions"
-        :reduce="reduceFn"
-        :clearable="clearable"
-        :searchable="true"
-        :loading="loading"
-        :size="size"
-        :placeholder="placeholder"
-        :class="{ 'is-invalid': error }"
-        :state="error ? false : null"
-        :multiple="multiple"
-        @search="onSearchDebounced"
-        @open="onDropdownOpen"
-    >
+    <VSelect ref="vselectRef" v-model="proxyModel" :options="formattedOptions" :clearable="clearable" :searchable="true"
+        :loading="loading" :size="size" :placeholder="placeholder" :class="{ 'is-invalid': error }"
+        :state="error ? false : null" :multiple="multiple" @search="onSearchDebounced" @open="onDropdownOpen">
         <template #spinner>
             <transition name="fade">
                 <div v-if="loadingMore" class="text-center py-1">
@@ -87,8 +74,6 @@ const formattedOptions = computed(() =>
         raw: item
     }))
 )
-
-const reduceFn = opt => (opt ? opt.value : null)
 
 const normalizeItems = raw => (!raw ? [] : Array.isArray(raw) ? raw : Object.values(raw))
 
