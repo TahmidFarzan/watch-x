@@ -18,101 +18,94 @@ class SearchController extends Controller
         $this->middleware(['auth', 'verified'])->only(['user']);
     }
 
-    private function jsonResponse(mixed $data, int $seconds): JsonResponse
-    {
-        return response()
-            ->json($data)
-            ->header('Cache-Control', 'public, max-age=' . $seconds);
-    }
-
     public function genders(Request $request): JsonResponse
     {
-        return $this->jsonResponse($this->searchService->genders($request), $this->longCacheLimitSecond);
+        return response()->json($this->searchService->genders($request));
     }
 
-    public function perPages(Request $request)
+    public function perPages(Request $request): JsonResponse
     {
-        return $this->jsonResponse($this->searchService->perPages($request), $this->longCacheLimitSecond);
+        return response()->json($this->searchService->perPages($request));
     }
 
-    public function religions(Request $request)
+    public function religions(Request $request): JsonResponse
     {
-        return $this->jsonResponse($this->searchService->religions($request), $this->longCacheLimitSecond);
+        return response()->json($this->searchService->religions($request));
     }
 
-    public function maritalStatuses(Request $request)
+    public function maritalStatuses(Request $request): JsonResponse
     {
-        return $this->jsonResponse($this->searchService->maritalStatuses($request), $this->longCacheLimitSecond);
+        return response()->json($this->searchService->maritalStatuses($request));
     }
 
-    public function activityLogEvents(Request $request)
+    public function activityLogEvents(Request $request): JsonResponse
     {
-        return $this->jsonResponse($this->searchService->activityLogEvents($request), $this->longCacheLimitSecond);
+        return response()->json($this->searchService->activityLogEvents($request));
     }
 
-    public function activityLogSubjectTypes(Request $request)
+    public function activityLogSubjectTypes(Request $request): JsonResponse
     {
-        return $this->jsonResponse($this->searchService->activityLogSubjectTypes($request), $this->longCacheLimitSecond);
+        return response()->json($this->searchService->activityLogSubjectTypes($request));
     }
 
-    public function menuModels(Request $request)
+    public function menuModels(Request $request): JsonResponse
     {
-        return $this->jsonResponse($this->searchService->menuModels($request), $this->longCacheLimitSecond);
+        return response()->json($this->searchService->menuModels($request));
     }
 
-    public function recordStatuses(Request $request)
+    public function recordStatuses(Request $request): JsonResponse
     {
-        return $this->jsonResponse($this->searchService->recordStatuses($request), $this->longCacheLimitSecond);
+        return response()->json($this->searchService->recordStatuses($request));
     }
 
-    public function users(Request $request)
+    public function users(Request $request): JsonResponse
     {
-        return $this->jsonResponse($this->searchService->users($request), $this->frequentlyCacheLimitInSecond);
+        return response()->json($this->searchService->users($request));
     }
 
-    public function uploadCategories(Request $request)
+    public function uploadCategories(Request $request): JsonResponse
     {
-        return $this->jsonResponse($this->searchService->uploadCategories($request), $this->frequentlyCacheLimitInSecond);
+        return response()->json($this->searchService->uploadCategories($request));
     }
 
-    public function uploadTags(Request $request)
+    public function uploadTags(Request $request): JsonResponse
     {
-        return $this->jsonResponse($this->searchService->uploadTags($request), $this->frequentlyCacheLimitInSecond);
+        return response()->json($this->searchService->uploadTags($request));
     }
 
-    public function uploadDownloadResolutions(Request $request)
+    public function uploadDownloadResolutions(Request $request): JsonResponse
     {
-        return $this->jsonResponse($this->searchService->uploadDownloadResolutions($request), $this->frequentlyCacheLimitInSecond);
+        return response()->json($this->searchService->uploadDownloadResolutions($request));
     }
 
-    public function uploads(Request $request)
+    public function uploads(Request $request): JsonResponse
     {
-        return $this->jsonResponse($this->searchService->uploads($request), $this->frequentlyCacheLimitInSecond);
+        return response()->json($this->searchService->uploads($request));
     }
 
-    public function uploadCategoryTree(Request $request)
+    public function uploadCategoryTree(Request $request): JsonResponse
     {
-        return $this->jsonResponse($this->searchService->uploadCategoryTree($request), $this->frequentlyCacheLimitInSecond);
+        return response()->json($this->searchService->uploadCategoryTree($request));
     }
 
-    public function menuItemTree(Request $request)
+    public function menuItemTree(Request $request): JsonResponse
     {
-        return $this->jsonResponse($this->searchService->menuItemTree($request), $this->frequentlyCacheLimitInSecond);
+        return response()->json($this->searchService->menuItemTree($request));
     }
 
-    public function uploadCategory(string | int $slugOrId)
+    public function uploadCategory(string | int $slugOrId): JsonResponse
     {
-        return $this->jsonResponse($this->searchService->uploadCategory($slugOrId), $this->frequentlyCacheLimitInSecond);
+        return response()->json($this->searchService->uploadCategory($slugOrId));
     }
 
-    public function uploadDownloadResolution(string | int $slugOrId)
+    public function uploadDownloadResolution(string | int $slugOrId): JsonResponse
     {
-        return $this->jsonResponse($this->searchService->uploadDownloadResolution($slugOrId), $this->frequentlyCacheLimitInSecond);
+        return response()->json($this->searchService->uploadDownloadResolution($slugOrId));
     }
 
-    public function user(string | int $slugOrId)
+    public function user(string | int $slugOrId): JsonResponse
     {
-        return $this->jsonResponse($this->searchService->user($slugOrId), $this->frequentlyCacheLimitInSecond);
+        return response()->json($this->searchService->user($slugOrId));
     }
 
 }

@@ -73,32 +73,35 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::prefix('search')->name('search.')->group(function () {
-    // System
-    Route::get('per-pages', [SearchController::class, 'perPages'])->name('per-pages');
-    Route::get('genders', [SearchController::class, 'genders'])->name('genders');
-    Route::get('religions', [SearchController::class, 'religions'])->name('religions');
-    Route::get('marital-statuses', [SearchController::class, 'maritalStatuses'])->name('marital-statuses');
+    Route::middleware('cache.headers:public;max_age=3600')->group(function () {
+        Route::get('per-pages', [SearchController::class, 'perPages'])->name('per-pages');
+        Route::get('genders', [SearchController::class, 'genders'])->name('genders');
+        Route::get('religions', [SearchController::class, 'religions'])->name('religions');
+        Route::get('marital-statuses', [SearchController::class, 'maritalStatuses'])->name('marital-statuses');
 
-    Route::get('activity-log-events', [SearchController::class, 'activityLogEvents'])->name('activity-log-events');
-    Route::get('activity-log-subject-types', [SearchController::class, 'activityLogSubjectTypes'])->name('activity-log-subject-types');
+        Route::get('activity-log-events', [SearchController::class, 'activityLogEvents'])->name('activity-log-events');
+        Route::get('activity-log-subject-types', [SearchController::class, 'activityLogSubjectTypes'])->name('activity-log-subject-types');
 
-    Route::get('menu-models', [SearchController::class, 'menuModels'])->name('menu-models');
-    Route::get('record-statuses', [SearchController::class, 'recordStatuses'])->name('record-statuses');
+        Route::get('menu-models', [SearchController::class, 'menuModels'])->name('menu-models');
+        Route::get('record-statuses', [SearchController::class, 'recordStatuses'])->name('record-statuses');
+    });
 
-    // Model || DB
-    Route::get('users', [SearchController::class, 'users'])->name('users');
+    Route::middleware('cache.headers:public;max_age=60')->group(function () {
+        Route::get('users', [SearchController::class, 'users'])->name('users');
 
-    Route::get('upload-categories', [SearchController::class, 'uploadCategories'])->name('upload-categories');
-    Route::get('upload-tags', [SearchController::class, 'uploadTags'])->name('upload-tags');
-    Route::get('upload-download-resolutions', [SearchController::class, 'uploadDownloadResolutions'])->name('upload-download-resolutions');
-    Route::get('uploads', [SearchController::class, 'uploads'])->name('uploads');
+        Route::get('upload-categories', [SearchController::class, 'uploadCategories'])->name('upload-categories');
+        Route::get('upload-tags', [SearchController::class, 'uploadTags'])->name('upload-tags');
+        Route::get('upload-download-resolutions', [SearchController::class, 'uploadDownloadResolutions'])->name('upload-download-resolutions');
+        Route::get('uploads', [SearchController::class, 'uploads'])->name('uploads');
 
-    Route::get('upload-category-tree', [SearchController::class, 'uploadCategoryTree'])->name('upload-category-tree');
-    Route::get('menu-item-tree', [SearchController::class, 'menuItemTree'])->name('menu-item-tree');
+        Route::get('upload-category-tree', [SearchController::class, 'uploadCategoryTree'])->name('upload-category-tree');
+        Route::get('menu-item-tree', [SearchController::class, 'menuItemTree'])->name('menu-item-tree');
 
-    Route::get('user/{slugOrId}', [SearchController::class, 'user'])->name('user');
-    Route::get('upload-category/{slugOrId}', [SearchController::class, 'uploadCategory'])->name('upload-category');
-    Route::get('upload-download-resolution/{slugOrId}', [SearchController::class, 'uploadDownloadResolution'])->name('upload-download-resolution');
+        Route::get('upload-category/{slugOrId}', [SearchController::class, 'uploadCategory'])->name('upload-category');
+        Route::get('upload-download-resolution/{slugOrId}', [SearchController::class, 'uploadDownloadResolution'])->name('upload-download-resolution');
+    });
+
+    Route::middleware(['cache.headers:private;max_age=60'])->get('user/{slugOrId}', [SearchController::class, 'user'])->name('user');
 });
 
 Route::middleware('auth')->group(function () {
