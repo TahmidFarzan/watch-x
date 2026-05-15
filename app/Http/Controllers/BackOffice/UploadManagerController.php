@@ -162,7 +162,7 @@ class UploadManagerController extends Controller
         $uploadTag = $this->uploadTagManagementService->findBySlug($slug);
         $uploadTag = $this->uploadTagManagementService->loadRelations($uploadTag);
 
-        Gate::authorize('create', $uploadTag);
+        Gate::authorize('view', $uploadTag);
 
         return Inertia::render('back-office/upload-manager/upload-tags/Details', [
             'uploadTag' => $uploadTag,
@@ -279,7 +279,7 @@ class UploadManagerController extends Controller
         $uploadDownloadResolution = $this->uploadDownloadResolutionManagementService->findBySlug($slug);
         $uploadDownloadResolution = $this->uploadDownloadResolutionManagementService->loadRelations($uploadDownloadResolution);
 
-        Gate::authorize('create', $uploadDownloadResolution);
+        Gate::authorize('view', $uploadDownloadResolution);
 
         return Inertia::render('back-office/upload-manager/upload-download-resolutions/Details', [
             'uploadDownloadResolution' => $uploadDownloadResolution,

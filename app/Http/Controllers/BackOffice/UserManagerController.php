@@ -41,7 +41,7 @@ class UserManagerController extends Controller
         $user = $this->service->findBySlug($slug);
         $user = $this->service->loadRelations($user);
 
-        Gate::authorize('create', $user);
+        Gate::authorize('view', $user);
 
         return Inertia::render('back-office/user-manager/users/Details', [
             'user' => $user,
