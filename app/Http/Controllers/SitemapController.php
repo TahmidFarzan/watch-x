@@ -15,60 +15,52 @@ class SitemapController extends Controller
 
     public function index()
     {
-        return response()->view('sitemaps.index')
-            ->header('Content-Type', 'application/xml');
+        return response()->view('sitemaps.index');
     }
 
     public function uploadCategories(Request $request)
     {
         if ($request->filled('page')) {
             $records = $this->sitemapService->getUploadCategories($request);
-            return response()->view('sitemaps.attributes', compact('records'))
-                ->header('Content-Type', 'application/xml');
+            return response()->view('sitemaps.attributes', compact('records'));
         }
 
-        $routeFor = 'UploadCategory';
+        $routeUrl = route("sitemaps.upload-categories");
         $lastPage = $this->sitemapService->getUploadCategoriesLastPageNo();
 
-        return response()->view('sitemaps.paginable-index', compact('lastPage', 'routeFor'))
-            ->header('Content-Type', 'application/xml');
+        return response()->view('sitemaps.paginable-index', compact('lastPage', 'routeUrl'));
     }
 
     public function uploadTags(Request $request)
     {
         if ($request->filled('page')) {
             $records = $this->sitemapService->getUploadTags($request);
-            return response()->view('sitemaps.attributes', compact('records'))
-                ->header('Content-Type', 'application/xml');
+            return response()->view('sitemaps.attributes', compact('records'));
         }
 
-        $routeFor = 'UploadTag';
+        $routeUrl = route("sitemaps.upload-tags");
         $lastPage = $this->sitemapService->getUploadTagsLastPageNo();
 
-        return response()->view('sitemaps.paginable-index', compact('lastPage', 'routeFor'))
-            ->header('Content-Type', 'application/xml');
+        return response()->view('sitemaps.paginable-index', compact('lastPage', 'routeUrl'));
     }
 
     public function uploads(Request $request)
     {
         if ($request->input()) {
             $records = $this->sitemapService->getUploads($request);
-            return response()->view('sitemaps.uploads', compact('records'))
-                ->header('Content-Type', 'application/xml');
+            return response()->view('sitemaps.uploads', compact('records'));
         }
 
-        $routeFor = 'Upload';
+        $routeUrl = route("sitemaps.uploads");;
         $lastPage = $this->sitemapService->getUploadsLastPageNo();
 
-        return response()->view('sitemaps.paginable-index', compact('lastPage', 'routeFor'))
-            ->header('Content-Type', 'application/xml');
+        return response()->view('sitemaps.paginable-index', compact('lastPage', 'routeUrl'));
     }
 
     public function latestUploads()
     {
         $records = $this->sitemapService->latestUploads();
 
-        return response()->view('sitemaps.uploads', compact('records'))
-            ->header('Content-Type', 'application/xml');
+        return response()->view('sitemaps.uploads', compact('records'));
     }
 }

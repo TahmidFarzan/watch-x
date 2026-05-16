@@ -20,7 +20,7 @@ use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 use romanzipp\QueueMonitor\Controllers\ShowQueueMonitorController;
 
-Route::prefix('sitemaps')->name('sitemaps.')->group(function () {
+Route::prefix('sitemaps')->name('sitemaps.')->middleware(['xml.response'])->group(function () {
     Route::get('index.xml', [SitemapController::class, 'index'])->name('index');
     Route::get('upload-categories.xml', [SitemapController::class, 'uploadCategories'])->name('upload-categories');
     Route::get('upload-tags.xml', [SitemapController::class, 'uploadTags'])->name('upload-tags');
