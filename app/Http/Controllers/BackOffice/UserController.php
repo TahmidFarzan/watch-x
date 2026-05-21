@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\BackOffice;
 
-use App\Services\BackOffice\UserManagementService;
+use App\Services\BackOffice\UserService;
 use App\Http\Requests\UserRequest;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -11,79 +11,74 @@ use Inertia\Inertia;
 
 class UserManagerController extends Controller
 {
-    protected UserManagementService $service;
+    protected UserService $service;
 
-    public function __construct(UserManagementService $service)
+    public function __construct(UserService $service)
     {
         $this->service = $service;
         $this->middleware(['auth', 'verified', 'administrator.only']);
     }
 
-    public function index()
-    {
-        return Inertia::render('back-office/user-manager/Index');
-    }
-
-    public function userIndex(Request $request)
+    public function index(Request $request)
     {
         $user = $this->service->new();
         Gate::authorize('viewAny', $user);
 
         $users = $this->service->search($request);
 
-        return Inertia::render('back-office/user-manager/users/Index', [
+        return Inertia::render('back-office/users/Index', [
             'users' => $users,
         ]);
     }
 
-    public function userDetails(string $slug)
+    public function details(string $slug)
     {
         $user = $this->service->findBySlug($slug);
         $user = $this->service->loadRelations($user);
 
         Gate::authorize('view', $user);
 
-        return Inertia::render('back-office/user-manager/users/Details', [
+        return Inertia::render('back-office/users/Details', [
             'user' => $user,
         ]);
     }
 
-    public function userCreate()
+    public function xreate()
     {
         $user = $this->service->new();
         Gate::authorize('create', $user);
 
-        return Inertia::render('back-office/user-manager/users/Create', [
+        return Inertia::render('back-office/users/Create', [
             'user' => $user,
         ]);
     }
 
-    public function userEdit(string $slug)
+    public function edit(string $slug)
     {
         $user = $this->service->findBySlug($slug);
         $user = $this->service->loadRelations($user);
 
         Gate::authorize('update', $user);
 
-        return Inertia::render('back-office/user-manager/users/Create', [
+        return Inertia::render('back-office/users/Create', [
             'user' => $user,
         ]);
     }
 
-    public function userSave(UserRequest $request)
+    public function save(UserRequest $request)
     {
         $user = $this->service->new();
         Gate::authorize('create', $user);
 
         $result = $this->service->save($request, $user);
 
-        return to_route('back-office.user-manager.users.index')->with('flash_message', [
+        return to_route('back-office.users.index')->with('flash_message', [
             'message' => $result['message'],
             'status' => $result['status'],
         ]);
     }
 
-    public function userUpdate(UserRequest $request, string $slug)
+    public function update(UserRequest $request, string $slug)
     {
         $user = $this->service->findBySlug($slug);
 
@@ -91,13 +86,13 @@ class UserManagerController extends Controller
 
         $result = $this->service->save($request, $user);
 
-        return to_route('back-office.user-manager.users.index')->with('flash_message', [
+        return to_route('back-office.users.index')->with('flash_message', [
             'message' => $result['message'],
             'status' => $result['status'],
         ]);
     }
 
-    public function userActive(string $slug)
+    public function active(string $slug)
     {
         $user = $this->service->findTrashedBySlug($slug);
 
@@ -105,13 +100,13 @@ class UserManagerController extends Controller
 
         $result = $this->service->activate($user);
 
-        return to_route('back-office.user-manager.users.index')->with('flash_message', [
+        return to_route('back-office.users.index')->with('flash_message', [
             'message' => $result['message'],
             'status' => $result['status'],
         ]);
     }
 
-    public function userInactive(string $slug)
+    public function inactive(string $slug)
     {
         $user = $this->service->findBySlug($slug);
 
@@ -119,13 +114,13 @@ class UserManagerController extends Controller
 
         $result = $this->service->deactivate($user);
 
-        return to_route('back-office.user-manager.users.index')->with('flash_message', [
+        return to_route('back-office.users.index')->with('flash_message', [
             'message' => $result['message'],
             'status' => $result['status'],
         ]);
     }
 
-    public function userDelete(string $slug)
+    public function delete(string $slug)
     {
         $user = $this->service->findWithTrashedBySlug($slug);
 
@@ -133,7 +128,7 @@ class UserManagerController extends Controller
 
         $result = $this->service->delete($user);
 
-        return to_route('back-office.user-manager.users.index')->with('flash_message', [
+        return to_route('back-office.users.index')->with('flash_message', [
             'message' => $result['message'],
             'status' => $result['status'],
         ]);

@@ -5,7 +5,7 @@
         <BCard>
             <BRow class="g-3">
                 <BCol md="12">
-                    <BLink :href="route('back-office.user-manager.users.create')"
+                    <BLink :href="route('back-office.users.create')"
                         rel="noopener" class="btn btn-primary">
                         <FontAwesomeIcon icon="plus" class="me-2" /> Create
                     </BLink>
@@ -84,14 +84,14 @@
                                 <BDropdown variant="secondary" size="sm" right text="Actions" boundary="document">
                                     <BDropdownItem>
                                         <BButton size="sm" variant="info"
-                                            :href="route('back-office.user-manager.users.details', { slug: data.item.slug })">
+                                            :href="route('back-office.users.details', { slug: data.item.slug })">
                                             <FontAwesomeIcon icon="info" class="me-1" /> Details
                                         </BButton>
                                     </BDropdownItem>
 
                                     <BDropdownItem>
                                         <BButton size="sm" variant="primary"
-                                            :href="route('back-office.user-manager.users.edit', { slug: data.item.slug })">
+                                            :href="route('back-office.users.edit', { slug: data.item.slug })">
                                             <FontAwesomeIcon icon="pen" class="me-1" /> Edit
                                         </BButton>
                                     </BDropdownItem>
@@ -213,7 +213,7 @@ const applyFilter = () => {
     if (filterForm.processing) return
 
     const cleanParams = itemListFilterParameters(filterForm.data())
-    intertiaJsRoute.get(route('back-office.user-manager.users.index'), cleanParams, {
+    intertiaJsRoute.get(route('back-office.users.index'), cleanParams, {
         replace: true,
         preserveScroll: true,
         preserveState: true,
@@ -232,7 +232,7 @@ const handleDelete = (user) => {
     if (!user || deleteProcessing.value) return
 
     deleteProcessing.value = true
-    intertiaJsRoute.delete(route('back-office.user-manager.users.delete', {slug: user?.slug }), {
+    intertiaJsRoute.delete(route('back-office.users.delete', {slug: user?.slug }), {
         onFinish: () => {
             showDeleteModal.value = false
             deletingRow.value = null
@@ -245,7 +245,7 @@ const handleInactive = (user) => {
     if (inactiveProcessing.value) return
     inactiveProcessing.value = true
 
-    intertiaJsRoute.patch(route('back-office.user-manager.users.inactive', { slug: user?.slug }), {
+    intertiaJsRoute.patch(route('back-office.users.inactive', { slug: user?.slug }), {
         onFinish: () => {
             inactiveProcessing.value = false
         },
@@ -256,7 +256,7 @@ const handleActive = (user) => {
     if (activeProcessing.value) return
     activeProcessing.value = true
 
-    intertiaJsRoute.patch(route('back-office.user-manager.users.active', { slug: user?.slug }), {
+    intertiaJsRoute.patch(route('back-office.users.active', { slug: user?.slug }), {
         onFinish: () => {
             activeProcessing.value = false
         },
@@ -284,8 +284,6 @@ onMounted(async () => {
     window.dispatchEvent(
         new CustomEvent('set-breadcrumb', {
             detail: [
-                { text: 'Dashboard', href: route('auth-user.dashboard.index') },
-                { text: 'User manager', href: route('back-office.user-manager.index') },
                 { text: 'Users', active: true },
             ],
         })

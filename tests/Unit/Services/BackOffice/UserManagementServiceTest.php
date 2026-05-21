@@ -4,7 +4,7 @@ namespace Tests\Unit\Services\BackOffice;
 
 use App\Http\Requests\UserRequest;
 use App\Models\User;
-use App\Services\BackOffice\UserManagementService;
+use App\Services\BackOffice\UserService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -12,11 +12,11 @@ use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 
-class UserManagementServiceTest extends TestCase
+class UserServiceTest extends TestCase
 {
     use DatabaseMigrations, InteractsWithUnitTestCase;
 
-    protected UserManagementService $userManagementService;
+    protected UserService $userService;
 
     protected function setUp(): void
     {
@@ -26,7 +26,7 @@ class UserManagementServiceTest extends TestCase
 
         $this->actingAsAdmin();
 
-        $this->userManagementService = app(UserManagementService::class);
+        $this->userService = app(UserService::class);
     }
 
     /* -------------------------------------------------
@@ -35,7 +35,7 @@ class UserManagementServiceTest extends TestCase
 
     public function test_creates_new_user_instance(): void
     {
-        $user = $this->userManagementService->new();
+        $user = $this->userService->new();
 
         $this->assertInstanceOf(User::class, $user);
     }
@@ -44,7 +44,7 @@ class UserManagementServiceTest extends TestCase
     {
         $user = $this->createUser();
 
-        $found = $this->userManagementService->findBySlug($user->slug);
+        $found = $this->userService->findBySlug($user->slug);
 
         $this->assertSame($user->id, $found->id);
     }
@@ -54,7 +54,7 @@ class UserManagementServiceTest extends TestCase
         $user = $this->createUser();
         $user->delete();
 
-        $found = $this->userManagementService->findTrashedBySlug($user->slug);
+        $found = $this->userService->findTrashedBySlug($user->slug);
 
         $this->assertSame($user->id, $found->id);
 
@@ -68,7 +68,7 @@ class UserManagementServiceTest extends TestCase
         $user = $this->createUser();
         $user->delete();
 
-        $found = $this->userManagementService->findWithTrashedBySlug($user->slug);
+        $found = $this->userService->findWithTrashedBySlug($user->slug);
 
         $this->assertSame($user->id, $found->id);
     }
@@ -77,7 +77,7 @@ class UserManagementServiceTest extends TestCase
     {
         $user = $this->createUser();
 
-        $loaded = $this->userManagementService
+        $loaded = $this->userService
             ->loadRelations($user);
 
         $this->assertTrue($loaded->relationLoaded('createdBy'));
@@ -90,7 +90,7 @@ class UserManagementServiceTest extends TestCase
 
         $request = new Request(['per_page' => 10]);
 
-        $result = $this->userManagementService
+        $result = $this->userService
             ->search($request);
 
         $this->assertGreaterThanOrEqual(3, $result->total());
@@ -108,7 +108,7 @@ class UserManagementServiceTest extends TestCase
 
         $user = new User();
 
-        $result = $this->userManagementService->save($request, $user);
+        $result = $this->userService->save($request, $user);
 
         $this->assertSame('success', $result['status']);
 
@@ -136,7 +136,7 @@ class UserManagementServiceTest extends TestCase
             'password' => 'newpassword',
         ]);
 
-        $result = $this->userManagementService->save($request, $user);
+        $result = $this->userService->save($request, $user);
 
         $this->assertSame('success', $result['status']);
 
@@ -150,7 +150,7 @@ class UserManagementServiceTest extends TestCase
     {
         $user = $this->createUser();
 
-        $result = $this->userManagementService->deactivate($user);
+        $result = $this->userService->deactivate($user);
 
         $this->assertSame('success', $result['status']);
 
@@ -164,7 +164,7 @@ class UserManagementServiceTest extends TestCase
         $user = $this->createUser();
         $user->delete();
 
-        $result = $this->userManagementService->activate($user);
+        $result = $this->userService->activate($user);
 
         $this->assertSame('success', $result['status']);
 
@@ -178,7 +178,7 @@ class UserManagementServiceTest extends TestCase
     {
         $user = $this->createUser();
 
-        $result = $this->userManagementService->delete($user);
+        $result = $this->userService->delete($user);
 
         $this->assertSame('success', $result['status']);
 

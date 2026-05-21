@@ -63,7 +63,7 @@
 
         <BCollapse :visible="isSubMenuVisible('UserManager')" class="ms-3" v-if="authUser?.is_administrator">
             <BNav pills vertical>
-                <BNavItem :href="route('back-office.user-manager.users.index')"
+                <BNavItem :href="route('back-office.users.index')"
                     :link-class="{ active: isCurrentPage('/back-office/user-manager/users/*') }">
                     <FontAwesomeIcon icon="user" />
                     Users

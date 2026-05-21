@@ -42,28 +42,28 @@ class UserManagerControllerFeatureTest extends TestCase
         $user = $this->factoryCreateUsers(1)->first();
 
         // index
-        $this->get(route('back-office.user-manager.users.index'))
+        $this->get(route('back-office.users.index'))
             ->assertOk()
             ->assertInertia(fn($page) =>
                 $page->component('back-office/user-manager/users/Index')
             );
 
         // create
-        $this->get(route('back-office.user-manager.users.create'))
+        $this->get(route('back-office.users.create'))
             ->assertOk()
             ->assertInertia(fn($page) =>
                 $page->component('back-office/user-manager/users/Create')
             );
 
         // details
-        $this->get(route('back-office.user-manager.users.details', ['slug' => $user->slug]))
+        $this->get(route('back-office.users.details', ['slug' => $user->slug]))
             ->assertOk()
             ->assertInertia(fn($page) =>
                 $page->component('back-office/user-manager/users/Details')
             );
 
         // edit
-        $this->get(route('back-office.user-manager.users.edit', ['slug' => $user->slug]))
+        $this->get(route('back-office.users.edit', ['slug' => $user->slug]))
             ->assertOk()
             ->assertInertia(fn($page) =>
                 $page->component('back-office/user-manager/users/Create')
@@ -71,29 +71,29 @@ class UserManagerControllerFeatureTest extends TestCase
 
         // save
         $this->post(
-            route('back-office.user-manager.users.save'),
+            route('back-office.users.save'),
             $this->userPayload()
-        )->assertRedirect(route('back-office.user-manager.users.index'));
+        )->assertRedirect(route('back-office.users.index'));
 
         $createdUser = User::where('email', 'feature.user@example.com')->first();
 
         // update
         $this->patch(
-            route('back-office.user-manager.users.update', ['slug' => $createdUser->slug]),
+            route('back-office.users.update', ['slug' => $createdUser->slug]),
             $this->userPayload(['name' => 'Updated User'])
-        )->assertRedirect(route('back-office.user-manager.users.index'));
+        )->assertRedirect(route('back-office.users.index'));
 
         // inactive (soft delete / deactivate)
-        $this->patch(route('back-office.user-manager.users.inactive', ['slug' => $createdUser->slug]))
-            ->assertRedirect(route('back-office.user-manager.users.index'));
+        $this->patch(route('back-office.users.inactive', ['slug' => $createdUser->slug]))
+            ->assertRedirect(route('back-office.users.index'));
 
         // active (restore)
-        $this->patch(route('back-office.user-manager.users.active', ['slug' => $createdUser->slug]))
-            ->assertRedirect(route('back-office.user-manager.users.index'));
+        $this->patch(route('back-office.users.active', ['slug' => $createdUser->slug]))
+            ->assertRedirect(route('back-office.users.index'));
 
         // delete (force or soft depending on service)
-        $this->delete(route('back-office.user-manager.users.delete', ['slug' => $createdUser->slug]))
-            ->assertRedirect(route('back-office.user-manager.users.index'));
+        $this->delete(route('back-office.users.delete', ['slug' => $createdUser->slug]))
+            ->assertRedirect(route('back-office.users.index'));
     }
 
     /*

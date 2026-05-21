@@ -62,7 +62,7 @@ class UserRequestTest extends TestCase
 
     protected function validateCreate(array $data): void
     {
-        $routeName = 'back-office.user-manager.users.save';
+        $routeName = 'back-office.users.save';
         $params = [];
 
         $request = UserRequest::create(
@@ -76,7 +76,7 @@ class UserRequestTest extends TestCase
 
     protected function validateUpdate(array $data): void
     {
-        $routeName = 'back-office.user-manager.users.update';
+        $routeName = 'back-office.users.update';
         $params = [
             'slug' => $this->user->slug,
         ];

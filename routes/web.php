@@ -4,8 +4,8 @@ use App\Http\Controllers\AuthController;
 
 // Auth
 use App\Http\Controllers\BackOffice\ActivityLogManagementController;
-use App\Http\Controllers\BackOffice\MenuManagementController;
 use App\Http\Controllers\BackOffice\GeminiAIController;
+use App\Http\Controllers\BackOffice\MenuManagementController;
 use App\Http\Controllers\BackOffice\SettingManagementController;
 use App\Http\Controllers\BackOffice\ThemeManagementController;
 use App\Http\Controllers\BackOffice\UploadManagerController;
@@ -134,7 +134,7 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
     Route::prefix('gemini')->name('gemini.')->group(function () {
         Route::prefix('upload')->name('upload.')->group(function () {
             Route::prefix('description')->name('description.')->group(function () {
-                Route::post('generate', [GeminiAIController::class, 'generate'] )->name('generate');
+                Route::post('generate', [GeminiAIController::class, 'generate'])->name('generate');
             });
         });
     });
@@ -204,20 +204,17 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
         });
     });
 
-    Route::prefix('user-manager')->name('user-manager.')->group(function () {
+    Route::prefix('users')->name('users.')->group(function () {
         Route::get('/', [UserManagerController::class, 'index'])->name('index');
-        Route::prefix('users')->name('users.')->group(function () {
-            Route::get('/', [UserManagerController::class, 'userIndex'])->name('index');
-            Route::get('create', [UserManagerController::class, 'userCreate'])->name('create');
-            Route::get('edit/{slug}', [UserManagerController::class, 'userEdit'])->name('edit');
-            Route::get('details/{slug}', [UserManagerController::class, 'userDetails'])->name('details');
+        Route::get('create', [UserManagerController::class, 'create'])->name('create');
+        Route::get('edit/{slug}', [UserManagerController::class, 'edit'])->name('edit');
+        Route::get('details/{slug}', [UserManagerController::class, 'details'])->name('details');
 
-            Route::post('save', [UserManagerController::class, 'userSave'])->name('save');
-            Route::patch('update/{slug}', [UserManagerController::class, 'userUpdate'])->name('update');
-            Route::delete('delete/{slug}', [UserManagerController::class, 'userDelete'])->name('delete');
-            Route::patch('active/{slug}', [UserManagerController::class, 'userActive'])->name('active');
-            Route::patch('inactive/{slug}', [UserManagerController::class, 'userInactive'])->name('inactive');
-        });
+        Route::post('save', [UserManagerController::class, 'save'])->name('save');
+        Route::patch('update/{slug}', [UserManagerController::class, 'update'])->name('update');
+        Route::delete('delete/{slug}', [UserManagerController::class, 'delete'])->name('delete');
+        Route::patch('active/{slug}', [UserManagerController::class, 'active'])->name('active');
+        Route::patch('inactive/{slug}', [UserManagerController::class, 'inactive'])->name('inactive');
     });
 
     Route::prefix('menus')->name('menus.')->group(function () {

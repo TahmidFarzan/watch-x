@@ -108,7 +108,7 @@
                     <BCard>
                         <BButtonGroup>
                             <BButton variant="outline-primary"
-                                :href="route('back-office.user-manager.users.edit', { slug: user?.slug })">
+                                :href="route('back-office.users.edit', { slug: user?.slug })">
                                 <FontAwesomeIcon icon="pen" class="me-2" /> Edit
                             </BButton>
 
@@ -177,7 +177,7 @@ const { user } = defineProps({
 
 const handleDelete = () => {
     deleteProcessing.value = true
-    intertiaJsRoute.delete(route('back-office.user-manager.users.delete', { slug, slug: user?.slug }), {
+    intertiaJsRoute.delete(route('back-office.users.delete', { slug, slug: user?.slug }), {
         onFinish: () => {
             deleteProcessing.value = false
         }
@@ -186,7 +186,7 @@ const handleDelete = () => {
 
 const handleActive = () => {
     activeProcessing.value = true
-    intertiaJsRoute.patch(route('back-office.user-manager.users.active', { slug: user?.slug }), {
+    intertiaJsRoute.patch(route('back-office.users.active', { slug: user?.slug }), {
         onFinish: () => {
             activeProcessing.value = false
         }
@@ -195,7 +195,7 @@ const handleActive = () => {
 
 const handleInactive = () => {
     inactiveProcessing.value = true
-    intertiaJsRoute.patch(route('back-office.user-manager.users.inactive', { slug: user?.slug }), {
+    intertiaJsRoute.patch(route('back-office.users.inactive', { slug: user?.slug }), {
         onFinish: () => {
             inactiveProcessing.value = false
         }
@@ -208,9 +208,7 @@ onMounted(async () => {
     window.dispatchEvent(
         new CustomEvent('set-breadcrumb', {
             detail: [
-                { text: 'Dashboard', href: route('auth-user.dashboard.index') },
-                { text: 'User manager', href: route('back-office.user-manager.index') },
-                { text: "Users", href: route('back-office.user-manager.users.index') },
+                { text: "Users", href: route('back-office.users.index') },
                 { text: `${user?.name}` + " details", active: true }
             ],
         })
