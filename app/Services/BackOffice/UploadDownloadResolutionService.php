@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Spatie\Activitylog\Facades\LogBatch;
 
-class UploadDownloadResolutionManagementService
+class UploadDownloadResolutionService
 {
     public function new (): UploadDownloadResolution
     {

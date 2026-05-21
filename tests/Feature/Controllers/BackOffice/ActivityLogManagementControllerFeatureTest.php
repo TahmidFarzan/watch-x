@@ -8,7 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Concerns\InteractsWithFeatureTestCase;
 use Tests\TestCase;
 
-class ActivityLogManagementControllerFeatureTest extends TestCase
+class ActivityLogControllerFeatureTest extends TestCase
 {
     use RefreshDatabase, InteractsWithFeatureTestCase;
 

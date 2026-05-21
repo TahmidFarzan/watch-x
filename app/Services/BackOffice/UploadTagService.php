@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Spatie\Activitylog\Facades\LogBatch;
 
-class UploadTagManagementService
+class UploadTagService
 {
     public function new (): UploadTag
     {

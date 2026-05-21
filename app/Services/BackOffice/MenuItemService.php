@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\Facades\LogBatch;
 
-class MenuItemManagementService
+class MenuItemService
 {
     public function new (): MenuItem
     {

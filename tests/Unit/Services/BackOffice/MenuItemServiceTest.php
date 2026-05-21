@@ -4,18 +4,18 @@ namespace Tests\Unit\Services\BackOffice;
 use App\Http\Requests\MenuItemRequest;
 use App\Models\Menu;
 use App\Models\MenuItem;
-use App\Services\BackOffice\MenuItemManagementService;
+use App\Services\BackOffice\MenuItemService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 
-class MenuItemManagementServiceTest extends TestCase
+class MenuItemServiceTest extends TestCase
 {
     use DatabaseMigrations, InteractsWithUnitTestCase;
 
-    protected MenuItemManagementService $menuItemManagementService;
+    protected MenuItemService $menuItemService;
     protected Menu $menu;
 
     protected function setUp(): void
@@ -27,7 +27,7 @@ class MenuItemManagementServiceTest extends TestCase
 
         $this->menu = $this->createMenu();
 
-        $this->menuItemManagementService = app(MenuItemManagementService::class);
+        $this->menuItemService = app(MenuItemService::class);
     }
 
     /* -------------------------------------------------
@@ -36,7 +36,7 @@ class MenuItemManagementServiceTest extends TestCase
 
     public function test_creates_new_menu_item_instance(): void
     {
-        $menuItem = $this->menuItemManagementService->new();
+        $menuItem = $this->menuItemService->new();
 
         $this->assertInstanceOf(MenuItem::class, $menuItem);
     }
@@ -45,7 +45,7 @@ class MenuItemManagementServiceTest extends TestCase
     {
         $menuItem = $this->createMenuItem();
 
-        $found = $this->menuItemManagementService->findBySlug($this->menu, $menuItem->slug);
+        $found = $this->menuItemService->findBySlug($this->menu, $menuItem->slug);
 
         $this->assertSame($menuItem->id, $found->id);
     }
@@ -54,7 +54,7 @@ class MenuItemManagementServiceTest extends TestCase
     {
         $menuItem = $this->createMenuItem();
 
-        $loaded = $this->menuItemManagementService->loadRelations($menuItem);
+        $loaded = $this->menuItemService->loadRelations($menuItem);
 
         $this->assertTrue($loaded->relationLoaded('menu'));
         $this->assertTrue($loaded->relationLoaded('parent'));
@@ -69,7 +69,7 @@ class MenuItemManagementServiceTest extends TestCase
 
         $request = new Request(['per_page' => 10]);
 
-        $result = $this->menuItemManagementService->search($this->menu, $request);
+        $result = $this->menuItemService->search($this->menu, $request);
 
         $this->assertGreaterThanOrEqual(3, $result->total());
     }
@@ -89,7 +89,7 @@ class MenuItemManagementServiceTest extends TestCase
 
         $menuItem = new MenuItem();
 
-        $result = $this->menuItemManagementService->save($request, $this->menu, $menuItem);
+        $result = $this->menuItemService->save($request, $this->menu, $menuItem);
 
         $this->assertSame('success', $result['status']);
 
@@ -116,7 +116,7 @@ class MenuItemManagementServiceTest extends TestCase
             'parent_id'  => $parent->id,
         ]);
 
-        $result = $this->menuItemManagementService->save($request, $this->menu, $menuItem);
+        $result = $this->menuItemService->save($request, $this->menu, $menuItem);
 
         $this->assertSame('success', $result['status']);
 
@@ -130,7 +130,7 @@ class MenuItemManagementServiceTest extends TestCase
     {
         $menuItem = $this->createMenuItem();
 
-        $result = $this->menuItemManagementService->delete($this->menu, $menuItem);
+        $result = $this->menuItemService->delete($this->menu, $menuItem);
 
         $this->assertSame('success', $result['status']);
 

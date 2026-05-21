@@ -6,18 +6,18 @@ use App\Http\Requests\UploadRequest;
 use App\Models\Upload;
 use App\Models\UploadCategory;
 use App\Models\UploadTag;
-use App\Services\BackOffice\UploadManagementService;
+use App\Services\BackOffice\UploadService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 
-class UploadManagementServiceTest extends TestCase
+class UploadServiceTest extends TestCase
 {
     use DatabaseMigrations, InteractsWithUnitTestCase;
 
-    protected UploadManagementService $uploadManagementService;
+    protected UploadService $uploadService;
     protected UploadCategory $uploadCategory;
     protected $uploadTags;
 
@@ -29,7 +29,7 @@ class UploadManagementServiceTest extends TestCase
 
         $this->actingAsAdmin();
 
-        $this->uploadManagementService = app(UploadManagementService::class);
+        $this->uploadService = app(UploadService::class);
 
         $this->uploadCategory = $this->createUploadCategory();
         $this->uploadTags     = $this->createUploadTags();
@@ -41,7 +41,7 @@ class UploadManagementServiceTest extends TestCase
 
     public function test_creates_new_upload_instance(): void
     {
-        $upload = $this->uploadManagementService->new();
+        $upload = $this->uploadService->new();
 
         $this->assertInstanceOf(Upload::class, $upload);
     }
@@ -50,7 +50,7 @@ class UploadManagementServiceTest extends TestCase
     {
         $upload = $this->createUpload();
 
-        $found = $this->uploadManagementService->findBySlug($upload->slug);
+        $found = $this->uploadService->findBySlug($upload->slug);
 
         $this->assertSame($upload->id, $found->id);
     }
@@ -59,7 +59,7 @@ class UploadManagementServiceTest extends TestCase
     {
         $upload = $this->createUpload();
 
-        $loaded = $this->uploadManagementService->loadRelations($upload);
+        $loaded = $this->uploadService->loadRelations($upload);
 
         $this->assertTrue($loaded->relationLoaded('uploadTags'));
         $this->assertTrue($loaded->relationLoaded('uploadCategory'));
@@ -74,7 +74,7 @@ class UploadManagementServiceTest extends TestCase
 
         $request = new Request(['per_page' => 10]);
 
-        $result = $this->uploadManagementService->search($request);
+        $result = $this->uploadService->search($request);
 
         $this->assertGreaterThanOrEqual(3, $result->total());
     }
@@ -93,7 +93,7 @@ class UploadManagementServiceTest extends TestCase
 
         $upload = new Upload();
 
-        $result = $this->uploadManagementService->save($request, $upload);
+        $result = $this->uploadService->save($request, $upload);
 
         $this->assertSame('success', $result['status']);
 
@@ -116,7 +116,7 @@ class UploadManagementServiceTest extends TestCase
             'upload_tag_ids'     => $this->uploadTags->pluck('id')->all(),
         ]);
 
-        $result = $this->uploadManagementService->save($request, $upload);
+        $result = $this->uploadService->save($request, $upload);
 
         $this->assertSame('success', $result['status']);
 
@@ -132,7 +132,7 @@ class UploadManagementServiceTest extends TestCase
             'is_active' => false,
         ]);
 
-        $result = $this->uploadManagementService->activate($upload);
+        $result = $this->uploadService->activate($upload);
 
         $this->assertSame('success', $result['status']);
 
@@ -148,7 +148,7 @@ class UploadManagementServiceTest extends TestCase
             'is_active' => true,
         ]);
 
-        $result = $this->uploadManagementService->deactivate($upload);
+        $result = $this->uploadService->deactivate($upload);
 
         $this->assertSame('success', $result['status']);
 
@@ -162,7 +162,7 @@ class UploadManagementServiceTest extends TestCase
     {
         $upload = $this->createUpload();
 
-        $result = $this->uploadManagementService->delete($upload);
+        $result = $this->uploadService->delete($upload);
 
         $this->assertSame('success', $result['status']);
 

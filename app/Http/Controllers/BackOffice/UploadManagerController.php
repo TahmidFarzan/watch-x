@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\BackOffice;
 
-use App\Services\BackOffice\UploadManagementService;
-use App\Services\BackOffice\UploadDownloadLinkManagementService;
-use App\Services\BackOffice\UploadCategoryManagementService;
-use App\Services\BackOffice\UploadTagManagementService;
-use App\Services\BackOffice\UploadDownloadResolutionManagementService;
+use App\Services\BackOffice\UploadService;
+use App\Services\BackOffice\UploadDownloadLinkService;
+use App\Services\BackOffice\UploadCategoryService;
+use App\Services\BackOffice\UploadTagService;
+use App\Services\BackOffice\UploadDownloadResolutionService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UploadRequest;
 use App\Http\Requests\UploadTagRequest;
@@ -19,26 +19,26 @@ use Inertia\Inertia;
 
 class UploadManagerController extends Controller
 {
-    protected UploadManagementService $uploadManagementService;
+    protected UploadService $uploadService;
 
-    protected UploadTagManagementService $uploadTagManagementService;
-    protected UploadDownloadLinkManagementService $uploadDownloadLinkManagementService;
-    protected UploadCategoryManagementService $uploadCategoryManagementService;
-    protected UploadDownloadResolutionManagementService $uploadDownloadResolutionManagementService;
+    protected UploadTagService $uploadTagService;
+    protected UploadDownloadLinkService $uploadDownloadLinkService;
+    protected UploadCategoryService $uploadCategoryService;
+    protected UploadDownloadResolutionService $uploadDownloadResolutionService;
 
     public function __construct(
-        UploadManagementService $uploadManagementService,
-        UploadTagManagementService $uploadTagManagementService,
-        UploadDownloadLinkManagementService $uploadDownloadLinkManagementService,
-        UploadCategoryManagementService $uploadCategoryManagementService,
-        UploadDownloadResolutionManagementService $uploadDownloadResolutionManagementService
+        UploadService $uploadService,
+        UploadTagService $uploadTagService,
+        UploadDownloadLinkService $uploadDownloadLinkService,
+        UploadCategoryService $uploadCategoryService,
+        UploadDownloadResolutionService $uploadDownloadResolutionService
     ) {
-        $this->uploadManagementService = $uploadManagementService;
-        $this->uploadTagManagementService = $uploadTagManagementService;
-        $this->uploadCategoryManagementService = $uploadCategoryManagementService;
+        $this->uploadService = $uploadService;
+        $this->uploadTagService = $uploadTagService;
+        $this->uploadCategoryService = $uploadCategoryService;
 
-        $this->uploadDownloadLinkManagementService = $uploadDownloadLinkManagementService;
-        $this->uploadDownloadResolutionManagementService = $uploadDownloadResolutionManagementService;
+        $this->uploadDownloadLinkService = $uploadDownloadLinkService;
+        $this->uploadDownloadResolutionService = $uploadDownloadResolutionService;
 
         $this->middleware(['auth', 'verified', 'administrator.only']);
     }
@@ -50,10 +50,10 @@ class UploadManagerController extends Controller
 
     public function uploadCategoryIndex(Request $request)
     {
-        $uploadCategory = $this->uploadCategoryManagementService->new();
+        $uploadCategory = $this->uploadCategoryService->new();
         Gate::authorize('viewAny', $uploadCategory);
 
-        $uploadCategories = $this->uploadCategoryManagementService->search($request);
+        $uploadCategories = $this->uploadCategoryService->search($request);
 
         return Inertia::render('back-office/upload-manager/upload-categories/Index', [
             'uploadCategories' => $uploadCategories,
@@ -62,8 +62,8 @@ class UploadManagerController extends Controller
 
     public function uploadCategoryDetails(string $slug)
     {
-        $uploadCategory = $this->uploadCategoryManagementService->findBySlug($slug);
-        $uploadCategory = $this->uploadCategoryManagementService->loadRelations($uploadCategory);
+        $uploadCategory = $this->uploadCategoryService->findBySlug($slug);
+        $uploadCategory = $this->uploadCategoryService->loadRelations($uploadCategory);
 
         Gate::authorize('view', $uploadCategory);
 
@@ -74,7 +74,7 @@ class UploadManagerController extends Controller
 
     public function uploadCategoryCreate()
     {
-        $uploadCategory = $this->uploadCategoryManagementService->new();
+        $uploadCategory = $this->uploadCategoryService->new();
         Gate::authorize('create', $uploadCategory);
 
         return Inertia::render('back-office/upload-manager/upload-categories/Create', [
@@ -84,8 +84,8 @@ class UploadManagerController extends Controller
 
     public function uploadCategoryEdit(string $slug)
     {
-        $uploadCategory = $this->uploadCategoryManagementService->findBySlug($slug);
-        $uploadCategory = $this->uploadCategoryManagementService->loadRelations($uploadCategory);
+        $uploadCategory = $this->uploadCategoryService->findBySlug($slug);
+        $uploadCategory = $this->uploadCategoryService->loadRelations($uploadCategory);
 
         Gate::authorize('update', $uploadCategory);
 
@@ -96,61 +96,61 @@ class UploadManagerController extends Controller
 
     public function uploadCategorySave(UploadCategoryRequest $request)
     {
-        $uploadCategory = $this->uploadCategoryManagementService->new();
+        $uploadCategory = $this->uploadCategoryService->new();
         Gate::authorize('create', $uploadCategory);
 
-        $result = $this->uploadCategoryManagementService->save($request, $uploadCategory);
+        $result = $this->uploadCategoryService->save($request, $uploadCategory);
 
         return to_route('back-office.upload-manager.categories.index')->with('flash_message', $result);
     }
 
     public function uploadCategoryUpdate(UploadCategoryRequest $request, string $slug)
     {
-        $uploadCategory = $this->uploadCategoryManagementService->findBySlug($slug);
+        $uploadCategory = $this->uploadCategoryService->findBySlug($slug);
         Gate::authorize('update', $uploadCategory);
 
-        $result = $this->uploadCategoryManagementService->save($request, $uploadCategory);
+        $result = $this->uploadCategoryService->save($request, $uploadCategory);
 
         return to_route('back-office.upload-manager.categories.index')->with('flash_message', $result);
     }
 
     public function uploadCategoryActive(string $slug)
     {
-        $uploadCategory = $this->uploadCategoryManagementService->findBySlug($slug);
+        $uploadCategory = $this->uploadCategoryService->findBySlug($slug);
         Gate::authorize('update', $uploadCategory);
 
-        $result = $this->uploadCategoryManagementService->activate($uploadCategory);
+        $result = $this->uploadCategoryService->activate($uploadCategory);
 
         return to_route('back-office.upload-manager.categories.index')->with('flash_message', $result);
     }
 
     public function uploadCategoryInactive(string $slug)
     {
-        $uploadCategory = $this->uploadCategoryManagementService->findBySlug($slug);
+        $uploadCategory = $this->uploadCategoryService->findBySlug($slug);
         Gate::authorize('update', $uploadCategory);
 
-        $result = $this->uploadCategoryManagementService->deactivate($uploadCategory);
+        $result = $this->uploadCategoryService->deactivate($uploadCategory);
 
         return to_route('back-office.upload-manager.categories.index')->with('flash_message', $result);
     }
 
     public function uploadCategoryDelete(string $slug)
     {
-        $uploadCategory = $this->uploadCategoryManagementService->findBySlug($slug);
+        $uploadCategory = $this->uploadCategoryService->findBySlug($slug);
         Gate::authorize('delete', $uploadCategory);
 
-        $result = $this->uploadCategoryManagementService->delete($uploadCategory);
+        $result = $this->uploadCategoryService->delete($uploadCategory);
 
         return to_route('back-office.upload-manager.categories.index')->with('flash_message', $result);
     }
 
     public function uploadTagIndex(Request $request)
     {
-        $uploadTag = $this->uploadTagManagementService->new();
+        $uploadTag = $this->uploadTagService->new();
 
         Gate::authorize('viewAny', $uploadTag);
 
-        $uploadTags = $this->uploadTagManagementService->search($request);
+        $uploadTags = $this->uploadTagService->search($request);
 
         return Inertia::render('back-office/upload-manager/upload-tags/Index', [
             'uploadTags' => $uploadTags,
@@ -159,8 +159,8 @@ class UploadManagerController extends Controller
 
     public function uploadTagDetails(string $slug)
     {
-        $uploadTag = $this->uploadTagManagementService->findBySlug($slug);
-        $uploadTag = $this->uploadTagManagementService->loadRelations($uploadTag);
+        $uploadTag = $this->uploadTagService->findBySlug($slug);
+        $uploadTag = $this->uploadTagService->loadRelations($uploadTag);
 
         Gate::authorize('view', $uploadTag);
 
@@ -171,7 +171,7 @@ class UploadManagerController extends Controller
 
     public function uploadTagCreate()
     {
-        $uploadTag = $this->uploadTagManagementService->new();
+        $uploadTag = $this->uploadTagService->new();
 
         Gate::authorize('create', $uploadTag);
 
@@ -182,7 +182,7 @@ class UploadManagerController extends Controller
 
     public function uploadTagEdit(string $slug)
     {
-        $uploadTag = $this->uploadTagManagementService->findBySlug($slug);
+        $uploadTag = $this->uploadTagService->findBySlug($slug);
 
         Gate::authorize('update', $uploadTag);
 
@@ -193,11 +193,11 @@ class UploadManagerController extends Controller
 
     public function uploadTagSave(UploadTagRequest $request)
     {
-        $uploadTag = $this->uploadTagManagementService->new();
+        $uploadTag = $this->uploadTagService->new();
 
         Gate::authorize('create', $uploadTag);
 
-        $result = $this->uploadTagManagementService->save($request, $uploadTag);
+        $result = $this->uploadTagService->save($request, $uploadTag);
 
         return to_route('back-office.upload-manager.tags.index')->with('flash_message', [
             'message' => $result['message'],
@@ -207,11 +207,11 @@ class UploadManagerController extends Controller
 
     public function uploadTagUpdate(UploadTagRequest $request, string $slug)
     {
-        $uploadTag = $this->uploadTagManagementService->findBySlug($slug);
+        $uploadTag = $this->uploadTagService->findBySlug($slug);
 
         Gate::authorize('update', $uploadTag);
 
-        $result = $this->uploadTagManagementService->save($request, $uploadTag);
+        $result = $this->uploadTagService->save($request, $uploadTag);
 
         return to_route('back-office.upload-manager.tags.index')->with('flash_message', [
             'message' => $result['message'],
@@ -221,11 +221,11 @@ class UploadManagerController extends Controller
 
     public function uploadTagActive(string $slug)
     {
-        $uploadTag = $this->uploadTagManagementService->findBySlug($slug);
+        $uploadTag = $this->uploadTagService->findBySlug($slug);
 
         Gate::authorize('update', $uploadTag);
 
-        $result = $this->uploadTagManagementService->active($uploadTag);
+        $result = $this->uploadTagService->active($uploadTag);
 
         return to_route('back-office.upload-manager.tags.index')->with('flash_message', [
             'message' => $result['message'],
@@ -235,11 +235,11 @@ class UploadManagerController extends Controller
 
     public function uploadTagInactive(string $slug)
     {
-        $uploadTag = $this->uploadTagManagementService->findBySlug($slug);
+        $uploadTag = $this->uploadTagService->findBySlug($slug);
 
         Gate::authorize('update', $uploadTag);
 
-        $result = $this->uploadTagManagementService->inactive($uploadTag);
+        $result = $this->uploadTagService->inactive($uploadTag);
 
         return to_route('back-office.upload-manager.tags.index')->with('flash_message', [
             'message' => $result['message'],
@@ -249,11 +249,11 @@ class UploadManagerController extends Controller
 
     public function uploadTagDelete(string $slug)
     {
-        $uploadTag = $this->uploadTagManagementService->findBySlug($slug);
+        $uploadTag = $this->uploadTagService->findBySlug($slug);
 
         Gate::authorize('delete', $uploadTag);
 
-        $result = $this->uploadTagManagementService->delete($uploadTag);
+        $result = $this->uploadTagService->delete($uploadTag);
 
         return to_route('back-office.upload-manager.tags.index')->with('flash_message', [
             'message' => $result['message'],
@@ -263,11 +263,11 @@ class UploadManagerController extends Controller
 
     public function uploadDownloadResolutionIndex(Request $request)
     {
-        $uploadDownloadResolution = $this->uploadDownloadResolutionManagementService->new();
+        $uploadDownloadResolution = $this->uploadDownloadResolutionService->new();
 
         Gate::authorize('viewAny', $uploadDownloadResolution);
 
-        $uploadDownloadResolutions = $this->uploadDownloadResolutionManagementService->search($request);
+        $uploadDownloadResolutions = $this->uploadDownloadResolutionService->search($request);
 
         return Inertia::render('back-office/upload-manager/upload-download-resolutions/Index', [
             'uploadDownloadResolutions' => $uploadDownloadResolutions,
@@ -276,8 +276,8 @@ class UploadManagerController extends Controller
 
     public function uploadDownloadResolutionDetails(string $slug)
     {
-        $uploadDownloadResolution = $this->uploadDownloadResolutionManagementService->findBySlug($slug);
-        $uploadDownloadResolution = $this->uploadDownloadResolutionManagementService->loadRelations($uploadDownloadResolution);
+        $uploadDownloadResolution = $this->uploadDownloadResolutionService->findBySlug($slug);
+        $uploadDownloadResolution = $this->uploadDownloadResolutionService->loadRelations($uploadDownloadResolution);
 
         Gate::authorize('view', $uploadDownloadResolution);
 
@@ -288,7 +288,7 @@ class UploadManagerController extends Controller
 
     public function uploadDownloadResolutionCreate()
     {
-        $uploadDownloadResolution = $this->uploadDownloadResolutionManagementService->new();
+        $uploadDownloadResolution = $this->uploadDownloadResolutionService->new();
 
         Gate::authorize('create', $uploadDownloadResolution);
 
@@ -299,7 +299,7 @@ class UploadManagerController extends Controller
 
     public function uploadDownloadResolutionEdit(string $slug)
     {
-        $uploadDownloadResolution = $this->uploadDownloadResolutionManagementService->findBySlug($slug);
+        $uploadDownloadResolution = $this->uploadDownloadResolutionService->findBySlug($slug);
 
         Gate::authorize('update', $uploadDownloadResolution);
 
@@ -310,11 +310,11 @@ class UploadManagerController extends Controller
 
     public function uploadDownloadResolutionSave(UploadDownloadResolutionRequest $request)
     {
-        $uploadDownloadResolution = $this->uploadDownloadResolutionManagementService->new();
+        $uploadDownloadResolution = $this->uploadDownloadResolutionService->new();
 
         Gate::authorize('create', $uploadDownloadResolution);
 
-        $result = $this->uploadDownloadResolutionManagementService->save($request, $uploadDownloadResolution);
+        $result = $this->uploadDownloadResolutionService->save($request, $uploadDownloadResolution);
 
         return to_route('back-office.upload-manager.download-resolutions.index')->with('flash_message', [
             'message' => $result['message'],
@@ -324,11 +324,11 @@ class UploadManagerController extends Controller
 
     public function uploadDownloadResolutionUpdate(UploadDownloadResolutionRequest $request, string $slug)
     {
-        $uploadDownloadResolution = $this->uploadDownloadResolutionManagementService->findBySlug($slug);
+        $uploadDownloadResolution = $this->uploadDownloadResolutionService->findBySlug($slug);
 
         Gate::authorize('update', $uploadDownloadResolution);
 
-        $result = $this->uploadDownloadResolutionManagementService->save($request, $uploadDownloadResolution);
+        $result = $this->uploadDownloadResolutionService->save($request, $uploadDownloadResolution);
 
         return to_route('back-office.upload-manager.download-resolutions.index')->with('flash_message', [
             'message' => $result['message'],
@@ -338,11 +338,11 @@ class UploadManagerController extends Controller
 
     public function uploadDownloadResolutionDelete(string $slug)
     {
-        $uploadDownloadResolution = $this->uploadDownloadResolutionManagementService->findBySlug($slug);
+        $uploadDownloadResolution = $this->uploadDownloadResolutionService->findBySlug($slug);
 
         Gate::authorize('delete', $uploadDownloadResolution);
 
-        $result = $this->uploadDownloadResolutionManagementService->delete($uploadDownloadResolution);
+        $result = $this->uploadDownloadResolutionService->delete($uploadDownloadResolution);
 
         return to_route('back-office.upload-manager.download-resolutions.index')->with('flash_message', [
             'message' => $result['message'],
@@ -352,10 +352,10 @@ class UploadManagerController extends Controller
 
     public function uploadIndex(Request $request)
     {
-        $upload = $this->uploadManagementService->new();
+        $upload = $this->uploadService->new();
         Gate::authorize('viewAny', $upload);
 
-        $uploads = $this->uploadManagementService->search($request);
+        $uploads = $this->uploadService->search($request);
 
         return Inertia::render('back-office/upload-manager/uploads/Index', [
             'uploads' => $uploads,
@@ -364,8 +364,8 @@ class UploadManagerController extends Controller
 
     public function uploadDetails(string $slug)
     {
-        $upload = $this->uploadManagementService->findBySlug($slug);
-        $upload = $this->uploadManagementService->loadRelations($upload);
+        $upload = $this->uploadService->findBySlug($slug);
+        $upload = $this->uploadService->loadRelations($upload);
 
         Gate::authorize('view', $upload);
 
@@ -376,7 +376,7 @@ class UploadManagerController extends Controller
 
     public function uploadCreate()
     {
-        $upload = $this->uploadManagementService->new();
+        $upload = $this->uploadService->new();
         Gate::authorize('create', $upload);
 
         return Inertia::render('back-office/upload-manager/uploads/Create', [
@@ -386,8 +386,8 @@ class UploadManagerController extends Controller
 
     public function uploadEdit(string $slug)
     {
-        $upload = $this->uploadManagementService->findBySlug($slug);
-        $upload = $this->uploadManagementService->loadRelations($upload);
+        $upload = $this->uploadService->findBySlug($slug);
+        $upload = $this->uploadService->loadRelations($upload);
 
         Gate::authorize('update', $upload);
 
@@ -398,61 +398,61 @@ class UploadManagerController extends Controller
 
     public function uploadSave(UploadRequest $request)
     {
-        $upload = $this->uploadManagementService->new();
+        $upload = $this->uploadService->new();
         Gate::authorize('create', $upload);
 
-        $result = $this->uploadManagementService->save($request, $upload);
+        $result = $this->uploadService->save($request, $upload);
 
         return to_route('back-office.upload-manager.uploads.index')->with('flash_message', $result);
     }
 
     public function uploadUpdate(UploadRequest $request, string $slug)
     {
-        $upload = $this->uploadManagementService->findBySlug($slug);
+        $upload = $this->uploadService->findBySlug($slug);
         Gate::authorize('update', $upload);
 
-        $result = $this->uploadManagementService->save($request, $upload);
+        $result = $this->uploadService->save($request, $upload);
 
         return to_route('back-office.upload-manager.uploads.index')->with('flash_message', $result);
     }
 
     public function uploadActive(string $slug)
     {
-        $upload = $this->uploadManagementService->findBySlug($slug);
+        $upload = $this->uploadService->findBySlug($slug);
         Gate::authorize('update', $upload);
 
-        $result = $this->uploadManagementService->activate($upload);
+        $result = $this->uploadService->activate($upload);
 
         return to_route('back-office.upload-manager.uploads.index')->with('flash_message', $result);
     }
 
     public function uploadInactive(string $slug)
     {
-        $upload = $this->uploadManagementService->findBySlug($slug);
+        $upload = $this->uploadService->findBySlug($slug);
         Gate::authorize('update', $upload);
 
-        $result = $this->uploadManagementService->deactivate($upload);
+        $result = $this->uploadService->deactivate($upload);
 
         return to_route('back-office.upload-manager.uploads.index')->with('flash_message', $result);
     }
 
     public function uploadDelete(string $slug)
     {
-        $upload = $this->uploadManagementService->findBySlug($slug);
+        $upload = $this->uploadService->findBySlug($slug);
         Gate::authorize('delete', $upload);
 
-        $result = $this->uploadManagementService->delete($upload);
+        $result = $this->uploadService->delete($upload);
 
         return to_route('back-office.upload-manager.uploads.index')->with('flash_message', $result);
     }
 
     public function uploadDownloadLinkIndex(Request $request, $uploadSlug)
     {
-        $uploadDownloadLink = $this->uploadDownloadLinkManagementService->new();
+        $uploadDownloadLink = $this->uploadDownloadLinkService->new();
         Gate::authorize('viewAny', $uploadDownloadLink);
 
-        $upload = $this->uploadManagementService->findBySlug($uploadSlug);
-        $uploadDownloadLinks = $this->uploadDownloadLinkManagementService->search($request, $upload);
+        $upload = $this->uploadService->findBySlug($uploadSlug);
+        $uploadDownloadLinks = $this->uploadDownloadLinkService->search($request, $upload);
 
         return Inertia::render('back-office/upload-manager/uploads/upload-download-links/Index', [
             'uploadDownloadLinks' => $uploadDownloadLinks,
@@ -462,9 +462,9 @@ class UploadManagerController extends Controller
 
     public function uploadDownloadLinkDetails(string $uploadSlug, string $slug)
     {
-        $upload = $this->uploadManagementService->findBySlug($uploadSlug);
-        $uploadDownloadLink = $this->uploadDownloadLinkManagementService->findBySlug($upload,$slug);
-        $uploadDownloadLink = $this->uploadDownloadLinkManagementService->loadRelations($uploadDownloadLink);
+        $upload = $this->uploadService->findBySlug($uploadSlug);
+        $uploadDownloadLink = $this->uploadDownloadLinkService->findBySlug($upload,$slug);
+        $uploadDownloadLink = $this->uploadDownloadLinkService->loadRelations($uploadDownloadLink);
 
         Gate::authorize('view', $uploadDownloadLink);
 
@@ -476,8 +476,8 @@ class UploadManagerController extends Controller
 
     public function uploadDownloadLinkCreate(string $uploadSlug)
     {
-        $upload = $this->uploadManagementService->findBySlug($uploadSlug);
-        $uploadDownloadLink = $this->uploadDownloadLinkManagementService->new();
+        $upload = $this->uploadService->findBySlug($uploadSlug);
+        $uploadDownloadLink = $this->uploadDownloadLinkService->new();
         Gate::authorize('create', $uploadDownloadLink);
 
         return Inertia::render('back-office/upload-manager/uploads/upload-download-links/Create', [
@@ -488,9 +488,9 @@ class UploadManagerController extends Controller
 
     public function uploadDownloadLinkEdit(string $uploadSlug, string $slug)
     {
-        $upload = $this->uploadManagementService->findBySlug($uploadSlug);
-        $uploadDownloadLink = $this->uploadDownloadLinkManagementService->findBySlug($upload,$slug);
-        $uploadDownloadLink = $this->uploadDownloadLinkManagementService->loadRelations($uploadDownloadLink);
+        $upload = $this->uploadService->findBySlug($uploadSlug);
+        $uploadDownloadLink = $this->uploadDownloadLinkService->findBySlug($upload,$slug);
+        $uploadDownloadLink = $this->uploadDownloadLinkService->loadRelations($uploadDownloadLink);
 
         Gate::authorize('update', $uploadDownloadLink);
 
@@ -502,34 +502,34 @@ class UploadManagerController extends Controller
 
     public function uploadDownloadLinkSave(UploadDownloadLinkRequest $request, string $uploadSlug)
     {
-        $upload = $this->uploadManagementService->findBySlug($uploadSlug);
-        $uploadDownloadLink = $this->uploadDownloadLinkManagementService->new();
+        $upload = $this->uploadService->findBySlug($uploadSlug);
+        $uploadDownloadLink = $this->uploadDownloadLinkService->new();
         Gate::authorize('create', $uploadDownloadLink);
 
-        $result = $this->uploadDownloadLinkManagementService->save($request, $upload, $uploadDownloadLink);
+        $result = $this->uploadDownloadLinkService->save($request, $upload, $uploadDownloadLink);
 
         return to_route('back-office.upload-manager.uploads.download-links.index', ["uploadSlug"=>$upload->slug])->with('flash_message', $result);
     }
 
     public function uploadDownloadLinkUpdate(UploadDownloadLinkRequest $request, string $uploadSlug, string $slug)
     {
-        $upload = $this->uploadManagementService->findBySlug($uploadSlug);
-        $uploadDownloadLink = $this->uploadDownloadLinkManagementService->findBySlug($upload, $slug);
+        $upload = $this->uploadService->findBySlug($uploadSlug);
+        $uploadDownloadLink = $this->uploadDownloadLinkService->findBySlug($upload, $slug);
         Gate::authorize('update', $uploadDownloadLink);
 
-        $result = $this->uploadDownloadLinkManagementService->save($request, $upload, $uploadDownloadLink);
+        $result = $this->uploadDownloadLinkService->save($request, $upload, $uploadDownloadLink);
 
         return to_route('back-office.upload-manager.uploads.download-links.index', ["uploadSlug"=>$upload->slug])->with('flash_message', $result);
     }
 
     public function uploadDownloadLinkDelete(string $uploadSlug, string $slug)
     {
-        $upload = $this->uploadManagementService->findBySlug($uploadSlug);
+        $upload = $this->uploadService->findBySlug($uploadSlug);
 
-        $uploadDownloadLink = $this->uploadDownloadLinkManagementService->findBySlug($upload, $slug);
+        $uploadDownloadLink = $this->uploadDownloadLinkService->findBySlug($upload, $slug);
         Gate::authorize('delete', $uploadDownloadLink);
 
-        $result = $this->uploadDownloadLinkManagementService->delete($uploadDownloadLink);
+        $result = $this->uploadDownloadLinkService->delete($uploadDownloadLink);
 
         return to_route('back-office.upload-manager.uploads.download-links.index', ["uploadSlug"=>$upload->slug])->with('flash_message', $result);
     }

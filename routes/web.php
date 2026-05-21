@@ -3,11 +3,11 @@
 use App\Http\Controllers\AuthController;
 
 // Auth
-use App\Http\Controllers\BackOffice\ActivityLogManagementController;
+use App\Http\Controllers\BackOffice\ActivityLogController;
 use App\Http\Controllers\BackOffice\GeminiAIController;
-use App\Http\Controllers\BackOffice\MenuManagementController;
-use App\Http\Controllers\BackOffice\SettingManagementController;
-use App\Http\Controllers\BackOffice\ThemeManagementController;
+use App\Http\Controllers\BackOffice\MenuController;
+use App\Http\Controllers\BackOffice\SettingController;
+use App\Http\Controllers\BackOffice\ThemeController;
 use App\Http\Controllers\BackOffice\UploadManagerController;
 use App\Http\Controllers\BackOffice\UserManagerController;
 use App\Http\Controllers\FeedsController;
@@ -218,48 +218,48 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
     });
 
     Route::prefix('menus')->name('menus.')->group(function () {
-        Route::get('/', [MenuManagementController::class, 'index'])->name('index');
-        Route::get('create', [MenuManagementController::class, 'create'])->name('create');
-        Route::get('edit/{slug}', [MenuManagementController::class, 'edit'])->name('edit');
-        Route::get('details/{slug}', [MenuManagementController::class, 'details'])->name('details');
+        Route::get('/', [MenuController::class, 'index'])->name('index');
+        Route::get('create', [MenuController::class, 'create'])->name('create');
+        Route::get('edit/{slug}', [MenuController::class, 'edit'])->name('edit');
+        Route::get('details/{slug}', [MenuController::class, 'details'])->name('details');
 
-        Route::post('save', [MenuManagementController::class, 'save'])->name('save');
-        Route::patch('update/{slug}', [MenuManagementController::class, 'update'])->name('update');
-        Route::delete('delete/{slug}', [MenuManagementController::class, 'delete'])->name('delete');
-        Route::patch('active/{slug}', [MenuManagementController::class, 'active'])->name('active');
-        Route::patch('inactive/{slug}', [MenuManagementController::class, 'inactive'])->name('inactive');
+        Route::post('save', [MenuController::class, 'save'])->name('save');
+        Route::patch('update/{slug}', [MenuController::class, 'update'])->name('update');
+        Route::delete('delete/{slug}', [MenuController::class, 'delete'])->name('delete');
+        Route::patch('active/{slug}', [MenuController::class, 'active'])->name('active');
+        Route::patch('inactive/{slug}', [MenuController::class, 'inactive'])->name('inactive');
 
         Route::prefix('{menuSlug}/menu-items')->name('menu-items.')->group(function () {
-            Route::get('/', [MenuManagementController::class, 'menuItemIndex'])->name('index');
-            Route::get('create', [MenuManagementController::class, 'menuItemCreate'])->name('create');
-            Route::get('edit/{slug}', [MenuManagementController::class, 'menuItemEdit'])->name('edit');
-            Route::get('details/{slug}', [MenuManagementController::class, 'menuItemDetails'])->name('details');
+            Route::get('/', [MenuController::class, 'menuItemIndex'])->name('index');
+            Route::get('create', [MenuController::class, 'menuItemCreate'])->name('create');
+            Route::get('edit/{slug}', [MenuController::class, 'menuItemEdit'])->name('edit');
+            Route::get('details/{slug}', [MenuController::class, 'menuItemDetails'])->name('details');
 
-            Route::post('save', [MenuManagementController::class, 'menuItemSave'])->name('save');
-            Route::patch('update/{slug}', [MenuManagementController::class, 'menuItemUpdate'])->name('update');
-            Route::delete('delete/{slug}', [MenuManagementController::class, 'menuItemDelete'])->name('delete');
+            Route::post('save', [MenuController::class, 'menuItemSave'])->name('save');
+            Route::patch('update/{slug}', [MenuController::class, 'menuItemUpdate'])->name('update');
+            Route::delete('delete/{slug}', [MenuController::class, 'menuItemDelete'])->name('delete');
         });
     });
 
     Route::prefix('themes')->name('themes.')->group(function () {
-        Route::get('/', [ThemeManagementController::class, 'index'])->name('index');
-        Route::get('create', [ThemeManagementController::class, 'create'])->name('create');
-        Route::get('edit/{slug}', [ThemeManagementController::class, 'edit'])->name('edit');
-        Route::get('details/{slug}', [ThemeManagementController::class, 'details'])->name('details');
+        Route::get('/', [ThemeController::class, 'index'])->name('index');
+        Route::get('create', [ThemeController::class, 'create'])->name('create');
+        Route::get('edit/{slug}', [ThemeController::class, 'edit'])->name('edit');
+        Route::get('details/{slug}', [ThemeController::class, 'details'])->name('details');
 
-        Route::post('save', [ThemeManagementController::class, 'save'])->name('save');
-        Route::patch('update/{slug}', [ThemeManagementController::class, 'update'])->name('update');
-        Route::patch('active/{slug}', [ThemeManagementController::class, 'active'])->name('active');
-        Route::patch('inactive/{slug}', [ThemeManagementController::class, 'inactive'])->name('inactive');
+        Route::post('save', [ThemeController::class, 'save'])->name('save');
+        Route::patch('update/{slug}', [ThemeController::class, 'update'])->name('update');
+        Route::patch('active/{slug}', [ThemeController::class, 'active'])->name('active');
+        Route::patch('inactive/{slug}', [ThemeController::class, 'inactive'])->name('inactive');
     });
 
     Route::prefix('activity-logs')->name('activity-logs.')->group(function () {
-        Route::get('index', [ActivityLogManagementController::class, 'index'])->name('index');
+        Route::get('index', [ActivityLogController::class, 'index'])->name('index');
 
-        Route::get('details/{slug}', [ActivityLogManagementController::class, 'details'])->name('details');
-        Route::get('{modelSlug}/show-all/{recordSlug}', [ActivityLogManagementController::class, 'indexForModel'])->name('show-all');
+        Route::get('details/{slug}', [ActivityLogController::class, 'details'])->name('details');
+        Route::get('{modelSlug}/show-all/{recordSlug}', [ActivityLogController::class, 'indexForModel'])->name('show-all');
 
-        Route::delete('delete/{slug}', [ActivityLogManagementController::class, 'delete'])->name('delete');
+        Route::delete('delete/{slug}', [ActivityLogController::class, 'delete'])->name('delete');
     });
 
     Route::prefix('queue-monitor')->name('queue-monitor.')->middleware('auth')->group(function () {
@@ -267,36 +267,36 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
     });
 
     Route::prefix('settings')->name('settings.')->group(function () {
-        Route::get('/', [SettingManagementController::class, 'index'])->name('index');
+        Route::get('/', [SettingController::class, 'index'])->name('index');
 
-        Route::get('edit/{slug}', [SettingManagementController::class, 'settingEdit'])->name('edit');
-        Route::post('save/{slug}', [SettingManagementController::class, 'settingSave'])->name('save');
+        Route::get('edit/{slug}', [SettingController::class, 'settingEdit'])->name('edit');
+        Route::post('save/{slug}', [SettingController::class, 'settingSave'])->name('save');
 
         Route::prefix('queue')->name('queue.')->group(function () {
-            Route::get('start', [SettingManagementController::class, 'queueStart'])->name('start');
-            Route::get('restarted', [SettingManagementController::class, 'queueReStart'])->name('restart');
-            Route::get('clear', [SettingManagementController::class, 'queueClear'])->name('clear');
-            Route::get('flush', [SettingManagementController::class, 'queueFlush'])->name('flush');
+            Route::get('start', [SettingController::class, 'queueStart'])->name('start');
+            Route::get('restarted', [SettingController::class, 'queueReStart'])->name('restart');
+            Route::get('clear', [SettingController::class, 'queueClear'])->name('clear');
+            Route::get('flush', [SettingController::class, 'queueFlush'])->name('flush');
 
             Route::prefix('monitor')->name('monitor.')->group(function () {
-                Route::get('stale', [SettingManagementController::class, 'queueMonitorStale'])->name('stale');
-                Route::get('purge', [SettingManagementController::class, 'queueMonitorPurge'])->name('purge');
+                Route::get('stale', [SettingController::class, 'queueMonitorStale'])->name('stale');
+                Route::get('purge', [SettingController::class, 'queueMonitorPurge'])->name('purge');
             });
         });
 
         Route::prefix('schedule')->name('schedule.')->group(function () {
-            Route::get('start', [SettingManagementController::class, 'scheduleStart'])->name('start');
-            Route::get('stop', [SettingManagementController::class, 'scheduleStop'])->name('stop');
+            Route::get('start', [SettingController::class, 'scheduleStart'])->name('start');
+            Route::get('stop', [SettingController::class, 'scheduleStop'])->name('stop');
         });
 
         Route::prefix('robots-txt')->name('robots-txt.')->group(function () {
-            Route::get('edit', [SettingManagementController::class, 'robotsTxtEdit'])->name('edit');
-            Route::post('save', [SettingManagementController::class, 'robotsTxtSave'])->name('save');
+            Route::get('edit', [SettingController::class, 'robotsTxtEdit'])->name('edit');
+            Route::post('save', [SettingController::class, 'robotsTxtSave'])->name('save');
         });
 
         Route::prefix('ads-txt')->name('ads-txt.')->group(function () {
-            Route::get('edit', [SettingManagementController::class, 'adsTxtEdit'])->name('edit');
-            Route::post('save', [SettingManagementController::class, 'adsTxtSave'])->name('save');
+            Route::get('edit', [SettingController::class, 'adsTxtEdit'])->name('edit');
+            Route::post('save', [SettingController::class, 'adsTxtSave'])->name('save');
         });
     });
 });

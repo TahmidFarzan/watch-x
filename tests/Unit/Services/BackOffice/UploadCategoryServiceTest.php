@@ -4,18 +4,18 @@ namespace Tests\Unit\Services\BackOffice;
 
 use App\Http\Requests\UploadCategoryRequest;
 use App\Models\UploadCategory;
-use App\Services\BackOffice\UploadCategoryManagementService;
+use App\Services\BackOffice\UploadCategoryService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 
-class UploadCategoryManagementServiceTest extends TestCase
+class UploadCategoryServiceTest extends TestCase
 {
     use DatabaseMigrations, InteractsWithUnitTestCase;
 
-    protected UploadCategoryManagementService $uploadCategoryManagementService;
+    protected UploadCategoryService $uploadCategoryService;
 
     protected function setUp(): void
     {
@@ -24,7 +24,7 @@ class UploadCategoryManagementServiceTest extends TestCase
         Log::spy();
         $this->actingAsAdmin();
 
-        $this->uploadCategoryManagementService = app(UploadCategoryManagementService::class);
+        $this->uploadCategoryService = app(UploadCategoryService::class);
     }
 
     /* -------------------------------------------------
@@ -33,7 +33,7 @@ class UploadCategoryManagementServiceTest extends TestCase
 
     public function test_creates_new_upload_category_instance(): void
     {
-        $uploadCategory = $this->uploadCategoryManagementService->new();
+        $uploadCategory = $this->uploadCategoryService->new();
 
         $this->assertInstanceOf(UploadCategory::class, $uploadCategory);
     }
@@ -42,7 +42,7 @@ class UploadCategoryManagementServiceTest extends TestCase
     {
         $uploadCategory = $this->createUploadCategory();
 
-        $found = $this->uploadCategoryManagementService
+        $found = $this->uploadCategoryService
             ->findBySlug($uploadCategory->slug);
 
         $this->assertSame($uploadCategory->id, $found->id);
@@ -52,7 +52,7 @@ class UploadCategoryManagementServiceTest extends TestCase
     {
         $uploadCategory = $this->createUploadCategory();
 
-        $loaded = $this->uploadCategoryManagementService
+        $loaded = $this->uploadCategoryService
             ->loadRelations($uploadCategory);
 
         $this->assertTrue($loaded->relationLoaded('parent'));
@@ -68,7 +68,7 @@ class UploadCategoryManagementServiceTest extends TestCase
             'parent_id' => $parent->id,
         ]);
 
-        $treeIds = $this->uploadCategoryManagementService->treeById($child->id);
+        $treeIds = $this->uploadCategoryService->treeById($child->id);
 
         $this->assertContains($parent->id, $treeIds);
         $this->assertContains($child->id, $treeIds);
@@ -80,7 +80,7 @@ class UploadCategoryManagementServiceTest extends TestCase
 
         $request = new Request(['per_page' => 10]);
 
-        $result = $this->uploadCategoryManagementService->search($request);
+        $result = $this->uploadCategoryService->search($request);
 
         $this->assertGreaterThanOrEqual(3, $result->total());
     }
@@ -99,7 +99,7 @@ class UploadCategoryManagementServiceTest extends TestCase
 
         $uploadCategory = new UploadCategory();
 
-        $result = $this->uploadCategoryManagementService->save($request, $uploadCategory);
+        $result = $this->uploadCategoryService->save($request, $uploadCategory);
 
         $this->assertSame('success', $result['status']);
 
@@ -122,7 +122,7 @@ class UploadCategoryManagementServiceTest extends TestCase
             "parent_id" => $parent?->id
         ]);
 
-        $result = $this->uploadCategoryManagementService->save($request, $uploadCategory);
+        $result = $this->uploadCategoryService->save($request, $uploadCategory);
 
         $this->assertSame('success', $result['status']);
 
@@ -138,7 +138,7 @@ class UploadCategoryManagementServiceTest extends TestCase
             'is_active' => false,
         ]);
 
-        $result = $this->uploadCategoryManagementService->activate($uploadCategory);
+        $result = $this->uploadCategoryService->activate($uploadCategory);
 
         $this->assertSame('success', $result['status']);
 
@@ -154,7 +154,7 @@ class UploadCategoryManagementServiceTest extends TestCase
             'is_active' => true,
         ]);
 
-        $result = $this->uploadCategoryManagementService->deactivate($uploadCategory);
+        $result = $this->uploadCategoryService->deactivate($uploadCategory);
 
         $this->assertSame('success', $result['status']);
 
@@ -168,7 +168,7 @@ class UploadCategoryManagementServiceTest extends TestCase
     {
         $uploadCategory = $this->createUploadCategory();
 
-        $result = $this->uploadCategoryManagementService->delete($uploadCategory);
+        $result = $this->uploadCategoryService->delete($uploadCategory);
 
         $this->assertSame('success', $result['status']);
 

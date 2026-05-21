@@ -7,18 +7,18 @@ use App\Models\Upload;
 use App\Models\UploadCategory;
 use App\Models\UploadDownloadLink;
 use App\Models\UploadDownloadResolution;
-use App\Services\BackOffice\UploadDownloadLinkManagementService;
+use App\Services\BackOffice\UploadDownloadLinkService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 
-class UploadDownloadLinkManagementServiceTest extends TestCase
+class UploadDownloadLinkServiceTest extends TestCase
 {
     use DatabaseMigrations, InteractsWithUnitTestCase;
 
-    protected UploadDownloadLinkManagementService $uploadDownloadLinkManagementService;
+    protected UploadDownloadLinkService $uploadDownloadLinkService;
 
     protected Upload $upload;
     protected UploadCategory $uploadCategory;
@@ -31,7 +31,7 @@ class UploadDownloadLinkManagementServiceTest extends TestCase
         Log::spy();
         $this->actingAsAdmin();
 
-        $this->uploadDownloadLinkManagementService = app(UploadDownloadLinkManagementService::class);
+        $this->uploadDownloadLinkService = app(UploadDownloadLinkService::class);
 
         $this->uploadCategory = $this->createUploadCategory();
         $this->uploadDownloadResolution = $this->createUploadDownloadResolution();
@@ -44,7 +44,7 @@ class UploadDownloadLinkManagementServiceTest extends TestCase
 
     public function test_creates_new_upload_download_link_instance(): void
     {
-        $uploadDownloadLink = $this->uploadDownloadLinkManagementService->new();
+        $uploadDownloadLink = $this->uploadDownloadLinkService->new();
 
         $this->assertInstanceOf(UploadDownloadLink::class, $uploadDownloadLink);
     }
@@ -53,7 +53,7 @@ class UploadDownloadLinkManagementServiceTest extends TestCase
     {
         $uploadDownloadLink = $this->createUploadDownloadLink();
 
-        $found = $this->uploadDownloadLinkManagementService->findBySlug($this->upload, $uploadDownloadLink->slug);
+        $found = $this->uploadDownloadLinkService->findBySlug($this->upload, $uploadDownloadLink->slug);
 
         $this->assertSame($uploadDownloadLink->id, $found->id);
     }
@@ -62,7 +62,7 @@ class UploadDownloadLinkManagementServiceTest extends TestCase
     {
         $uploadDownloadLink = $this->createUploadDownloadLink();
 
-        $loaded = $this->uploadDownloadLinkManagementService->loadRelations($uploadDownloadLink);
+        $loaded = $this->uploadDownloadLinkService->loadRelations($uploadDownloadLink);
 
         $this->assertTrue($loaded->relationLoaded('upload'));
         $this->assertTrue($loaded->relationLoaded('createdBy'));
@@ -76,7 +76,7 @@ class UploadDownloadLinkManagementServiceTest extends TestCase
 
         $request = new Request(['per_page' => 10]);
 
-        $result = $this->uploadDownloadLinkManagementService->search($request, $this->upload);
+        $result = $this->uploadDownloadLinkService->search($request, $this->upload);
 
         $this->assertGreaterThanOrEqual(3, $result->total());
     }
@@ -93,7 +93,7 @@ class UploadDownloadLinkManagementServiceTest extends TestCase
 
         $uploadDownloadLink = new UploadDownloadLink();
 
-        $result = $this->uploadDownloadLinkManagementService->save($request, $this->upload, $uploadDownloadLink);
+        $result = $this->uploadDownloadLinkService->save($request, $this->upload, $uploadDownloadLink);
 
         $this->assertSame('success', $result['status']);
 
@@ -117,7 +117,7 @@ class UploadDownloadLinkManagementServiceTest extends TestCase
             'upload_download_resolution_id' => $this->uploadDownloadResolution->id,
         ]);
 
-        $result = $this->uploadDownloadLinkManagementService->save($request, $this->upload, $uploadDownloadLink);
+        $result = $this->uploadDownloadLinkService->save($request, $this->upload, $uploadDownloadLink);
 
         $this->assertSame('success', $result['status']);
 
@@ -131,7 +131,7 @@ class UploadDownloadLinkManagementServiceTest extends TestCase
     {
         $uploadDownloadLink = $this->createUploadDownloadLink();
 
-        $result = $this->uploadDownloadLinkManagementService->delete($uploadDownloadLink);
+        $result = $this->uploadDownloadLinkService->delete($uploadDownloadLink);
 
         $this->assertSame('success', $result['status']);
 

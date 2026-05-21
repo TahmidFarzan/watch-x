@@ -1,18 +1,18 @@
 <?php
 namespace App\Http\Controllers\BackOffice;
 
-use App\Services\BackOffice\ThemeManagementService;
+use App\Services\BackOffice\ThemeService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ThemeRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 
-class ThemeManagementController extends Controller
+class ThemeController extends Controller
 {
-    protected ThemeManagementService $themes;
+    protected ThemeService $themes;
 
-    public function __construct(ThemeManagementService $themes)
+    public function __construct(ThemeService $themes)
     {
         $this->themes = $themes;
         $this->middleware(['auth', 'verified', 'administrator.only']);

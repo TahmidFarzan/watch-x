@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\Facades\LogBatch;
 
-class MenuManagementService
+class MenuService
 {
     public function new (): Menu
     {

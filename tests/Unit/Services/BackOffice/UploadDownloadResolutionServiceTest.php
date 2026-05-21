@@ -4,18 +4,18 @@ namespace Tests\Unit\Services\BackOffice;
 
 use App\Http\Requests\UploadDownloadResolutionRequest;
 use App\Models\UploadDownloadResolution;
-use App\Services\BackOffice\UploadDownloadResolutionManagementService;
+use App\Services\BackOffice\UploadDownloadResolutionService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 
-class UploadDownloadResolutionManagementServiceTest extends TestCase
+class UploadDownloadResolutionServiceTest extends TestCase
 {
     use DatabaseMigrations, InteractsWithUnitTestCase;
 
-    protected UploadDownloadResolutionManagementService $uploadDownloadResolutionManagementService;
+    protected UploadDownloadResolutionService $uploadDownloadResolutionService;
 
     protected function setUp(): void
     {
@@ -25,7 +25,7 @@ class UploadDownloadResolutionManagementServiceTest extends TestCase
 
         $this->actingAsAdmin();
 
-        $this->uploadDownloadResolutionManagementService = app(UploadDownloadResolutionManagementService::class);
+        $this->uploadDownloadResolutionService = app(UploadDownloadResolutionService::class);
     }
 
     /* -------------------------------------------------
@@ -34,7 +34,7 @@ class UploadDownloadResolutionManagementServiceTest extends TestCase
 
     public function test_creates_new_upload_download_resolution_instance(): void
     {
-        $uploadDownloadResolution = $this->uploadDownloadResolutionManagementService->new();
+        $uploadDownloadResolution = $this->uploadDownloadResolutionService->new();
 
         $this->assertInstanceOf(UploadDownloadResolution::class, $uploadDownloadResolution);
     }
@@ -43,7 +43,7 @@ class UploadDownloadResolutionManagementServiceTest extends TestCase
     {
         $uploadDownloadResolution = $this->createUploadDownloadResolution();
 
-        $found = $this->uploadDownloadResolutionManagementService
+        $found = $this->uploadDownloadResolutionService
             ->findBySlug($uploadDownloadResolution->slug);
 
         $this->assertSame($uploadDownloadResolution->id, $found->id);
@@ -53,7 +53,7 @@ class UploadDownloadResolutionManagementServiceTest extends TestCase
     {
         $uploadDownloadResolution = $this->createUploadDownloadResolution();
 
-        $loaded = $this->uploadDownloadResolutionManagementService
+        $loaded = $this->uploadDownloadResolutionService
             ->loadRelations($uploadDownloadResolution);
 
         $this->assertTrue($loaded->relationLoaded('createdBy'));
@@ -66,7 +66,7 @@ class UploadDownloadResolutionManagementServiceTest extends TestCase
 
         $request = new Request(['per_page' => 10]);
 
-        $result = $this->uploadDownloadResolutionManagementService->search($request);
+        $result = $this->uploadDownloadResolutionService->search($request);
 
         $this->assertGreaterThanOrEqual(3, $result->total());
     }
@@ -80,7 +80,7 @@ class UploadDownloadResolutionManagementServiceTest extends TestCase
 
         $uploadDownloadResolution = new UploadDownloadResolution();
 
-        $result = $this->uploadDownloadResolutionManagementService->save($request, $uploadDownloadResolution);
+        $result = $this->uploadDownloadResolutionService->save($request, $uploadDownloadResolution);
 
         $this->assertSame('success', $result['status']);
 
@@ -100,7 +100,7 @@ class UploadDownloadResolutionManagementServiceTest extends TestCase
             'brief' => 'QHD Resolution',
         ]);
 
-        $result = $this->uploadDownloadResolutionManagementService->save($request, $uploadDownloadResolution);
+        $result = $this->uploadDownloadResolutionService->save($request, $uploadDownloadResolution);
 
         $this->assertSame('success', $result['status']);
 
@@ -114,7 +114,7 @@ class UploadDownloadResolutionManagementServiceTest extends TestCase
     {
         $uploadDownloadResolution = $this->createUploadDownloadResolution();
 
-        $result = $this->uploadDownloadResolutionManagementService->delete($uploadDownloadResolution);
+        $result = $this->uploadDownloadResolutionService->delete($uploadDownloadResolution);
 
         $this->assertSame('success', $result['status']);
 

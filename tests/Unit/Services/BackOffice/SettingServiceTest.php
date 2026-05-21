@@ -2,7 +2,7 @@
 
 namespace Tests\Unit\Services\BackOffice;
 
-use App\Services\BackOffice\SettingManagementService;
+use App\Services\BackOffice\SettingService;
 use App\Helpers\ArtisanCommandHelper;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
@@ -11,11 +11,11 @@ use Illuminate\Support\Facades\Storage;
 use Mockery;
 use Tests\TestCase;
 
-class SettingManagementServiceTest extends TestCase
+class SettingServiceTest extends TestCase
 {
     use DatabaseMigrations;
 
-    protected SettingManagementService $settingManagementService;
+    protected SettingService $settingService;
 
     protected function setUp(): void
     {
@@ -24,7 +24,7 @@ class SettingManagementServiceTest extends TestCase
         Log::spy();
         Storage::fake();
 
-        $this->settingManagementService = app(SettingManagementService::class);
+        $this->settingService = app(SettingService::class);
     }
 
     protected function tearDown(): void
@@ -39,7 +39,7 @@ class SettingManagementServiceTest extends TestCase
             ->shouldReceive('queueWorkStartCMD')
             ->once();
 
-        $result = $this->settingManagementService->queueStart();
+        $result = $this->settingService->queueStart();
 
         $this->assertEquals('success', $result['status']);
     }
@@ -50,7 +50,7 @@ class SettingManagementServiceTest extends TestCase
             ->shouldReceive('queueWorkReStartCMD')
             ->once();
 
-        $result = $this->settingManagementService->queueRestart();
+        $result = $this->settingService->queueRestart();
 
         $this->assertEquals('success', $result['status']);
     }
@@ -61,7 +61,7 @@ class SettingManagementServiceTest extends TestCase
             ->shouldReceive('queueClearCMD')
             ->once();
 
-        $result = $this->settingManagementService->queueClear();
+        $result = $this->settingService->queueClear();
 
         $this->assertEquals('success', $result['status']);
     }
@@ -72,7 +72,7 @@ class SettingManagementServiceTest extends TestCase
             ->shouldReceive('queueFlushCMD')
             ->once();
 
-        $result = $this->settingManagementService->queueFlush();
+        $result = $this->settingService->queueFlush();
 
         $this->assertEquals('success', $result['status']);
     }
@@ -83,7 +83,7 @@ class SettingManagementServiceTest extends TestCase
             ->shouldReceive('queueMonitorPurgeCMD')
             ->once();
 
-        $result = $this->settingManagementService->queueMonitorPurge();
+        $result = $this->settingService->queueMonitorPurge();
 
         $this->assertEquals('success', $result['status']);
     }
@@ -94,7 +94,7 @@ class SettingManagementServiceTest extends TestCase
             ->shouldReceive('queueMonitorStaleCMD')
             ->once();
 
-        $result = $this->settingManagementService->queueMonitorStale();
+        $result = $this->settingService->queueMonitorStale();
 
         $this->assertEquals('success', $result['status']);
     }
@@ -106,7 +106,7 @@ class SettingManagementServiceTest extends TestCase
             ->shouldReceive('scheduleWorkCMD')
             ->once();
 
-        $result = $this->settingManagementService->scheduleStart();
+        $result = $this->settingService->scheduleStart();
 
         $this->assertEquals('success', $result['status']);
     }
@@ -117,7 +117,7 @@ class SettingManagementServiceTest extends TestCase
             ->shouldReceive('scheduleInterruptCMD')
             ->once();
 
-        $result = $this->settingManagementService->scheduleStop();
+        $result = $this->settingService->scheduleStop();
 
         $this->assertEquals('success', $result['status']);
     }
@@ -128,7 +128,7 @@ class SettingManagementServiceTest extends TestCase
             'ads_txt' => 'google.com, pub-0000000000000000, DIRECT'
         ]);
 
-        $result = $this->settingManagementService->saveAdsTxt($request);
+        $result = $this->settingService->saveAdsTxt($request);
 
         $this->assertEquals('success', $result['status']);
 
@@ -141,7 +141,7 @@ class SettingManagementServiceTest extends TestCase
 
     public function test_get_ads_txt_returns_empty_string_when_missing(): void
     {
-        $content = $this->settingManagementService->getAdsTxt();
+        $content = $this->settingService->getAdsTxt();
 
         $this->assertEquals('', $content);
     }
@@ -152,7 +152,7 @@ class SettingManagementServiceTest extends TestCase
             'robots_txt' => "User-agent: *\nDisallow:"
         ]);
 
-        $result = $this->settingManagementService->saveRobotsTxt($request);
+        $result = $this->settingService->saveRobotsTxt($request);
 
         $this->assertEquals('success', $result['status']);
 
@@ -165,7 +165,7 @@ class SettingManagementServiceTest extends TestCase
 
     public function test_get_robots_txt_returns_empty_string_when_missing(): void
     {
-        $content = $this->settingManagementService->getRobotsTxt();
+        $content = $this->settingService->getRobotsTxt();
 
         $this->assertEquals('', $content);
     }

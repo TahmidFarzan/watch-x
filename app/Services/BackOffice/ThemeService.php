@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\Facades\LogBatch;
 
-class ThemeManagementService
+class ThemeService
 {
     public function new (): Theme
     {

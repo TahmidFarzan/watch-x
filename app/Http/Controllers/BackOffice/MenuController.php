@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\BackOffice;
 
-use App\Services\BackOffice\MenuItemManagementService;
-use App\Services\BackOffice\MenuManagementService;
+use App\Services\BackOffice\MenuItemService;
+use App\Services\BackOffice\MenuService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MenuItemRequest;
 use App\Http\Requests\MenuRequest;
@@ -11,14 +11,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 
-class MenuManagementController extends Controller
+class MenuController extends Controller
 {
-    protected MenuManagementService $menuService;
-    protected MenuItemManagementService $menuItemService;
+    protected MenuService $menuService;
+    protected MenuItemService $menuItemService;
 
     public function __construct(
-        MenuManagementService $menuService,
-        MenuItemManagementService $menuItemService
+        MenuService $menuService,
+        MenuItemService $menuItemService
     ) {
         $this->menuService = $menuService;
         $this->menuItemService = $menuItemService;

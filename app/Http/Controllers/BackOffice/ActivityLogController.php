@@ -5,14 +5,14 @@ namespace App\Http\Controllers\BackOffice;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Gate;
-use App\Services\BackOffice\ActivityLogManagementService;
+use App\Services\BackOffice\ActivityLogService;
 use Inertia\Inertia;
 
-class ActivityLogManagementController extends Controller
+class ActivityLogController extends Controller
 {
-    protected ActivityLogManagementService $service;
+    protected ActivityLogService $service;
 
-    public function __construct(ActivityLogManagementService $service)
+    public function __construct(ActivityLogService $service)
     {
         $this->service = $service;
         $this->middleware(['auth', 'verified', 'administrator.only']);

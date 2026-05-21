@@ -2,18 +2,18 @@
 namespace Tests\Unit\Services\BackOffice;
 
 use App\Models\ActivityLog;
-use App\Services\BackOffice\ActivityLogManagementService;
+use App\Services\BackOffice\ActivityLogService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 use Tests\TestCase;
 
-class ActivityLogManagementServiceTest extends TestCase
+class ActivityLogServiceTest extends TestCase
 {
     use DatabaseMigrations, InteractsWithUnitTestCase;
 
-    protected ActivityLogManagementService $activityLogManagementService;
+    protected ActivityLogService $activityLogService;
 
     protected function setUp(): void
     {
@@ -23,7 +23,7 @@ class ActivityLogManagementServiceTest extends TestCase
 
         $this->actingAsAdmin();
 
-        $this->activityLogManagementService = app(ActivityLogManagementService::class);
+        $this->activityLogService = app(ActivityLogService::class);
     }
 
     /* -------------------------------------------------
@@ -32,7 +32,7 @@ class ActivityLogManagementServiceTest extends TestCase
 
     public function test_creates_new_activity_log_instance(): void
     {
-        $activityLog = $this->activityLogManagementService->new();
+        $activityLog = $this->activityLogService->new();
 
         $this->assertInstanceOf(ActivityLog::class, $activityLog);
     }
@@ -41,7 +41,7 @@ class ActivityLogManagementServiceTest extends TestCase
     {
         $activityLog = $this->createActivityLog();
 
-        $found = $this->activityLogManagementService->findBySlug($activityLog->slug);
+        $found = $this->activityLogService->findBySlug($activityLog->slug);
 
         $this->assertSame($activityLog->id, $found->id);
     }
@@ -50,7 +50,7 @@ class ActivityLogManagementServiceTest extends TestCase
     {
         $activityLog = $this->createActivityLog();
 
-        $loaded = $this->activityLogManagementService->loadRelations($activityLog);
+        $loaded = $this->activityLogService->loadRelations($activityLog);
 
         $this->assertTrue($loaded->relationLoaded('causer'));
         $this->assertTrue($loaded->relationLoaded('subject'));
@@ -67,7 +67,7 @@ class ActivityLogManagementServiceTest extends TestCase
             'per_page' => 10,
         ]);
 
-        $result = $this->activityLogManagementService->search(null, null, $request);
+        $result = $this->activityLogService->search(null, null, $request);
 
         $this->assertGreaterThanOrEqual(3, $result->total());
     }
@@ -76,7 +76,7 @@ class ActivityLogManagementServiceTest extends TestCase
     {
         $activityLog = $this->createActivityLog();
 
-        $response = $this->activityLogManagementService->delete($activityLog);
+        $response = $this->activityLogService->delete($activityLog);
 
         $this->assertSame('success', $response['status']);
 

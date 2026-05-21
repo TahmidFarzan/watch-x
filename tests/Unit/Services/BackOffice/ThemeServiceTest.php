@@ -5,18 +5,18 @@ namespace Tests\Unit\Services\BackOffice;
 use App\Http\Requests\ThemeRequest;
 use App\Models\Menu;
 use App\Models\Theme;
-use App\Services\BackOffice\ThemeManagementService;
+use App\Services\BackOffice\ThemeService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 
-class ThemeManagementServiceTest extends TestCase
+class ThemeServiceTest extends TestCase
 {
     use DatabaseMigrations, InteractsWithUnitTestCase;
 
-    protected ThemeManagementService $themeManagementService;
+    protected ThemeService $themeService;
     protected Menu $menu;
 
     protected function setUp(): void
@@ -26,7 +26,7 @@ class ThemeManagementServiceTest extends TestCase
         Log::spy();
         $this->actingAsAdmin();
 
-        $this->themeManagementService = app(ThemeManagementService::class);
+        $this->themeService = app(ThemeService::class);
 
         $this->menu = $this->createMenu();
     }
@@ -37,7 +37,7 @@ class ThemeManagementServiceTest extends TestCase
 
     public function test_creates_new_theme_instance(): void
     {
-        $theme = $this->themeManagementService->new();
+        $theme = $this->themeService->new();
 
         $this->assertInstanceOf(Theme::class, $theme);
     }
@@ -46,7 +46,7 @@ class ThemeManagementServiceTest extends TestCase
     {
         $theme = $this->createTheme();
 
-        $found = $this->themeManagementService->findBySlug($theme->slug);
+        $found = $this->themeService->findBySlug($theme->slug);
 
         $this->assertSame($theme->id, $found->id);
     }
@@ -55,7 +55,7 @@ class ThemeManagementServiceTest extends TestCase
     {
         $theme = $this->createTheme();
 
-        $loaded = $this->themeManagementService->loadRelations($theme);
+        $loaded = $this->themeService->loadRelations($theme);
 
         $this->assertTrue($loaded->relationLoaded('createdBy'));
         $this->assertTrue($loaded->relationLoaded('topbarMenu'));
@@ -70,7 +70,7 @@ class ThemeManagementServiceTest extends TestCase
 
         $request = new Request(['per_page' => 10]);
 
-        $result = $this->themeManagementService->search($request);
+        $result = $this->themeService->search($request);
 
         $this->assertGreaterThanOrEqual(3, $result->total());
     }
@@ -87,7 +87,7 @@ class ThemeManagementServiceTest extends TestCase
 
         $theme = new Theme();
 
-        $result = $this->themeManagementService->save($request, $theme);
+        $result = $this->themeService->save($request, $theme);
 
         $this->assertSame('success', $result['status']);
 
@@ -110,7 +110,7 @@ class ThemeManagementServiceTest extends TestCase
             'is_active'      => false,
         ]);
 
-        $result = $this->themeManagementService->save($request, $theme);
+        $result = $this->themeService->save($request, $theme);
 
         $this->assertSame('success', $result['status']);
 
@@ -125,7 +125,7 @@ class ThemeManagementServiceTest extends TestCase
         $theme1 = $this->createTheme(['is_active' => true]);
         $theme2 = $this->createTheme(['is_active' => false]);
 
-        $result = $this->themeManagementService->active($theme2);
+        $result = $this->themeService->active($theme2);
 
         $this->assertSame('success', $result['status']);
 
@@ -144,7 +144,7 @@ class ThemeManagementServiceTest extends TestCase
     {
         $theme = $this->createTheme(['is_active' => true]);
 
-        $result = $this->themeManagementService->inactive($theme);
+        $result = $this->themeService->inactive($theme);
 
         $this->assertSame('error', $result['status']);
     }
@@ -155,7 +155,7 @@ class ThemeManagementServiceTest extends TestCase
 
         $theme = $this->createTheme(['is_active' => true]);
 
-        $result = $this->themeManagementService->inactive($theme);
+        $result = $this->themeService->inactive($theme);
 
         $this->assertSame('success', $result['status']);
 
@@ -169,7 +169,7 @@ class ThemeManagementServiceTest extends TestCase
     {
         $theme = $this->createTheme(['is_active' => true]);
 
-        $result = $this->themeManagementService->delete($theme);
+        $result = $this->themeService->delete($theme);
 
         $this->assertSame('error', $result['status']);
     }
@@ -178,7 +178,7 @@ class ThemeManagementServiceTest extends TestCase
     {
         $theme = $this->createTheme(['is_active' => false]);
 
-        $result = $this->themeManagementService->delete($theme);
+        $result = $this->themeService->delete($theme);
 
         $this->assertSame('success', $result['status']);
 

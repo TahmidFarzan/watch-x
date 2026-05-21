@@ -4,18 +4,18 @@ namespace Tests\Unit\Services\BackOffice;
 
 use App\Http\Requests\UploadTagRequest;
 use App\Models\UploadTag;
-use App\Services\BackOffice\UploadTagManagementService;
+use App\Services\BackOffice\UploadTagService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 
-class UploadTagManagementServiceTest extends TestCase
+class UploadTagServiceTest extends TestCase
 {
     use DatabaseMigrations, InteractsWithUnitTestCase;
 
-    protected UploadTagManagementService $uploadTagManagementService;
+    protected UploadTagService $uploadTagService;
 
     protected function setUp(): void
     {
@@ -25,7 +25,7 @@ class UploadTagManagementServiceTest extends TestCase
 
         $this->actingAsAdmin();
 
-        $this->uploadTagManagementService = app(UploadTagManagementService::class);
+        $this->uploadTagService = app(UploadTagService::class);
     }
 
     /* -------------------------------------------------
@@ -34,7 +34,7 @@ class UploadTagManagementServiceTest extends TestCase
 
     public function test_creates_new_upload_tag_instance(): void
     {
-        $uploadTag = $this->uploadTagManagementService->new();
+        $uploadTag = $this->uploadTagService->new();
 
         $this->assertInstanceOf(UploadTag::class, $uploadTag);
     }
@@ -43,7 +43,7 @@ class UploadTagManagementServiceTest extends TestCase
     {
         $uploadTag = $this->createUploadTag();
 
-        $found = $this->uploadTagManagementService
+        $found = $this->uploadTagService
             ->findBySlug($uploadTag->slug);
 
         $this->assertSame($uploadTag->id, $found->id);
@@ -53,7 +53,7 @@ class UploadTagManagementServiceTest extends TestCase
     {
         $uploadTag = $this->createUploadTag();
 
-        $loaded = $this->uploadTagManagementService->loadRelations($uploadTag);
+        $loaded = $this->uploadTagService->loadRelations($uploadTag);
 
         $this->assertTrue($loaded->relationLoaded('createdBy'));
         $this->assertTrue($loaded->relationLoaded('activities'));
@@ -65,7 +65,7 @@ class UploadTagManagementServiceTest extends TestCase
 
         $request = new Request(['per_page' => 10]);
 
-        $result = $this->uploadTagManagementService->search($request);
+        $result = $this->uploadTagService->search($request);
 
         $this->assertGreaterThanOrEqual(3, $result->total());
     }
@@ -81,7 +81,7 @@ class UploadTagManagementServiceTest extends TestCase
 
         $uploadTag = new UploadTag();
 
-        $result = $this->uploadTagManagementService->save($request, $uploadTag);
+        $result = $this->uploadTagService->save($request, $uploadTag);
 
         $this->assertSame('success', $result['status']);
 
@@ -101,7 +101,7 @@ class UploadTagManagementServiceTest extends TestCase
             'is_active' => false,
         ]);
 
-        $result = $this->uploadTagManagementService->save($request, $uploadTag);
+        $result = $this->uploadTagService->save($request, $uploadTag);
 
         $this->assertSame('success', $result['status']);
 
@@ -117,7 +117,7 @@ class UploadTagManagementServiceTest extends TestCase
             'is_active' => false,
         ]);
 
-        $result = $this->uploadTagManagementService->active($uploadTag);
+        $result = $this->uploadTagService->active($uploadTag);
 
         $this->assertSame('success', $result['status']);
 
@@ -133,7 +133,7 @@ class UploadTagManagementServiceTest extends TestCase
             'is_active' => true,
         ]);
 
-        $result = $this->uploadTagManagementService->inactive($uploadTag);
+        $result = $this->uploadTagService->inactive($uploadTag);
 
         $this->assertSame('success', $result['status']);
 
@@ -147,7 +147,7 @@ class UploadTagManagementServiceTest extends TestCase
     {
         $uploadTag = $this->createUploadTag();
 
-        $result = $this->uploadTagManagementService->delete($uploadTag);
+        $result = $this->uploadTagService->delete($uploadTag);
 
         $this->assertSame('success', $result['status']);
 

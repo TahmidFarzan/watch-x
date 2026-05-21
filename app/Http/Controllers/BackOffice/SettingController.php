@@ -2,15 +2,15 @@
 namespace App\Http\Controllers\BackOffice;
 
 use App\Http\Controllers\Controller;
-use App\Services\BackOffice\SettingManagementService;
+use App\Services\BackOffice\SettingService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
-class SettingManagementController extends Controller
+class SettingController extends Controller
 {
-    protected SettingManagementService $settingService;
+    protected SettingService $settingService;
 
-    public function __construct(SettingManagementService $settingService)
+    public function __construct(SettingService $settingService)
     {
         $this->settingService = $settingService;
         $this->middleware(['auth', 'verified', 'administrator.only']);
