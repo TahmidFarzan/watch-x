@@ -88,7 +88,6 @@ class UserService
 
     public function save(UserRequest $request, User $user): array
     {
-        DB::beginTransaction();
 
         try {
             $isNew = empty($user->id);

@@ -45,17 +45,17 @@ class CleanupUploadDownloadResolutionRelationsJob implements ShouldQueue, Should
         $uploadDownloadResolution = UploadDownloadResolution::find($this->uploadDownloadResolutionId);
 
         if ($uploadDownloadResolution && $uploadDownloadResolution->activities()->exists()) {
-            DB::beginTransaction();
+
             try {
-                LogBatch::startBatch();
+                DB::transaction(function () use ($uploadDownloadResolution) {
+                    LogBatch::startBatch();
 
-                $uploadDownloadResolution->activities()->delete();
+                    $uploadDownloadResolution->activities()->delete();
 
-                LogBatch::endBatch();
-                DB::commit();
+                    LogBatch::endBatch();
+                });
 
             } catch (Exception $ex) {
-                DB::rollback();
 
                 Log::error("Fail to cleanup upload download resolution relations.", [
                     'exception' => $ex,

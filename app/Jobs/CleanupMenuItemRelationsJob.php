@@ -45,17 +45,17 @@ class CleanupMenuItemRelationsJob implements ShouldQueue, ShouldBeUnique
         $menuItem = MenuItem::find($this->menuItemId);
 
         if ($menuItem && $menuItem->activities()->exists()) {
-            DB::beginTransaction();
+
             try {
-                LogBatch::startBatch();
 
-                $menuItem->activities()->delete();
+                DB::transaction(function () use ($menuItem) {
+                    LogBatch::startBatch();
 
-                LogBatch::endBatch();
-                DB::commit();
+                    $menuItem->activities()->delete();
 
+                    LogBatch::endBatch();
+                });
             } catch (Exception $ex) {
-                DB::rollback();
 
                 Log::error("Fail to cleanup menu item relations.", [
                     'exception' => $ex,

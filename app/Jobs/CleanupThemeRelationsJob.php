@@ -44,25 +44,22 @@ class CleanupThemeRelationsJob implements ShouldQueue, ShouldBeUnique
     {
         $theme = Theme::find($this->themeId);
 
-        if ($theme && $theme->activities()->exists()) {
-            DB::beginTransaction();
+        if ($theme && $theme->activities()->exists()) {;
             try {
-                LogBatch::startBatch();
+                DB::transaction(function () use ($theme) {
+                    LogBatch::startBatch();
 
-                $theme->activities()->delete();
+                    $theme->activities()->delete();
 
-                LogBatch::endBatch();
-                DB::commit();
+                    LogBatch::endBatch();
+                });
 
             } catch (Exception $ex) {
-                DB::rollback();
-
                 Log::error("Fail to cleanup theme relations.", [
                     'exception' => $ex,
                 ]);
 
                 throw $ex;
-            }
-        }
+            }}
     }
 }

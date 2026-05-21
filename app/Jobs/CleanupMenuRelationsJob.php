@@ -44,36 +44,36 @@ class CleanupMenuRelationsJob implements ShouldQueue, ShouldBeUnique
     {
         $menu = Menu::find($this->menuId);
 
-        if ($menu &&  ($menu->activities()->exists() || $menu->menuItems()->exists() || $menu->themeTopbarMenus()->exists() || $menu->themeHeaderMenus()->exists() || $menu->themeFooterMenus()->exists())) {
-            DB::beginTransaction();
+        if ($menu && ($menu->activities()->exists() || $menu->menuItems()->exists() || $menu->themeTopbarMenus()->exists() || $menu->themeHeaderMenus()->exists() || $menu->themeFooterMenus()->exists())) {
+
             try {
-                LogBatch::startBatch();
 
-                if ($menu->activities()->exists()) {
-                    $menu->activities()->delete();
-                }
+                DB::transaction(function () use ($menu) {
+                    LogBatch::startBatch();
 
-                if ($menu->menuItems()->exists()) {
-                    $menu->menuItems()->delete();
-                }
+                    if ($menu->activities()->exists()) {
+                        $menu->activities()->delete();
+                    }
 
-                if ($menu->themeTopbarMenus()->exists()) {
-                    $menu->themeTopbarMenus()->delete();
-                }
+                    if ($menu->menuItems()->exists()) {
+                        $menu->menuItems()->delete();
+                    }
 
-                if ($menu->themeHeaderMenus()->exists()) {
-                    $menu->themeHeaderMenus()->delete();
-                }
+                    if ($menu->themeTopbarMenus()->exists()) {
+                        $menu->themeTopbarMenus()->delete();
+                    }
 
-                if ($menu->themeFooterMenus()->exists()) {
-                    $menu->themeFooterMenus()->delete();
-                }
+                    if ($menu->themeHeaderMenus()->exists()) {
+                        $menu->themeHeaderMenus()->delete();
+                    }
 
-                LogBatch::endBatch();
-                DB::commit();
+                    if ($menu->themeFooterMenus()->exists()) {
+                        $menu->themeFooterMenus()->delete();
+                    }
 
+                    LogBatch::endBatch();
+                });
             } catch (Exception $ex) {
-                DB::rollback();
 
                 Log::error("Fail to cleanup menu relations.", [
                     'exception' => $ex,

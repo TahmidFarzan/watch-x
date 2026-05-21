@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Services;
 
 use App\Http\Requests\AuthUserAccountRequest;
@@ -9,6 +8,7 @@ use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Requests\ResetPasswordRequest;
 use App\Models\User;
+use Exception;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Events\Verified as VerifiedEvent;
@@ -19,7 +19,6 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use Spatie\Activitylog\Facades\LogBatch;
-use Exception;
 
 class AuthService
 {
@@ -53,7 +52,7 @@ class AuthService
         try {
             $credentials = $request->only('email', 'password');
 
-            if (!Auth::attempt($credentials, $request->boolean('remember'))) {
+            if (! Auth::attempt($credentials, $request->boolean('remember'))) {
                 return ['status' => 'error', 'message' => __('status-messages.auth.login.credential_fail')];
             }
 
@@ -70,14 +69,14 @@ class AuthService
     {
         try {
             $user = User::create([
-                'name' => $request->name,
-                'email' => $request->email,
-                'password' => Hash::make($request->password),
-                'created_by_id' => null,
+                'name'             => $request->name,
+                'email'            => $request->email,
+                'password'         => Hash::make($request->password),
+                'created_by_id'    => null,
                 'is_administrator' => false,
-                'is_default' => false,
-                'created_at' => now(),
-                'updated_at' => null,
+                'is_default'       => false,
+                'created_at'       => now(),
+                'updated_at'       => null,
             ]);
 
             event(new Registered($user));
@@ -125,10 +124,10 @@ class AuthService
         try {
             $status = Password::reset(
                 [
-                    'email' => $request->email,
-                    'password' => $request->password,
+                    'email'                 => $request->email,
+                    'password'              => $request->password,
                     'password_confirmation' => $request->password_confirmation,
-                    'token' => $request->token,
+                    'token'                 => $request->token,
                 ],
                 function ($user) use ($request) {
                     $user->forceFill(['password' => Hash::make($request->password)])->save();
@@ -154,7 +153,7 @@ class AuthService
                 return ['status' => 'success', 'message' => __('status-messages.auth.email_verification.success')];
             }
 
-            if (!hash_equals((string)$hash, sha1($user->getEmailForVerification()))) {
+            if (! hash_equals((string) $hash, sha1($user->getEmailForVerification()))) {
                 return ['status' => 'error', 'message' => __('status-messages.auth.email_verification.expired')];
             }
 
@@ -180,28 +179,25 @@ class AuthService
 
     public function profileUpdate(AuthUserProfileRequest $request, User $user): array
     {
-        DB::beginTransaction();
-
         try {
-            LogBatch::startBatch();
+            DB::transaction(function () use ($request, $user) {
+                LogBatch::startBatch();
 
-            $user->name = $request->input('name');
-            $user->birth_date = $request->input('birth_date');
-            $user->gender = $request->input('gender');
-            $user->religion = $request->input('religion');
-            $user->marital_status = $request->input('marital_status');
-            $user->mobile = $request->input('mobile');
-            $user->profession = $request->input('profession');
-            $user->profile_image_url = $request->input('profile_image_url');
-            $user->save();
+                $user->name              = $request->input('name');
+                $user->birth_date        = $request->input('birth_date');
+                $user->gender            = $request->input('gender');
+                $user->religion          = $request->input('religion');
+                $user->marital_status    = $request->input('marital_status');
+                $user->mobile            = $request->input('mobile');
+                $user->profession        = $request->input('profession');
+                $user->profile_image_url = $request->input('profile_image_url');
+                $user->save();
 
-            LogBatch::endBatch();
-            DB::commit();
+                LogBatch::endBatch();
+            });
 
             return ['status' => 'success', 'message' => __('status-messages.auth.profile.save.success')];
         } catch (Exception $exception) {
-            DB::rollback();
-
             Log::error('Auth profile update fail.', ['exception' => $exception, 'request_data' => $request->input()]);
             return ['status' => 'error', 'message' => __('status-messages.auth.profile.save.fail')];
         }
@@ -209,33 +205,33 @@ class AuthService
 
     public function accountUpdate(AuthUserAccountRequest $request, User $user): array
     {
-        DB::beginTransaction();
-
         try {
             $requiresVerification = $request->input('email') !== Auth::user()->email;
 
-            LogBatch::startBatch();
+            $user = DB::transaction(function () use ($request, $user, $requiresVerification) {
+                LogBatch::startBatch();
 
-            $user->name = $request->input('name');
-            $user->email = $request->input('email');
-            $user->email_verified_at = $requiresVerification ? null : $user->email_verified_at;
+                $user->name              = $request->input('name');
+                $user->email             = $request->input('email');
+                $user->email_verified_at = $requiresVerification ? null : $user->email_verified_at;
 
-            if ($request->change_password == 1) {
-                $user->password = Hash::make($request->input('password'));
-            }
+                if ($request->change_password == 1) {
+                    $user->password = Hash::make($request->input('password'));
+                }
 
-            $user->save();
+                $user->save();
+
+                LogBatch::endBatch();
+
+                return $user;
+            });
 
             if ($requiresVerification) {
                 $user->sendEmailVerificationNotification();
             }
 
-            LogBatch::endBatch();
-            DB::commit();
-
             return ['status' => 'success', 'message' => __('status-messages.auth.account.save.success')];
         } catch (Exception $exception) {
-            DB::rollback();
 
             Log::error('Auth account update fail.', ['exception' => $exception, 'request_data' => $request->input()]);
             return ['status' => 'error', 'message' => __('status-messages.auth.account.save.fail')];

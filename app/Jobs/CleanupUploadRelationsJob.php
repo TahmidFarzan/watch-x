@@ -45,28 +45,27 @@ class CleanupUploadRelationsJob implements ShouldQueue, ShouldBeUnique
         $upload = Upload::find($this->uploadId);
 
         if ($upload && ($upload->activities()->exists() || ($upload->uploadDownloadLinks()->count() > 0) || ($upload->uploadTags()->count() > 0))) {
-            DB::beginTransaction();
+
             try {
-                LogBatch::startBatch();
+                DB::transaction(function () use ($upload) {
+                    LogBatch::startBatch();
 
-                if ($upload->activities()->exists() > 0) {
-                    $upload->activities()->delete();
-                }
+                    if ($upload->activities()->exists() > 0) {
+                        $upload->activities()->delete();
+                    }
 
-                if ($upload->uploadDownloadLinks()->count() > 0) {
-                    $upload->uploadDownloadLinks()->delete();
-                }
+                    if ($upload->uploadDownloadLinks()->count() > 0) {
+                        $upload->uploadDownloadLinks()->delete();
+                    }
 
-                if ($upload->uploadTags()->count() > 0) {
-                    $upload->uploadTags()->detach();
-                }
+                    if ($upload->uploadTags()->count() > 0) {
+                        $upload->uploadTags()->detach();
+                    }
 
-                LogBatch::endBatch();
-                DB::commit();
+                    LogBatch::endBatch();
+                });
 
             } catch (Exception $ex) {
-                DB::rollback();
-
                 Log::error("Fail to cleanup upload relations.", [
                     'exception' => $ex,
                 ]);

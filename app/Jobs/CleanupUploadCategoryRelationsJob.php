@@ -45,23 +45,22 @@ class CleanupUploadCategoryRelationsJob implements ShouldQueue, ShouldBeUnique
         $uploadCategory = UploadCategory::find($this->uploadCategoryId);
 
         if ($uploadCategory && ($uploadCategory->activities()->exists() || ($uploadCategory->descendants()->count() > 0))) {
-            DB::beginTransaction();
             try {
-                LogBatch::startBatch();
+                DB::transaction(function () use ($uploadCategory) {
+                    LogBatch::startBatch();
 
-                if ($uploadCategory->activities()->exists() > 0) {
-                    $uploadCategory->activities()->delete();
-                }
+                    if ($uploadCategory->activities()->exists() > 0) {
+                        $uploadCategory->activities()->delete();
+                    }
 
-                if ($uploadCategory->descendants()->count() > 0) {
-                    $uploadCategory->descendants()->delete();
-                }
+                    if ($uploadCategory->descendants()->count() > 0) {
+                        $uploadCategory->descendants()->delete();
+                    }
 
-                LogBatch::endBatch();
-                DB::commit();
+                    LogBatch::endBatch();
+                });
 
             } catch (Exception $ex) {
-                DB::rollback();
 
                 Log::error("Fail to cleanup upload category relations.", [
                     'exception' => $ex,
