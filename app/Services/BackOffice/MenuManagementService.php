@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Services\BackOffice;
 
 use App\Http\Requests\MenuRequest;
@@ -14,7 +13,7 @@ use Spatie\Activitylog\Facades\LogBatch;
 
 class MenuManagementService
 {
-    public function new(): Menu
+    public function new (): Menu
     {
         return new Menu();
     }
@@ -28,7 +27,7 @@ class MenuManagementService
     {
         $menu->load([
             'createdBy',
-            'menuItems' => fn($query) => $query->latest()->take(5),
+            'menuItems'  => fn($query)  => $query->latest()->take(5),
             'activities' => fn($query) => $query->latest()->take(5),
             'activities.causer',
             'menuItems.parent',
@@ -72,42 +71,38 @@ class MenuManagementService
 
     public function save(MenuRequest $request, Menu $menu): array
     {
-        DB::beginTransaction();
-
         try {
             $isCreate = empty($menu->id);
 
-            LogBatch::startBatch();
+            DB::transaction(function () use ($request, $menu, $isCreate) {
+                LogBatch::startBatch();
+                $menu->name      = $request->input('name');
+                $menu->is_topbar = (bool) $request->input('is_topbar');
+                $menu->is_header = (bool) $request->input('is_header');
+                $menu->is_footer = (bool) $request->input('is_footer');
+                $menu->is_active = (bool) $request->input('is_active');
 
-            $menu->name = $request->input('name');
-            $menu->is_topbar = (bool) $request->input('is_topbar');
-            $menu->is_header = (bool) $request->input('is_header');
-            $menu->is_footer = (bool) $request->input('is_footer');
-            $menu->is_active = (bool) $request->input('is_active');
+                if ($isCreate) {
+                    $menu->created_by_id = $menu->created_by_id ?? Auth::id();
+                }
 
-            if ($isCreate) {
-                $menu->created_by_id = $menu->created_by_id ?? Auth::id();
-            }
-
-            $menu->save();
-
-            LogBatch::endBatch();
-            DB::commit();
+                $menu->save();
+                LogBatch::endBatch();
+            });
 
             return [
-                'status' => 'success',
+                'status'  => 'success',
                 'message' => __('status-messages.menu.save.success'),
             ];
         } catch (Exception $ex) {
-            DB::rollBack();
 
             Log::error('Menu save failed.', [
-                'exception' => $ex,
+                'exception'    => $ex,
                 'request_data' => $request->input(),
             ]);
 
             return [
-                'status' => 'error',
+                'status'  => 'error',
                 'message' => __('status-messages.menu.save.failed'),
             ];
         }
@@ -115,31 +110,30 @@ class MenuManagementService
 
     public function active(Menu $menu): array
     {
-        DB::beginTransaction();
-
         try {
-            LogBatch::startBatch();
 
-            $menu->is_active = true;
-            $menu->save();
+            DB::transaction(function () use ($menu) {
+                LogBatch::startBatch();
 
-            LogBatch::endBatch();
-            DB::commit();
+                $menu->is_active = true;
+                $menu->save();
+
+                LogBatch::endBatch();
+            });
 
             return [
-                'status' => 'success',
+                'status'  => 'success',
                 'message' => __('status-messages.menu.active.success'),
             ];
         } catch (Exception $ex) {
-            DB::rollBack();
 
             Log::error('Menu active failed.', [
-                'exception' => $ex,
+                'exception'    => $ex,
                 'request_data' => $menu,
             ]);
 
             return [
-                'status' => 'error',
+                'status'  => 'error',
                 'message' => __('status-messages.menu.active.failed'),
             ];
         }
@@ -147,31 +141,30 @@ class MenuManagementService
 
     public function inactive(Menu $menu): array
     {
-        DB::beginTransaction();
-
         try {
-            LogBatch::startBatch();
 
-            $menu->is_active = false;
-            $menu->save();
+            DB::transaction(function () use ($menu) {
+                LogBatch::startBatch();
 
-            LogBatch::endBatch();
-            DB::commit();
+                $menu->is_active = false;
+                $menu->save();
+
+                LogBatch::endBatch();
+            });
 
             return [
-                'status' => 'success',
+                'status'  => 'success',
                 'message' => __('status-messages.menu.inactive.success'),
             ];
         } catch (Exception $ex) {
-            DB::rollBack();
 
             Log::error('Menu inactive failed.', [
-                'exception' => $ex,
+                'exception'    => $ex,
                 'request_data' => $menu,
             ]);
 
             return [
-                'status' => 'error',
+                'status'  => 'error',
                 'message' => __('status-messages.menu.inactive.failed'),
             ];
         }
@@ -179,30 +172,29 @@ class MenuManagementService
 
     public function delete(Menu $menu): array
     {
-        DB::beginTransaction();
-
         try {
-            LogBatch::startBatch();
 
-            $menu->delete();
+            DB::transaction(function () use ($menu) {
+                LogBatch::startBatch();
 
-            LogBatch::endBatch();
-            DB::commit();
+                $menu->delete();
+
+                LogBatch::endBatch();
+            });
 
             return [
-                'status' => 'success',
+                'status'  => 'success',
                 'message' => __('status-messages.menu.delete.success'),
             ];
         } catch (Exception $ex) {
-            DB::rollBack();
 
             Log::error('Menu delete failed.', [
-                'exception' => $ex,
+                'exception'    => $ex,
                 'request_data' => $menu,
             ]);
 
             return [
-                'status' => 'error',
+                'status'  => 'error',
                 'message' => __('status-messages.menu.delete.failed'),
             ];
         }

@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Services\BackOffice;
 
 use App\Http\Requests\MenuItemRequest;
@@ -16,7 +15,7 @@ use Spatie\Activitylog\Facades\LogBatch;
 
 class MenuItemManagementService
 {
-    public function new(): MenuItem
+    public function new (): MenuItem
     {
         return new MenuItem();
     }
@@ -75,62 +74,60 @@ class MenuItemManagementService
 
     public function save(MenuItemRequest $request, Menu $menu, MenuItem $item): array
     {
-        DB::beginTransaction();
-
         try {
             $isCreate = empty($item->id);
 
-            LogBatch::startBatch();
+            DB::transaction(function () use ($request, $menu, $item, $isCreate) {
+                LogBatch::startBatch();
 
-            $item->menu_id = $menu->id;
-            $item->name = $request->input('name');
-            $item->position = $this->setPosition($menu, $item, $request->input('position'));
-            $item->is_custom = $request->boolean('is_custom');
-            $item->is_only_guest = $request->boolean('is_only_guest');
-            $item->is_only_auth = $request->boolean('is_only_auth');
-            $item->url = $request->boolean('is_custom') ? $request->input('url', '#') : null;
-            $item->parent_id = $request->boolean('has_parent') ? $request->input('parent_id') : null;
+                $item->menu_id       = $menu->id;
+                $item->name          = $request->input('name');
+                $item->position      = $this->setPosition($menu, $item, $request->input('position'));
+                $item->is_custom     = $request->boolean('is_custom');
+                $item->is_only_guest = $request->boolean('is_only_guest');
+                $item->is_only_auth  = $request->boolean('is_only_auth');
+                $item->url           = $request->boolean('is_custom') ? $request->input('url', '#') : null;
+                $item->parent_id     = $request->boolean('has_parent') ? $request->input('parent_id') : null;
 
-            $item->menu_model_type = null;
-            $item->menu_model_id = null;
+                $item->menu_model_type = null;
+                $item->menu_model_id   = null;
 
-            if (!$request->boolean('is_custom') && $request->filled('menu_model')) {
-                $modelType = $request->input('menu_model');
-                $modelIdField = Str::snake($modelType) . '_id';
+                if (! $request->boolean('is_custom') && $request->filled('menu_model')) {
+                    $modelType    = $request->input('menu_model');
+                    $modelIdField = Str::snake($modelType) . '_id';
 
-                if ($request->filled($modelIdField)) {
-                    $model = $this->resolveMenuModel($modelType, $request->input($modelIdField));
+                    if ($request->filled($modelIdField)) {
+                        $model = $this->resolveMenuModel($modelType, $request->input($modelIdField));
 
-                    if ($model) {
-                        $item->menu_model_type = $model->getMorphClass();
-                        $item->menu_model_id = $model->id;
+                        if ($model) {
+                            $item->menu_model_type = $model->getMorphClass();
+                            $item->menu_model_id   = $model->id;
+                        }
                     }
                 }
-            }
 
-            if ($isCreate) {
-                $item->created_by_id = $item->created_by_id ?? Auth::id();
-            }
+                if ($isCreate) {
+                    $item->created_by_id = $item->created_by_id ?? Auth::id();
+                }
 
-            $item->save();
+                $item->save();
 
-            LogBatch::endBatch();
-            DB::commit();
+                LogBatch::endBatch();
+            });
 
             return [
-                'status' => 'success',
+                'status'  => 'success',
                 'message' => __('status-messages.menu_item.save.success'),
             ];
         } catch (Exception $ex) {
-            DB::rollBack();
 
             Log::error('Menu item save failed.', [
-                'exception' => $ex,
+                'exception'    => $ex,
                 'request_data' => $request->input(),
             ]);
 
             return [
-                'status' => 'error',
+                'status'  => 'error',
                 'message' => __('status-messages.menu_item.save.failed'),
             ];
         }
@@ -138,30 +135,29 @@ class MenuItemManagementService
 
     public function delete(Menu $menu, MenuItem $item): array
     {
-        DB::beginTransaction();
-
         try {
-            LogBatch::startBatch();
 
-            $item->delete();
+            DB::transaction(function () use ($item) {
+                LogBatch::startBatch();
 
-            LogBatch::endBatch();
-            DB::commit();
+                $item->delete();
+
+                LogBatch::endBatch();
+            });
 
             return [
-                'status' => 'success',
+                'status'  => 'success',
                 'message' => __('status-messages.menu_item.delete.success'),
             ];
         } catch (Exception $ex) {
-            DB::rollBack();
 
             Log::error('Menu item delete failed.', [
-                'exception' => $ex,
+                'exception'    => $ex,
                 'request_data' => $item,
             ]);
 
             return [
-                'status' => 'error',
+                'status'  => 'error',
                 'message' => __('status-messages.menu_item.delete.failed'),
             ];
         }
@@ -171,13 +167,13 @@ class MenuItemManagementService
     {
         return match ($model) {
             'UploadCategory' => UploadCategory::find($modelId),
-            default => UploadCategory::find($modelId),
+            default          => UploadCategory::find($modelId),
         };
     }
 
     private function setPosition(Menu $menu, MenuItem $item, $position = null): int
     {
-        if (!($position === null ) && $position === $item->position) {
+        if (! ($position === null) && $position === $item->position) {
             return $item->position;
         }
 

@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Services\BackOffice;
 
 use App\Helpers\TagifyHelper;
@@ -8,7 +7,6 @@ use App\Models\UploadTag;
 use Exception;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -16,7 +14,7 @@ use Spatie\Activitylog\Facades\LogBatch;
 
 class UploadTagManagementService
 {
-    public function new(): UploadTag
+    public function new (): UploadTag
     {
         return new UploadTag();
     }
@@ -89,38 +87,37 @@ class UploadTagManagementService
 
     public function save(UploadTagRequest $request, UploadTag $uploadTag): array
     {
-        DB::beginTransaction();
-
         try {
-            $isNewUploadTag = ! isset($uploadTag->id);
+            $isNew = ! isset($uploadTag->id);
 
-            LogBatch::startBatch();
+            DB::transaction(function () use ($request, $uploadTag, $isNew) {
 
-            $uploadTag->name         = $request->input('name');
-            $uploadTag->is_active    = $request->boolean('is_active');
-            $uploadTag->description  = $request->input('description');
-            $uploadTag->brief        = $request->input('brief');
-            $uploadTag->seo_title    = $request->input('seo_title') ?? $request->input('name');
-            $uploadTag->seo_brief    = $request->input('seo_brief') ?? $request->input('brief');
-            $uploadTag->seo_keywords = $request->input('seo_keywords')
-                ? TagifyHelper::dataStringFormatFull($request->input('seo_keywords'))
-                : null;
+                LogBatch::startBatch();
 
-            if ($isNewUploadTag) {
-                $uploadTag->created_by_id = $uploadTag->created_by_id ?? Auth::id();
-            }
+                $uploadTag->name         = $request->input('name');
+                $uploadTag->is_active    = $request->boolean('is_active');
+                $uploadTag->description  = $request->input('description');
+                $uploadTag->brief        = $request->input('brief');
+                $uploadTag->seo_title    = $request->input('seo_title') ?? $request->input('name');
+                $uploadTag->seo_brief    = $request->input('seo_brief') ?? $request->input('brief');
+                $uploadTag->seo_keywords = $request->input('seo_keywords')
+                    ? TagifyHelper::dataStringFormatFull($request->input('seo_keywords'))
+                    : null;
 
-            $uploadTag->save();
+                if ($isNew) {
+                    $uploadTag->created_by_id = $uploadTag->created_by_id ?? Auth::id();
+                }
 
-            LogBatch::endBatch();
-            DB::commit();
+                $uploadTag->save();
+
+                LogBatch::endBatch();
+            });
 
             return [
                 'status'  => 'success',
                 'message' => __('status-messages.upload_tag.save.success'),
             ];
         } catch (Exception $exception) {
-            DB::rollBack();
 
             Log::error('Upload tag save failed.', [
                 'exception'    => $exception,
@@ -136,23 +133,22 @@ class UploadTagManagementService
 
     public function active(UploadTag $uploadTag): array
     {
-        DB::beginTransaction();
-
         try {
-            LogBatch::startBatch();
 
-            $uploadTag->is_active = true;
-            $uploadTag->save();
+            DB::transaction(function () use ($uploadTag) {
+                LogBatch::startBatch();
 
-            LogBatch::endBatch();
-            DB::commit();
+                $uploadTag->is_active = true;
+                $uploadTag->save();
+
+                LogBatch::endBatch();
+            });
 
             return [
                 'status'  => 'success',
                 'message' => __('status-messages.upload_tag.active.success'),
             ];
         } catch (Exception $exception) {
-            DB::rollBack();
 
             Log::error('Upload tag active failed.', [
                 'exception'    => $exception,
@@ -168,23 +164,22 @@ class UploadTagManagementService
 
     public function inactive(UploadTag $uploadTag): array
     {
-        DB::beginTransaction();
-
         try {
-            LogBatch::startBatch();
 
-            $uploadTag->is_active = false;
-            $uploadTag->save();
+            DB::transaction(function () use ($uploadTag) {
+                LogBatch::startBatch();
 
-            LogBatch::endBatch();
-            DB::commit();
+                $uploadTag->is_active = false;
+                $uploadTag->save();
+
+                LogBatch::endBatch();
+            });
 
             return [
                 'status'  => 'success',
                 'message' => __('status-messages.upload_tag.inactive.success'),
             ];
         } catch (Exception $exception) {
-            DB::rollBack();
 
             Log::error('Upload tag inactive failed.', [
                 'exception'    => $exception,
@@ -200,22 +195,22 @@ class UploadTagManagementService
 
     public function delete(UploadTag $uploadTag): array
     {
-        DB::beginTransaction();
 
         try {
-            LogBatch::startBatch();
 
-            $uploadTag->delete();
+            DB::transaction(function () use ($uploadTag) {
+                LogBatch::startBatch();
 
-            LogBatch::endBatch();
-            DB::commit();
+                $uploadTag->delete();
+
+                LogBatch::endBatch();
+            });
 
             return [
                 'status'  => 'success',
                 'message' => __('status-messages.upload_tag.delete.success'),
             ];
         } catch (Exception $exception) {
-            DB::rollBack();
 
             Log::error('Upload tag delete failed.', [
                 'exception'    => $exception,

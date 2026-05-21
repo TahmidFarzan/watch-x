@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Services\BackOffice;
 
 use App\Helpers\TagifyHelper;
@@ -20,7 +19,7 @@ class UploadCategoryManagementService
         return $uploadCategory->bloodline()->pluck('id')->toArray();
     }
 
-    public function new(): UploadCategory
+    public function new (): UploadCategory
     {
         return new UploadCategory();
     }
@@ -93,47 +92,45 @@ class UploadCategoryManagementService
 
     public function save(UploadCategoryRequest $request, UploadCategory $uploadCategory): array
     {
-        DB::beginTransaction();
-
         try {
             $isNew = empty($uploadCategory->id);
 
-            LogBatch::startBatch();
+            DB::transaction(function () use ($request, $uploadCategory, $isNew) {
+                LogBatch::startBatch();
 
-            $uploadCategory->name = $request->input('name');
-            $uploadCategory->is_active = $request->boolean('is_active');
-            $uploadCategory->description = $request->input('description');
-            $uploadCategory->brief = $request->input('brief');
-            $uploadCategory->parent_id = $request->boolean('has_parent') ? $request->input('parent_id') : null;
-            $uploadCategory->seo_title = $request->input('seo_title') ?? $request->input('name');
-            $uploadCategory->seo_brief = $request->input('seo_brief') ?? $request->input('brief');
-            $uploadCategory->seo_keywords = $request->filled('seo_keywords')
-                ? TagifyHelper::dataStringFormatFull($request->input('seo_keywords'))
-                : null;
+                $uploadCategory->name         = $request->input('name');
+                $uploadCategory->is_active    = $request->boolean('is_active');
+                $uploadCategory->description  = $request->input('description');
+                $uploadCategory->brief        = $request->input('brief');
+                $uploadCategory->parent_id    = $request->boolean('has_parent') ? $request->input('parent_id') : null;
+                $uploadCategory->seo_title    = $request->input('seo_title') ?? $request->input('name');
+                $uploadCategory->seo_brief    = $request->input('seo_brief') ?? $request->input('brief');
+                $uploadCategory->seo_keywords = $request->filled('seo_keywords')
+                    ? TagifyHelper::dataStringFormatFull($request->input('seo_keywords'))
+                    : null;
 
-            if ($isNew) {
-                $uploadCategory->created_by_id = $uploadCategory->created_by_id ?? Auth::id();
-            }
-            $uploadCategory->thumbnail_url = $request->input('thumbnail_url');
+                if ($isNew) {
+                    $uploadCategory->created_by_id = $uploadCategory->created_by_id ?? Auth::id();
+                }
+                $uploadCategory->thumbnail_url = $request->input('thumbnail_url');
 
-            $uploadCategory->save();
+                $uploadCategory->save();
 
-            LogBatch::endBatch();
-            DB::commit();
+                LogBatch::endBatch();
+            });
 
             return [
-                'status' => 'success',
+                'status'  => 'success',
                 'message' => __('status-messages.upload_category.save.success'),
             ];
         } catch (Exception $exception) {
-            DB::rollback();
 
             Log::error('Upload Category save failed.', [
                 'exception' => $exception,
             ]);
 
             return [
-                'status' => 'error',
+                'status'  => 'error',
                 'message' => __('status-messages.upload_category.save.failed'),
             ];
         }
@@ -141,30 +138,29 @@ class UploadCategoryManagementService
 
     public function activate(UploadCategory $uploadCategory): array
     {
-        DB::beginTransaction();
-
         try {
-            LogBatch::startBatch();
 
-            $uploadCategory->is_active = true;
-            $uploadCategory->save();
+            DB::transaction(function () use ($uploadCategory) {
+                LogBatch::startBatch();
 
-            LogBatch::endBatch();
-            DB::commit();
+                $uploadCategory->is_active = true;
+                $uploadCategory->save();
+
+                LogBatch::endBatch();
+            });
 
             return [
-                'status' => 'success',
+                'status'  => 'success',
                 'message' => __('status-messages.upload_category.active.success'),
             ];
         } catch (Exception $exception) {
-            DB::rollback();
 
             Log::error('Upload Category active failed.', [
                 'exception' => $exception,
             ]);
 
             return [
-                'status' => 'error',
+                'status'  => 'error',
                 'message' => __('status-messages.upload_category.active.failed'),
             ];
         }
@@ -172,30 +168,29 @@ class UploadCategoryManagementService
 
     public function deactivate(UploadCategory $uploadCategory): array
     {
-        DB::beginTransaction();
-
         try {
-            LogBatch::startBatch();
 
-            $uploadCategory->is_active = false;
-            $uploadCategory->save();
+            DB::transaction(function () use ($uploadCategory) {
+                LogBatch::startBatch();
 
-            LogBatch::endBatch();
-            DB::commit();
+                $uploadCategory->is_active = false;
+                $uploadCategory->save();
+
+                LogBatch::endBatch();
+            });
 
             return [
-                'status' => 'success',
+                'status'  => 'success',
                 'message' => __('status-messages.upload_category.inactive.success'),
             ];
         } catch (Exception $exception) {
-            DB::rollback();
 
             Log::error('Upload Category inactive failed.', [
                 'exception' => $exception,
             ]);
 
             return [
-                'status' => 'error',
+                'status'  => 'error',
                 'message' => __('status-messages.upload_category.inactive.failed'),
             ];
         }
@@ -203,29 +198,28 @@ class UploadCategoryManagementService
 
     public function delete(UploadCategory $uploadCategory): array
     {
-        DB::beginTransaction();
-
         try {
-            LogBatch::startBatch();
 
-            $uploadCategory->delete();
+            DB::transaction(function () use ($uploadCategory) {
+                LogBatch::startBatch();
 
-            LogBatch::endBatch();
-            DB::commit();
+                $uploadCategory->delete();
+
+                LogBatch::endBatch();
+            });
 
             return [
-                'status' => 'success',
+                'status'  => 'success',
                 'message' => __('status-messages.upload_category.delete.success'),
             ];
         } catch (Exception $exception) {
-            DB::rollback();
 
             Log::error('Upload Category delete failed.', [
                 'exception' => $exception,
             ]);
 
             return [
-                'status' => 'error',
+                'status'  => 'error',
                 'message' => __('status-messages.upload_category.delete.failed'),
             ];
         }

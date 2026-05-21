@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Services\BackOffice;
 
 use App\Helpers\TagifyHelper;
@@ -15,7 +14,7 @@ use Spatie\Activitylog\Facades\LogBatch;
 
 class UploadManagementService
 {
-    public function new(): Upload
+    public function new (): Upload
     {
         return new Upload();
     }
@@ -31,7 +30,7 @@ class UploadManagementService
             "uploadTags",
             'uploadCategory',
             'createdBy',
-            'activities' => fn($query) => $query->latest()->take(5),
+            'activities'          => fn($query)          => $query->latest()->take(5),
             'activities.causer',
             'uploadDownloadLinks' => fn($query) => $query->latest()->take(5),
             "uploadDownloadLinks.uploadDownloadResolution",
@@ -106,54 +105,51 @@ class UploadManagementService
 
     public function save(UploadRequest $request, Upload $upload): array
     {
-        DB::beginTransaction();
-
         try {
             $isNew = empty($upload->id);
 
-            LogBatch::startBatch();
+            DB::transaction(function () use ($request, $upload, $isNew) {
+                LogBatch::startBatch();
 
-            $upload->name = $request->input('name');
-            $upload->is_active = $request->boolean('is_active');
-            $upload->is_trending = $request->boolean('is_trending');
-            $upload->released_date = $request->input('released_date');
-            $upload->description = $request->input('description');
-            $upload->brief = $request->input('brief');
-            $upload->upload_category_id = $request->input('upload_category_id');
-            $upload->seo_title = $request->input('seo_title') ?? $request->input('name');
-            $upload->seo_brief = $request->input('seo_brief') ?? $request->input('brief');
-            $upload->seo_keywords = $request->filled('seo_keywords')
-                ? TagifyHelper::dataStringFormatFull($request->input('seo_keywords'))
-                : null;
+                $upload->name               = $request->input('name');
+                $upload->is_active          = $request->boolean('is_active');
+                $upload->is_trending        = $request->boolean('is_trending');
+                $upload->released_date      = $request->input('released_date');
+                $upload->description        = $request->input('description');
+                $upload->brief              = $request->input('brief');
+                $upload->upload_category_id = $request->input('upload_category_id');
+                $upload->seo_title          = $request->input('seo_title') ?? $request->input('name');
+                $upload->seo_brief          = $request->input('seo_brief') ?? $request->input('brief');
+                $upload->seo_keywords       = $request->filled('seo_keywords')
+                    ? TagifyHelper::dataStringFormatFull($request->input('seo_keywords'))
+                    : null;
 
-            if ($isNew) {
-                $upload->created_by_id = $upload->created_by_id ?? Auth::id();
-            }
+                if ($isNew) {
+                    $upload->created_by_id = $upload->created_by_id ?? Auth::id();
+                }
 
-            $upload->feature_image_url = $request->input('feature_image_url');
+                $upload->feature_image_url = $request->input('feature_image_url');
+                $upload->social_thumbnail_url = $request->input('social_thumbnail_url');
 
-            $upload->social_thumbnail_url = $request->input('social_thumbnail_url');
+                $upload->save();
 
-            $upload->save();
+                self::syncUploadTags($request, $upload);
 
-            self::syncUploadTags($request, $upload);
-
-            LogBatch::endBatch();
-            DB::commit();
+                LogBatch::endBatch();
+            });
 
             return [
-                'status' => 'success',
+                'status'  => 'success',
                 'message' => __('status-messages.upload.save.success'),
             ];
         } catch (Exception $exception) {
-            DB::rollback();
 
             Log::error('Upload save failed.', [
                 'exception' => $exception,
             ]);
 
             return [
-                'status' => 'error',
+                'status'  => 'error',
                 'message' => __('status-messages.upload.save.failed'),
             ];
         }
@@ -161,30 +157,29 @@ class UploadManagementService
 
     public function activate(Upload $upload): array
     {
-        DB::beginTransaction();
-
         try {
-            LogBatch::startBatch();
 
-            $upload->is_active = true;
-            $upload->save();
+            DB::transaction(function () use ($upload) {
+                LogBatch::startBatch();
 
-            LogBatch::endBatch();
-            DB::commit();
+                $upload->is_active = true;
+                $upload->save();
+
+                LogBatch::endBatch();
+            });
 
             return [
-                'status' => 'success',
+                'status'  => 'success',
                 'message' => __('status-messages.upload.active.success'),
             ];
         } catch (Exception $exception) {
-            DB::rollback();
 
             Log::error('Upload activate failed.', [
                 'exception' => $exception,
             ]);
 
             return [
-                'status' => 'error',
+                'status'  => 'error',
                 'message' => __('status-messages.upload.active.failed'),
             ];
         }
@@ -192,30 +187,29 @@ class UploadManagementService
 
     public function deactivate(Upload $upload): array
     {
-        DB::beginTransaction();
-
         try {
-            LogBatch::startBatch();
 
-            $upload->is_active = false;
-            $upload->save();
+            DB::transaction(function () use ($upload) {
+                LogBatch::startBatch();
 
-            LogBatch::endBatch();
-            DB::commit();
+                $upload->is_active = false;
+                $upload->save();
+
+                LogBatch::endBatch();
+            });
 
             return [
-                'status' => 'success',
+                'status'  => 'success',
                 'message' => __('status-messages.upload.inactive.success'),
             ];
         } catch (Exception $exception) {
-            DB::rollback();
 
             Log::error('Upload deactivate failed.', [
                 'exception' => $exception,
             ]);
 
             return [
-                'status' => 'error',
+                'status'  => 'error',
                 'message' => __('status-messages.upload.inactive.failed'),
             ];
         }
@@ -223,29 +217,28 @@ class UploadManagementService
 
     public function delete(Upload $upload): array
     {
-        DB::beginTransaction();
-
         try {
-            LogBatch::startBatch();
 
-            $upload->delete();
+            DB::transaction(function () use ($upload) {
+                LogBatch::startBatch();
 
-            LogBatch::endBatch();
-            DB::commit();
+                $upload->delete();
+
+                LogBatch::endBatch();
+            });
 
             return [
-                'status' => 'success',
+                'status'  => 'success',
                 'message' => __('status-messages.upload.delete.success'),
             ];
         } catch (Exception $exception) {
-            DB::rollback();
 
             Log::error('Upload delete failed.', [
                 'exception' => $exception,
             ]);
 
             return [
-                'status' => 'error',
+                'status'  => 'error',
                 'message' => __('status-messages.upload.delete.failed'),
             ];
         }

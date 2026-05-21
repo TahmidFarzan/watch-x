@@ -1,7 +1,5 @@
 <?php
-
 namespace App\Services\BackOffice;
-
 
 use App\Http\Requests\UserRequest;
 use App\Models\User;
@@ -15,7 +13,7 @@ use Spatie\Activitylog\Facades\LogBatch;
 
 class UserManagementService
 {
-    public function new(): User
+    public function new (): User
     {
         return new User();
     }
@@ -95,49 +93,49 @@ class UserManagementService
         try {
             $isNew = empty($user->id);
 
-            LogBatch::startBatch();
+            DB::transaction(function () use ($request, $user, $isNew) {
+                LogBatch::startBatch();
 
-            $user->name = $request->input('name');
-            $user->email = $request->input('email');
-            $user->birth_date = $request->input('birth_date');
-            $user->gender = $request->input('gender');
-            $user->religion = $request->input('religion');
-            $user->marital_status = $request->input('marital_status');
-            $user->mobile = $request->input('mobile');
-            $user->email_verified_at = null;
-            $user->profession = $request->input('profession');
-            $user->password = Hash::make($request->password);
-            $user->profile_image_url = $request->input('profile_image_url');
+                $user->name              = $request->input('name');
+                $user->email             = $request->input('email');
+                $user->birth_date        = $request->input('birth_date');
+                $user->gender            = $request->input('gender');
+                $user->religion          = $request->input('religion');
+                $user->marital_status    = $request->input('marital_status');
+                $user->mobile            = $request->input('mobile');
+                $user->email_verified_at = null;
+                $user->profession        = $request->input('profession');
+                $user->password          = Hash::make($request->password);
+                $user->profile_image_url = $request->input('profile_image_url');
 
-            if ($request->boolean('set_as_verify_email')) {
-                $user->email_verified_at = now();
-            }
+                if ($request->boolean('set_as_verify_email')) {
+                    $user->email_verified_at = now();
+                }
 
-            $user->is_administrator = true;
-            $user->is_default = false;
+                $user->is_administrator = true;
+                $user->is_default       = false;
 
-            if ($isNew) {
-                $user->created_by_id = $user->created_by_id ?? Auth::id();
-            }
+                if ($isNew) {
+                    $user->created_by_id = $user->created_by_id ?? Auth::id();
+                }
 
-            $user->save();
+                $user->save();
 
-            LogBatch::endBatch();
-            DB::commit();
+                LogBatch::endBatch();
+            });
 
             return [
-                'status' => 'success',
+                'status'  => 'success',
                 'message' => __('status-messages.user.save.success'),
             ];
         } catch (Exception $exception) {
-            DB::rollback();
 
             Log::error('User save failed.', [
                 'exception' => $exception,
             ]);
 
             return [
-                'status' => 'error',
+                'status'  => 'error',
                 'message' => __('status-messages.user.save.failed'),
             ];
         }
@@ -145,29 +143,29 @@ class UserManagementService
 
     public function activate(User $user): array
     {
-        DB::beginTransaction();
-
         try {
-            LogBatch::startBatch();
 
-            $user->restore();
+            DB::transaction(function () use ($user) {
+                LogBatch::startBatch();
 
-            LogBatch::endBatch();
-            DB::commit();
+                $user->restore();
+
+                LogBatch::endBatch();
+
+            });
 
             return [
-                'status' => 'success',
+                'status'  => 'success',
                 'message' => __('status-messages.user.active.success'),
             ];
         } catch (Exception $exception) {
-            DB::rollback();
 
             Log::error('User activate failed.', [
                 'exception' => $exception,
             ]);
 
             return [
-                'status' => 'error',
+                'status'  => 'error',
                 'message' => __('status-messages.user.active.failed'),
             ];
         }
@@ -175,29 +173,29 @@ class UserManagementService
 
     public function deactivate(User $user): array
     {
-        DB::beginTransaction();
 
         try {
-            LogBatch::startBatch();
+            DB::transaction(function () use ($user) {
+                LogBatch::startBatch();
 
-            $user->delete();
+                $user->delete();
 
-            LogBatch::endBatch();
-            DB::commit();
+                LogBatch::endBatch();
+
+            });
 
             return [
-                'status' => 'success',
+                'status'  => 'success',
                 'message' => __('status-messages.user.inactive.success'),
             ];
         } catch (Exception $exception) {
-            DB::rollback();
 
             Log::error('User deactivate failed.', [
                 'exception' => $exception,
             ]);
 
             return [
-                'status' => 'error',
+                'status'  => 'error',
                 'message' => __('status-messages.user.inactive.failed'),
             ];
         }
@@ -205,29 +203,28 @@ class UserManagementService
 
     public function delete(User $user): array
     {
-        DB::beginTransaction();
 
         try {
-            LogBatch::startBatch();
 
-            $user->forceDelete();
+            DB::transaction(function () use ($user) {
+                LogBatch::startBatch();
 
-            LogBatch::endBatch();
-            DB::commit();
+                $user->forceDelete();
 
+                LogBatch::endBatch();
+
+            });
             return [
-                'status' => 'success',
+                'status'  => 'success',
                 'message' => __('status-messages.user.delete.success'),
             ];
         } catch (Exception $exception) {
-            DB::rollback();
-
             Log::error('User delete failed.', [
                 'exception' => $exception,
             ]);
 
             return [
-                'status' => 'error',
+                'status'  => 'error',
                 'message' => __('status-messages.user.delete.failed'),
             ];
         }

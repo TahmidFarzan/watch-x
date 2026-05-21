@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Services\BackOffice;
 
 use App\Http\Requests\UploadDownloadResolutionRequest;
@@ -14,7 +13,7 @@ use Spatie\Activitylog\Facades\LogBatch;
 
 class UploadDownloadResolutionManagementService
 {
-    public function new(): UploadDownloadResolution
+    public function new (): UploadDownloadResolution
     {
         return new UploadDownloadResolution();
     }
@@ -75,30 +74,28 @@ class UploadDownloadResolutionManagementService
 
     public function save(UploadDownloadResolutionRequest $request, UploadDownloadResolution $uploadDownloadResolution): array
     {
-        DB::beginTransaction();
-
         try {
-            $isNewUploadDownloadResolution = ! isset($uploadDownloadResolution->id);
+            $isNew = ! isset($uploadDownloadResolution->id);
 
-            LogBatch::startBatch();
+            DB::transaction(function () use ($request, $uploadDownloadResolution, $isNew) {
+                LogBatch::startBatch();
 
-            $uploadDownloadResolution->name         = $request->input('name');
-            $uploadDownloadResolution->brief        = $request->input('brief');
-            if ($isNewUploadDownloadResolution) {
-                $uploadDownloadResolution->created_by_id = $uploadDownloadResolution->created_by_id ?? Auth::id();
-            }
+                $uploadDownloadResolution->name  = $request->input('name');
+                $uploadDownloadResolution->brief = $request->input('brief');
+                if ($isNew) {
+                    $uploadDownloadResolution->created_by_id = $uploadDownloadResolution->created_by_id ?? Auth::id();
+                }
 
-            $uploadDownloadResolution->save();
+                $uploadDownloadResolution->save();
 
-            LogBatch::endBatch();
-            DB::commit();
+                LogBatch::endBatch();
+            });
 
             return [
                 'status'  => 'success',
                 'message' => __('status-messages.upload_download_resolution.save.success'),
             ];
         } catch (Exception $exception) {
-            DB::rollBack();
 
             Log::error('Upload tag save failed.', [
                 'exception'    => $exception,
@@ -111,25 +108,24 @@ class UploadDownloadResolutionManagementService
             ];
         }
     }
-    
+
     public function delete(UploadDownloadResolution $uploadDownloadResolution): array
     {
-        DB::beginTransaction();
-
         try {
-            LogBatch::startBatch();
 
-            $uploadDownloadResolution->delete();
+            DB::transaction(function () use ($uploadDownloadResolution) {
+                LogBatch::startBatch();
 
-            LogBatch::endBatch();
-            DB::commit();
+                $uploadDownloadResolution->delete();
+
+                LogBatch::endBatch();
+            });
 
             return [
                 'status'  => 'success',
                 'message' => __('status-messages.upload_download_resolution.delete.success'),
             ];
         } catch (Exception $exception) {
-            DB::rollBack();
 
             Log::error('Upload tag delete failed.', [
                 'exception'    => $exception,

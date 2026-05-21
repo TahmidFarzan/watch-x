@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Services\BackOffice;
 
 use App\Http\Requests\UploadDownloadLinkRequest;
@@ -14,7 +13,7 @@ use Spatie\Activitylog\Facades\LogBatch;
 
 class UploadDownloadLinkManagementService
 {
-    public function new(): UploadDownloadLink
+    public function new (): UploadDownloadLink
     {
         return new UploadDownloadLink();
     }
@@ -68,41 +67,40 @@ class UploadDownloadLinkManagementService
 
     public function save(UploadDownloadLinkRequest $request, Upload $upload, UploadDownloadLink $uploadDownloadLink): array
     {
-        DB::beginTransaction();
-
         try {
+
             $isNew = empty($uploadDownloadLink->id);
+            DB::transaction(function () use ($request, $upload, $uploadDownloadLink, $isNew) {
 
-            LogBatch::startBatch();
+                LogBatch::startBatch();
 
-            $uploadDownloadLink->name = $request->input('name');
-            $uploadDownloadLink->url = $request->input('url');
-            $uploadDownloadLink->is_direct_url = $request->boolean('is_direct_url', true);
-            $uploadDownloadLink->upload_download_resolution_id = $request->input('upload_download_resolution_id');
+                $uploadDownloadLink->name                          = $request->input('name');
+                $uploadDownloadLink->url                           = $request->input('url');
+                $uploadDownloadLink->is_direct_url                 = $request->boolean('is_direct_url', true);
+                $uploadDownloadLink->upload_download_resolution_id = $request->input('upload_download_resolution_id');
 
-            if ($isNew) {
-                $uploadDownloadLink->upload_id = $upload->id;
-                $uploadDownloadLink->created_by_id = $uploadDownloadLink->created_by_id ?? Auth::id();
-            }
+                if ($isNew) {
+                    $uploadDownloadLink->upload_id     = $upload->id;
+                    $uploadDownloadLink->created_by_id = $uploadDownloadLink->created_by_id ?? Auth::id();
+                }
 
-            $uploadDownloadLink->save();
+                $uploadDownloadLink->save();
 
-            LogBatch::endBatch();
-            DB::commit();
+                LogBatch::endBatch();
+            });
 
             return [
-                'status' => 'success',
+                'status'  => 'success',
                 'message' => __('status-messages.upload_download_link.save.success'),
             ];
         } catch (Exception $exception) {
-            DB::rollback();
 
             Log::error('Upload Category save failed.', [
                 'exception' => $exception,
             ]);
 
             return [
-                'status' => 'error',
+                'status'  => 'error',
                 'message' => __('status-messages.upload_download_link.save.failed'),
             ];
         }
@@ -110,29 +108,28 @@ class UploadDownloadLinkManagementService
 
     public function delete(UploadDownloadLink $uploadDownloadLink): array
     {
-        DB::beginTransaction();
-
         try {
-            LogBatch::startBatch();
 
-            $uploadDownloadLink->delete();
+            DB::transaction(function () use ($uploadDownloadLink) {
+                LogBatch::startBatch();
 
-            LogBatch::endBatch();
-            DB::commit();
+                $uploadDownloadLink->delete();
+
+                LogBatch::endBatch();
+            });
 
             return [
-                'status' => 'success',
+                'status'  => 'success',
                 'message' => __('status-messages.upload_download_link.delete.success'),
             ];
         } catch (Exception $exception) {
-            DB::rollback();
 
             Log::error('Upload Category delete failed.', [
                 'exception' => $exception,
             ]);
 
             return [
-                'status' => 'error',
+                'status'  => 'error',
                 'message' => __('status-messages.upload_download_link.delete.failed'),
             ];
         }

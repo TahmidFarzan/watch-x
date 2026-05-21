@@ -13,7 +13,7 @@ use Spatie\Activitylog\Facades\LogBatch;
 
 class ThemeManagementService
 {
-    public function new(): Theme
+    public function new (): Theme
     {
         return new Theme();
     }
@@ -71,36 +71,34 @@ class ThemeManagementService
 
     public function save(ThemeRequest $request, Theme $theme): array
     {
-        DB::beginTransaction();
-
         try {
-            $isNew = !isset($theme->id);
+            $isNew = ! isset($theme->id);
 
-            LogBatch::startBatch();
+            DB::transaction(function () use ($request, $theme, $isNew) {
+                LogBatch::startBatch();
 
-            $theme->name           = $request->input('name');
-            $theme->topbar_menu_id = $request->input('topbar_menu_id');
-            $theme->header_menu_id = $request->input('header_menu_id');
-            $theme->footer_menu_id = $request->input('footer_menu_id');
-            $theme->is_active      = $request->boolean('is_active');
+                $theme->name           = $request->input('name');
+                $theme->topbar_menu_id = $request->input('topbar_menu_id');
+                $theme->header_menu_id = $request->input('header_menu_id');
+                $theme->footer_menu_id = $request->input('footer_menu_id');
+                $theme->is_active      = $request->boolean('is_active');
 
-            if ($isNew) {
-                $theme->created_by_id = $theme->created_by_id ?? Auth::id();
-            }
+                if ($isNew) {
+                    $theme->created_by_id = $theme->created_by_id ?? Auth::id();
+                }
 
-            $theme->save();
+                $theme->save();
 
-            $this->syncActiveTheme($theme);
+                $this->syncActiveTheme($theme);
 
-            LogBatch::endBatch();
-            DB::commit();
+                LogBatch::endBatch();
+            });
 
             return [
                 'status'  => 'success',
                 'message' => __('status-messages.theme.save.success'),
             ];
         } catch (Exception $ex) {
-            DB::rollBack();
 
             Log::error('Theme save failed.', [
                 'exception'    => $ex,
@@ -116,28 +114,27 @@ class ThemeManagementService
 
     public function active(Theme $theme): array
     {
-        DB::beginTransaction();
-
         try {
-            LogBatch::startBatch();
 
-            $theme->is_active = true;
-            $theme->save();
+            DB::transaction(function () use ($theme) {
+                LogBatch::startBatch();
 
-            $this->syncActiveTheme($theme);
+                $theme->is_active = true;
+                $theme->save();
 
-            LogBatch::endBatch();
-            DB::commit();
+                $this->syncActiveTheme($theme);
+
+                LogBatch::endBatch();
+            });
 
             return [
                 'status'  => 'success',
                 'message' => __('status-messages.theme.active.success'),
             ];
         } catch (Exception $ex) {
-            DB::rollBack();
 
             Log::error('Theme active failed.', [
-                'exception' => $ex,
+                'exception'    => $ex,
                 'request_data' => $theme,
             ]);
 
@@ -161,26 +158,26 @@ class ThemeManagementService
             ];
         }
 
-        DB::beginTransaction();
-
         try {
-            LogBatch::startBatch();
+            DB::transaction(function () use ($theme) {
+                LogBatch::startBatch();
 
-            $theme->is_active = false;
-            $theme->save();
+                $theme->is_active = false;
+                $theme->save();
 
-            LogBatch::endBatch();
-            DB::commit();
+                $this->syncActiveTheme($theme);
+
+                LogBatch::endBatch();
+            });
 
             return [
                 'status'  => 'success',
                 'message' => __('status-messages.theme.inactive.success'),
             ];
         } catch (Exception $ex) {
-            DB::rollBack();
 
             Log::error('Theme inactive failed.', [
-                'exception' => $ex,
+                'exception'    => $ex,
                 'request_data' => $theme,
             ]);
 
@@ -200,25 +197,22 @@ class ThemeManagementService
             ];
         }
 
-        DB::beginTransaction();
-
         try {
-            LogBatch::startBatch();
+            DB::transaction(function () use ($theme) {
+                LogBatch::startBatch();
 
-            $theme->delete();
+                $theme->delete();
 
-            LogBatch::endBatch();
-            DB::commit();
+                LogBatch::endBatch();
+            });
 
             return [
                 'status'  => 'success',
                 'message' => __('status-messages.theme.delete.success'),
             ];
         } catch (Exception $ex) {
-            DB::rollBack();
-
             Log::error('Theme delete failed.', [
-                'exception' => $ex,
+                'exception'    => $ex,
                 'request_data' => $theme,
             ]);
 

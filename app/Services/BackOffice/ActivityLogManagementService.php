@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Services\BackOffice;
 
 use App\Models\ActivityLog;
@@ -12,7 +11,7 @@ use Spatie\Activitylog\Facades\LogBatch;
 
 class ActivityLogManagementService
 {
-    public function new(): ActivityLog
+    public function new (): ActivityLog
     {
         return new ActivityLog();
     }
@@ -74,22 +73,21 @@ class ActivityLogManagementService
 
     public function delete(ActivityLog $activityLog): array
     {
-        DB::beginTransaction();
-
         try {
-            LogBatch::startBatch();
 
-            $activityLog->delete();
+            DB::transaction(function () use ($activityLog) {
+                LogBatch::startBatch();
 
-            LogBatch::endBatch();
-            DB::commit();
+                $activityLog->delete();
+
+                LogBatch::endBatch();
+            });
 
             return [
                 'status'  => 'success',
                 'message' => __('status-messages.activity_log.delete.success'),
             ];
         } catch (Exception $exception) {
-            DB::rollBack();
 
             Log::error('Activity log delete failed.', [
                 'exception'    => $exception,
