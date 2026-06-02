@@ -73,7 +73,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::prefix('search')->name('search.')->group(function () {
-    Route::middleware('response.cache:3600')->group(function () {
+    Route::middleware(['response.cache:3600,public,300,etag'])->group(function () {
         Route::get('per-pages', [SearchController::class, 'perPages'])->name('per-pages');
         Route::get('genders', [SearchController::class, 'genders'])->name('genders');
         Route::get('religions', [SearchController::class, 'religions'])->name('religions');
@@ -86,7 +86,8 @@ Route::prefix('search')->name('search.')->group(function () {
         Route::get('record-statuses', [SearchController::class, 'recordStatuses'])->name('record-statuses');
     });
 
-    Route::middleware('response.cache:60')->group(function () {
+
+    Route::middleware('response.cache:60,public,30,etag')->group(function () {
         Route::get('users', [SearchController::class, 'users'])->name('users');
 
         Route::get('upload-categories', [SearchController::class, 'uploadCategories'])->name('upload-categories');
@@ -101,7 +102,7 @@ Route::prefix('search')->name('search.')->group(function () {
         Route::get('upload-download-resolution/{slugOrId}', [SearchController::class, 'uploadDownloadResolution'])->name('upload-download-resolution');
     });
 
-    Route::middleware(['response.cache:60,private'])->get('user/{slugOrId}', [SearchController::class, 'user'])->name('user');
+    Route::middleware(['response.cache:300,public,180,etag'])->get('user/{slugOrId}', [SearchController::class, 'user'])->name('user');
 });
 
 Route::middleware('auth')->group(function () {
@@ -301,11 +302,13 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
     });
 });
 
-Route::get('/', [PageController::class, 'home']);
-Route::get('home', [PageController::class, 'home'])->name('home');
-Route::get('search', [PageController::class, 'search'])->name('search');
+Route::middleware(['response.cache:300,public,180,etag'])->group(function () {
+    Route::get('/', [PageController::class, 'home']);
+    Route::get('home', [PageController::class, 'home'])->name('home');
+    Route::get('search', [PageController::class, 'search'])->name('search');
 
-Route::get('tags/{slug}', [PageController::class, 'uploadTagUploadsIndex'])->name('upload-tag-uploads');
-Route::get('category/{slugTree}', [PageController::class, 'uploadCategoryUploadsIndex'])->where('slugTree', '.*')->name('upload-category-uploads');
+    Route::get('tags/{slug}', [PageController::class, 'uploadTagUploadsIndex'])->name('upload-tag-uploads');
+    Route::get('category/{slugTree}', [PageController::class, 'uploadCategoryUploadsIndex'])->where('slugTree', '.*')->name('upload-category-uploads');
 
-Route::get('{slug}', [PageController::class, 'upload'])->name('upload');
+    Route::get('{slug}', [PageController::class, 'upload'])->name('upload');
+});
