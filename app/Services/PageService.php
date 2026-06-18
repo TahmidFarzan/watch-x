@@ -1,6 +1,7 @@
 <?php
 namespace App\Services;
 
+use App\Helpers\CacheServerHelper;
 use App\Models\Upload;
 use App\Models\UploadCategory;
 use App\Models\UploadTag;
@@ -12,9 +13,31 @@ class PageService
 {
     public function uploadCategory(string $slugTree): UploadCategory
     {
-        return UploadCategory::where('slug_tree', $slugTree)
+        $safeSlugTreeForCache = str_replace('/', '_', trim($slugTree, '/'));
+
+        $cacheKey  = "page:upload-category:{$safeSlugTreeForCache}";
+        $cacheTags = [
+            "page",
+            "page:upload-category:{$safeSlugTreeForCache}",
+        ];
+        $cacheData = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
+
+        if ($cacheData !== null) {
+            return $cacheData;
+        }
+
+        $uploadCategory = UploadCategory::where('slug_tree', $slugTree)
             ->where('is_active', true)
             ->firstOrFail();
+
+        CacheServerHelper::cachedData(
+            $cacheKey,
+            $uploadCategory,
+            CacheServerHelper::threeMinInSecond,
+            $cacheTags
+        );
+
+        return $uploadCategory;
     }
 
     public function uploadCategoryLoadRelations(UploadCategory $uploadCategory): UploadCategory
@@ -31,6 +54,21 @@ class PageService
 
     public function uploadCategoryUploads(Request $request, UploadCategory $uploadCategory)
     {
+        $safeSlugTreeForCache = str_replace('/', '_', trim($uploadCategory->slug_tree, '/'));
+
+        $cacheKey  = "page:upload-category:{$safeSlugTreeForCache}:uploads:" . hash('sha256', serialize($request->all()));
+        $cacheTags = [
+            "page",
+            "page:upload-category:{$safeSlugTreeForCache}",
+            "page:upload-category:{$safeSlugTreeForCache}:uploads",
+        ];
+
+        $cacheData = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
+
+        if ($cacheData !== null) {
+            return $cacheData;
+        }
+
         $perPage           = $request->input('per_page', 15);
         $uploadCategoryIds = self::uploadCategoryDescendantIds($uploadCategory);
 
@@ -78,12 +116,39 @@ class PageService
             ->paginate($perPage)
             ->appends($request->all());
 
+        CacheServerHelper::cachedData(
+            $cacheKey,
+            $query,
+            CacheServerHelper::threeMinInSecond,
+            $cacheTags
+        );
+
         return $query;
     }
 
     public function uploadTag(string $slug): UploadTag
     {
-        return UploadTag::where('slug', $slug)->where('is_active', true)->firstOrFail();
+        $cacheKey  = "page:upload-tag:{$slug}";
+        $cacheTags = [
+            "page",
+            "page:upload-tag:{$slug}",
+        ];
+        $cacheData = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
+
+        if ($cacheData !== null) {
+            return $cacheData;
+        }
+
+        $uploadTag = UploadTag::where('slug', $slug)->where('is_active', true)->firstOrFail();
+
+        CacheServerHelper::cachedData(
+            $cacheKey,
+            $uploadTag,
+            CacheServerHelper::threeMinInSecond,
+            $cacheTags
+        );
+
+        return $uploadTag;
     }
 
     public function uploadTagLoadRelations(UploadTag $uploadTag): UploadTag
@@ -94,6 +159,19 @@ class PageService
 
     public function uploadTagUploads(Request $request, UploadTag $uploadTag)
     {
+        $cacheKey  = "page:upload-tag:{$uploadTag->slug}:uploads:" . hash('sha256', serialize($request->all()));
+        $cacheTags = [
+            "page",
+            "page:upload-tag:{$uploadTag->slug}",
+            "page:upload-tag:{$uploadTag->slug}:uploads",
+        ];
+
+        $cacheData = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
+
+        if ($cacheData !== null) {
+            return $cacheData;
+        }
+
         $perPage = $request->input('per_page', 15);
 
         $query = Upload::with(['uploadCategory', 'uploadTags']);
@@ -145,11 +223,35 @@ class PageService
             ->paginate($perPage)
             ->appends($request->all());
 
+        CacheServerHelper::cachedData(
+            $cacheKey,
+            $query,
+            CacheServerHelper::threeMinInSecond,
+            $cacheTags
+        );
+
         return $query;
     }
 
     public function uploads(Request $request, $useCursurPagination = false, $sendJsonResponce = false)
     {
+        $cacheKey = "page:uploads:" . hash('sha256', serialize([
+            'request'             => $request->all(),
+            'useCursurPagination' => $useCursurPagination,
+            'sendJsonResponce'    => $sendJsonResponce,
+        ]));
+
+        $cacheTags = [
+            "page",
+            "page:uploads",
+        ];
+
+        $cacheData = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
+
+        if ($cacheData !== null) {
+            return $cacheData;
+        }
+
         $perPage = $request->input('per_page', 15);
 
         $query = Upload::with(['uploadCategory', 'uploadTags']);
@@ -205,7 +307,7 @@ class PageService
 
         if ($useCursurPagination == true) {
             if ($sendJsonResponce == true) {
-                return response()->json(
+                $query = response()->json(
                     $query
                         ->where('is_active', true)
                         ->orderBy('id')
@@ -240,12 +342,40 @@ class PageService
 
         }
 
+        CacheServerHelper::cachedData(
+            $cacheKey,
+            $query,
+            CacheServerHelper::threeMinInSecond,
+            $cacheTags
+        );
+
         return $query;
     }
 
     public function upload(string $slug): Upload
     {
-        return Upload::where('slug', $slug)->where('is_active', true)->firstOrFail();
+        $cacheKey  = "page:upload:{$slug}";
+
+        $cacheTags = [
+            "page",
+            "page:upload:{$slug}",
+        ];
+        $cacheData = CacheServerHelper::getCachedData($cacheKey);
+
+        if ($cacheData !== null) {
+            return $cacheData;
+        }
+
+        $upload = Upload::where('slug', $slug)->where('is_active', true)->firstOrFail();
+
+        CacheServerHelper::cachedData(
+            $cacheKey,
+            $upload,
+            CacheServerHelper::threeMinInSecond,
+            $cacheTags
+        );
+
+        return $upload;
     }
 
     public function uploadLoadRelations(Upload $upload): Upload
