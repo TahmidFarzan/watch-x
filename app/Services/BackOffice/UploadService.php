@@ -10,7 +10,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Spatie\Activitylog\Facades\LogBatch;
 
 class UploadService
 {
@@ -109,7 +108,6 @@ class UploadService
             $isNew = empty($upload->id);
 
             DB::transaction(function () use ($request, $upload, $isNew) {
-                LogBatch::startBatch();
 
                 $upload->name               = $request->input('name');
                 $upload->is_active          = $request->boolean('is_active');
@@ -134,8 +132,6 @@ class UploadService
                 $upload->save();
 
                 self::syncUploadTags($request, $upload);
-
-                LogBatch::endBatch();
             });
 
             return [
@@ -160,12 +156,8 @@ class UploadService
         try {
 
             DB::transaction(function () use ($upload) {
-                LogBatch::startBatch();
-
                 $upload->is_active = true;
                 $upload->save();
-
-                LogBatch::endBatch();
             });
 
             return [
@@ -190,12 +182,8 @@ class UploadService
         try {
 
             DB::transaction(function () use ($upload) {
-                LogBatch::startBatch();
-
                 $upload->is_active = false;
                 $upload->save();
-
-                LogBatch::endBatch();
             });
 
             return [
@@ -220,11 +208,7 @@ class UploadService
         try {
 
             DB::transaction(function () use ($upload) {
-                LogBatch::startBatch();
-
                 $upload->delete();
-
-                LogBatch::endBatch();
             });
 
             return [

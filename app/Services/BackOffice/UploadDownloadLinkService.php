@@ -72,8 +72,6 @@ class UploadDownloadLinkService
             $isNew = empty($uploadDownloadLink->id);
             DB::transaction(function () use ($request, $upload, $uploadDownloadLink, $isNew) {
 
-                LogBatch::startBatch();
-
                 $uploadDownloadLink->name                          = $request->input('name');
                 $uploadDownloadLink->url                           = $request->input('url');
                 $uploadDownloadLink->is_direct_url                 = $request->boolean('is_direct_url', true);
@@ -85,8 +83,6 @@ class UploadDownloadLinkService
                 }
 
                 $uploadDownloadLink->save();
-
-                LogBatch::endBatch();
             });
 
             return [
@@ -111,11 +107,7 @@ class UploadDownloadLinkService
         try {
 
             DB::transaction(function () use ($uploadDownloadLink) {
-                LogBatch::startBatch();
-
                 $uploadDownloadLink->delete();
-
-                LogBatch::endBatch();
             });
 
             return [

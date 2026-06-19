@@ -69,11 +69,7 @@ class ActivityLogService
         try {
 
             DB::transaction(function () use ($activityLog) {
-                LogBatch::startBatch();
-
                 $activityLog->delete();
-
-                LogBatch::endBatch();
             });
 
             return [

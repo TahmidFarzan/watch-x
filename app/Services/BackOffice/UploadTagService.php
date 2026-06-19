@@ -92,8 +92,6 @@ class UploadTagService
 
             DB::transaction(function () use ($request, $uploadTag, $isNew) {
 
-                LogBatch::startBatch();
-
                 $uploadTag->name         = $request->input('name');
                 $uploadTag->is_active    = $request->boolean('is_active');
                 $uploadTag->description  = $request->input('description');
@@ -109,8 +107,6 @@ class UploadTagService
                 }
 
                 $uploadTag->save();
-
-                LogBatch::endBatch();
             });
 
             return [
@@ -136,12 +132,8 @@ class UploadTagService
         try {
 
             DB::transaction(function () use ($uploadTag) {
-                LogBatch::startBatch();
-
                 $uploadTag->is_active = true;
                 $uploadTag->save();
-
-                LogBatch::endBatch();
             });
 
             return [
@@ -167,12 +159,9 @@ class UploadTagService
         try {
 
             DB::transaction(function () use ($uploadTag) {
-                LogBatch::startBatch();
 
                 $uploadTag->is_active = false;
                 $uploadTag->save();
-
-                LogBatch::endBatch();
             });
 
             return [
@@ -199,11 +188,7 @@ class UploadTagService
         try {
 
             DB::transaction(function () use ($uploadTag) {
-                LogBatch::startBatch();
-
                 $uploadTag->delete();
-
-                LogBatch::endBatch();
             });
 
             return [

@@ -49,11 +49,8 @@ class CleanupUploadTagRelationsJob implements ShouldQueue, ShouldBeUnique
             try {
 
                 DB::transaction(function () use ($uploadTag) {
-                    LogBatch::startBatch();
 
                     $uploadTag->activities()->delete();
-
-                    LogBatch::endBatch();
                 });
 
             } catch (Exception $ex) {

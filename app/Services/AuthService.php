@@ -181,8 +181,6 @@ class AuthService
     {
         try {
             DB::transaction(function () use ($request, $user) {
-                LogBatch::startBatch();
-
                 $user->name              = $request->input('name');
                 $user->birth_date        = $request->input('birth_date');
                 $user->gender            = $request->input('gender');
@@ -192,8 +190,6 @@ class AuthService
                 $user->profession        = $request->input('profession');
                 $user->profile_image_url = $request->input('profile_image_url');
                 $user->save();
-
-                LogBatch::endBatch();
             });
 
             return ['status' => 'success', 'message' => __('status-messages.auth.profile.save.success')];
@@ -209,8 +205,6 @@ class AuthService
             $requiresVerification = $request->input('email') !== Auth::user()->email;
 
             $user = DB::transaction(function () use ($request, $user, $requiresVerification) {
-                LogBatch::startBatch();
-
                 $user->name              = $request->input('name');
                 $user->email             = $request->input('email');
                 $user->email_verified_at = $requiresVerification ? null : $user->email_verified_at;
@@ -220,8 +214,6 @@ class AuthService
                 }
 
                 $user->save();
-
-                LogBatch::endBatch();
 
                 return $user;
             });

@@ -49,8 +49,6 @@ class CleanupMenuRelationsJob implements ShouldQueue, ShouldBeUnique
             try {
 
                 DB::transaction(function () use ($menu) {
-                    LogBatch::startBatch();
-
                     if ($menu->activities()->exists()) {
                         $menu->activities()->delete();
                     }
@@ -70,8 +68,6 @@ class CleanupMenuRelationsJob implements ShouldQueue, ShouldBeUnique
                     if ($menu->themeFooterMenus()->exists()) {
                         $menu->themeFooterMenus()->delete();
                     }
-
-                    LogBatch::endBatch();
                 });
             } catch (Exception $ex) {
 

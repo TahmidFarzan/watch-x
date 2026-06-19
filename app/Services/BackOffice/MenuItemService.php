@@ -78,8 +78,6 @@ class MenuItemService
             $isCreate = empty($item->id);
 
             DB::transaction(function () use ($request, $menu, $item, $isCreate) {
-                LogBatch::startBatch();
-
                 $item->menu_id       = $menu->id;
                 $item->name          = $request->input('name');
                 $item->position      = $this->setPosition($menu, $item, $request->input('position'));
@@ -111,8 +109,6 @@ class MenuItemService
                 }
 
                 $item->save();
-
-                LogBatch::endBatch();
             });
 
             return [
@@ -138,11 +134,7 @@ class MenuItemService
         try {
 
             DB::transaction(function () use ($item) {
-                LogBatch::startBatch();
-
                 $item->delete();
-
-                LogBatch::endBatch();
             });
 
             return [

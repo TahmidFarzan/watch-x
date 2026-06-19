@@ -48,11 +48,7 @@ class CleanupUploadDownloadResolutionRelationsJob implements ShouldQueue, Should
 
             try {
                 DB::transaction(function () use ($uploadDownloadResolution) {
-                    LogBatch::startBatch();
-
                     $uploadDownloadResolution->activities()->delete();
-
-                    LogBatch::endBatch();
                 });
 
             } catch (Exception $ex) {

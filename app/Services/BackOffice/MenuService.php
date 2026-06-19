@@ -75,7 +75,6 @@ class MenuService
             $isCreate = empty($menu->id);
 
             DB::transaction(function () use ($request, $menu, $isCreate) {
-                LogBatch::startBatch();
                 $menu->name      = $request->input('name');
                 $menu->is_topbar = (bool) $request->input('is_topbar');
                 $menu->is_header = (bool) $request->input('is_header');
@@ -87,7 +86,6 @@ class MenuService
                 }
 
                 $menu->save();
-                LogBatch::endBatch();
             });
 
             return [
@@ -113,12 +111,8 @@ class MenuService
         try {
 
             DB::transaction(function () use ($menu) {
-                LogBatch::startBatch();
-
                 $menu->is_active = true;
                 $menu->save();
-
-                LogBatch::endBatch();
             });
 
             return [
@@ -144,12 +138,8 @@ class MenuService
         try {
 
             DB::transaction(function () use ($menu) {
-                LogBatch::startBatch();
-
                 $menu->is_active = false;
                 $menu->save();
-
-                LogBatch::endBatch();
             });
 
             return [
@@ -175,11 +165,7 @@ class MenuService
         try {
 
             DB::transaction(function () use ($menu) {
-                LogBatch::startBatch();
-
                 $menu->delete();
-
-                LogBatch::endBatch();
             });
 
             return [

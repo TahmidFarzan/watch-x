@@ -47,11 +47,7 @@ class CleanupThemeRelationsJob implements ShouldQueue, ShouldBeUnique
         if ($theme && $theme->activities()->exists()) {;
             try {
                 DB::transaction(function () use ($theme) {
-                    LogBatch::startBatch();
-
                     $theme->activities()->delete();
-
-                    LogBatch::endBatch();
                 });
 
             } catch (Exception $ex) {

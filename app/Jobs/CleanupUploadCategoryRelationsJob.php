@@ -47,8 +47,6 @@ class CleanupUploadCategoryRelationsJob implements ShouldQueue, ShouldBeUnique
         if ($uploadCategory && ($uploadCategory->activities()->exists() || ($uploadCategory->descendants()->count() > 0))) {
             try {
                 DB::transaction(function () use ($uploadCategory) {
-                    LogBatch::startBatch();
-
                     if ($uploadCategory->activities()->exists() > 0) {
                         $uploadCategory->activities()->delete();
                     }
@@ -56,8 +54,6 @@ class CleanupUploadCategoryRelationsJob implements ShouldQueue, ShouldBeUnique
                     if ($uploadCategory->descendants()->count() > 0) {
                         $uploadCategory->descendants()->delete();
                     }
-
-                    LogBatch::endBatch();
                 });
 
             } catch (Exception $ex) {

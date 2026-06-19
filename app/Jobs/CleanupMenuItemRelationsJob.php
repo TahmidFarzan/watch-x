@@ -49,11 +49,7 @@ class CleanupMenuItemRelationsJob implements ShouldQueue, ShouldBeUnique
             try {
 
                 DB::transaction(function () use ($menuItem) {
-                    LogBatch::startBatch();
-
                     $menuItem->activities()->delete();
-
-                    LogBatch::endBatch();
                 });
             } catch (Exception $ex) {
 

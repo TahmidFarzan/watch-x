@@ -96,8 +96,6 @@ class UploadCategoryService
             $isNew = empty($uploadCategory->id);
 
             DB::transaction(function () use ($request, $uploadCategory, $isNew) {
-                LogBatch::startBatch();
-
                 $uploadCategory->name         = $request->input('name');
                 $uploadCategory->is_active    = $request->boolean('is_active');
                 $uploadCategory->description  = $request->input('description');
@@ -115,8 +113,6 @@ class UploadCategoryService
                 $uploadCategory->thumbnail_url = $request->input('thumbnail_url');
 
                 $uploadCategory->save();
-
-                LogBatch::endBatch();
             });
 
             return [
@@ -141,12 +137,8 @@ class UploadCategoryService
         try {
 
             DB::transaction(function () use ($uploadCategory) {
-                LogBatch::startBatch();
-
                 $uploadCategory->is_active = true;
                 $uploadCategory->save();
-
-                LogBatch::endBatch();
             });
 
             return [
@@ -171,12 +163,8 @@ class UploadCategoryService
         try {
 
             DB::transaction(function () use ($uploadCategory) {
-                LogBatch::startBatch();
-
                 $uploadCategory->is_active = false;
                 $uploadCategory->save();
-
-                LogBatch::endBatch();
             });
 
             return [
@@ -201,11 +189,7 @@ class UploadCategoryService
         try {
 
             DB::transaction(function () use ($uploadCategory) {
-                LogBatch::startBatch();
-
                 $uploadCategory->delete();
-
-                LogBatch::endBatch();
             });
 
             return [

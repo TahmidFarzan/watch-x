@@ -93,7 +93,6 @@ class UserService
             $isNew = empty($user->id);
 
             DB::transaction(function () use ($request, $user, $isNew) {
-                LogBatch::startBatch();
 
                 $user->name              = $request->input('name');
                 $user->email             = $request->input('email');
@@ -119,8 +118,6 @@ class UserService
                 }
 
                 $user->save();
-
-                LogBatch::endBatch();
             });
 
             return [
@@ -145,12 +142,7 @@ class UserService
         try {
 
             DB::transaction(function () use ($user) {
-                LogBatch::startBatch();
-
                 $user->restore();
-
-                LogBatch::endBatch();
-
             });
 
             return [
@@ -175,12 +167,7 @@ class UserService
 
         try {
             DB::transaction(function () use ($user) {
-                LogBatch::startBatch();
-
                 $user->delete();
-
-                LogBatch::endBatch();
-
             });
 
             return [
@@ -206,12 +193,8 @@ class UserService
         try {
 
             DB::transaction(function () use ($user) {
-                LogBatch::startBatch();
 
                 $user->forceDelete();
-
-                LogBatch::endBatch();
-
             });
             return [
                 'status'  => 'success',

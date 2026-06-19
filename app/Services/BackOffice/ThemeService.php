@@ -75,8 +75,6 @@ class ThemeService
             $isNew = ! isset($theme->id);
 
             DB::transaction(function () use ($request, $theme, $isNew) {
-                LogBatch::startBatch();
-
                 $theme->name           = $request->input('name');
                 $theme->topbar_menu_id = $request->input('topbar_menu_id');
                 $theme->header_menu_id = $request->input('header_menu_id');
@@ -90,8 +88,6 @@ class ThemeService
                 $theme->save();
 
                 $this->syncActiveTheme($theme);
-
-                LogBatch::endBatch();
             });
 
             return [
@@ -117,14 +113,10 @@ class ThemeService
         try {
 
             DB::transaction(function () use ($theme) {
-                LogBatch::startBatch();
-
                 $theme->is_active = true;
                 $theme->save();
 
                 $this->syncActiveTheme($theme);
-
-                LogBatch::endBatch();
             });
 
             return [
@@ -160,14 +152,11 @@ class ThemeService
 
         try {
             DB::transaction(function () use ($theme) {
-                LogBatch::startBatch();
-
                 $theme->is_active = false;
                 $theme->save();
 
                 $this->syncActiveTheme($theme);
 
-                LogBatch::endBatch();
             });
 
             return [
@@ -199,11 +188,7 @@ class ThemeService
 
         try {
             DB::transaction(function () use ($theme) {
-                LogBatch::startBatch();
-
                 $theme->delete();
-
-                LogBatch::endBatch();
             });
 
             return [

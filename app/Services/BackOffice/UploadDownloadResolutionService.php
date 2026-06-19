@@ -78,8 +78,6 @@ class UploadDownloadResolutionService
             $isNew = ! isset($uploadDownloadResolution->id);
 
             DB::transaction(function () use ($request, $uploadDownloadResolution, $isNew) {
-                LogBatch::startBatch();
-
                 $uploadDownloadResolution->name  = $request->input('name');
                 $uploadDownloadResolution->brief = $request->input('brief');
                 if ($isNew) {
@@ -87,8 +85,6 @@ class UploadDownloadResolutionService
                 }
 
                 $uploadDownloadResolution->save();
-
-                LogBatch::endBatch();
             });
 
             return [
@@ -114,11 +110,7 @@ class UploadDownloadResolutionService
         try {
 
             DB::transaction(function () use ($uploadDownloadResolution) {
-                LogBatch::startBatch();
-
                 $uploadDownloadResolution->delete();
-
-                LogBatch::endBatch();
             });
 
             return [
