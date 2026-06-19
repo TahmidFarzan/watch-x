@@ -156,7 +156,7 @@
             <LayoutAuthMenuItems :authUser="authUser" />
         </BOffcanvas>
 
-        <BToastOrchestrator />
+        <FlashMessage />
 
         <BModal v-if="authUser" v-model="logoutShowConfirmationModal" id="logoutShowConfirmationModal"
             title="Logout Confirmation" @ok="handleLogout" :ok-disabled="logoutProcessing" ok-title="Logout"
@@ -173,9 +173,9 @@
 
 <script setup>
 import LayoutAuthMenuItems from '@/components/common/layout/AuthMenuItems.vue'
+import FlashMessage from '@/components/common/layout/FlashMessage.vue'
 
 import { usePage, router as inertiaRouter } from '@inertiajs/vue3'
-import { useToastController } from 'bootstrap-vue-next'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { ref, onMounted, onBeforeUnmount, computed, watch, provide } from 'vue'
@@ -219,11 +219,8 @@ const appName = import.meta.env.VITE_APP_NAME
 const appLogo = import.meta.env.VITE_APP_LOGO
 const currentYear = new Date().getFullYear()
 
-const { create: toastCreate } = useToastController()
 const page = usePage()
-
 const authUser = computed(() => page.props.auth?.user ?? null)
-const flashMessage = computed(() => page.props.flashMessage)
 
 function setBreadcrumb(event) {
     breadcrumbItems.value = event.detail || []
@@ -260,57 +257,13 @@ function handleLogout() {
 
     inertiaRouter.post(route('logout'), {}, {
         onSuccess: () => {
-            logoutProcessing.value = false
             logoutShowConfirmationModal.value = false
-        },
-        onError: () => {
-            logoutProcessing.value = false
         },
         onFinish: () => {
             logoutProcessing.value = false
         }
     })
 }
-
-watch(
-    flashMessage,
-    newVal => {
-        if (!newVal?.message) return
-
-        let variant = 'primary'
-        let title = 'Notification'
-
-        switch (newVal.status) {
-            case 'success':
-                variant = 'success'
-                title = 'Success'
-                break
-            case 'error':
-                variant = 'danger'
-                title = 'Error'
-                break
-            case 'warning':
-                variant = 'warning'
-                title = 'Warning'
-                break
-            case 'info':
-                variant = 'info'
-                title = 'Info'
-                break
-        }
-
-        toastCreate({
-            title,
-            body: newVal.message,
-            variant,
-            solid: true,
-            autoHideDelay: 3000
-        })
-
-        page.props.flashMessage = null
-    },
-    { immediate: true }
-)
 
 watch(pageReady, ready => {
     document.body.style.overflow = ready ? '' : 'hidden'
