@@ -35,7 +35,6 @@ import { BCard, BCol, BForm } from 'bootstrap-vue-next'
 
 defineOptions({ layout })
 
-const pageReady = inject("pageReady")
 const resending = ref(false)
 
 function handleResendVerification() {
@@ -49,7 +48,4 @@ function handleResendVerification() {
     })
 }
 
-onMounted(async () => {
-    pageReady.value = true
-})
 </script>

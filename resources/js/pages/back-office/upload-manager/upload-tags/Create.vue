@@ -19,7 +19,7 @@
                     </BCol>
                     <BCol md="6">
                         <BFormGroup label="Brief">
-                            <BFormTextarea v-if="pageReady" v-model="saveForm.brief" size="sm"
+                            <BFormTextarea v-model="saveForm.brief" size="sm"
                                 placeholder="Enter brief" rows="4" :state="saveForm.errors.brief ? false : null" />
                             <BFormInvalidFeedback v-if="saveForm.errors.brief">
                                 {{ saveForm.errors.brief }}
@@ -29,7 +29,7 @@
 
                     <BCol md="12">
                         <BFormGroup label="Description">
-                            <BFormTextarea v-if="pageReady" v-model="saveForm.description" size="sm"
+                            <BFormTextarea v-model="saveForm.description" size="sm"
                                 placeholder="Enter description" rows="8"
                                 :state="saveForm.errors.description ? false : null" />
                             <BFormInvalidFeedback v-if="saveForm.errors.description">
@@ -52,7 +52,7 @@
 
                             <BCol md="6">
                                 <BFormGroup label="SEO Brief">
-                                    <BFormTextarea v-if="pageReady" v-model="saveForm.seo_brief" size="sm"
+                                    <BFormTextarea v-model="saveForm.seo_brief" size="sm"
                                         rows="3" placeholder="Enter SEO brief"
                                         :state="saveForm.errors.seo_brief ? false : null" />
                                     <BFormInvalidFeedback>
@@ -116,7 +116,6 @@ const { uploadTag } = defineProps({
     uploadTag: Object,
 })
 
-const pageReady = inject("pageReady")
 const isUpdate = computed(() => !!uploadTag?.slug)
 
 const saveForm = useForm({
@@ -193,6 +192,5 @@ onMounted(async () => {
         })
     )
 
-    pageReady.value = true
 })
 </script>

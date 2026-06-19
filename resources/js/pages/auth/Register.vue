@@ -97,8 +97,6 @@ FontAwesomeLibrary.add(faEye, faEyeSlash)
 
 defineOptions({ layout })
 
-const pageReady = inject("pageReady")
-
 const registerForm = useForm({
     name: '',
     email: '',
@@ -152,8 +150,4 @@ function handleRegister() {
         }
     })
 }
-
-onMounted(async () => {
-    pageReady.value = true
-})
 </script>

@@ -30,7 +30,7 @@
                                         fieldName="topbar_menu_id" :form="saveForm" :apiUrl="route('search.menus')+'?is_topbar=true'"
                                         :error="saveForm.errors.topbar_menu_id" selectedLabelKey="indentation_name"
                                         selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="false"
-                                        v-if="pageReady" />
+                                        />
 
                                     <BFormInvalidFeedback v-if="saveForm.errors.topbar_menu_id">
                                         {{ saveForm.errors.topbar_menu_id }}
@@ -48,7 +48,7 @@
                                         fieldName="header_menu_id" :form="saveForm" :apiUrl="route('search.menus')+'?is_header=true'"
                                         :error="saveForm.errors.header_menu_id" selectedLabelKey="indentation_name"
                                         selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="false"
-                                        v-if="pageReady" />
+                                        />
 
                                     <BFormInvalidFeedback v-if="saveForm.errors.header_menu_id">
                                         {{ saveForm.errors.header_menu_id }}
@@ -66,7 +66,7 @@
                                         fieldName="footer_menu_id" :form="saveForm" :apiUrl="route('search.menus')+'?is_footer=true'"
                                         :error="saveForm.errors.footer_menu_id" selectedLabelKey="indentation_name"
                                         selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="false"
-                                        v-if="pageReady" />
+                                        />
 
                                     <BFormInvalidFeedback v-if="saveForm.errors.footer_menu_id">
                                         {{ saveForm.errors.footer_menu_id }}
@@ -119,7 +119,7 @@ const { theme } = defineProps({
     theme: Object,
 })
 
-const pageReady = inject("pageReady")
+
 const isUpdate = computed(() => !!theme?.slug)
 
 const saveForm = useForm({
@@ -192,7 +192,5 @@ onMounted(async () => {
             ],
         })
     )
-
-    pageReady.value = true
 })
 </script>

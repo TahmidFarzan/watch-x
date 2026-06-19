@@ -64,10 +64,7 @@ import { Head } from '@inertiajs/vue3'
 
 defineOptions({ layout: Layout })
 
-const pageReady = inject("pageReady")
-
 onMounted(async () => {
-    // After all data is loaded, set breadcrumbs
     await nextTick()
     window.dispatchEvent(
         new CustomEvent('set-breadcrumb', {
@@ -77,7 +74,5 @@ onMounted(async () => {
             ],
         })
     )
-
-    pageReady.value = true
 })
 </script>

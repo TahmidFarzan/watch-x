@@ -17,14 +17,14 @@
                                 <MultiSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.per-pages')"
                                     :multiple="false" fieldName="per_page" :selectedItem="filterForm.per_page"
                                     selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
-                                    placeholder="Par page" error="" v-if="pageReady" />
+                                    placeholder="Par page" error="" />
                             </BCol>
 
                             <BCol md="4">
                                 <MultiSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.users')"
                                     :multiple="false" fieldName="created_by_id" selectedLabelKey="name"
                                     selectedValueKey="id" apiLabelKey="name" apiValueKey="id" placeholder="Created by"
-                                    selectedItem="" error="" v-if="pageReady" />
+                                    selectedItem="" error="" />
                             </BCol>
 
                             <BCol md="4">
@@ -41,7 +41,7 @@
                                 <MultiSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.record-statuses')"
                                     :multiple="false" fieldName="status" selectedLabelKey="name" selectedValueKey="id"
                                     apiLabelKey="name" apiValueKey="id" placeholder="Status" selectedItem="" error=""
-                                    v-if="pageReady" />
+                                    />
                             </BCol>
 
                             <BCol md="12">
@@ -174,8 +174,6 @@ FontAwesomeLibrary.add(faTrash, faFilter, faInfo, faPlus, faPen, faEye, faEyeSla
 
 defineOptions({ layout: Layout })
 
-const pageReady = inject("pageReady")
-
 const deletingRow = ref(null)
 const showDeleteModal = ref(false)
 const deleteProcessing = ref(false)
@@ -288,8 +286,6 @@ onMounted(async () => {
             ],
         })
     )
-
-    pageReady.value = true
 })
 
 </script>

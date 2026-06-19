@@ -33,7 +33,7 @@
                                         :apiUrl="route('search.upload-category-tree')"
                                         :error="saveForm.errors.upload_category_id" selectedLabelKey="indentation_name"
                                         selectedValueKey="id" apiLabelKey="indentation_name" apiValueKey="id"
-                                        :multiple="false" v-if="pageReady" />
+                                        :multiple="false" />
 
                                     <BFormInvalidFeedback v-if="saveForm.errors.upload_category_id">
                                         {{ saveForm.errors.upload_category_id }}
@@ -49,7 +49,7 @@
                                         fieldName="upload_tag_ids" :form="saveForm"
                                         :apiUrl="route('search.upload-tags')" :error="saveForm.errors.upload_tag_ids"
                                         selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name"
-                                        apiValueKey="id" :multiple="true" v-if="pageReady" />
+                                        apiValueKey="id" :multiple="true" />
 
                                     <BFormInvalidFeedback v-if="saveForm.errors.upload_tag_ids">
                                         {{ saveForm.errors.upload_tag_ids }}
@@ -85,7 +85,7 @@
 
                     <BCol md="6">
                         <BFormGroup label="Brief">
-                            <BFormTextarea v-if="pageReady" v-model="saveForm.brief" size="sm" rows="4"
+                            <BFormTextarea v-model="saveForm.brief" size="sm" rows="4"
                                 placeholder="Enter brief" :state="saveForm.errors.brief ? false : null" />
                             <BFormInvalidFeedback v-if="saveForm.errors.brief">
                                 {{ saveForm.errors.brief }}
@@ -188,7 +188,7 @@
 
                             <BCol md="6">
                                 <BFormGroup label="SEO Brief">
-                                    <BFormTextarea v-if="pageReady" v-model="saveForm.seo_brief" size="sm" rows="3"
+                                    <BFormTextarea v-model="saveForm.seo_brief" size="sm" rows="3"
                                         placeholder="Enter SEO brief"
                                         :state="saveForm.errors.seo_brief ? false : null" />
                                     <BFormInvalidFeedback>
@@ -256,8 +256,6 @@ import { formatDateForInput } from '@/composables/useDateTime'
 FontAswasomeLibrary.add(faSave, faFile)
 
 defineOptions({ layout: Layout })
-
-const pageReady = inject("pageReady")
 
 const aiLoading = ref(false)
 const editorKey = ref(0)
@@ -447,9 +445,6 @@ onMounted(async () => {
             ],
         })
     )
-
-    pageReady.value = true
-
 })
 
 </script>

@@ -133,10 +133,6 @@
         <!-- Main -->
         <BContainer class="my-3 flex-grow-1 main-container">
 
-            <div v-if="!pageReady" class="overlay d-flex justify-content-center align-items-center page-loader">
-                <BSpinner variant="primary" label="Loading..." class="spinner" />
-            </div>
-
             <GoogleAd :key="'top-' + $page.url" />
 
             <slot />
@@ -202,7 +198,6 @@ import { faFacebook, faLinkedin, faGoogle } from '@fortawesome/free-brands-svg-i
 library.add(faHouse, faUser, faChevronDown, faGauge, faRightFromBracket, faArrowUp, faChartLine, faGears, faUserGear, faFacebook, faLinkedin, faGoogle, faBars, faXmark)
 
 /* state */
-const pageReady = ref(false)
 const topbarMenus = ref([])
 const headerMenus = ref([])
 const footerMenus = ref([])
@@ -211,7 +206,6 @@ const dropdownPortalEl = ref(null)
 const showOffcanvasMenu = ref(false)
 const showLogoutModal = ref(false)
 
-provide("pageReady", pageReady)
 
 const { create: toastCreate } = useToastController()
 
@@ -243,7 +237,6 @@ const fetchTheme = async () => {
             footerMenus.value = res?.items ?? []
         }
     }
-    pageReady.value = true
 }
 
 const handlePageScroll = () => {
@@ -277,10 +270,6 @@ watch(flashMessage, (newVal) => {
     }
 }, { immediate: true });
 
-
-watch(pageReady, (ready) => {
-    document.body.style.overflow = ready ? '' : 'hidden'
-})
 
 onMounted(async () => {
     await nextTick()

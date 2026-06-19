@@ -104,7 +104,6 @@ const { activityLog } = defineProps({
 
 const deleting = ref(false)
 const showDeleteModal = ref(false)
-const pageReady = inject("pageReady")
 
 const parsedProperties = computed(() => {
     try {
@@ -138,7 +137,5 @@ onMounted(async () => {
             ],
         })
     )
-
-    pageReady.value = true
 })
 </script>

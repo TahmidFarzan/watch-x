@@ -179,8 +179,6 @@ FontAwesomeLibrary.add(faPen, faStar, faPlay, faBroom, faBolt, faRotateLeft, faC
 
 defineOptions({ layout: Layout })
 
-const pageReady = inject("pageReady")
-
 onMounted(async () => {
     await nextTick()
     window.dispatchEvent(
@@ -191,7 +189,5 @@ onMounted(async () => {
             ],
         })
     )
-
-    pageReady.value = true
 })
 </script>

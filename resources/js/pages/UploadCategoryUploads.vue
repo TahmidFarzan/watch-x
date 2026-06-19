@@ -82,7 +82,7 @@
                                             selectedLabelKey="indentation_name"
                                             :selectedItem="filterForm?.upload_category_id" selectedValueKey="id"
                                             apiLabelKey="indentation_name" apiValueKey="id" :multiple="false"
-                                            v-if="pageReady" placeholder="Select category" />
+                                            placeholder="Select category" />
                                     </BCol>
 
                                     <BCol lg="4" md="4">
@@ -90,7 +90,7 @@
                                             :apiUrl="route('search.upload-tags')"
                                             :error="filterForm.errors.upload_tag_ids" selectedLabelKey="name"
                                             selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="true"
-                                            :selectedItem="filterForm?.upload_tag_ids" v-if="pageReady"
+                                            :selectedItem="filterForm?.upload_tag_ids"
                                             placeholder="Select tags" />
                                     </BCol>
 
@@ -177,7 +177,6 @@ FontAwesomeLibrary.add(
 
 defineOptions({ layout: Layout })
 
-const pageReady = inject("pageReady")
 const currentUrl = computed(() => window.location.href)
 
 const { uploads, uploadCategory } = defineProps({
@@ -268,6 +267,5 @@ onMounted(async () => {
     filterForm.is_populer = urlParams.get('is_populer') === 'true' ? true : null
 
     await nextTick()
-    pageReady.value = true
 })
 </script>

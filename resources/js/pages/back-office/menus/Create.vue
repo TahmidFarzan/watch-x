@@ -97,7 +97,6 @@ const { menu } = defineProps({
     menu: Object,
 })
 
-const pageReady = inject("pageReady")
 const isUpdate = computed(() => !!menu?.slug)
 
 const saveForm = useForm({
@@ -170,7 +169,5 @@ onMounted(async () => {
             ],
         })
     )
-
-    pageReady.value = true
 })
 </script>

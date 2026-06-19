@@ -94,8 +94,6 @@ FontAwesomeIconLibrary.add(faEye, faEyeSlash)
 
 defineOptions({ layout })
 
-const pageReady = inject("pageReady")
-
 const page = usePage()
 const token = page.props.value.token
 const email = page.props.value.email
@@ -150,7 +148,5 @@ function handleResetPassword() {
         }
     })
 }
-onMounted(async () => {
-    pageReady.value = true
-})
+
 </script>

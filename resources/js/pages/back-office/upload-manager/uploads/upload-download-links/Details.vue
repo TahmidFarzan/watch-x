@@ -135,8 +135,6 @@ FontAwesomeLibrary.add(faTrash, faPen, faEye, faEyeSlash)
 
 defineOptions({ layout: Layout })
 
-const pageReady = inject("pageReady")
-
 const showDeleteModal = ref(false)
 const deleteProcessing = ref(false)
 
@@ -169,6 +167,5 @@ onMounted(async () => {
             ],
         })
     )
-    pageReady.value = true
 })
 </script>

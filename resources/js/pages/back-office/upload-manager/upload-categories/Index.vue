@@ -19,21 +19,21 @@
                                     :multiple="false" fieldName="per_page" :selectedItem="filterForm.per_page"
                                     selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name"
                                     apiValueKey="id" placeholder="Par page"
-                                    error="" v-if="pageReady"/>
+                                    error=""/>
                             </BCol>
 
                             <BCol md="4">
                                 <MultiSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.users')"
                                     :multiple="false"  fieldName="created_by_id" selectedLabelKey="name"
                                     selectedValueKey="id" apiLabelKey="name" apiValueKey="id" placeholder="Created by"
-                                    selectedItem="" error="" v-if="pageReady"/>
+                                    selectedItem="" error=""/>
                             </BCol>
 
                             <BCol md="4">
                                 <MultiSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.upload-category-tree')"
                                     :multiple="false"  fieldName="parent_id" selectedLabelKey="indentation_name"
                                     selectedValueKey="id" apiLabelKey="indentation_name" apiValueKey="id" placeholder="Parent"
-                                    :selectedItem="filterForm.parent_id" error="" v-if="pageReady" />
+                                    :selectedItem="filterForm.parent_id" error="" />
                             </BCol>
 
                             <BCol md="4">
@@ -183,8 +183,6 @@ FontAwesomeLibrary.add(faTrash, faFilter, faInfo, faPlus, faPen, faEye, faEyeSla
 
 defineOptions({ layout: Layout })
 
-const pageReady = inject("pageReady")
-
 const deletingRow = ref(null)
 const showDeleteModal = ref(false)
 const deleteProcessing = ref(false)
@@ -311,7 +309,7 @@ onMounted(async () => {
             ],
         })
     )
-    pageReady.value = true
+
 })
 
 </script>

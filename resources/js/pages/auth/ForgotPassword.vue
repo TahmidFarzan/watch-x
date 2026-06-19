@@ -47,8 +47,6 @@ import { Head, useForm } from '@inertiajs/vue3'
 
 defineOptions({ layout })
 
-const pageReady = inject("pageReady")
-
 const resetRequestForm = useForm({
     email: '',
 })
@@ -87,7 +85,4 @@ function handleForgotPassword() {
     })
 }
 
-onMounted(async () => {
-    pageReady.value = true
-})
 </script>

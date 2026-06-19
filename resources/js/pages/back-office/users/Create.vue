@@ -50,7 +50,7 @@
                             <MultiSelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.genders')"
                                 :multiple="false" fieldName="gender" :selectedItem="saveForm.gender"
                                 selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
-                                placeholder="Select" error="" v-if="pageReady" />
+                                placeholder="Select" error="" />
                             <div v-if="saveForm.errors.gender" class="invalid-feedback d-block">
                                 {{ saveForm.errors.gender }}
                             </div>
@@ -66,7 +66,7 @@
                             <MultiSelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.religions')"
                                 :multiple="false" fieldName="religion" :selectedItem="saveForm.religion"
                                 selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
-                                placeholder="Select" error="" v-if="pageReady" />
+                                placeholder="Select" error="" />
                             <div v-if="saveForm.errors.religion" class="invalid-feedback d-block">
                                 {{ saveForm.errors.religion }}
                             </div>
@@ -81,7 +81,7 @@
                             <MultiSelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.marital-statuses')"
                                 :multiple="false" fieldName="marital_status" :selectedItem="saveForm.marital_status"
                                 selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
-                                placeholder="Select" error="" v-if="pageReady" />
+                                placeholder="Select" error="" />
                             <div v-if="saveForm.errors.marital_status" class="invalid-feedback d-block">
                                 {{ saveForm.errors.marital_status }}
                             </div>
@@ -240,8 +240,6 @@ FontAswasomeLibrary.add(faSave, faEye, faEyeSlash)
 
 defineOptions({ layout: Layout })
 
-const pageReady = inject("pageReady")
-
 const { user } = defineProps({
     user: Object,
 })
@@ -361,6 +359,5 @@ onMounted(async () => {
             ],
         })
     )
-    pageReady.value = true
 })
 </script>

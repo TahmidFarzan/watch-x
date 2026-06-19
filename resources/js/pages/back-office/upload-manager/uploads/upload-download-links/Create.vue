@@ -28,7 +28,7 @@
                                 :apiUrl="route('search.upload-download-resolutions')"
                                 :error="saveForm.errors.upload_download_resolution_id" selectedLabelKey="name"
                                 selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="false"
-                                v-if="pageReady" />
+                                />
                             <BFormInvalidFeedback v-if="saveForm.errors.upload_download_resolution_id">
                                 {{ saveForm.errors.upload_download_resolution_id }}
                             </BFormInvalidFeedback>
@@ -85,8 +85,6 @@ import { faSave, faFile } from '@fortawesome/free-solid-svg-icons'
 
 FontAswasomeLibrary.add(faSave, faFile)
 defineOptions({ layout: Layout })
-
-const pageReady = inject("pageReady")
 
 const { upload, uploadDownloadLink } = defineProps({
     uploadDownloadLink: Object,
@@ -169,6 +167,5 @@ onMounted(async () => {
             ],
         })
     )
-    pageReady.value = true
 })
 </script>

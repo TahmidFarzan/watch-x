@@ -1,6 +1,6 @@
 <template>
     <div>
-        <Editor v-if="pageReady && form"
+        <Editor v-if="form"
             v-model="form[inputField]"
             :init="editorInit"
             :license-key="tinymceLicenceKey"
@@ -49,8 +49,6 @@ const {
     isSimple: { type: Boolean, default: true },
     textBoxHeight: { type: Number, default: 450 },
 })
-
-const pageReady = inject('pageReady')
 
 const tinymceLicenceKey = import.meta.env.VITE_TINY_MCE_TEXT_EDITOR_LICENSE_KEY || 'gpl'
 

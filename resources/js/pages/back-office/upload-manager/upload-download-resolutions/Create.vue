@@ -19,7 +19,7 @@
                     </BCol>
                     <BCol md="6">
                         <BFormGroup label="Brief">
-                            <BFormTextarea v-if="pageReady" v-model="saveForm.brief" size="sm"
+                            <BFormTextarea v-model="saveForm.brief" size="sm"
                                 placeholder="Enter brief" rows="4" :state="saveForm.errors.brief ? false : null" />
                             <BFormInvalidFeedback v-if="saveForm.errors.brief">
                                 {{ saveForm.errors.brief }}
@@ -59,7 +59,6 @@ const { uploadDownloadResolution } = defineProps({
     uploadDownloadResolution: Object,
 })
 
-const pageReady = inject("pageReady")
 const isUpdate = computed(() => !!uploadDownloadResolution?.slug)
 
 const saveForm = useForm({
@@ -130,7 +129,5 @@ onMounted(async () => {
             ],
         })
     )
-
-    pageReady.value = true
 })
 </script>

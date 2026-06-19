@@ -37,7 +37,7 @@
                                         fieldName="parent_id" :form="saveForm" :apiUrl="route('search.menu-item-tree')+'?menu_id='+menu?.id"
                                         :error="saveForm.errors.parent_id" selectedLabelKey="indentation_name"
                                         selectedValueKey="id" apiLabelKey="indentation_name" apiValueKey="id" :multiple="false"
-                                        v-if="pageReady" />
+                                        />
 
                                     <BFormInvalidFeedback v-if="saveForm.errors.parent_id">
                                         {{ saveForm.errors.parent_id }}
@@ -83,7 +83,7 @@
                                         fieldName="menu_model" :form="saveForm" :apiUrl="route('search.menu-models')"
                                         :error="saveForm.errors.menu_model" selectedLabelKey="name"
                                         selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="false"
-                                        v-if="pageReady" />
+                                        />
 
                                     <BFormInvalidFeedback v-if="saveForm.errors.menu_model">
                                         {{ saveForm.errors.menu_model }}
@@ -102,7 +102,7 @@
                                         :apiUrl="route('search.upload-category-tree')"
                                         :error="saveForm.errors.upload_category_id" selectedLabelKey="indentation_name"
                                         selectedValueKey="id" apiLabelKey="indentation_name" apiValueKey="id" :multiple="false"
-                                        v-if="pageReady" />
+                                        />
 
                                     <BFormInvalidFeedback v-if="saveForm.errors.upload_category_id">
                                         {{ saveForm.errors.upload_category_id }}
@@ -173,8 +173,6 @@ import { faSave } from '@fortawesome/free-solid-svg-icons'
 FontAswasomeLibrary.add(faSave)
 
 defineOptions({ layout: Layout })
-
-const pageReady = inject("pageReady")
 
 const { menuItem, menu } = defineProps({
     menuItem: Object,
@@ -285,6 +283,5 @@ onMounted(async () => {
             ],
         })
     )
-    pageReady.value = true
 })
 </script>

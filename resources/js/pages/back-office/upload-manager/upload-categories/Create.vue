@@ -21,7 +21,7 @@
 
                     <BCol md="6">
                         <BFormGroup label="Brief">
-                            <BFormTextarea v-if="pageReady" v-model="saveForm.brief" size="sm" placeholder="Enter brief"
+                            <BFormTextarea v-model="saveForm.brief" size="sm" placeholder="Enter brief"
                                 rows="4" :state="saveForm.errors.brief ? false : null" />
                             <BFormInvalidFeedback v-if="saveForm.errors.brief">
                                 {{ saveForm.errors.brief }}
@@ -31,7 +31,7 @@
 
                     <BCol md="12">
                         <BFormGroup label="Description">
-                            <BFormTextarea v-if="pageReady" v-model="saveForm.description" size="sm"
+                            <BFormTextarea v-model="saveForm.description" size="sm"
                                 placeholder="Enter description" rows="8"
                                 :state="saveForm.errors.description ? false : null" />
                             <BFormInvalidFeedback v-if="saveForm.errors.description">
@@ -59,7 +59,7 @@
                                         :apiUrl="route('search.upload-category-tree')"
                                         :error="saveForm.errors.parent_id" selectedLabelKey="indentation_name"
                                         selectedValueKey="id" apiLabelKey="indentation_name" apiValueKey="id"
-                                        :multiple="false" v-if="pageReady" />
+                                        :multiple="false" />
 
                                     <BFormInvalidFeedback v-if="saveForm.errors.parent_id">
                                         {{ saveForm.errors.parent_id }}
@@ -104,7 +104,7 @@
 
                             <BCol md="6">
                                 <BFormGroup label="SEO Brief">
-                                    <BFormTextarea v-if="pageReady" v-model="saveForm.seo_brief" size="sm" rows="3"
+                                    <BFormTextarea v-model="saveForm.seo_brief" size="sm" rows="3"
                                         placeholder="Enter SEO brief"
                                         :state="saveForm.errors.seo_brief ? false : null" />
                                     <BFormInvalidFeedback>
@@ -164,8 +164,6 @@ import { faSave } from '@fortawesome/free-solid-svg-icons'
 FontAswasomeLibrary.add(faSave)
 
 defineOptions({ layout: Layout })
-
-const pageReady = inject("pageReady")
 
 const { uploadCategory } = defineProps({
     uploadCategory: Object,
@@ -254,6 +252,5 @@ onMounted(async () => {
     )
 
     await nextTick()
-    pageReady.value = true
 })
 </script>

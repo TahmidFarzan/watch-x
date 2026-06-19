@@ -39,7 +39,7 @@
                                             selectedLabelKey="indentation_name"
                                             :selectedItem="searchForm?.upload_category_id" selectedValueKey="id"
                                             apiLabelKey="indentation_name" apiValueKey="id" :multiple="false"
-                                            v-if="pageReady" placeholder="Select category" />
+                                            placeholder="Select category" />
                                     </BCol>
 
                                     <BCol lg="3" md="3">
@@ -47,7 +47,7 @@
                                             :apiUrl="route('search.upload-tags')"
                                             :error="searchForm.errors.upload_tag_ids" selectedLabelKey="name"
                                             selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="true"
-                                            :selectedItem="searchForm?.upload_tag_ids" v-if="pageReady"
+                                            :selectedItem="searchForm?.upload_tag_ids"
                                             placeholder="Select tags" />
                                     </BCol>
 
@@ -131,7 +131,6 @@ FontAwesomeLibrary.add(
 
 defineOptions({ layout: Layout })
 
-const pageReady = inject("pageReady")
 const currentUrl = computed(() => window.location.href)
 const appLogoUrl = import.meta.env.VITE_APP_LOGO
 
@@ -229,6 +228,5 @@ onMounted(async () => {
     searchForm.is_latest_release = urlParams.get('is_latest_release') === 'true' ? true : null
 
     await nextTick()
-    pageReady.value = true
 })
 </script>

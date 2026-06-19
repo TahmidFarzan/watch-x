@@ -12,22 +12,22 @@
                                     :multiple="false" fieldName="per_page" :selectedItem="filterForm.per_page"
                                     selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name"
                                     apiValueKey="id" placeholder="Par page"
-                                    error="" v-if="pageReady"/>
+                                    error=""/>
                             </BCol>
 
-                            <BCol md="4" v-if="showSubjectType && pageReady" >
+                            <BCol md="4" v-if="showSubjectType" >
                                 <MultiSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.activity-log-subject-types')"
                                     :multiple="false" fieldName="subject_type" :selectedItem="filterForm.subject_type"
                                     selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name"
                                     apiValueKey="id" placeholder="Select subject"
-                                    error="" v-if="pageReady"/>
+                                    error=""/>
                             </BCol>
 
                             <BCol md="4">
                                 <MultiSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.users')"
                                     :multiple="false"  fieldName="causer_id" selectedLabelKey="name"
                                     selectedValueKey="id" apiLabelKey="name" apiValueKey="id" placeholder="Select causer"
-                                    selectedItem="" error="" v-if="pageReady"/>
+                                    selectedItem="" error=""/>
                             </BCol>
 
                             <BCol md="4">
@@ -122,8 +122,6 @@ const { activityLogs,showSubjectType } = defineProps({
     showSubjectType: Boolean,
 })
 
-const pageReady = inject("pageReady")
-
 const deletingRow = ref(null)
 const showDeleteModal = ref(false)
 const deleteProcessing = ref(false)
@@ -208,7 +206,6 @@ onMounted(async () => {
         })
     )
 
-    pageReady.value = true
 })
 
 </script>

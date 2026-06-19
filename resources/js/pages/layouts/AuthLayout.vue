@@ -118,11 +118,6 @@
                     </BCol>
 
                     <BCol :md="offcanvasSidebarEnable ? 12 : 9" :lg="offcanvasSidebarEnable ? 12 : 10">
-                        <div v-if="!pageReady"
-                            class="overlay d-flex justify-content-center align-items-center page-loader">
-                            <BSpinner variant="primary" label="Loading..." class="spinner" />
-                        </div>
-
                         <div>
                             <BBreadcrumb v-if="breadcrumbItems.length"
                                 class="border border-1 pt-3 mb-3 rounded rounded-2">
@@ -206,14 +201,11 @@ library.add(
     faRightFromBracket
 )
 
-const pageReady = ref(false)
 const logoutProcessing = ref(false)
 const logoutShowConfirmationModal = ref(false)
 const breadcrumbItems = ref([])
 const offcanvasSidebarShow = ref(false)
 const offcanvasSidebarEnable = ref(typeof window !== 'undefined' ? window.innerWidth < 768 : false)
-
-provide('pageReady', pageReady)
 
 const appName = import.meta.env.VITE_APP_NAME
 const appLogo = import.meta.env.VITE_APP_LOGO
@@ -265,9 +257,7 @@ function handleLogout() {
     })
 }
 
-watch(pageReady, ready => {
-    document.body.style.overflow = ready ? '' : 'hidden'
-})
+
 
 onMounted(() => {
     handlePageResize()

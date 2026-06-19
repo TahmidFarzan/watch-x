@@ -81,7 +81,7 @@
                                             :apiUrl="route('search.genders')" :multiple="false" fieldName="gender"
                                             :selectedItem="profileUpdateForm.gender" selectedLabelKey="name"
                                             selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
-                                            placeholder="Select" error="" v-if="pageReady" />
+                                            placeholder="Select" error="" />
                                         <div v-if="profileUpdateForm.errors.gender" class="invalid-feedback d-block">
                                             {{ profileUpdateForm.errors.gender }}
                                         </div>
@@ -98,7 +98,7 @@
                                             :apiUrl="route('search.religions')" :multiple="false" fieldName="religion"
                                             :selectedItem="profileUpdateForm.religion" selectedLabelKey="name"
                                             selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
-                                            placeholder="Select" error="" v-if="pageReady" />
+                                            placeholder="Select" error="" />
                                         <div v-if="profileUpdateForm.errors.religion" class="invalid-feedback d-block">
                                             {{ profileUpdateForm.errors.religion }}
                                         </div>
@@ -114,7 +114,7 @@
                                             :apiUrl="route('search.marital-statuses')" :multiple="false" fieldName="marital_status"
                                             :selectedItem="profileUpdateForm.marital_status" selectedLabelKey="name"
                                             selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
-                                            placeholder="Select" error="" v-if="pageReady" />
+                                            placeholder="Select" error="" />
                                         <div v-if="profileUpdateForm.errors.marital_status"
                                             class="invalid-feedback d-block">
                                             {{ profileUpdateForm.errors.marital_status }}
@@ -206,8 +206,6 @@ import 'vue-tel-input/vue-tel-input.css'
 
 defineOptions({ layout: Layout })
 
-const pageReady = inject("pageReady")
-
 const { user } = defineProps({
     user: Object,
 })
@@ -288,6 +286,6 @@ onMounted(async () => {
         })
     )
 
-    pageReady.value = true
+
 })
 </script>

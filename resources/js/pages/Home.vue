@@ -5,27 +5,27 @@
         <BRow class="g-3">
 
             <BCol md="12">
-                <HomeSearch @ready="onSectionReady" />
+                <HomeSearch/>
             </BCol>
 
             <BCol md="12">
-                <HomeTopSection @ready="onSectionReady" />
+                <HomeTopSection />
             </BCol>
 
             <GoogleAd :key="'section-separator-1-' + $page.url"/>
 
             <BCol md="12">
-                <HomeTrendingSection @ready="onSectionReady" />
+                <HomeTrendingSection />
             </BCol>
 
             <BCol md="12">
-                <HomeLatestReleaseSection @ready="onSectionReady" />
+                <HomeLatestReleaseSection />
             </BCol>
 
             <GoogleAd :key="'section-separator-2-' + $page.url"/>
 
             <BCol md="12">
-                <HomeAllReleaseSection @ready="onSectionReady" />
+                <HomeAllReleaseSection />
             </BCol>
 
         </BRow>
@@ -47,18 +47,4 @@ import HomeAllReleaseSection from '@/components/page/home/AllReleaseSection.vue'
 
 defineOptions({ layout: Layout })
 
-const pageReady = inject('pageReady')
-
-const totalSection = 4
-const readyCount = ref(0)
-
-const onSectionReady = () => {
-    if (readyCount.value >= totalSection) return
-
-    readyCount.value++
-
-    if (readyCount.value === totalSection) {
-        pageReady.value = true
-    }
-}
 </script>

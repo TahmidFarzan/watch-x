@@ -36,7 +36,6 @@ import { Head, useForm } from '@inertiajs/vue3'
 
 defineOptions({ layout: Layout })
 
-const pageReady = inject("pageReady")
 const textareaReady = ref(false)
 
 const { adsTxt } = defineProps({
@@ -92,6 +91,5 @@ onMounted(async () => {
     )
 
     textareaReady.value = true
-    pageReady.value = true
 })
 </script>

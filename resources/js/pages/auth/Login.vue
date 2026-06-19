@@ -72,8 +72,6 @@ FontAwesomeLibrary.add(faEye, faEyeSlash)
 
 defineOptions({ layout })
 
-const pageReady = inject("pageReady")
-
 const appEnv = import.meta.env.VITE_APP_ENV;
 
 const loginForm = useForm({
@@ -121,7 +119,4 @@ function handleLogin() {
     })
 }
 
-onMounted(async () => {
-    pageReady.value = true
-})
 </script>

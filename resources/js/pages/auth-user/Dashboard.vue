@@ -19,8 +19,6 @@ import { Head } from '@inertiajs/vue3'
 
 defineOptions({ layout: Layout })
 
-const pageReady = inject("pageReady")
-
 onMounted(async () => {
 
     await nextTick()
@@ -32,7 +30,5 @@ onMounted(async () => {
             ],
         })
     )
-
-    pageReady.value = true
 })
 </script>
