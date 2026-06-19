@@ -8,11 +8,9 @@
 
     <div class="dynamic-page">
         <BRow class="g-3">
-
             <BCol md="12">
                 <BCard>
                     <BRow class="g-4 align-items-start">
-
                         <BCol md="4" class="text-center">
                             <div v-if="upload?.feature_image_url" class="upload-thumb-small" @click="openLightboxAt(0)">
                                 <MediaBlurImage :src="upload.feature_image_url" :alt="upload?.name" />
@@ -35,34 +33,30 @@
                                 </p>
 
                                 <UploadMetaView :upload="upload" :showUploadTag="true" />
+
                                 <p v-if="upload?.show_hit_count" class="text-muted mb-t">
                                     <b>Views:</b>
                                     {{ upload?.hit_count }}
                                 </p>
 
-                            <div v-if="showSocialShare" class="share-box mt-3 d-flex align-items-center flex-wrap gap-2">
-                                <span class="fw-semibold me-2">Share:</span>
+                                <div v-if="showSocialShare"
+                                    class="share-box mt-3 d-flex align-items-center flex-wrap gap-2">
+                                    <span class="fw-semibold me-2">Share:</span>
 
                                     <ShareNetwork v-for="network in shareNetworks" :key="network" :network="network"
                                         :url="upload?.public_url" :title="upload?.name"
                                         :description="upload?.seo_brief || upload?.brief"
-                                        :media="upload?.social_thumbnail_url || upload?.feature_image_url"
-                                        class="share-btn">
+                                        :media="upload?.social_thumbnail_url || upload?.feature_image_url">
                                         <BButton size="sm" variant="outline-primary"
-                                            class="d-flex align-items-center gap-2">
+                                            class="share-btn d-flex align-items-center gap-2">
                                             <FontAwesomeIcon :icon="shareIcons[network]" />
                                         </BButton>
                                     </ShareNetwork>
                                 </div>
 
-                                <div class="mt-auto">
-
-                                </div>
+                                <div class="mt-auto"></div>
                             </div>
-
-
                         </BCol>
-
                     </BRow>
                 </BCard>
             </BCol>
@@ -74,7 +68,6 @@
             <BCol md="12" v-if="upload?.description">
                 <BCard>
                     <h5>Description</h5>
-
                     <div class="upload-description" v-html="upload.description"></div>
                 </BCard>
             </BCol>
@@ -98,7 +91,6 @@
                     </div>
                 </BCard>
             </BCol>
-
         </BRow>
     </div>
 
@@ -110,7 +102,6 @@
 import Layout from '@/pages/layouts/PublicLayout.vue'
 import UploadMetaView from '@/components/page/upload/MetaView.vue'
 import UploadBadge from '@/components/page/upload/Badge.vue'
-
 import MediaBlurImage from '@/components/common/media/BlurImage.vue'
 import GoogleAd from '@/components/common/util/GoogleAd.vue'
 
@@ -151,6 +142,7 @@ const { upload } = defineProps({
 const lightboxVisible = ref(false)
 const lightboxIndex = ref(0)
 const buttonVariants = ['primary', 'success', 'info', 'secondary']
+
 const shareNetworks = [
     'facebook',
     'twitter',
@@ -183,8 +175,11 @@ const allLightboxImages = computed(() => {
     if (upload?.description) {
         const div = document.createElement('div')
         div.innerHTML = upload.description
+
         div.querySelectorAll('img').forEach(img => {
-            if (img.src) images.push(img.src)
+            if (img.src) {
+                images.push(img.src)
+            }
         })
     }
 
@@ -200,18 +195,21 @@ onMounted(async () => {
     await nextTick()
 
     const container = document.querySelector('.upload-description')
-    if (!container) return
+
+    if (!container) {
+        return
+    }
 
     const imgs = container.querySelectorAll('img')
 
     imgs.forEach((img, i) => {
         img.style.cursor = 'zoom-in'
+
         img.addEventListener('click', () => {
             openLightboxAt(upload?.feature_image_url ? i + 1 : i)
         })
     })
 })
-
 </script>
 
 <style scoped>
@@ -236,12 +234,12 @@ onMounted(async () => {
     background: #f4f4f4;
 }
 
-.dynamic-page .share-box .share-btn button {
+.dynamic-page .share-box .share-btn {
     text-transform: capitalize;
     transition: all 0.2s ease;
 }
 
-.dynamic-page .share-box .share-btn button:hover {
+.dynamic-page .share-box .share-btn:hover {
     transform: translateY(-2px);
 }
 
