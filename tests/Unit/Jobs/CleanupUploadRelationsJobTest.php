@@ -2,7 +2,7 @@
 namespace Tests\Unit\Jobs;
 
 use App\Jobs\CleanupUploadRelationsJob;
-use App\Models\ActivityLog;
+use Spatie\Activitylog\Models\Activity;
 use App\Models\Upload;
 use App\Models\UploadCategory;
 use App\Models\UploadDownloadResolution;
@@ -62,7 +62,7 @@ class CleanupUploadRelationsJobTest extends TestCase
         }
 
         $this->assertTrue(
-            ActivityLog::where('subject_type', Upload::class)->where('subject_id', $this->upload->id)->exists()
+            Activity::where('subject_type', Upload::class)->where('subject_id', $this->upload->id)->exists()
         );
 
         $this->assertTrue($this->upload->uploadDownloadLinks()->exists());
@@ -72,7 +72,7 @@ class CleanupUploadRelationsJobTest extends TestCase
         (new CleanupUploadRelationsJob($this->upload->id))->handle();
 
         $this->assertFalse(
-            ActivityLog::where('subject_type', Upload::class)->where('subject_id', $this->upload->id)->exists()
+            Activity::where('subject_type', Upload::class)->where('subject_id', $this->upload->id)->exists()
         );
 
         $this->assertFalse(

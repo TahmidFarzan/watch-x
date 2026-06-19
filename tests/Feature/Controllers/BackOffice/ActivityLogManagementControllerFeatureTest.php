@@ -2,13 +2,14 @@
 
 namespace Tests\Feature\Controllers\BackOffice;
 
-use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
+use Spatie\Activitylog\Models\Activity;
 use Tests\Feature\Concerns\InteractsWithFeatureTestCase;
 use Tests\TestCase;
 
-class ActivityLogControllerFeatureTest extends TestCase
+class ActivityLogManagementControllerFeatureTest extends TestCase
 {
     use RefreshDatabase, InteractsWithFeatureTestCase;
 
@@ -39,15 +40,14 @@ class ActivityLogControllerFeatureTest extends TestCase
 
     public function test_activity_log_index_for_model_loads()
     {
-        $newUser = new User();
-
-        $activityLog = ActivityLog::where("subject_type", $newUser->getMorphClass())->whereNotNull('subject_id')->first();
+        $subject = User::factory()->create();
+        $activityLog = $this->createActivityLog($subject);
 
         $this->get(route(
             'back-office.activity-logs.show-all',
             [
-                'modelSlug'  => $activityLog->subject_type,
-                'recordSlug' => $activityLog?->subject?->slug,
+                'modelType' => 'user',
+                'recordId'  => $subject->id,
             ]
         ))
             ->assertOk()
@@ -64,12 +64,12 @@ class ActivityLogControllerFeatureTest extends TestCase
 
         $this->get(route(
             'back-office.activity-logs.details',
-            ['slug' => $activityLog->slug]
+            ['id' => $activityLog->id]
         ))
             ->assertOk()
             ->assertInertia(fn ($page) =>
                 $page->component('back-office/activity-logs/Details')
-                    ->where('activityLog.slug', $activityLog->slug)
+                    ->where('activityLog.id', $activityLog->id)
             );
     }
 
@@ -79,7 +79,7 @@ class ActivityLogControllerFeatureTest extends TestCase
 
         $this->delete(route(
             'back-office.activity-logs.delete',
-            ['slug' => $activityLog->slug]
+            ['id' => $activityLog->id]
         ))
             ->assertRedirect(route('back-office.activity-logs.index'));
     }
@@ -90,8 +90,21 @@ class ActivityLogControllerFeatureTest extends TestCase
     |--------------------------------------------------------------------------
     */
 
-    private function factoryCreateActivityLogs(int $count = 5)
+    private function factoryCreateActivityLogs(int $count = 5): Collection
     {
-        return ActivityLog::factory()->count($count)->create();
+        return collect(range(1, $count))->map(fn () => $this->createActivityLog());
+    }
+
+    private function createActivityLog(?User $subject = null): Activity
+    {
+        $logger = activity()
+            ->causedBy(auth()->user())
+            ->event('created');
+
+        if ($subject !== null) {
+            $logger->performedOn($subject);
+        }
+
+        return $logger->log('Test activity log');
     }
 }

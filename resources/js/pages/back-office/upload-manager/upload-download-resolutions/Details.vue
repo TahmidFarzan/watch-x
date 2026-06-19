@@ -67,7 +67,7 @@
 
                 <BCol md="12">
                     <BCard header="Activity Logs" header-tag="header">
-                        <RecentActivities :model-slug="'upload-download-resolution'" :model="uploadDownloadResolution" />
+                        <RecentActivities :model-type="'upload-download-resolution'" :model="uploadDownloadResolution" />
                     </BCard>
                 </BCol>
 

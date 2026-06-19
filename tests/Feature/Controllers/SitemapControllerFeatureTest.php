@@ -25,7 +25,7 @@ class SitemapControllerFeatureTest extends TestCase
     {
         $this->get(route('sitemaps.index'))
             ->assertOk()
-            ->assertHeader('Content-Type', 'application/xml');
+            ->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
     }
 
     /*
@@ -38,14 +38,14 @@ class SitemapControllerFeatureTest extends TestCase
     {
         $this->get(route('sitemaps.upload-categories'))
             ->assertOk()
-            ->assertHeader('Content-Type', 'application/xml');
+            ->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
     }
 
     public function test_upload_categories_with_page()
     {
         $this->get(route('sitemaps.upload-categories', ['page' => 1]))
             ->assertOk()
-            ->assertHeader('Content-Type', 'application/xml');
+            ->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
     }
 
     /*
@@ -58,14 +58,14 @@ class SitemapControllerFeatureTest extends TestCase
     {
         $this->get(route('sitemaps.upload-tags'))
             ->assertOk()
-            ->assertHeader('Content-Type', 'application/xml');
+            ->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
     }
 
     public function test_upload_tags_with_page()
     {
         $this->get(route('sitemaps.upload-tags', ['page' => 1]))
             ->assertOk()
-            ->assertHeader('Content-Type', 'application/xml');
+            ->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
     }
 
     /*
@@ -78,14 +78,14 @@ class SitemapControllerFeatureTest extends TestCase
     {
         $this->get(route('sitemaps.uploads'))
             ->assertOk()
-            ->assertHeader('Content-Type', 'application/xml');
+            ->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
     }
 
     public function test_uploads_with_page()
     {
         $this->get(route('sitemaps.uploads', ['page' => 1]))
             ->assertOk()
-            ->assertHeader('Content-Type', 'application/xml');
+            ->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
     }
 
     /*
@@ -98,6 +98,6 @@ class SitemapControllerFeatureTest extends TestCase
     {
         $this->get(route('sitemaps.latest-uploads'))
             ->assertOk()
-            ->assertHeader('Content-Type', 'application/xml');
+            ->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
     }
 }

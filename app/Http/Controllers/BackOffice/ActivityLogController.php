@@ -4,7 +4,6 @@ namespace App\Http\Controllers\BackOffice;
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Gate;
 use App\Services\BackOffice\ActivityLogService;
 use Inertia\Inertia;
 
@@ -21,10 +20,6 @@ class ActivityLogController extends Controller
     public function index(Request $request)
     {
         $showSubjectType = true;
-        $activityLog = $this->service->new();
-
-        Gate::authorize('viewAny', $activityLog);
-
         $activityLogs = $this->service->search(null, null, $request);
 
         return Inertia::render('back-office/activity-logs/Index', [
@@ -33,14 +28,10 @@ class ActivityLogController extends Controller
         ]);
     }
 
-    public function indexForModel(?string $modelSlug = null, ?string $recordSlug = null, Request $request)
+    public function indexForModel(?string $modelType = null, ?int $recordId = null, Request $request)
     {
         $showSubjectType = false;
-        $activityLog = $this->service->new();
-
-        Gate::authorize('viewAny', $activityLog);
-
-        $activityLogs = $this->service->search($modelSlug, $recordSlug, $request);
+        $activityLogs = $this->service->search($modelType, $recordId, $request);
 
         return Inertia::render('back-office/activity-logs/Index', [
             'activityLogs' => $activityLogs,
@@ -48,23 +39,19 @@ class ActivityLogController extends Controller
         ]);
     }
 
-    public function details(string $slug)
+    public function details(int $id)
     {
-        $activityLog = $this->service->findBySlug($slug);
+        $activityLog = $this->service->findById($id);
         $activityLog = $this->service->loadRelations($activityLog);
-
-        Gate::authorize('view', $activityLog);
 
         return Inertia::render('back-office/activity-logs/Details', [
             'activityLog' => $activityLog,
         ]);
     }
 
-    public function delete(string $slug)
+    public function delete(int $id)
     {
-        $activityLog = $this->service->findBySlug($slug);
-
-        Gate::authorize('delete', $activityLog);
+        $activityLog = $this->service->findById($id);
 
         $result = $this->service->delete($activityLog);
 

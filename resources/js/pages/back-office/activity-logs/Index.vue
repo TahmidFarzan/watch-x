@@ -68,7 +68,7 @@
                             <template #cell(actions)="data">
                                 <div class="d-flex gap-2">
                                     <BButton size="sm" variant="info"
-                                        :href="route('back-office.activity-logs.details', { slug: data.item.slug })">
+                                        :href="route('back-office.activity-logs.details', { id: data.item.id })">
                                         <FontAwesomeIcon icon="info" /> Details
                                     </BButton>
                                     <BButton size="sm" variant="danger" @click="confirmDelete(data.item)">
@@ -173,7 +173,7 @@ const handleDelete = (activityLog) => {
     if (!activityLog || deleteProcessing.value) return
 
     deleteProcessing.value = true
-    intertiaJsRoute.delete(route('back-office.activity-logs.delete', { slug : activityLog?.slug }), {
+    intertiaJsRoute.delete(route('back-office.activity-logs.delete', { id: activityLog?.id }), {
         onFinish: () => {
             deleteProcessing.value = false
             showDeleteModal.value = false

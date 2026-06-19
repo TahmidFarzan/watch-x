@@ -2,7 +2,7 @@
 namespace Tests\Unit\Jobs;
 
 use App\Jobs\CleanupMenuItemRelationsJob;
-use App\Models\ActivityLog;
+use Spatie\Activitylog\Models\Activity;
 use App\Models\Menu;
 use App\Models\MenuItem;
 use App\Models\User;
@@ -36,7 +36,7 @@ class CleanupMenuItemRelationsJobTest extends TestCase
         ]);
 
         $this->assertTrue(
-            ActivityLog::where('subject_type', MenuItem::class)->exists()
+            Activity::where('subject_type', MenuItem::class)->exists()
         );
 
         foreach ($menuItems as $menuItem) {
@@ -44,7 +44,7 @@ class CleanupMenuItemRelationsJobTest extends TestCase
         }
 
         $this->assertFalse(
-            ActivityLog::where('subject_type', MenuItem::class)->exists()
+            Activity::where('subject_type', MenuItem::class)->exists()
         );
     }
 

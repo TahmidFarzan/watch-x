@@ -3,7 +3,7 @@
 namespace Tests\Unit\Jobs;
 
 use App\Jobs\CleanupMenuRelationsJob;
-use App\Models\ActivityLog;
+use Spatie\Activitylog\Models\Activity;
 use App\Models\Menu;
 use App\Models\MenuItem;
 use App\Models\User;
@@ -65,7 +65,7 @@ class CleanupMenuRelationsJobTest extends TestCase
 
         // Assert preconditions
         $this->assertTrue(
-            ActivityLog::where('subject_type', Menu::class)->where('subject_id', $this->menu->id)->exists()
+            Activity::where('subject_type', Menu::class)->where('subject_id', $this->menu->id)->exists()
         );
 
         $this->assertTrue($this->menu->menuItems()->exists());
@@ -87,7 +87,7 @@ class CleanupMenuRelationsJobTest extends TestCase
         }
 
         $this->assertFalse(
-            ActivityLog::where('subject_type', Menu::class)->where('subject_id', $this->menu->id)->exists()
+            Activity::where('subject_type', Menu::class)->where('subject_id', $this->menu->id)->exists()
         );
     }
 

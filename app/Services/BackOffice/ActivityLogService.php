@@ -1,27 +1,22 @@
 <?php
 namespace App\Services\BackOffice;
 
-use App\Models\ActivityLog;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\Facades\LogBatch;
+use Spatie\Activitylog\Models\Activity;
 
 class ActivityLogService
 {
-    public function new (): ActivityLog
+    public function findById(int $id): Activity
     {
-        return new ActivityLog();
+        return Activity::query()->findOrFail($id);
     }
 
-    public function findBySlug(string $slug): ActivityLog
-    {
-        return ActivityLog::where('slug', $slug)->firstOrFail();
-    }
-
-    public function loadRelations(ActivityLog $activityLog): ActivityLog
+    public function loadRelations(Activity $activityLog): Activity
     {
         $activityLog->load([
             'causer',
@@ -31,19 +26,17 @@ class ActivityLogService
         return $activityLog;
     }
 
-    public function search(?string $modelSlug, ?string $recordSlug, Request $request)
+    public function search(?string $modelType, ?int $recordId, Request $request)
     {
         $perPage = (int) $request->input('per_page', 10);
 
-        $query = ActivityLog::query();
+        $query = Activity::query();
 
-        if ($modelSlug !== null && $recordSlug !== null) {
-            $subjectModel = 'App\\Models\\' . Str::studly($modelSlug);
+        if ($modelType !== null && $recordId !== null) {
+            $subjectModel = 'App\\Models\\' . Str::studly($modelType);
 
             $query->where('subject_type', $subjectModel)
-                ->whereHas('subject', function ($subjectQuery) use ($recordSlug) {
-                    $subjectQuery->where('slug', $recordSlug);
-                });
+                ->where('subject_id', $recordId);
         }
 
         if ($request->filled('subject_type')) {
@@ -71,7 +64,7 @@ class ActivityLogService
             ->appends($request->all());
     }
 
-    public function delete(ActivityLog $activityLog): array
+    public function delete(Activity $activityLog): array
     {
         try {
 

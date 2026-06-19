@@ -6,7 +6,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Concerns\InteractsWithFeatureTestCase;
 use Tests\TestCase;
 
-class SettingControllerFeatureTest extends TestCase
+class SettingManagementControllerFeatureTest extends TestCase
 {
     use RefreshDatabase, InteractsWithFeatureTestCase;
 

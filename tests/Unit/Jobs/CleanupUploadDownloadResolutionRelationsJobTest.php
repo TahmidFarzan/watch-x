@@ -3,7 +3,7 @@
 namespace Tests\Unit\Jobs;
 
 use App\Jobs\CleanupUploadDownloadResolutionRelationsJob;
-use App\Models\ActivityLog;
+use Spatie\Activitylog\Models\Activity;
 use App\Models\UploadDownloadResolution;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -32,14 +32,14 @@ class CleanupUploadDownloadResolutionRelationsJobTest extends TestCase
     public function test_deletes_upload_download_resolution_activities()
     {
         $this->assertTrue(
-            ActivityLog::where('subject_type', UploadDownloadResolution::class)->where('subject_id', $this->uploadDownloadResolution->id)->exists()
+            Activity::where('subject_type', UploadDownloadResolution::class)->where('subject_id', $this->uploadDownloadResolution->id)->exists()
         );
 
         // Run job
         (new CleanupUploadDownloadResolutionRelationsJob($this->uploadDownloadResolution->id))->handle();
 
         $this->assertFalse(
-            ActivityLog::where('subject_type', UploadDownloadResolution::class)->where('subject_id', $this->uploadDownloadResolution->id)->exists()
+            Activity::where('subject_type', UploadDownloadResolution::class)->where('subject_id', $this->uploadDownloadResolution->id)->exists()
         );
     }
 

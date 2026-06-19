@@ -9,7 +9,7 @@ use App\Http\Controllers\BackOffice\MenuController;
 use App\Http\Controllers\BackOffice\SettingController;
 use App\Http\Controllers\BackOffice\ThemeController;
 use App\Http\Controllers\BackOffice\UploadManagerController;
-use App\Http\Controllers\BackOffice\UserManagerController;
+use App\Http\Controllers\BackOffice\UserController;
 use App\Http\Controllers\FeedsController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\SearchController;
@@ -85,7 +85,6 @@ Route::prefix('search')->name('search.')->group(function () {
         Route::get('menu-models', [SearchController::class, 'menuModels'])->name('menu-models');
         Route::get('record-statuses', [SearchController::class, 'recordStatuses'])->name('record-statuses');
     });
-
 
     Route::middleware('response.cache:60,public,30,etag')->group(function () {
         Route::get('users', [SearchController::class, 'users'])->name('users');
@@ -206,16 +205,16 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
     });
 
     Route::prefix('users')->name('users.')->group(function () {
-        Route::get('/', [UserManagerController::class, 'index'])->name('index');
-        Route::get('create', [UserManagerController::class, 'create'])->name('create');
-        Route::get('edit/{slug}', [UserManagerController::class, 'edit'])->name('edit');
-        Route::get('details/{slug}', [UserManagerController::class, 'details'])->name('details');
+        Route::get('/', [UserController::class, 'index'])->name('index');
+        Route::get('create', [UserController::class, 'create'])->name('create');
+        Route::get('edit/{slug}', [UserController::class, 'edit'])->name('edit');
+        Route::get('details/{slug}', [UserController::class, 'details'])->name('details');
 
-        Route::post('save', [UserManagerController::class, 'save'])->name('save');
-        Route::patch('update/{slug}', [UserManagerController::class, 'update'])->name('update');
-        Route::delete('delete/{slug}', [UserManagerController::class, 'delete'])->name('delete');
-        Route::patch('active/{slug}', [UserManagerController::class, 'active'])->name('active');
-        Route::patch('inactive/{slug}', [UserManagerController::class, 'inactive'])->name('inactive');
+        Route::post('save', [UserController::class, 'save'])->name('save');
+        Route::patch('update/{slug}', [UserController::class, 'update'])->name('update');
+        Route::delete('delete/{slug}', [UserController::class, 'delete'])->name('delete');
+        Route::patch('active/{slug}', [UserController::class, 'active'])->name('active');
+        Route::patch('inactive/{slug}', [UserController::class, 'inactive'])->name('inactive');
     });
 
     Route::prefix('menus')->name('menus.')->group(function () {
@@ -257,10 +256,10 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
     Route::prefix('activity-logs')->name('activity-logs.')->group(function () {
         Route::get('index', [ActivityLogController::class, 'index'])->name('index');
 
-        Route::get('details/{slug}', [ActivityLogController::class, 'details'])->name('details');
-        Route::get('{modelSlug}/show-all/{recordSlug}', [ActivityLogController::class, 'indexForModel'])->name('show-all');
+        Route::get('details/{id}', [ActivityLogController::class, 'details'])->whereNumber('id')->name('details');
+        Route::get('{modelType}/show-all/{recordId}', [ActivityLogController::class, 'indexForModel'])->whereNumber('recordId')->name('show-all');
 
-        Route::delete('delete/{slug}', [ActivityLogController::class, 'delete'])->name('delete');
+        Route::delete('delete/{id}', [ActivityLogController::class, 'delete'])->whereNumber('id')->name('delete');
     });
 
     Route::prefix('queue-monitor')->name('queue-monitor.')->middleware('auth')->group(function () {

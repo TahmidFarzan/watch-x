@@ -3,7 +3,7 @@
 namespace Tests\Unit\Jobs;
 
 use App\Jobs\CleanupUploadTagRelationsJob;
-use App\Models\ActivityLog;
+use Spatie\Activitylog\Models\Activity;
 use App\Models\UploadTag;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -33,7 +33,7 @@ class CleanupUploadTagRelationsJobTest extends TestCase
     {
         // Sanity check
         $this->assertTrue(
-            ActivityLog::where('subject_type', UploadTag::class)->where('subject_id', $this->uploadTag->id)->exists()
+            Activity::where('subject_type', UploadTag::class)->where('subject_id', $this->uploadTag->id)->exists()
         );
 
         // Run job
@@ -41,7 +41,7 @@ class CleanupUploadTagRelationsJobTest extends TestCase
 
         // Assert activities removed
         $this->assertFalse(
-            ActivityLog::where('subject_type', UploadTag::class)->where('subject_id', $this->uploadTag->id)->exists()
+            Activity::where('subject_type', UploadTag::class)->where('subject_id', $this->uploadTag->id)->exists()
         );
     }
 

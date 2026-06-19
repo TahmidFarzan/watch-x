@@ -3,7 +3,7 @@
 namespace Tests\Unit\Jobs;
 
 use App\Jobs\CleanupUploadCategoryRelationsJob;
-use App\Models\ActivityLog;
+use Spatie\Activitylog\Models\Activity;
 use App\Models\UploadCategory;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -36,7 +36,7 @@ class CleanupUploadCategoryRelationsJobTest extends TestCase
         ]);
 
         $this->assertTrue(
-            ActivityLog::where('subject_type', UploadCategory::class)->where('subject_id', $this->parentCategory->id)->exists()
+            Activity::where('subject_type', UploadCategory::class)->where('subject_id', $this->parentCategory->id)->exists()
         );
 
         $this->assertTrue($this->parentCategory->descendants()->exists());
@@ -46,7 +46,7 @@ class CleanupUploadCategoryRelationsJobTest extends TestCase
 
         // Assert activities removed for parent
         $this->assertFalse(
-            ActivityLog::where('subject_type', UploadCategory::class)->where('subject_id', $this->parentCategory->id)->exists()
+            Activity::where('subject_type', UploadCategory::class)->where('subject_id', $this->parentCategory->id)->exists()
         );
 
         // Assert descendants removed

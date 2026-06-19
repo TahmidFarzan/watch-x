@@ -182,7 +182,7 @@
 
                 <BTab title="Activity Log">
                     <div class="p-2">
-                        <RecentActivities :model-slug="'user'" :model="user" />
+                        <RecentActivities :model-type="'user'" :model="user" />
                     </div>
                 </BTab>
             </BTabs>

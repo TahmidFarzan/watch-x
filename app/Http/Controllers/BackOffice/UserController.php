@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 
-class UserManagerController extends Controller
+class UserController extends Controller
 {
     protected UserService $service;
 
@@ -43,7 +43,7 @@ class UserManagerController extends Controller
         ]);
     }
 
-    public function xreate()
+    public function create()
     {
         $user = $this->service->new();
         Gate::authorize('create', $user);

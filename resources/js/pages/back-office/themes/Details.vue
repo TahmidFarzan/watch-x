@@ -75,7 +75,7 @@
 
                 <BCol md="12">
                     <BCard header="Activity Logs" header-tag="header">
-                        <RecentActivities :model-slug="'theme'" :model="theme" />
+                        <RecentActivities :model-type="'theme'" :model="theme" />
                     </BCard>
                 </BCol>
 

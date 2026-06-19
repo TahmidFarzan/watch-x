@@ -8,7 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Concerns\InteractsWithFeatureTestCase;
 use Tests\TestCase;
 
-class ThemeControllerFeatureTest extends TestCase
+class ThemeManagementControllerFeatureTest extends TestCase
 {
     use RefreshDatabase, InteractsWithFeatureTestCase;
 

@@ -72,7 +72,7 @@
 
                 <BCol md="12">
                     <BCard header="Activity Logs" header-tag="header">
-                        <RecentActivities :model-slug="'menu'" :model="menu" />
+                        <RecentActivities :model-type="'menu'" :model="menu" />
                     </BCard>
                 </BCol>
 

@@ -1,11 +1,11 @@
 <?php
 namespace Tests\Unit\Services\BackOffice;
 
-use App\Models\ActivityLog;
 use App\Services\BackOffice\ActivityLogService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Spatie\Activitylog\Models\Activity;
 use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 use Tests\TestCase;
 
@@ -30,18 +30,11 @@ class ActivityLogServiceTest extends TestCase
     | TESTS
     |-------------------------------------------------*/
 
-    public function test_creates_new_activity_log_instance(): void
-    {
-        $activityLog = $this->activityLogService->new();
-
-        $this->assertInstanceOf(ActivityLog::class, $activityLog);
-    }
-
-    public function test_finds_activity_log_by_slug(): void
+    public function test_finds_activity_log_by_id(): void
     {
         $activityLog = $this->createActivityLog();
 
-        $found = $this->activityLogService->findBySlug($activityLog->slug);
+        $found = $this->activityLogService->findById($activityLog->id);
 
         $this->assertSame($activityLog->id, $found->id);
     }
@@ -89,13 +82,19 @@ class ActivityLogServiceTest extends TestCase
     | HELPERS
     |-------------------------------------------------*/
 
-    private function createActivityLog(array $attributes = []): ActivityLog
+    private function createActivityLog(array $attributes = []): Activity
     {
-        return ActivityLog::factory()->create($attributes);
+        return Activity::query()->create(array_merge([
+            'log_name'    => 'default',
+            'description' => 'Test activity log',
+            'event'       => 'created',
+        ], $attributes));
     }
 
     private function createActivityLogs(int $count = 3, array $attributes = []): void
     {
-        ActivityLog::factory()->count($count)->create($attributes);
+        foreach (range(1, $count) as $index) {
+            $this->createActivityLog($attributes);
+        }
     }
 }

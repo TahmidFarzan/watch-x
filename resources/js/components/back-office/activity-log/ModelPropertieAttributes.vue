@@ -12,7 +12,7 @@
                     {{ formatDateTime(item.created_at) }}
                 </template>
                 <template #cell(link)="{ item }">
-                    <BButton :href="route('back-office.activity-logs.details', { slug: item.slug })"
+                    <BButton :href="route('back-office.activity-logs.details', { id: item.id })"
                         variant="outline-info" size="sm" class="m-1">
                         <FontAwesomeIcon icon="info" /> Details
                     </BButton>
@@ -21,7 +21,7 @@
 
             <div class="d-flex justify-content-center">
                 <BButton
-                    :href="route('back-office.activity-logs.show-all', { modelSlug: modelSlug, recordSlug: model?.slug })"
+                    :href="route('back-office.activity-logs.show-all', { modelType: modelType, recordId: model?.id })"
                     variant="outline-secondary" class="d-flex justify-content-center">
                     Show all
                 </BButton>
@@ -43,9 +43,9 @@ import { formatDateTime } from '@/composables/useDateTime'
 
 FontAwesomeLibrary.add(faInfo)
 
-const { model, modelSlug } = defineProps({
+const { model, modelType } = defineProps({
     model: { type: Object, required: true },
-    modelSlug: {
+    modelType: {
         type: String,
         required: true,
     },

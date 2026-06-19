@@ -3,7 +3,7 @@
 namespace Tests\Unit\Jobs;
 
 use App\Jobs\CleanupThemeRelationsJob;
-use App\Models\ActivityLog;
+use Spatie\Activitylog\Models\Activity;
 use App\Models\Theme;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -33,13 +33,13 @@ class CleanupThemeRelationsJobTest extends TestCase
     {
         // Theme uses LogsActivity → activity auto-created
         $this->assertTrue(
-            ActivityLog::where('subject_type', Theme::class)->where('subject_id', $this->theme->id)->exists()
+            Activity::where('subject_type', Theme::class)->where('subject_id', $this->theme->id)->exists()
         );
 
         (new CleanupThemeRelationsJob($this->theme->id))->handle();
 
         $this->assertFalse(
-            ActivityLog::where('subject_type', Theme::class)->where('subject_id', $this->theme->id)->exists()
+            Activity::where('subject_type', Theme::class)->where('subject_id', $this->theme->id)->exists()
         );
     }
 

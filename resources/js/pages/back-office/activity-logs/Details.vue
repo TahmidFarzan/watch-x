@@ -119,7 +119,7 @@ function handleDelete() {
 
     deleting.value = true
 
-    intertiaJsRoute.delete(route('back-office.activity-logs.delete', { slug: activityLog?.slug }), {
+    intertiaJsRoute.delete(route('back-office.activity-logs.delete', { id: activityLog?.id }), {
         onFinish: () => {
             deleting.value = false
             showDeleteModal.value = false

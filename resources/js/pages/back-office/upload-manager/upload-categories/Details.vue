@@ -124,7 +124,7 @@
 
                 <BCol md="12">
                     <BCard header="Activity Logs" header-tag="header">
-                        <RecentActivities :model-slug="'upload-category'" :model="uploadCategory" />
+                        <RecentActivities :model-type="'upload-category'" :model="uploadCategory" />
                     </BCard>
                 </BCol>
 

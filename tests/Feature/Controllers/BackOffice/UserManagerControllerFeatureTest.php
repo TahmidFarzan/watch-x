@@ -24,10 +24,10 @@ class UserManagerControllerFeatureTest extends TestCase
 
     public function test_user_manager_dashboard_loads()
     {
-        $this->get(route('back-office.user-manager.index'))
+        $this->get(route('back-office.users.index'))
             ->assertOk()
             ->assertInertia(fn($page) =>
-                $page->component('back-office/user-manager/Index')
+                $page->component('back-office/users/Index')
             );
     }
 
@@ -45,28 +45,28 @@ class UserManagerControllerFeatureTest extends TestCase
         $this->get(route('back-office.users.index'))
             ->assertOk()
             ->assertInertia(fn($page) =>
-                $page->component('back-office/user-manager/users/Index')
+                $page->component('back-office/users/Index')
             );
 
         // create
         $this->get(route('back-office.users.create'))
             ->assertOk()
             ->assertInertia(fn($page) =>
-                $page->component('back-office/user-manager/users/Create')
+                $page->component('back-office/users/Create')
             );
 
         // details
         $this->get(route('back-office.users.details', ['slug' => $user->slug]))
             ->assertOk()
             ->assertInertia(fn($page) =>
-                $page->component('back-office/user-manager/users/Details')
+                $page->component('back-office/users/Details')
             );
 
         // edit
         $this->get(route('back-office.users.edit', ['slug' => $user->slug]))
             ->assertOk()
             ->assertInertia(fn($page) =>
-                $page->component('back-office/user-manager/users/Create')
+                $page->component('back-office/users/Create')
             );
 
         // save
