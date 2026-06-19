@@ -14,14 +14,14 @@
                     <BForm @submit.prevent="applyFilter" class="filter-form">
                         <BRow class="g-3">
                             <BCol md="4">
-                                <VSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.per-pages')"
+                                <MultiSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.per-pages')"
                                     :multiple="false" fieldName="per_page" :selectedItem="filterForm.per_page"
                                     selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
                                     placeholder="Par page" error="" v-if="pageReady" />
                             </BCol>
 
                             <BCol md="4">
-                                <VSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.users')"
+                                <MultiSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.users')"
                                     :multiple="false" fieldName="created_by_id" selectedLabelKey="name"
                                     selectedValueKey="id" apiLabelKey="name" apiValueKey="id" placeholder="Created by"
                                     selectedItem="" error="" v-if="pageReady" />
@@ -116,7 +116,7 @@
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
 import ModelPagination from '@/components/common/model/Pagination.vue'
-import VSelectInfinityLoadingApi from '@/components/common/v-select/InfinityLoadingApi.vue'
+import MultiSelectInfinityLoadingApi from '@/components/common/multi-select/InfinityLoadingApi.vue'
 
 import { ref, computed, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'
@@ -137,7 +137,6 @@ import {
 
 FontAwesomeLibrary.add(faTrash, faFilter, faInfo, faPlus, faPen, faEye, faEyeSlash)
 
-import 'vue-select/dist/vue-select.css'
 
 defineOptions({ layout: Layout })
 

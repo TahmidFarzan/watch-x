@@ -196,7 +196,6 @@ import {
     toggleCurrentPasswordVisibility
 } from '@/composables/usePassword'
 
-import 'vue-select/dist/vue-select.css'
 import 'vue-tel-input/vue-tel-input.css'
 
 FontAwesomeLibrary.add(faInfo, faEye, faEyeSlash)

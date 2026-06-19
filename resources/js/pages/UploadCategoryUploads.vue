@@ -76,7 +76,7 @@
                                 <BRow class="g-3">
 
                                     <BCol lg="4" md="4">
-                                        <VSelectInfinityLoadingApi fieldName="upload_category_id" :form="filterForm"
+                                        <MultiSelectInfinityLoadingApi fieldName="upload_category_id" :form="filterForm"
                                             :apiUrl="route('search.upload-category-tree') + '?parent_id=' + uploadCategory?.id"
                                             :error="filterForm.errors.upload_category_id"
                                             selectedLabelKey="indentation_name"
@@ -86,7 +86,7 @@
                                     </BCol>
 
                                     <BCol lg="4" md="4">
-                                        <VSelectInfinityLoadingApi fieldName="upload_tag_ids" :form="filterForm"
+                                        <MultiSelectInfinityLoadingApi fieldName="upload_tag_ids" :form="filterForm"
                                             :apiUrl="route('search.upload-tags')"
                                             :error="filterForm.errors.upload_tag_ids" selectedLabelKey="name"
                                             selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="true"
@@ -151,7 +151,7 @@ import GoogleAd from '@/components/common/util/GoogleAd.vue'
 import ModelPagination from '@/components/common/model/Pagination.vue'
 import UploadSingleItemCard from '@/components/page/upload/SingleItemCard.vue'
 import MediaBlurImage from '@/components/common/media/BlurImage.vue'
-import VSelectInfinityLoadingApi from '@/components/common/v-select/InfinityLoadingApi.vue'
+import MultiSelectInfinityLoadingApi from '@/components/common/multi-select/InfinityLoadingApi.vue'
 
 import { inject, onMounted, computed, nextTick, watch } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'

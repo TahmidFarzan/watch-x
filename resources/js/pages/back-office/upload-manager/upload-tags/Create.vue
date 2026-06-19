@@ -107,7 +107,6 @@ import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
 import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
 import { faSave } from '@fortawesome/free-solid-svg-icons'
 
-import 'vue-select/dist/vue-select.css'
 
 defineOptions({ layout: Layout })
 

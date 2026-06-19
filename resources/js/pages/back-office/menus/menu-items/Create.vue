@@ -33,7 +33,7 @@
                                         Parent <span class="text-danger">*</span>
                                     </template>
 
-                                    <VSelectInfinityLoadingApi :selectedItem="menuItem?.parent"
+                                    <MultiSelectInfinityLoadingApi :selectedItem="menuItem?.parent"
                                         fieldName="parent_id" :form="saveForm" :apiUrl="route('search.menu-item-tree')+'?menu_id='+menu?.id"
                                         :error="saveForm.errors.parent_id" selectedLabelKey="indentation_name"
                                         selectedValueKey="id" apiLabelKey="indentation_name" apiValueKey="id" :multiple="false"
@@ -79,7 +79,7 @@
                                         Menu model <span class="text-danger">*</span>
                                     </template>
 
-                                    <VSelectInfinityLoadingApi :selectedItem="menuItem?.menu_model_name"
+                                    <MultiSelectInfinityLoadingApi :selectedItem="menuItem?.menu_model_name"
                                         fieldName="menu_model" :form="saveForm" :apiUrl="route('search.menu-models')"
                                         :error="saveForm.errors.menu_model" selectedLabelKey="name"
                                         selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="false"
@@ -97,7 +97,7 @@
                                         Upload Category <span class="text-danger">*</span>
                                     </template>
 
-                                    <VSelectInfinityLoadingApi :selectedItem="menuItem?.menu_model"
+                                    <MultiSelectInfinityLoadingApi :selectedItem="menuItem?.menu_model"
                                         fieldName="upload_category_id" :form="saveForm"
                                         :apiUrl="route('search.upload-category-tree')"
                                         :error="saveForm.errors.upload_category_id" selectedLabelKey="indentation_name"
@@ -161,7 +161,7 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import VSelectInfinityLoadingApi from '@/components/common/v-select/InfinityLoadingApi.vue'
+import MultiSelectInfinityLoadingApi from '@/components/common/multi-select/InfinityLoadingApi.vue'
 
 import { computed, ref, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'

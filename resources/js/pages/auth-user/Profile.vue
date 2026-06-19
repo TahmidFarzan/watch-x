@@ -77,7 +77,7 @@
                                         <template #label>
                                             Gender <span class="text-danger">*</span>
                                         </template>
-                                        <VSelectInfinityLoadingApi :form="profileUpdateForm"
+                                        <MultiSelectInfinityLoadingApi :form="profileUpdateForm"
                                             :apiUrl="route('search.genders')" :multiple="false" fieldName="gender"
                                             :selectedItem="profileUpdateForm.gender" selectedLabelKey="name"
                                             selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
@@ -94,7 +94,7 @@
                                             Religion <span class="text-danger">*</span>
                                         </template>
 
-                                        <VSelectInfinityLoadingApi :form="profileUpdateForm"
+                                        <MultiSelectInfinityLoadingApi :form="profileUpdateForm"
                                             :apiUrl="route('search.religions')" :multiple="false" fieldName="religion"
                                             :selectedItem="profileUpdateForm.religion" selectedLabelKey="name"
                                             selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
@@ -110,7 +110,7 @@
                                         <template #label>
                                             Marital Status <span class="text-danger">*</span>
                                         </template>
-                                        <VSelectInfinityLoadingApi :form="profileUpdateForm"
+                                        <MultiSelectInfinityLoadingApi :form="profileUpdateForm"
                                             :apiUrl="route('search.marital-statuses')" :multiple="false" fieldName="marital_status"
                                             :selectedItem="profileUpdateForm.marital_status" selectedLabelKey="name"
                                             selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
@@ -192,7 +192,7 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import VSelectInfinityLoadingApi from '@/components/common/v-select/InfinityLoadingApi.vue'
+import MultiSelectInfinityLoadingApi from '@/components/common/multi-select/InfinityLoadingApi.vue'
 import RecentActivities from '@/components/back-office/activity-log/RecentModelActivities.vue'
 
 import { onMounted, nextTick, inject } from 'vue'

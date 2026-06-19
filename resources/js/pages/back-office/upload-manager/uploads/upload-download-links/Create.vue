@@ -23,7 +23,7 @@
                             <template #label>
                                 Upload download resolution <span class="text-danger">*</span>
                             </template>
-                            <VSelectInfinityLoadingApi :selectedItem="uploadDownloadLink?.upload_download_resolution"
+                            <MultiSelectInfinityLoadingApi :selectedItem="uploadDownloadLink?.upload_download_resolution"
                                 fieldName="upload_download_resolution_id" :form="saveForm"
                                 :apiUrl="route('search.upload-download-resolutions')"
                                 :error="saveForm.errors.upload_download_resolution_id" selectedLabelKey="name"
@@ -74,7 +74,7 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import VSelectInfinityLoadingApi from '@/components/common/v-select/InfinityLoadingApi.vue'
+import MultiSelectInfinityLoadingApi from '@/components/common/multi-select/InfinityLoadingApi.vue'
 
 import { computed, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'

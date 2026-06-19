@@ -26,7 +26,7 @@
                                         Topbar menu <span class="text-danger">*</span>
                                     </template>
 
-                                    <VSelectInfinityLoadingApi :selectedItem="theme?.topbar_menu"
+                                    <MultiSelectInfinityLoadingApi :selectedItem="theme?.topbar_menu"
                                         fieldName="topbar_menu_id" :form="saveForm" :apiUrl="route('search.menus')+'?is_topbar=true'"
                                         :error="saveForm.errors.topbar_menu_id" selectedLabelKey="indentation_name"
                                         selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="false"
@@ -44,7 +44,7 @@
                                         Header menu <span class="text-danger">*</span>
                                     </template>
 
-                                    <VSelectInfinityLoadingApi :selectedItem="theme?.header_menu"
+                                    <MultiSelectInfinityLoadingApi :selectedItem="theme?.header_menu"
                                         fieldName="header_menu_id" :form="saveForm" :apiUrl="route('search.menus')+'?is_header=true'"
                                         :error="saveForm.errors.header_menu_id" selectedLabelKey="indentation_name"
                                         selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="false"
@@ -62,7 +62,7 @@
                                         Footer menu <span class="text-danger">*</span>
                                     </template>
 
-                                    <VSelectInfinityLoadingApi :selectedItem="theme?.footer_menu"
+                                    <MultiSelectInfinityLoadingApi :selectedItem="theme?.footer_menu"
                                         fieldName="footer_menu_id" :form="saveForm" :apiUrl="route('search.menus')+'?is_footer=true'"
                                         :error="saveForm.errors.footer_menu_id" selectedLabelKey="indentation_name"
                                         selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="false"
@@ -102,7 +102,7 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import VSelectInfinityLoadingApi from '@/components/common/v-select/InfinityLoadingApi.vue'
+import MultiSelectInfinityLoadingApi from '@/components/common/multi-select/InfinityLoadingApi.vue'
 
 import { computed, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'

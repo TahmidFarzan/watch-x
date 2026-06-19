@@ -47,7 +47,7 @@
                             <template #label>
                                 Gender <span class="text-danger">*</span>
                             </template>
-                            <VSelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.genders')"
+                            <MultiSelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.genders')"
                                 :multiple="false" fieldName="gender" :selectedItem="saveForm.gender"
                                 selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
                                 placeholder="Select" error="" v-if="pageReady" />
@@ -63,7 +63,7 @@
                                 Religion <span class="text-danger">*</span>
                             </template>
 
-                            <VSelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.religions')"
+                            <MultiSelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.religions')"
                                 :multiple="false" fieldName="religion" :selectedItem="saveForm.religion"
                                 selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
                                 placeholder="Select" error="" v-if="pageReady" />
@@ -78,7 +78,7 @@
                             <template #label>
                                 Marital Status <span class="text-danger">*</span>
                             </template>
-                            <VSelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.marital-statuses')"
+                            <MultiSelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.marital-statuses')"
                                 :multiple="false" fieldName="marital_status" :selectedItem="saveForm.marital_status"
                                 selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
                                 placeholder="Select" error="" v-if="pageReady" />
@@ -215,7 +215,7 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import VSelectInfinityLoadingApi from '@/components/common/v-select/InfinityLoadingApi.vue'
+import MultiSelectInfinityLoadingApi from '@/components/common/multi-select/InfinityLoadingApi.vue'
 
 import { computed, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'

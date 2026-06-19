@@ -162,7 +162,7 @@ class FeedsControllerFeatureTest extends TestCase
 
     private function factoryCreateUploadCategoryWithUploads()
     {
-        $uploadCategory = UploadCategory::factory()->create();
+        $uploadCategory = UploadCategory::factory()->create(['is_active' => true]);
 
         $this->factoryCreateUploads($uploadCategory,25);
 
@@ -171,7 +171,7 @@ class FeedsControllerFeatureTest extends TestCase
 
     private function factoryCreateUploadTagWithUploads()
     {
-        $uploadTag = UploadTag::factory()->create();
+        $uploadTag = UploadTag::factory()->create(['is_active' => true]);
 
         $hasUpload = $this->hasUpload();
         if ($hasUpload == false) {
