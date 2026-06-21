@@ -269,9 +269,6 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
     Route::prefix('settings')->name('settings.')->group(function () {
         Route::get('/', [SettingController::class, 'index'])->name('index');
 
-        Route::get('edit/{slug}', [SettingController::class, 'settingEdit'])->name('edit');
-        Route::post('save/{slug}', [SettingController::class, 'settingSave'])->name('save');
-
         Route::prefix('queue')->name('queue.')->group(function () {
             Route::get('start', [SettingController::class, 'queueStart'])->name('start');
             Route::get('restarted', [SettingController::class, 'queueReStart'])->name('restart');

@@ -1,6 +1,7 @@
 <template>
 
     <Head title="Setting" />
+
     <div class="dynamic-page">
         <BCard>
             <BTabs>
@@ -33,7 +34,7 @@
                     </BCardText>
                 </BTab>
 
-                <!-- Schedule -->
+                <!-- Schedule Tab -->
                 <BTab title="Schedule">
                     <BCardText class="p-2">
                         <BLink :href="route('back-office.settings.schedule.start')" class="btn btn-primary m-2">
@@ -46,7 +47,7 @@
                     </BCardText>
                 </BTab>
 
-                <!-- Sitemaps -->
+                <!-- Sitemaps Tab -->
                 <BTab title="Sitemaps">
                     <BCardText class="p-2">
                         <BListGroup>
@@ -98,11 +99,10 @@
                     </BCardText>
                 </BTab>
 
-                <!-- Feeds -->
+                <!-- Feeds Tab -->
                 <BTab title="Feeds">
                     <BCardText class="p-2">
                         <BListGroup>
-                            <!-- All Uploads Feeds -->
                             <BListGroupItem>
                                 <b>All Uploads Feeds (RSS):</b>
                                 <div>
@@ -121,7 +121,6 @@
                                 </div>
                             </BListGroupItem>
 
-                            <!-- Latest Uploads Feeds -->
                             <BListGroupItem>
                                 <b>Latest Uploads Feeds (RSS):</b>
                                 <div>
@@ -140,23 +139,39 @@
                                 </div>
                             </BListGroupItem>
 
-                            <!-- Upload Category Feeds -->
                             <BListGroupItem>
-                                <b>Upload Category Feeds:(siteUrl:SiteUrl, feedType:[atom,rss], slug:CategorySlug)</b>
+                                <b>Upload Category Feeds: (siteUrl: SiteUrl, feedType: [atom, rss], slug:
+                                    CategorySlug)</b>
                                 <div>
                                     <code>{siteUrl}/feeds/{feedType}/upload-categories/{slug}/uploads</code>
                                 </div>
                             </BListGroupItem>
 
-                            <!-- Upload Tag Feeds -->
                             <BListGroupItem>
-                                <b>Upload Tag Feeds:(siteUrl:SiteUrl, feedType:[atom,rss], slug:TagSlug)</b>
+                                <b>Upload Tag Feeds: (siteUrl: SiteUrl, feedType: [atom, rss], slug: TagSlug)</b>
                                 <div>
                                     <code>{siteUrl}/feeds/{feedType}/upload-tags/{slug}/uploads</code>
                                 </div>
                             </BListGroupItem>
-
                         </BListGroup>
+                    </BCardText>
+                </BTab>
+
+                <!-- Ads.txt Tab -->
+                <BTab title="Ads.txt">
+                    <BCardText class="p-2">
+                        <BLink :href="route('back-office.settings.ads-txt.edit')" class="btn btn-primary m-1">
+                            <FontAwesomeIcon icon="pen" class="me-2" /> Edit Ads.txt
+                        </BLink>
+                    </BCardText>
+                </BTab>
+
+                <!-- Robots.txt Tab -->
+                <BTab title="Robots.txt">
+                    <BCardText class="p-2">
+                        <BLink :href="route('back-office.settings.robots-txt.edit')" class="btn btn-primary m-1">
+                            <FontAwesomeIcon icon="pen" class="me-2" /> Edit Robots.txt
+                        </BLink>
                     </BCardText>
                 </BTab>
             </BTabs>
@@ -167,25 +182,43 @@
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
 
-
-import { onMounted, nextTick, inject } from 'vue'
+import { onMounted, nextTick } from 'vue'
 import { Head } from '@inertiajs/vue3'
 
-import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
-import { library as FontAwesomeLibrary  } from '@fortawesome/fontawesome-svg-core'
-import { faPen, faStar, faPlay, faBroom, faBolt, faRotateLeft, faCheck } from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
+import {
+    faPen,
+    faStar,
+    faPlay,
+    faBroom,
+    faBolt,
+    faRotateLeft,
+    faCheck,
+    faXmark,
+} from '@fortawesome/free-solid-svg-icons'
 
-FontAwesomeLibrary.add(faPen, faStar, faPlay, faBroom, faBolt, faRotateLeft, faCheck)
+FontAwesomeLibrary.add(
+    faPen,
+    faStar,
+    faPlay,
+    faBroom,
+    faBolt,
+    faRotateLeft,
+    faCheck,
+    faXmark
+)
 
 defineOptions({ layout: Layout })
 
 onMounted(async () => {
     await nextTick()
+
     window.dispatchEvent(
         new CustomEvent('set-breadcrumb', {
             detail: [
                 { text: 'Dashboard', href: route('auth-user.dashboard.index') },
-                { text: 'Settings', active: true }
+                { text: 'Settings', active: true },
             ],
         })
     )
