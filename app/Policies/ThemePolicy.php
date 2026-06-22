@@ -19,18 +19,9 @@ class ThemePolicy
         return Response::allow();
     }
 
-    public function create(User $user): Response
-    {
-        return Response::allow();
-    }
-
     public function update(User $user, Theme $theme): Response
     {
         return Response::allow();
     }
 
-    public function delete(User $user, Theme $theme): Response
-    {
-        return Response::allow();
-    }
 }

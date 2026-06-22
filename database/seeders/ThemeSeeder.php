@@ -1,52 +1,108 @@
 <?php
-
 namespace Database\Seeders;
 
-use App\Models\Menu;
-use App\Models\User;
+use App\Helpers\ThemeHelper;
 use App\Models\Theme;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class ThemeSeeder extends Seeder
 {
     public function run(): void
     {
-        if (config("database.default") === 'sqlite') {
+        if (config('database.default') === 'sqlite') {
             DB::statement('PRAGMA foreign_keys = OFF;');
             Theme::query()->delete();
             DB::statement("DELETE FROM sqlite_sequence WHERE name='themes'");
             DB::statement('PRAGMA foreign_keys = ON;');
         }
 
-        if (config("database.default") === 'mysql') {
+        if (config('database.default') === 'mysql') {
             DB::statement('SET FOREIGN_KEY_CHECKS=0;');
             Theme::truncate();
             DB::statement('SET FOREIGN_KEY_CHECKS=1;');
         }
 
-        if (in_array(config("database.default"), ['pgsql', 'sqlsrv'])) {
+        if (in_array(config('database.default'), ['pgsql', 'sqlsrv'])) {
             Theme::truncate();
         }
-        $user = User::where("id", 1)->first() ?? null;
 
-        $topbarMenu = Menu::where("is_topbar", true)->first() ?? null;
-        $headerMenu = Menu::where("is_header", true)->first() ?? null;
-        $footerMenu = Menu::where("is_footer", true)->first() ?? null;
+        Theme::factory()->state([
+            'group' => ThemeHelper::GROUP_APP,
+            'label' => ThemeHelper::OPTION_SHOW_NAME_ON_HEADER_MENU,
+            'type'  => ThemeHelper::VALUE_TYPE_BOOLEAN,
+            'value' => true,
+        ])->create();
 
-        $themes = [
-            ["name" => "Default", "topbar_menu_id" => $topbarMenu?->id ?? "1", "header_menu_id" => $headerMenu?->id ?? "2", "footer_menu_id" => $footerMenu?->id ?? "3" ,"is_active" => true],
-        ];
+        Theme::factory()->state([
+            'group' => ThemeHelper::GROUP_APP,
+            'label' => ThemeHelper::OPTION_SHOW_LOGO_ON_HEADER_MENU,
+            'type'  => ThemeHelper::VALUE_TYPE_BOOLEAN,
+            'value' => true,
+        ])->create();
 
-        foreach ($themes as $theme) {
-            Theme::create([
-                'name'          => $theme['name'],
-                'topbar_menu_id'     => $theme['topbar_menu_id'],
-                'header_menu_id'     => $theme['header_menu_id'],
-                'footer_menu_id'     => $theme['footer_menu_id'],
-                "created_by_id" => $user?->id ?? "1",
-                'is_active'     => $theme["is_active"],
-            ]);
-        }
+        Theme::factory()->state([
+            'group' => ThemeHelper::GROUP_APP,
+            'label' => ThemeHelper::OPTION_SHOW_BREAKING_NEWS,
+            'type'  => ThemeHelper::VALUE_TYPE_BOOLEAN,
+            'value' => true,
+        ])->create();
+
+        Theme::factory()->state([
+            'group' => ThemeHelper::GROUP_MENU,
+            'label' => ThemeHelper::OPTION_SHOW_TOPBAR_MENU,
+            'type'  => ThemeHelper::VALUE_TYPE_BOOLEAN,
+            'value' => true,
+        ])->create();
+
+        Theme::factory()->state([
+            'group' => ThemeHelper::GROUP_MENU,
+            'label' => ThemeHelper::OPTION_SHOW_FOOTER_MENU,
+            'type'  => ThemeHelper::VALUE_TYPE_BOOLEAN,
+            'value' => true,
+        ])->create();
+
+        Theme::factory()->state([
+            'group' => ThemeHelper::GROUP_SOCIAL_LINK,
+            'label' => ThemeHelper::OPTION_FB_SOCIAL_LINK,
+            'type'  => ThemeHelper::VALUE_TYPE_URL,
+            'value' => "https://facebook.com",
+        ])->create();
+
+        Theme::factory()->state([
+            'group' => ThemeHelper::GROUP_SOCIAL_LINK,
+            'label' => ThemeHelper::OPTION_YOUTUBE_SOCIAL_LINK,
+            'type'  => ThemeHelper::VALUE_TYPE_URL,
+            'value' => "https://youtube.com",
+        ])->create();
+
+        Theme::factory()->state([
+            'group' => ThemeHelper::GROUP_APP,
+            'label' => ThemeHelper::OPTION_GOOGLE_SEARCH_CONSOLE_HEADER,
+            'type'  => ThemeHelper::VALUE_TYPE_TEXT,
+            'value' => null,
+        ])->create();
+
+        Theme::factory()->state([
+            'group' => ThemeHelper::GROUP_APP,
+            'label' => ThemeHelper::OPTION_GOOGLE_ANALYTIC_HEADER,
+            'type'  => ThemeHelper::VALUE_TYPE_TEXT,
+            'value' => null,
+        ])->create();
+
+        Theme::factory()->state([
+            'group' => ThemeHelper::GROUP_APP,
+            'label' => ThemeHelper::OPTION_GOOGLE_TAG_MANAGER_HEADER,
+            'type'  => ThemeHelper::VALUE_TYPE_TEXT,
+            'value' => null,
+        ])->create();
+
+        Theme::factory()->state([
+            'group' => ThemeHelper::GROUP_APP,
+            'label' => ThemeHelper::OPTION_GOOGLE_TAG_MANAGER_BODY,
+            'type'  => ThemeHelper::VALUE_TYPE_TEXT,
+            'value' => null,
+        ])->create();
     }
 }

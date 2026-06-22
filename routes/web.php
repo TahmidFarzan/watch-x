@@ -20,36 +20,6 @@ use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 use romanzipp\QueueMonitor\Controllers\ShowQueueMonitorController;
 
-Route::prefix('sitemaps')->name('sitemaps.')->middleware(['xml.response'])->group(function () {
-    Route::get('index.xml', [SitemapController::class, 'index'])->name('index');
-    Route::get('upload-categories.xml', [SitemapController::class, 'uploadCategories'])->name('upload-categories');
-    Route::get('upload-tags.xml', [SitemapController::class, 'uploadTags'])->name('upload-tags');
-
-    Route::get('uploads.xml', [SitemapController::class, 'uploads'])->name('uploads');
-    Route::get('latest-uploads.xml', [SitemapController::class, 'latestUploads'])->name('latest-uploads');
-});
-
-Route::prefix('feeds')->name('feeds.')->group(function () {
-    Route::prefix('{feedType}')->group(function () {
-        Route::prefix('upload-categories')->name('upload-categories.')->group(function () {
-            Route::get('{slug}/uploads', [FeedsController::class, 'uploadCategoryUploads'])->name('uploads');
-        });
-
-        Route::prefix('upload-tags')->name('upload-tags.')->group(function () {
-            Route::get('{slug}/uploads', [FeedsController::class, 'uploadTagUploads'])->name('uploads');
-        });
-
-        Route::get('uploads', [FeedsController::class, 'uploads'])->name('uploads');
-        Route::get('latest-uploads', [FeedsController::class, 'latestUploads'])->name('latest-uploads');
-    });
-});
-
-Route::prefix('site')->name('site.')->group(function () {
-    Route::get('theme', [SiteController::class, 'theme'])->name('theme');
-    Route::get('nav-menus', [SiteController::class, 'navMenus'])->name('nav-menus');
-    Route::get('nav-menu-tree', [SiteController::class, 'navMenuTree'])->name('nav-menu-tree');
-});
-
 Route::middleware('guest')->group(function () {
     Route::prefix('login')->group(function () {
         Route::get('/', [AuthController::class, 'loginForm'])->name('login'); // Default route name
@@ -243,14 +213,9 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
 
     Route::prefix('themes')->name('themes.')->group(function () {
         Route::get('/', [ThemeController::class, 'index'])->name('index');
-        Route::get('create', [ThemeController::class, 'create'])->name('create');
         Route::get('edit/{slug}', [ThemeController::class, 'edit'])->name('edit');
         Route::get('details/{slug}', [ThemeController::class, 'details'])->name('details');
-
-        Route::post('save', [ThemeController::class, 'save'])->name('save');
         Route::patch('update/{slug}', [ThemeController::class, 'update'])->name('update');
-        Route::patch('active/{slug}', [ThemeController::class, 'active'])->name('active');
-        Route::patch('inactive/{slug}', [ThemeController::class, 'inactive'])->name('inactive');
     });
 
     Route::prefix('activity-logs')->name('activity-logs.')->group(function () {
@@ -296,6 +261,37 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
             Route::post('save', [SettingController::class, 'adsTxtSave'])->name('save');
         });
     });
+});
+
+Route::prefix('sitemaps')->name('sitemaps.')->middleware(['xml.response'])->group(function () {
+    Route::get('index.xml', [SitemapController::class, 'index'])->name('index');
+    Route::get('upload-categories.xml', [SitemapController::class, 'uploadCategories'])->name('upload-categories');
+    Route::get('upload-tags.xml', [SitemapController::class, 'uploadTags'])->name('upload-tags');
+
+    Route::get('uploads.xml', [SitemapController::class, 'uploads'])->name('uploads');
+    Route::get('latest-uploads.xml', [SitemapController::class, 'latestUploads'])->name('latest-uploads');
+});
+
+Route::prefix('feeds')->name('feeds.')->group(function () {
+    Route::prefix('{feedType}')->group(function () {
+        Route::prefix('upload-categories')->name('upload-categories.')->group(function () {
+            Route::get('{slug}/uploads', [FeedsController::class, 'uploadCategoryUploads'])->name('uploads');
+        });
+
+        Route::prefix('upload-tags')->name('upload-tags.')->group(function () {
+            Route::get('{slug}/uploads', [FeedsController::class, 'uploadTagUploads'])->name('uploads');
+        });
+
+        Route::get('uploads', [FeedsController::class, 'uploads'])->name('uploads');
+        Route::get('latest-uploads', [FeedsController::class, 'latestUploads'])->name('latest-uploads');
+    });
+});
+
+Route::prefix('site')->name('site.')->group(function () {
+    Route::get('themes', [SiteController::class, 'themes'])->name('themes');
+    Route::get('topbar-tree', [SiteController::class, 'getTopMenuTree'])->name('topbar-tree');
+    Route::get('header-tree', [SiteController::class, 'getHeaderMenuTree'])->name('header-tree');
+    Route::get('footer-tree', [SiteController::class, 'getFooterMenuTree'])->name('footer-tree');
 });
 
 Route::middleware(['response.cache:300,public,180,etag'])->group(function () {

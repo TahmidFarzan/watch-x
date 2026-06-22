@@ -1,9 +1,14 @@
 <?php
 namespace App\Models;
 
+
+use App\Helpers\ThemeHelper;
 use App\Observers\ThemeObserver;
 use App\Policies\ThemePolicy;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,24 +18,21 @@ use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
+use InvalidArgumentException;
 
+#[Table('themes')]
+#[Fillable([
+    'group',
+    'label',
+    'type',
+    'value',
+    'slug',
+])]
 #[UsePolicy(ThemePolicy::class)]
 #[ObservedBy([ThemeObserver::class])]
 class Theme extends Model
 {
     use HasSlug, HasFactory, LogsActivity;
-
-    protected $table = 'themes';
-
-    protected $fillable = [
-        'name',
-        'slug',
-        "topbar_menu_id",
-        "header_menu_id",
-        "footer_menu_id",
-        "is_active",
-        'created_by_id',
-    ];
 
     protected $hidden = [];
 
@@ -58,6 +60,86 @@ class Theme extends Model
             ->slugsShouldBeNoLongerThan(255);
     }
 
+        protected function value(): Attribute
+    {
+        return Attribute::make(
+            get: fn ($value, array $attributes) => self::castValueFromStorage(
+                $value,
+                $attributes['type'] ?? null
+            ),
+            set: fn ($value, array $attributes) => self::castValueForStorage(
+                $value,
+                $attributes['type'] ?? $this->type ?? null
+            )
+        );
+    }
+
+    protected static function castValueFromStorage(mixed $value, ?string $type): mixed
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        return match ($type) {
+            ThemeHelper::VALUE_TYPE_BOOLEAN => filter_var($value, FILTER_VALIDATE_BOOLEAN),
+            ThemeHelper::VALUE_TYPE_INTEGER => (int) $value,
+            ThemeHelper::VALUE_TYPE_FLOAT,
+            ThemeHelper::VALUE_TYPE_DECIMAL => (float) $value,
+            ThemeHelper::VALUE_TYPE_JSON,
+            ThemeHelper::VALUE_TYPE_ARRAY => json_decode($value, true),
+            default => $value,
+        };
+    }
+
+    protected static function castValueForStorage(mixed $value, ?string $type): mixed
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        return match ($type) {
+            ThemeHelper::VALUE_TYPE_BOOLEAN => self::prepareBooleanValue($value),
+            ThemeHelper::VALUE_TYPE_INTEGER => (string) ((int) $value),
+            ThemeHelper::VALUE_TYPE_FLOAT,
+            ThemeHelper::VALUE_TYPE_DECIMAL => (string) ((float) $value),
+            ThemeHelper::VALUE_TYPE_JSON,
+            ThemeHelper::VALUE_TYPE_ARRAY => self::prepareJsonValue($value),
+            default => (string) $value,
+        };
+    }
+
+    protected static function prepareBooleanValue(mixed $value): string
+    {
+        $boolean = filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+
+        if ($boolean === null) {
+            throw new InvalidArgumentException('The value must be a valid boolean.');
+        }
+
+        return $boolean ? '1' : '0';
+    }
+
+    protected static function prepareJsonValue(mixed $value): string
+    {
+        if (is_array($value) || is_object($value)) {
+            $encoded = json_encode($value);
+
+            if ($encoded !== false) {
+                return $encoded;
+            }
+        }
+
+        if (is_string($value)) {
+            json_decode($value, true);
+
+            if (json_last_error() === JSON_ERROR_NONE) {
+                return $value;
+            }
+        }
+
+        throw new InvalidArgumentException('The value must be an array, object, or valid JSON string.');
+    }
+
     public function getRouteKeyName()
     {
         return 'slug';
@@ -67,13 +149,11 @@ class Theme extends Model
     {
         return LogOptions::defaults()
             ->logOnly([
-                'name',
+                'group',
+                'label',
+                'type',
+                'value',
                 'slug',
-                "topbar_menu_id",
-                "header_menu_id",
-                "footer_menu_id",
-                "is_active",
-                'created_by_id',
             ])
             ->useLogName('Theme')
             ->setDescriptionForEvent(fn(string $eventName) => "The record has been {$eventName}.")
@@ -89,21 +169,6 @@ class Theme extends Model
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class);
-    }
-
-    public function topbarMenu(): belongsTo
-    {
-        return $this->belongsTo(Menu::class, 'topbar_menu_id');
-    }
-
-    public function headerMenu(): belongsTo
-    {
-        return $this->belongsTo(Menu::class, 'header_menu_id');
-    }
-
-    public function footerMenu(): belongsTo
-    {
-        return $this->belongsTo(Menu::class, 'footer_menu_id');
     }
 
     public function updatedBy(): ?User

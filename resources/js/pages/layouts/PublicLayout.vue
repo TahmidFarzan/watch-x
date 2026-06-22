@@ -7,19 +7,16 @@
                 <div class="pt-2 pb-2">
                     <BRow class="g-2 align-items-center">
                         <BCol md="6">
-                            <div class="d-flex">
-                                <BLink href="https://facebook.com" class="btn btn-link text-white text-decoration-none"
+                            <div v-if="isTruthyValue(showTopbarMenu?.value)" class="d-flex" >
+                                <BLink v-if="facebookTheme?.value" :href="facebookTheme.value" class="btn btn-link text-white text-decoration-none"
                                     target="_blank">
                                     <FontAwesomeIcon :icon="['fab', 'facebook']" />
                                 </BLink>
-                                <BLink href="https://linkedin.com" class="btn btn-link text-white text-decoration-none"
+                                <BLink v-if="youtubeTheme?.value" :href="youtubeTheme.value" class="btn btn-link text-white text-decoration-none"
                                     target="_blank">
                                     <FontAwesomeIcon :icon="['fab', 'linkedin']" />
                                 </BLink>
-                                <BLink href="https://news.google.com"
-                                    class="btn btn-link text-white text-decoration-none" target="_blank">
-                                    <FontAwesomeIcon :icon="['fab', 'google']" />
-                                </BLink>
+
                             </div>
                         </BCol>
 
@@ -192,12 +189,14 @@ import { library } from '@fortawesome/fontawesome-svg-core'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
 import { fetchFromApi } from '@/composables/useSystemApi'
+import { useTheme } from '@/composables/useTheme'
 
 import { faHouse, faUser, faChevronDown, faGauge, faRightFromBracket, faArrowUp, faUserGear, faGears, faChartLine, faBars, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { faFacebook, faLinkedin, faGoogle } from '@fortawesome/free-brands-svg-icons'
 library.add(faHouse, faUser, faChevronDown, faGauge, faRightFromBracket, faArrowUp, faChartLine, faGears, faUserGear, faFacebook, faLinkedin, faGoogle, faBars, faXmark)
 
 /* state */
+const siteThemes = ref([])
 const topbarMenus = ref([])
 const headerMenus = ref([])
 const footerMenus = ref([])
@@ -205,7 +204,6 @@ const headerNavbar = ref(null)
 const dropdownPortalEl = ref(null)
 const showOffcanvasMenu = ref(false)
 const showLogoutModal = ref(false)
-
 
 const { create: toastCreate } = useToastController()
 
@@ -220,23 +218,26 @@ const flashMessage = computed(() => page.props.flashMessage)
 const toggleOffcanvasMenu = () => showOffcanvasMenu.value = !showOffcanvasMenu.value
 const logoutHandler = () => { showLogoutModal.value = false; intertiaJsRoute.post(route('logout')) }
 
-const fetchTheme = async () => {
-    const data = await fetchFromApi(route("site.theme"))
-    if (data) {
-        if (data.topbar_menu_id) {
-            const res = await fetchFromApi(route('site.nav-menus'), { menu_id: data.topbar_menu_id })
-            topbarMenus.value = res?.items ?? []
-        }
-        if (data.header_menu_id) {
-            const res = await fetchFromApi(route('site.nav-menu-tree'), { menu_id: data.header_menu_id })
-            headerMenus.value = res.items ?? []
-        }
+const {
+    themeGroups,
+    themeOptions,
+    isTruthyValue,
+} = useTheme()
 
-        if (data.footer_menu_id) {
-            const res = await fetchFromApi(route('site.nav-menus'), { menu_id: data.footer_menu_id })
-            footerMenus.value = res?.items ?? []
-        }
-    }
+const fetchTheme = async () => {
+const siteThemeResponse = await fetchFromApi(route('site.themes'))
+
+    siteThemes.value = Array.isArray(siteThemeResponse)
+        ? siteThemeResponse
+        : siteThemeResponse?.data ?? []
+
+    const topbarMenus = await fetchFromApi(route('site.topbar-tree'))
+    const headerMenusRes = await fetchFromApi(route('site.header-tree'))
+    const footerMenusRes = await fetchFromApi(route('site.footer-tree'))
+
+    topbarMenus.value = topbarMenus?.items ?? []
+    headerMenus.value = headerMenusRes.items ?? []
+    footerMenus.value = footerMenusRes?.items ?? []
 }
 
 const handlePageScroll = () => {
@@ -248,6 +249,35 @@ const handlePageScroll = () => {
         headerNavbar.value.classList.remove('sticky-top')
     }
 }
+
+const getTheme = (field, group = null) => {
+    return siteThemes.value.find((theme) => {
+        const matchedField =
+            normalizeText(theme?.key) === normalizeText(field) ||
+            normalizeText(theme?.label) === normalizeText(field)
+
+        const matchedGroup =
+            !group || normalizeText(theme?.group) === normalizeText(group)
+
+        return matchedField && matchedGroup
+    }) ?? null
+}
+
+const normalizeText = (value) => {
+    return String(value ?? '').trim().toLowerCase()
+}
+
+const showTopbarMenu = computed(() => {
+    return getTheme(themeOptions.SHOW_TOPBAR_MENU, themeGroups.MENU)
+})
+
+const facebookTheme = computed(() => {
+    return getTheme(themeOptions.FB_SOCIAL_LINK, themeGroups.SOCIAL_LINK)
+})
+
+const youtubeTheme = computed(() => {
+    return getTheme(themeOptions.YOUTUBE_SOCIAL_LINK, themeGroups.SOCIAL_LINK)
+})
 
 watch(flashMessage, (newVal) => {
     if (newVal && newVal.message) {

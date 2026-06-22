@@ -43,17 +43,6 @@ class ThemeController extends Controller
         ]);
     }
 
-    public function create()
-    {
-        $theme = $this->themes->new();
-
-        Gate::authorize('create', $theme);
-
-        return Inertia::render('back-office/themes/Create', [
-            'theme' => $theme,
-        ]);
-    }
-
     public function edit(string $slug)
     {
         $theme = $this->themes->findBySlug($slug);
@@ -66,20 +55,6 @@ class ThemeController extends Controller
         ]);
     }
 
-    public function save(ThemeRequest $request)
-    {
-        $theme = $this->themes->new();
-
-        Gate::authorize('create', $theme);
-
-        $result = $this->themes->save($request, $theme);
-
-        return to_route('back-office.themes.index')->with('flash_message', [
-            'message' => $result['message'],
-            'status'  => $result['status'],
-        ]);
-    }
-
     public function update(ThemeRequest $request, string $slug)
     {
         $theme = $this->themes->findBySlug($slug);
@@ -87,48 +62,6 @@ class ThemeController extends Controller
         Gate::authorize('update', $theme);
 
         $result = $this->themes->save($request, $theme);
-
-        return to_route('back-office.themes.index')->with('flash_message', [
-            'message' => $result['message'],
-            'status'  => $result['status'],
-        ]);
-    }
-
-    public function active(string $slug)
-    {
-        $theme = $this->themes->findBySlug($slug);
-
-        Gate::authorize('update', $theme);
-
-        $result = $this->themes->active($theme);
-
-        return to_route('back-office.themes.index')->with('flash_message', [
-            'message' => $result['message'],
-            'status'  => $result['status'],
-        ]);
-    }
-
-    public function inactive(string $slug)
-    {
-        $theme = $this->themes->findBySlug($slug);
-
-        Gate::authorize('update', $theme);
-
-        $result = $this->themes->inactive($theme);
-
-        return to_route('back-office.themes.index')->with('flash_message', [
-            'message' => $result['message'],
-            'status'  => $result['status'],
-        ]);
-    }
-
-    public function delete(string $slug)
-    {
-        $theme = $this->themes->findBySlug($slug);
-
-        Gate::authorize('delete', $theme);
-
-        $result = $this->themes->delete($theme);
 
         return to_route('back-office.themes.index')->with('flash_message', [
             'message' => $result['message'],

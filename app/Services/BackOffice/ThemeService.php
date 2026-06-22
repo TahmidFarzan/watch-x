@@ -27,9 +27,6 @@ class ThemeService
     {
         $theme->load([
             'createdBy',
-            'topbarMenu',
-            'headerMenu',
-            'footerMenu',
             'activities' => fn($query) => $query->latest()->take(5),
             'activities.causer',
         ]);
@@ -72,148 +69,24 @@ class ThemeService
     public function save(ThemeRequest $request, Theme $theme): array
     {
         try {
-            $isNew = ! isset($theme->id);
 
-            DB::transaction(function () use ($request, $theme, $isNew) {
-                $theme->name           = $request->input('name');
-                $theme->topbar_menu_id = $request->input('topbar_menu_id');
-                $theme->header_menu_id = $request->input('header_menu_id');
-                $theme->footer_menu_id = $request->input('footer_menu_id');
-                $theme->is_active      = $request->boolean('is_active');
-
-                if ($isNew) {
-                    $theme->created_by_id = $theme->created_by_id ?? Auth::id();
-                }
-
+            DB::transaction(function () use ($request, $theme) {
+                $theme->value = $request->input("value");
                 $theme->save();
-
-                $this->syncActiveTheme($theme);
             });
-
             return [
                 'status'  => 'success',
-                'message' => __('status-messages.theme.save.success'),
+                'message' => __("status-messages.theme.update.success"),
             ];
-        } catch (Exception $ex) {
-
-            Log::error('Theme save failed.', [
-                'exception'    => $ex,
-                'request_data' => $request->input(),
+        } catch (Exception $exception) {
+            Log::error("Failed to update theme.", [
+                'exception' => $exception,
             ]);
 
             return [
                 'status'  => 'error',
-                'message' => __('status-messages.theme.save.failed'),
+                'message' => __('status-messages.theme.update.failed'),
             ];
-        }
-    }
-
-    public function active(Theme $theme): array
-    {
-        try {
-
-            DB::transaction(function () use ($theme) {
-                $theme->is_active = true;
-                $theme->save();
-
-                $this->syncActiveTheme($theme);
-            });
-
-            return [
-                'status'  => 'success',
-                'message' => __('status-messages.theme.active.success'),
-            ];
-        } catch (Exception $ex) {
-
-            Log::error('Theme active failed.', [
-                'exception'    => $ex,
-                'request_data' => $theme,
-            ]);
-
-            return [
-                'status'  => 'error',
-                'message' => __('status-messages.theme.active.failed'),
-            ];
-        }
-    }
-
-    public function inactive(Theme $theme): array
-    {
-        $activeCount = Theme::where('is_active', true)
-            ->whereNot('id', $theme->id)
-            ->count();
-
-        if ($activeCount === 0) {
-            return [
-                'status'  => 'error',
-                'message' => __('status-messages.theme.warning.at_least_one_active'),
-            ];
-        }
-
-        try {
-            DB::transaction(function () use ($theme) {
-                $theme->is_active = false;
-                $theme->save();
-
-                $this->syncActiveTheme($theme);
-
-            });
-
-            return [
-                'status'  => 'success',
-                'message' => __('status-messages.theme.inactive.success'),
-            ];
-        } catch (Exception $ex) {
-
-            Log::error('Theme inactive failed.', [
-                'exception'    => $ex,
-                'request_data' => $theme,
-            ]);
-
-            return [
-                'status'  => 'error',
-                'message' => __('status-messages.theme.inactive.failed'),
-            ];
-        }
-    }
-
-    public function delete(Theme $theme): array
-    {
-        if ($theme->is_active) {
-            return [
-                'status'  => 'error',
-                'message' => __('status-messages.theme.warning.theme_is_active'),
-            ];
-        }
-
-        try {
-            DB::transaction(function () use ($theme) {
-                $theme->delete();
-            });
-
-            return [
-                'status'  => 'success',
-                'message' => __('status-messages.theme.delete.success'),
-            ];
-        } catch (Exception $ex) {
-            Log::error('Theme delete failed.', [
-                'exception'    => $ex,
-                'request_data' => $theme,
-            ]);
-
-            return [
-                'status'  => 'error',
-                'message' => __('status-messages.theme.delete.failed'),
-            ];
-        }
-    }
-
-    private function syncActiveTheme(Theme $theme)
-    {
-        if ($theme->is_active) {
-            Theme::whereNot('id', $theme->id)
-                ->where('is_active', true)
-                ->update(['is_active' => false]);
         }
     }
 }

@@ -26,21 +26,15 @@ class SiteControllerFeatureTest extends TestCase
     public function test_theme()
     {
         $this->factoryCreateThemes();
-        $this->getJson(route('site.theme'))
+        $this->getJson(route('site.themes'))
             ->assertOk();
     }
 
-    public function test_nav_menus()
-    {
-        $this->factoryCreateThemes();
-        $this->getJson(route('site.nav-menus'))
-            ->assertOk();
-    }
 
-    public function test_nav_menu_tree()
+    public function test_topbar_tree()
     {
         $this->factoryCreateThemes();
-        $this->getJson(route('site.nav-menu-tree'))
+        $this->getJson(route('site.topbar-tree'))
             ->assertOk();
     }
 

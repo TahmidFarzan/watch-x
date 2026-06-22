@@ -1,72 +1,252 @@
+<script setup>
+import Layout from '@/pages/layouts/AuthLayout.vue'
+import RecentActivities from '@/components/back-office/activity-log/RecentModelActivities.vue'
+
+import { computed, onMounted, nextTick, inject } from 'vue'
+import { Head } from '@inertiajs/vue3'
+
+import {
+    BRow,
+    BCol,
+    BCard,
+    BButton,
+    BBadge,
+    BImg,
+} from 'bootstrap-vue-next'
+
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
+import { faPen } from '@fortawesome/free-solid-svg-icons'
+
+import { formatDateTime } from '@/composables/useDateTime'
+import { useTheme } from '@/composables/useTheme'
+
+FontAwesomeLibrary.add(faPen)
+
+defineOptions({ layout: Layout })
+
+const { theme = {} } = defineProps({
+    theme: {
+        type: Object,
+        default: () => ({}),
+    },
+})
+
+const {
+    themeValueTypes,
+    hasValue,
+} = useTheme()
+
+const notAvailableLabel = 'Not Available'
+const trueLabel = 'True'
+const falseLabel = 'False'
+
+const pageTitle = computed(() => `${theme?.label || 'Theme'} Details`)
+
+const formattedValue = computed(() => {
+    const type = theme?.type
+    const value = theme?.value
+
+    if (!hasValue(value)) {
+        return notAvailableLabel
+    }
+
+    if (type === themeValueTypes.BOOLEAN) {
+        return value === true || value === 'true' || value === 1 || value === '1'
+            ? trueLabel
+            : falseLabel
+    }
+
+    if (
+        type === themeValueTypes.JSON ||
+        type === themeValueTypes.ARRAY
+    ) {
+        try {
+            const parsedValue = typeof value === 'string'
+                ? JSON.parse(value)
+                : value
+
+            return JSON.stringify(parsedValue, null, 2)
+        } catch {
+            return value
+        }
+    }
+
+    return value
+})
+
+const isTrueValue = computed(() => formattedValue.value === trueLabel)
+
+const hasDisplayValue = computed(() => formattedValue.value !== notAvailableLabel)
+
+onMounted(async () => {
+    await nextTick()
+
+    window.dispatchEvent(
+        new CustomEvent('set-breadcrumb', {
+            detail: [
+                {
+                    text: 'Themes',
+                    href: route('back-office.themes.index'),
+                },
+                {
+                    text: pageTitle.value,
+                    active: true,
+                },
+            ],
+        })
+    )
+})
+</script>
+
 <template>
-    <Head :title="`${theme?.name}`+ ' details'" />
+
+    <Head title="Themes" />
     <div class="dynamic-page">
         <BCard>
             <BRow class="g-3">
 
                 <BCol md="12">
-                    <BCard header="Basic Information" header-tag="header">
-                        <BRow class="g-3">
-                            <BCol md="6">
-                                <BCard>
-                                    <BListGroup flush>
-                                        <BListGroupItem>
-                                            <strong>Name</strong>:
-                                            {{ theme?.name || 'N/A' }}
-                                        </BListGroupItem>
-                                        <BListGroupItem>
-                                            <strong>Topbar menu</strong>:
-                                            {{ theme?.topbar_menu?.name || "N/A" }}
-                                        </BListGroupItem>
-                                        <BListGroupItem>
-                                            <strong>Header menu</strong>:
-                                            {{ theme?.header_menu?.name || "N/A" }}
-                                        </BListGroupItem>
-                                        <BListGroupItem>
-                                            <strong>Footer menu</strong>:
-                                            {{ theme?.footer_menu?.name || "N/A" }}
-                                        </BListGroupItem>
-                                        <BListGroupItem>
-                                            <strong>Active</strong>:
-                                            {{ theme?.is_active ? 'Yes' : 'No' }}
-                                        </BListGroupItem>
-                                    </BListGroup>
-                                </BCard>
+                    <BCard class="border border-light-subtle shadow-sm rounded-4">
+                        <h3 class="h6 fw-semibold border-bottom pb-2 mb-4">
+                            Basic Information
+                        </h3>
+
+                        <BRow class="g-4 small">
+                            <BCol cols="12" md="6">
+                                <div class="border rounded-3 p-3 d-flex flex-column gap-3 h-100">
+                                    <div class="d-flex justify-content-between align-items-start gap-3">
+                                        <span class="text-secondary">
+                                            Group
+                                        </span>
+
+                                        <span class="fw-medium text-end">
+                                            {{ theme?.group || notAvailableLabel }}
+                                        </span>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between align-items-start gap-3">
+                                        <span class="text-secondary">
+                                            Label
+                                        </span>
+
+                                        <span class="fw-medium text-end">
+                                            {{ theme?.label || notAvailableLabel }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </BCol>
+
+                            <BCol cols="12" md="6">
+                                <div class="border rounded-3 p-3 d-flex flex-column gap-3 h-100">
+                                    <div class="d-flex justify-content-between align-items-start gap-3">
+                                        <span class="text-secondary">
+                                            Type
+                                        </span>
+
+                                        <BBadge variant="secondary" class="fw-medium">
+                                            {{ theme?.type ?? notAvailableLabel }}
+                                        </BBadge>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between align-items-start gap-3">
+                                        <span class="text-secondary">
+                                            Value
+                                        </span>
+
+                                        <BBadge v-if="theme?.type === themeValueTypes.BOOLEAN"
+                                            :variant="isTrueValue ? 'success' : 'danger'" class="fw-medium">
+                                            {{ formattedValue }}
+                                        </BBadge>
+
+                                        <a v-else-if="theme?.type === themeValueTypes.URL && hasDisplayValue"
+                                            :href="formattedValue" target="_blank" rel="noopener noreferrer"
+                                            class="fw-medium text-primary text-decoration-none text-break text-end">
+                                            {{ formattedValue }}
+                                        </a>
+
+                                        <BImg v-else-if="theme?.type === themeValueTypes.IMAGE && hasDisplayValue"
+                                            :src="formattedValue" alt="Theme Image"
+                                            class="theme-image border rounded-3" />
+
+                                        <span v-else-if="theme?.type === themeValueTypes.COLOR && hasDisplayValue"
+                                            class="fw-medium d-inline-flex align-items-center gap-2 text-end">
+                                            <span class="theme-color-preview border rounded"
+                                                :style="{ backgroundColor: formattedValue }"></span>
+
+                                            {{ formattedValue }}
+                                        </span>
+
+                                        <pre v-else-if="
+                                            theme?.type === themeValueTypes.TEXT ||
+                                            theme?.type === themeValueTypes.JSON ||
+                                            theme?.type === themeValueTypes.ARRAY
+                                        " class="value-pre bg-body-tertiary border rounded-3 p-2 small overflow-auto m-0 text-start">{{ formattedValue }}</pre>
+
+                                        <span v-else class="fw-medium text-break text-end">
+                                            {{ formattedValue }}
+                                        </span>
+                                    </div>
+                                </div>
                             </BCol>
                         </BRow>
                     </BCard>
                 </BCol>
 
                 <BCol md="12">
-                    <BCard header="System Information" header-tag="header">
-                        <BRow class="g-3">
-                            <BCol md="6">
-                                <div class="p-2 border border-1 rounded-2">
-                                    <BListGroup flush>
-                                        <BListGroupItem>
-                                            <strong>Created At</strong>:
-                                            {{ theme?.created_at ? formatDateTime(theme?.created_at) : 'N/A' }}
-                                        </BListGroupItem>
-                                        <BListGroupItem>
-                                            <strong>Created By</strong>:
-                                            {{ theme?.created_by?.name || 'N/A' }}
-                                        </BListGroupItem>
-                                    </BListGroup>
+
+                    <BCard class="border border-light-subtle shadow-sm rounded-4">
+                        <h3 class="h6 fw-semibold border-bottom pb-2 mb-4">
+                            System Information
+                        </h3>
+
+                        <BRow class="g-4 small">
+                            <BCol cols="12" md="6">
+                                <div class="border rounded-3 p-3 d-flex flex-column gap-3 h-100">
+                                    <div class="d-flex justify-content-between align-items-start gap-3">
+                                        <span class="text-secondary">
+                                            Created At
+                                        </span>
+
+                                        <span class="fw-medium text-end">
+                                            {{
+                                                theme?.created_at
+                                                    ? formatDateTime(theme.created_at)
+                                                    : notAvailableLabel
+                                            }}
+                                        </span>
+                                    </div>
                                 </div>
                             </BCol>
 
-                            <BCol md="6">
-                                <div class="p-2 border border-1 rounded-2">
-                                    <BListGroup flush>
-                                        <BListGroupItem>
-                                            <strong>Updated At</strong>:
-                                            {{ theme?.updated_at ? formatDateTime(theme?.updated_at) : 'N/A' }}
-                                        </BListGroupItem>
-                                        <BListGroupItem>
-                                            <strong>Updated By</strong>:
-                                            {{ theme?.updated_by?.name || 'N/A' }}
-                                        </BListGroupItem>
-                                    </BListGroup>
+                            <BCol cols="12" md="6">
+                                <div class="border rounded-3 p-3 d-flex flex-column gap-3 h-100">
+                                    <div class="d-flex justify-content-between align-items-start gap-3">
+                                        <span class="text-secondary">
+                                            Updated At
+                                        </span>
+
+                                        <span class="fw-medium text-end">
+                                            {{
+                                                theme?.updated_at
+                                                    ? formatDateTime(theme.updated_at)
+                                                    : notAvailableLabel
+                                            }}
+                                        </span>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between align-items-start gap-3">
+                                        <span class="text-secondary">
+                                            Updated By
+                                        </span>
+
+                                        <span class="fw-medium text-end">
+                                            {{
+                                                theme?.latest_activity_log?.causer?.name ||
+                                                notAvailableLabel
+                                            }}
+                                        </span>
+                                    </div>
                                 </div>
                             </BCol>
                         </BRow>
@@ -74,7 +254,11 @@
                 </BCol>
 
                 <BCol md="12">
-                    <BCard header="Activity Logs" header-tag="header">
+                    <BCard class="border border-light-subtle shadow-sm rounded-4">
+                        <h3 class="h6 fw-semibold border-bottom pb-2 mb-4">
+                            Activity Logs
+                        </h3>
+
                         <RecentActivities :model-type="'theme'" :model="theme" />
                     </BCard>
                 </BCol>
@@ -87,107 +271,33 @@
                                 <FontAwesomeIcon icon="pen" class="me-2" /> Edit
                             </BButton>
 
-                            <BButton v-if="theme?.is_active" variant="outline-secondary"
-                                @click="handleInactive" :disabled="inactiveProcessing">
-                                <FontAwesomeIcon icon="eye-slash" class="me-2" />
-                                <BSpinner small v-if="inactiveProcessing" class="me-2" /> Inactive
-                            </BButton>
-                            <BButton v-else variant="outline-success" @click="handleActive" :disabled="activeProcessing">
-                                <FontAwesomeIcon icon="eye" class="me-2" />
-                                <BSpinner small v-if="activeProcessing" class="me-2" /> Active
-                            </BButton>
-
-                            <BButton v-if="!theme?.is_active" variant="outline-danger" @click="showDeleteModal = true">
-                                <FontAwesomeIcon icon="trash" class="me-2" /> Delete
-                            </BButton>
                         </BButtonGroup>
-
-                        <BModal v-if="!theme?.is_active" v-model="showDeleteModal" title="Delete Confirmation" @ok="handleDelete"
-                            :ok-disabled="deleteProcessing" ok-title="Delete" cancel-title="Cancel" ok-variant="danger"
-                            cancel-variant="secondary">
-                            <template #ok-content>
-                                <BSpinner v-if="deleteProcessing" small class="me-2" /> Delete
-                            </template>
-                            <p>You are about to delete this tag. This action cannot be undone.</p>
-                            <BListGroup flush>
-                                <BListGroupItem>Sync activity logs will be deleted.</BListGroupItem>
-                            </BListGroup>
-                            <p><strong>Are you sure you want to proceed?</strong></p>
-                        </BModal>
                     </BCard>
                 </BCol>
+
             </BRow>
+
         </BCard>
     </div>
 </template>
 
-<script setup>
-import Layout from '@/pages/layouts/AuthLayout.vue'
-import RecentActivities from '@/components/back-office/activity-log/RecentModelActivities.vue'
 
-import { ref, onMounted, nextTick, inject } from 'vue'
-import { Head, router as intertiaJsRoute } from '@inertiajs/vue3'
-
-
-import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
-import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
-
-import {
-    faTrash, faPen, faEye, faEyeSlash, faBars
-} from '@fortawesome/free-solid-svg-icons'
-
-import { formatDateTime } from '@/composables/useDateTime'
-
-FontAwesomeLibrary.add(faTrash, faPen, faEye, faEyeSlash, faBars)
-
-defineOptions({ layout: Layout })
-
-const showDeleteModal = ref(false)
-const deleteProcessing = ref(false)
-const activeProcessing = ref(false)
-const inactiveProcessing = ref(false)
-
-const { theme } = defineProps({
-    theme: Object,
-})
-
-const handleDelete = () => {
-    deleteProcessing.value = true
-    intertiaJsRoute.delete(route('back-office.themes.delete', { slug: theme?.slug }), {
-        onFinish: () => {
-            deleteProcessing.value = false
-        }
-    })
+<style scoped>
+.theme-image {
+    width: 5rem;
+    height: 5rem;
+    object-fit: cover;
 }
 
-const handleActive = () => {
-    activeProcessing.value = true
-    intertiaJsRoute.patch(route('back-office.themes.active', { slug: theme?.slug }), {
-        onFinish: () => {
-            activeProcessing.value = false
-        }
-    })
+.theme-color-preview {
+    width: 1.25rem;
+    height: 1.25rem;
+    display: inline-block;
 }
 
-const handleInactive = () => {
-    inactiveProcessing.value = true
-    intertiaJsRoute.patch(route('back-office.themes.inactive', { slug: theme?.slug }), {
-        onFinish: () => {
-            inactiveProcessing.value = false
-        }
-    })
+.value-pre {
+    max-width: 100%;
+    white-space: pre-wrap;
+    word-break: break-word;
 }
-
-onMounted(async () => {
-    await nextTick()
-    window.dispatchEvent(
-        new CustomEvent('set-breadcrumb', {
-            detail: [
-                { text: 'Dashboard', href: route('auth-user.dashboard.index') },
-                { text: 'Themes', href: route('back-office.themes.index') },
-                { text: `${theme?.name}`+ " details" , active: true }
-            ],
-        })
-    )
-})
-</script>
+</style>

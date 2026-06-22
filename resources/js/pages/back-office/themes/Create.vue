@@ -1,145 +1,215 @@
-<template>
-
-    <Head :title="isUpdate ? `${theme?.name}` + ' edit' : 'Theme create'" />
-    <div class="dynamic-page">
-        <BCard :header="isUpdate ? `${theme?.name}` + ' edit' : 'Theme create'" header-tag="header">
-            <BForm @submit.prevent="handleSave" enctype="multipart/form-data" name="saveForm">
-                <BRow class="g-3">
-                    <BCol md="6">
-                        <BFormGroup>
-                            <template #label>
-                                Name <span class="text-danger">*</span>
-                            </template>
-                            <BFormInput v-model="saveForm.name" :state="saveForm.errors.name ? false : null"
-                                placeholder="Enter name" size="sm" />
-                            <BFormInvalidFeedback v-if="saveForm.errors.name">
-                                {{ saveForm.errors.name }}
-                            </BFormInvalidFeedback>
-                        </BFormGroup>
-                    </BCol>
-
-                    <BCol md="12">
-                        <BRow class="g-3">
-                            <BCol md="4">
-                                <BFormGroup>
-                                    <template #label>
-                                        Topbar menu <span class="text-danger">*</span>
-                                    </template>
-
-                                    <MultiSelectInfinityLoadingApi :selectedItem="theme?.topbar_menu"
-                                        fieldName="topbar_menu_id" :form="saveForm" :apiUrl="route('search.menus')+'?is_topbar=true'"
-                                        :error="saveForm.errors.topbar_menu_id" selectedLabelKey="indentation_name"
-                                        selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="false"
-                                        />
-
-                                    <BFormInvalidFeedback v-if="saveForm.errors.topbar_menu_id">
-                                        {{ saveForm.errors.topbar_menu_id }}
-                                    </BFormInvalidFeedback>
-                                </BFormGroup>
-                            </BCol>
-
-                            <BCol md="4">
-                                <BFormGroup>
-                                    <template #label>
-                                        Header menu <span class="text-danger">*</span>
-                                    </template>
-
-                                    <MultiSelectInfinityLoadingApi :selectedItem="theme?.header_menu"
-                                        fieldName="header_menu_id" :form="saveForm" :apiUrl="route('search.menus')+'?is_header=true'"
-                                        :error="saveForm.errors.header_menu_id" selectedLabelKey="indentation_name"
-                                        selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="false"
-                                        />
-
-                                    <BFormInvalidFeedback v-if="saveForm.errors.header_menu_id">
-                                        {{ saveForm.errors.header_menu_id }}
-                                    </BFormInvalidFeedback>
-                                </BFormGroup>
-                            </BCol>
-
-                            <BCol md="4">
-                                <BFormGroup>
-                                    <template #label>
-                                        Footer menu <span class="text-danger">*</span>
-                                    </template>
-
-                                    <MultiSelectInfinityLoadingApi :selectedItem="theme?.footer_menu"
-                                        fieldName="footer_menu_id" :form="saveForm" :apiUrl="route('search.menus')+'?is_footer=true'"
-                                        :error="saveForm.errors.footer_menu_id" selectedLabelKey="indentation_name"
-                                        selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="false"
-                                        />
-
-                                    <BFormInvalidFeedback v-if="saveForm.errors.footer_menu_id">
-                                        {{ saveForm.errors.footer_menu_id }}
-                                    </BFormInvalidFeedback>
-                                </BFormGroup>
-                            </BCol>
-                        </BRow>
-                    </BCol>
-
-                    <BCol md="6">
-                        <BRow>
-                            <BCol md="4" class="d-flex align-items-center">
-                                <label class="col-form-label col-form-label-sm">Active</label>
-                            </BCol>
-                            <BCol md="8">
-                                <BFormCheckbox v-model="saveForm.is_active" switch size="lg" />
-                            </BCol>
-                        </BRow>
-                    </BCol>
-
-                    <BCol md="12" class="text-center">
-                        <BButton type="submit" variant="outline-success" :disabled="saveForm.processing">
-                            <BSpinner small v-if="saveForm.processing" />
-                            <FontAwesomeIcon icon="save" v-else class="me-1" />
-                            Save
-                        </BButton>
-                    </BCol>
-                </BRow>
-            </BForm>
-        </BCard>
-    </div>
-</template>
-
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import MultiSelectInfinityLoadingApi from '@/components/common/multi-select/InfinityLoadingApi.vue'
 
-import { computed, onMounted, nextTick, inject } from 'vue'
-import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'
+import { computed, onMounted, nextTick, watch } from 'vue'
+import { Head, useForm } from '@inertiajs/vue3'
 
-import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
+import { useTheme } from '@/composables/useTheme'
+
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
-import { faSave } from '@fortawesome/free-solid-svg-icons'
+import { faSave, faSpinner } from '@fortawesome/free-solid-svg-icons'
+
+FontAwesomeLibrary.add(faSave, faSpinner)
 
 defineOptions({ layout: Layout })
 
-FontAwesomeLibrary.add(faSave)
-
-const { theme } = defineProps({
-    theme: Object,
+const { theme = {} } = defineProps({
+    theme: {
+        type: Object,
+        default: () => ({}),
+    },
 })
 
+const {
+    themeValueTypes,
+    isEmpty,
+    getDefaultValueByType,
+} = useTheme()
 
 const isUpdate = computed(() => !!theme?.slug)
 
-const saveForm = useForm({
-    name: theme?.name || null,
-    topbar_menu_id: theme?.topbar_menu_id || '',
-    header_menu_id: theme?.header_menu_id || '',
-    footer_menu_id: theme?.footer_menu_id || '',
-    is_active: theme?.is_active ?? true,
+const pageTitle = computed(() => {
+    return isUpdate.value
+        ? `${theme?.label || 'Theme'} edit`
+        : 'Theme create'
 })
+
+function hasFormValue(value) {
+    if (value === false || value === 0) return true
+    if (value instanceof File) return true
+    if (Array.isArray(value)) return value.length > 0
+    if (typeof value === 'object' && value !== null) return Object.keys(value).length > 0
+
+    return !isEmpty(value)
+}
+
+function normalizeValueByType(type, value) {
+    if (value === null || value === undefined) {
+        const defaultValue = getDefaultValueByType(type)
+
+        if (defaultValue !== null && defaultValue !== undefined) {
+            return defaultValue
+        }
+
+        if (type === themeValueTypes.BOOLEAN) {
+            return false
+        }
+
+        return ''
+    }
+
+    if (
+        [themeValueTypes.JSON, themeValueTypes.ARRAY].includes(type) &&
+        typeof value !== 'string'
+    ) {
+        return JSON.stringify(value, null, 2)
+    }
+
+    if (type === themeValueTypes.BOOLEAN) {
+        return value === true || value === 'true' || value === 1 || value === '1'
+    }
+
+    return value
+}
+
+const saveForm = useForm({
+    group: theme?.group ?? '',
+    label: theme?.label ?? '',
+    type: theme?.type ?? '',
+    value: normalizeValueByType(theme?.type, theme?.value),
+})
+
+const booleanOptions = [
+    {
+        value: true,
+        text: 'True',
+    },
+    {
+        value: false,
+        text: 'False',
+    },
+]
+
+const hasThemeIdentity = computed(() => {
+    return !isEmpty(saveForm.group) && !isEmpty(saveForm.label)
+})
+
+const canSubmit = computed(() => {
+    return hasThemeIdentity.value &&
+        !isEmpty(saveForm.label) &&
+        !isEmpty(saveForm.type) &&
+        hasFormValue(saveForm.value) &&
+        !saveForm.processing
+})
+
+watch(
+    () => saveForm.type,
+    (type) => {
+        saveForm.clearErrors('value')
+
+        if (
+            [themeValueTypes.JSON, themeValueTypes.ARRAY].includes(type) &&
+            hasFormValue(saveForm.value) &&
+            typeof saveForm.value !== 'string'
+        ) {
+            saveForm.value = JSON.stringify(saveForm.value, null, 2)
+            return
+        }
+
+        if (!hasFormValue(saveForm.value)) {
+            saveForm.value = normalizeValueByType(type, null)
+        }
+    },
+    {
+        immediate: true,
+    }
+)
+
+function handleImageChange(event) {
+    const file = event.target.files?.[0] ?? null
+
+    if (file) {
+        saveForm.value = file
+    }
+}
 
 function validateForm() {
     saveForm.clearErrors()
+
     let valid = true
 
-    if (!saveForm.name || saveForm.name.trim() === '') {
-        saveForm.setError('name', 'Name is required.')
+    if (isEmpty(saveForm.group)) {
+        saveForm.setError('group', 'Group is required.')
         valid = false
-    } else if (saveForm.name.length > 200) {
-        saveForm.setError('name', 'Name must not exceed 200 characters.')
+    }
+
+    if (isEmpty(saveForm.label)) {
+        saveForm.setError('label', 'Label is required.')
         valid = false
+    }
+
+    if (isEmpty(saveForm.type)) {
+        saveForm.setError('type', 'Type is required.')
+        valid = false
+    }
+
+    if (!hasFormValue(saveForm.value)) {
+        saveForm.setError('value', 'Value is required.')
+        valid = false
+    }
+
+    if (hasFormValue(saveForm.value) && saveForm.type === themeValueTypes.INTEGER) {
+        if (!Number.isInteger(Number(saveForm.value))) {
+            saveForm.setError('value', 'Value must be an integer.')
+            valid = false
+        }
+    }
+
+    if (hasFormValue(saveForm.value) && saveForm.type === themeValueTypes.TEXT) {
+        if (typeof saveForm.value !== 'string') {
+            saveForm.setError('value', 'Value must be text.')
+            valid = false
+        }
+    }
+
+    if (hasFormValue(saveForm.value) && [themeValueTypes.FLOAT, themeValueTypes.DECIMAL].includes(saveForm.type)) {
+        if (Number.isNaN(Number(saveForm.value))) {
+            saveForm.setError('value', 'Value must be a valid number.')
+            valid = false
+        }
+    }
+
+    if (hasFormValue(saveForm.value) && [themeValueTypes.JSON, themeValueTypes.ARRAY].includes(saveForm.type)) {
+        try {
+            const parsedValue = JSON.parse(saveForm.value)
+
+            if (saveForm.type === themeValueTypes.ARRAY && !Array.isArray(parsedValue)) {
+                saveForm.setError('value', 'Value must be a valid JSON array.')
+                valid = false
+            }
+        } catch {
+            saveForm.setError('value', 'Value must be valid JSON.')
+            valid = false
+        }
+    }
+
+    if (hasFormValue(saveForm.value) && saveForm.type === themeValueTypes.URL) {
+        try {
+            new URL(saveForm.value)
+        } catch {
+            saveForm.setError('value', 'Value must be a valid URL.')
+            valid = false
+        }
+    }
+
+    if (hasFormValue(saveForm.value) && saveForm.type === themeValueTypes.COLOR) {
+        const colorRegex = /^#([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6}|[A-Fa-f0-9]{8})$/
+
+        if (!colorRegex.test(saveForm.value)) {
+            saveForm.setError('value', 'Value must be a valid hex color.')
+            valid = false
+        }
     }
 
     return valid
@@ -150,47 +220,150 @@ function handleSave() {
 
     if (!validateForm()) return
 
-    saveForm.processing = true
-
-    const requestConfig = {
-        preserveScroll: true,
-        preserveState: true,
-        forceFormData: true,
-        onSuccess: () => {
-            saveForm.reset()
-            saveForm.clearErrors()
-        },
-        onError: (errors) => {
-            saveForm.clearErrors()
-            saveForm.setError(errors)
-        },
-        onFinish: () => {
-            saveForm.processing = false
-        }
-    }
-
-    if (isUpdate.value) {
-        intertiaJsRoute.post(
-            route('back-office.themes.update', { slug: theme?.slug }),
-            { ...saveForm.data(), _method: 'patch' },
-            requestConfig
-        )
-    } else {
-        saveForm.post(route('back-office.themes.save'), requestConfig)
-    }
+    saveForm
+        .transform((data) => ({
+            ...data,
+            _method: 'patch',
+        }))
+        .post(route('back-office.themes.update', { slug: theme?.slug }), {
+            preserveScroll: true,
+            preserveState: true,
+            forceFormData: true,
+            onSuccess: () => {
+                saveForm.clearErrors()
+            },
+        })
 }
 
 onMounted(async () => {
     await nextTick()
+
     window.dispatchEvent(
         new CustomEvent('set-breadcrumb', {
             detail: [
-                { text: 'Dashboard', href: route('auth-user.dashboard.index') },
-                { text: 'Themes', href: route('back-office.themes.index') },
-
-                { text: (isUpdate.value ? `${theme?.name}` + " edit" : 'Theme create'), active: true }
+                {
+                    text: 'Themes',
+                    href: route('back-office.themes.index'),
+                },
+                {
+                    text: pageTitle.value,
+                    active: true,
+                },
             ],
         })
     )
 })
 </script>
+
+<template>
+
+    <Head :title="pageTitle" />
+
+    <div class="dynamic-page">
+        <BCard :header="pageTitle" header-tag="header">
+            <BAlert v-if="!hasThemeIdentity" variant="danger" class="rounded-3">
+                <h3 class="h6 fw-semibold mb-1">
+                    Invalid Theme Data
+                </h3>
+
+                <p class="small mb-0">
+                    Theme group and label are required before updating this theme.
+                </p>
+
+                <div class="mt-3 small">
+                    <p v-if="saveForm.errors.group" class="mb-1">
+                        {{ saveForm.errors.group }}
+                    </p>
+
+                    <p v-if="saveForm.errors.label" class="mb-0">
+                        {{ saveForm.errors.label }}
+                    </p>
+                </div>
+            </BAlert>
+
+            <BForm v-else @submit.prevent="handleSave">
+                <BCard>
+                    <BRow class="g-3">
+                        <BCol cols="12" md="6">
+                            <BFormGroup>
+                                <template #label>
+                                    {{ saveForm.label }}
+                                    <span class="text-danger">*</span>
+                                </template>
+
+                                <textarea v-if="saveForm.type === themeValueTypes.TEXT" v-model="saveForm.value"
+                                    rows="4" class="form-control"
+                                    :class="{ 'is-invalid': saveForm.errors.value }"></textarea>
+
+                                <BFormInput v-else-if="saveForm.type === themeValueTypes.STRING"
+                                    v-model="saveForm.value" type="text"
+                                    :state="saveForm.errors.value ? false : null" />
+
+                                <BFormSelect v-else-if="saveForm.type === themeValueTypes.BOOLEAN"
+                                    v-model="saveForm.value" :options="booleanOptions"
+                                    :state="saveForm.errors.value ? false : null" />
+
+                                <BFormInput v-else-if="saveForm.type === themeValueTypes.INTEGER"
+                                    v-model="saveForm.value" type="number" step="1"
+                                    :state="saveForm.errors.value ? false : null" />
+
+                                <BFormInput v-else-if="
+                                    saveForm.type === themeValueTypes.FLOAT ||
+                                    saveForm.type === themeValueTypes.DECIMAL
+                                " v-model="saveForm.value" type="number" step="any"
+                                    :state="saveForm.errors.value ? false : null" />
+
+                                <BFormTextarea v-else-if="
+                                    saveForm.type === themeValueTypes.JSON ||
+                                    saveForm.type === themeValueTypes.ARRAY
+                                " v-model="saveForm.value" rows="6" placeholder='{"key": "value"}'
+                                    class="font-monospace" :state="saveForm.errors.value ? false : null" />
+
+                                <BFormInput v-else-if="saveForm.type === themeValueTypes.URL" v-model="saveForm.value"
+                                    type="url" placeholder="https://example.com"
+                                    :state="saveForm.errors.value ? false : null" />
+
+                                <BFormInput v-else-if="saveForm.type === themeValueTypes.IMAGE" type="file"
+                                    accept="image/*" :state="saveForm.errors.value ? false : null"
+                                    @change="handleImageChange" />
+
+                                <div v-else-if="saveForm.type === themeValueTypes.COLOR">
+                                    <BFormInput v-model="saveForm.value" type="color" class="theme-color-input" />
+
+                                    <BFormInput v-model="saveForm.value" type="text" placeholder="#000000"
+                                        :state="saveForm.errors.value ? false : null" />
+                                </div>
+
+                                <BFormInput v-else v-model="saveForm.value" type="text"
+                                    :state="saveForm.errors.value ? false : null" />
+
+                                <BFormInvalidFeedback v-if="saveForm.errors.value" :state="false">
+                                    {{ saveForm.errors.value }}
+                                </BFormInvalidFeedback>
+                            </BFormGroup>
+                        </BCol>
+
+                        <BCol md="12" class="text-center">
+                            <BButton type="submit" variant="success" :disabled="!canSubmit">
+                                <BSpinner small v-if="saveForm.processing" />
+                                <FontAwesomeIcon icon="save" v-else class="me-1" />
+
+                                {{ saveForm.processing ? 'Saving...' : 'Save' }}
+                            </BButton>
+                        </BCol>
+                    </BRow>
+                </BCard>
+
+            </BForm>
+        </BCard>
+    </div>
+</template>
+
+<style scoped>
+.theme-color-input {
+    width: 4rem;
+    min-width: 4rem;
+    height: 2.375rem;
+    padding: 0.25rem;
+}
+</style>

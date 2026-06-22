@@ -10,14 +10,14 @@ return new class extends Migration
     {
         Schema::create('themes', function (Blueprint $table) {
             $table->id();
-            $table->string('name', 200);
-			$table->string('slug', 255)->unique();
-            $table->foreignId('topbar_menu_id')->nullable()->constrained('menus')->cascadeOnDelete();
-            $table->foreignId('header_menu_id')->nullable()->constrained('menus')->cascadeOnDelete();
-            $table->foreignId('footer_menu_id')->nullable()->constrained('menus')->cascadeOnDelete();
+            $table->string('group', 255);
+            $table->string('label', 255);
+            $table->string('type', 255);
+            $table->text('value')->nullable();
+            $table->string('slug', 255)->unique();
 
-            $table->boolean("is_active")->default(false);
-			$table->foreignId('created_by_id')->constrained('users')->cascadeOnDelete();
+            $table->unique(['group', 'label']);
+            $table->index('group');
             $table->timestamps();
         });
     }

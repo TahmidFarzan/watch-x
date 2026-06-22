@@ -2,7 +2,6 @@
 namespace App\Http\Controllers;
 
 use App\Services\SiteService;
-use Illuminate\Http\Request;
 
 class SiteController extends Controller
 {
@@ -13,21 +12,28 @@ class SiteController extends Controller
         $this->siteService = $siteService;
     }
 
-    public function theme()
+    public function themes()
     {
-        $theme = $this->siteService->getActiveTheme();
+        $theme = $this->siteService->themes();
         return response()->json($theme);
     }
 
-    public function navMenus(Request $request)
+    public function getTopMenuTree()
     {
-        $menus = $this->siteService->getNavMenuItems($request);
+        $menus = $this->siteService->getTopMenuTree();
         return response()->json($menus);
     }
 
-    public function navMenuTree(Request $request)
+    public function getHeaderMenuTree()
     {
-        $tree = $this->siteService->getNavMenuTree($request);
-        return response()->json($tree);
+        $menus = $this->siteService->getHeaderMenuTree();
+        return response()->json($menus);
     }
+
+    public function getFooterMenuTree()
+    {
+        $menus = $this->siteService->getFooterMenuTree();
+        return response()->json($menus);
+    }
+
 }

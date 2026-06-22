@@ -47,7 +47,7 @@ return [
             'failed'  => 'Failed to delete upload tag.',
         ],
     ],
-    
+
     'upload_download_resolution'      => [
         'save'     => [
             'success' => 'Upload Download Resolution saved successfully.',
@@ -229,17 +229,9 @@ return [
             'success' => 'Theme saved successfully.',
             'failed'  => 'Failed to save theme.',
         ],
-        'active'   => [
-            'success' => 'Theme active successfully.',
-            'failed'  => 'Failed to active theme.',
-        ],
-        'inactive' => [
-            'success' => 'Theme inactive successfully.',
-            'failed'  => 'Failed to inactive theme.',
-        ],
-        'delete'   => [
-            'success' => 'Theme deleted successfully.',
-            'failed'  => 'Failed to delete theme.',
+        'update'     => [
+            'success' => 'Theme update successfully.',
+            'failed'  => 'Failed to update theme.',
         ],
     ],
 

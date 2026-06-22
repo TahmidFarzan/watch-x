@@ -8,7 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Concerns\InteractsWithFeatureTestCase;
 use Tests\TestCase;
 
-class ThemeManagementControllerFeatureTest extends TestCase
+class ThemeControllerFeatureTest extends TestCase
 {
     use RefreshDatabase, InteractsWithFeatureTestCase;
 
@@ -35,13 +35,6 @@ class ThemeManagementControllerFeatureTest extends TestCase
                 $page->component('back-office/themes/Index')
             );
 
-        // create
-        $this->get(route('back-office.themes.create'))
-            ->assertOk()
-            ->assertInertia(fn ($page) =>
-                $page->component('back-office/themes/Create')
-            );
-
         // details
         $this->get(route('back-office.themes.details', ['slug' => $theme->slug]))
             ->assertOk()
@@ -56,27 +49,13 @@ class ThemeManagementControllerFeatureTest extends TestCase
                 $page->component('back-office/themes/Create')
             );
 
-        // save
-        $this->post(
-            route('back-office.themes.save'),
-            $this->themePayload()
-        )->assertRedirect(route('back-office.themes.index'));
-
-        $createdTheme = Theme::where('name', 'Feature Theme')->first();
+        $createdTheme = Theme::orderBy("id","asc")->first();
 
         // update
         $this->patch(
             route('back-office.themes.update', ['slug' => $createdTheme->slug]),
             $this->themePayload(['name' => 'Updated Theme'])
         )->assertRedirect(route('back-office.themes.index'));
-
-        // active
-        $this->patch(route('back-office.themes.active', ['slug' => $createdTheme->slug]))
-            ->assertRedirect(route('back-office.themes.index'));
-
-        // inactive
-        $this->patch(route('back-office.themes.inactive', ['slug' => $createdTheme->slug]))
-            ->assertRedirect(route('back-office.themes.index'));
     }
 
     /*

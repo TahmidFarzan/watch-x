@@ -1,11 +1,11 @@
 <?php
 
 return [
-    "api"             => [
+    "api"                        => [
         'timeout' => 'Api responce timeout.',
     ],
 
-    'auth'            => [
+    'auth'                       => [
         'login'           => [
             'email'    => [
                 'required' => 'Please enter your email address.',
@@ -77,8 +77,8 @@ return [
                 'required' => 'Password confirmation is required.',
             ],
 
-            'current_password'              => [
-                'required'  => 'Please enter a current password.',
+            'current_password'      => [
+                'required' => 'Please enter a current password.',
             ],
 
             'password'              => [
@@ -120,7 +120,7 @@ return [
         ],
     ],
 
-    'upload_category' => [
+    'upload_category'            => [
         'name'          => [
             'required' => 'Name is required.',
             'string'   => 'Name must be string.',
@@ -142,7 +142,7 @@ return [
         ],
     ],
 
-    'upload_tag'               => [
+    'upload_tag'                 => [
         'name'  => [
             'required' => 'Name is required.',
             'string'   => 'Name must be string.',
@@ -155,7 +155,7 @@ return [
         ],
     ],
 
-    'upload_download_resolution'               => [
+    'upload_download_resolution' => [
         'name'  => [
             'required' => 'Name is required.',
             'string'   => 'Name must be string.',
@@ -168,8 +168,7 @@ return [
         ],
     ],
 
-
-    'upload'          => [
+    'upload'                     => [
         'name'                 => [
             'required' => 'Name is required.',
             'string'   => 'Name must be string.',
@@ -182,39 +181,38 @@ return [
             'exists'   => 'Unknown upload category is selected.',
         ],
 
-        'upload_tag_ids'   => [
-            'unknown'   => 'Unknown upload tag is selected.',
+        'upload_tag_ids'       => [
+            'unknown' => 'Unknown upload tag is selected.',
         ],
 
-        'released_date'   => [
-            'date'   => 'Released datetime must be a valid date.',
+        'released_date'        => [
+            'date' => 'Released datetime must be a valid date.',
         ],
 
         'feature_image_url'    => [
             "url" => "Feature image must be a valid url",
         ],
 
-
         'social_thumbnail_url' => [
             "url" => "Social thumbnail must be a valid url",
         ],
     ],
 
-    'upload_download_link' => [
-        'url'         => [
+    'upload_download_link'       => [
+        'url'                           => [
             'required' => 'Url is required.',
             'string'   => 'Url must be string.',
             'url'      => 'Url must be url.',
         ],
 
-        'upload_download_resolution_id'         => [
-            'required' => 'Upload Download Resolution is required.',
-            'unique'   => 'Upload Download Resolution must be unique.',
+        'upload_download_resolution_id' => [
+            'required'  => 'Upload Download Resolution is required.',
+            'unique'    => 'Upload Download Resolution must be unique.',
             "not_found" => 'Upload Download Resolution is not exit.',
         ],
     ],
 
-    'user'            => [
+    'user'                       => [
         'name'                  => [
             'required' => 'Name is required.',
             'string'   => 'Name must be string.',
@@ -269,7 +267,7 @@ return [
         ],
     ],
 
-    'menu'                      => [
+    'menu'                       => [
         'name' => [
             'required' => 'Name is required.',
             'string'   => 'Name must be string.',
@@ -278,71 +276,79 @@ return [
         ],
     ],
 
-    'menu_item'                 => [
-        'name'                => [
+    'menu_item'                  => [
+        'name'               => [
             'required' => 'Name is required.',
             'string'   => 'Name must be string.',
             'max'      => 'Name max chars is 200.',
             'unique'   => 'Name must be unique.',
         ],
 
-        'url'                 => [
+        'url'                => [
             'required_if_accepted' => 'Url is required.',
             'string'               => 'Url must be string.',
         ],
 
-        'parent_id'           => [
+        'parent_id'          => [
             'required_if_accepted' => 'Parent is required.',
             "not_found"            => 'Parent is not exit.',
         ],
 
-        'menu_model'          => [
+        'menu_model'         => [
             'required_without' => 'Menu model is required.',
             "not_found"        => 'Menu model is not exit.',
             'in'               => 'Model must be one out of two [ProuctCategory, ProuctTag,ProuctBrand]',
         ],
 
         'upload_category_id' => [
-            'required_if'         => 'Upload category is required.',
+            'required_if'        => 'Upload category is required.',
             "upload_category_id" => 'Upload category is not exit.',
         ],
 
         'upload_brand_id'    => [
-            'required_if'      => 'Upload brand is required.',
+            'required_if'     => 'Upload brand is required.',
             "upload_brand_id" => 'Upload brand is not exit.',
         ],
 
         'upload_tag_id'      => [
-            'required_if'    => 'Upload tag is required.',
+            'required_if'   => 'Upload tag is required.',
             "upload_tag_id" => 'Upload tag is not exit.',
         ],
 
-        'position'            => [
+        'position'           => [
             'numeric' => 'Position must be numeric.',
             'unique'  => 'Position must be unique.',
         ],
     ],
 
-    'theme'                     => [
-        'name'           => [
-            'required' => 'Name is required.',
-            'string'   => 'Name must be string.',
-            'max'      => 'Name max chars is 200.',
+    'theme'                      => [
+        'group' => [
+            'required' => 'Group is required.',
+            'string'   => 'Group must be a string.',
+            'max'      => 'Group may not be greater than :max characters.',
+            'not_exit' => 'Selected group does not exist.',
+            'unique'   => 'A setting with this group and key already exists.',
         ],
 
-        'topbar_menu_id' => [
-            'required'  => 'Topbar menu is required.',
-            'not_found' => 'Topbar menu is not found.',
+        'label' => [
+            'required' => 'Label is required.',
+            'string'   => 'Label must be a string.',
+            'max'      => 'Label may not be greater than :max characters.',
+            'unique'   => 'A setting with this group and label already exists.',
         ],
 
-        'header_menu_id' => [
-            'required'  => 'Header menu is required.',
-            'not_found' => 'Header menu is not found.',
+        'type'  => [
+            'required' => 'Type is required.',
+            'string'   => 'Type must be a string.',
+            'max'      => 'Type may not be greater than :max characters.',
+            'not_exit' => 'Selected type does not exist.',
         ],
 
-        'footer_menu_id' => [
-            'required'  => 'Footer menu is required.',
-            'not_found' => 'Footer menu is not found.',
+        'value' => [
+            'required'     => 'Value is required.',
+            'string'       => 'Value must be a string.',
+            'max'          => 'Value may not be greater than :max characters.',
+            'invalid_type' => 'Value does not match the selected setting type.',
         ],
     ],
 
