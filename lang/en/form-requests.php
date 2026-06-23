@@ -352,4 +352,32 @@ return [
         ],
     ],
 
+    'google-adsence'             => [
+        'name'     => [
+            'required' => 'Name is required.',
+            'string'   => 'Name must be a string.',
+            'max'      => 'Name may not be greater than :max characters.',
+        ],
+
+        'slot_id'  => [
+            'required' => 'Slot id is required.',
+            'string'   => 'Slot id must be a string.',
+            'max'      => 'Slot id may not be greater than :max characters.',
+        ],
+
+        'type'     => [
+            'required' => 'Type is required.',
+            'string'   => 'Type must be a string.',
+            'max'      => 'Type may not be greater than :max characters.',
+            'not_exit' => 'Selected type does not exist.',
+        ],
+
+        'position' => [
+            'required' => 'Position is required.',
+            'string'   => 'Position must be a string.',
+            'max'      => 'Position may not be greater than :max characters.',
+            'not_exit' => 'Selected position does not exist.',
+        ],
+    ],
+
 ];

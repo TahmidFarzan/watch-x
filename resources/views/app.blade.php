@@ -1,9 +1,14 @@
 @php
     $isPublicPage = !request()->is('back-office/*') && !request()->is('auth-user/*');
+    $googleAdsClientId = config('util.test_client_id');
 
     $renderRawHtml = function ($value) {
         return html_entity_decode((string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
     };
+
+    if ($themeGoogleAdCLientId && $themeGoogleAdCLientId->value) {
+        $googleAdsClientId = $themeGoogleAdCLientId->value;
+    }
 @endphp
 
 
@@ -41,24 +46,15 @@
         @if ($isPublicPage)
             @foreach ($themeHeader ?? [] as $perHeaderMeta)
                 {!! $renderRawHtml($perHeaderMeta->value) !!}
-                
             @endforeach
+
+            <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ $googleAdsClientId }}"
+                crossorigin="anonymous"></script>
         @endif
 
         @routes
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
-
-        @php
-            $googleAdsClientId = config('util.client_id') ?? config('util.test_client_id');
-
-            if (config('app.env') == 'local' || config('app.debug') == true) {
-                $googleAdsClientId = config('util.test_client_id');
-            }
-            $googleAdsClientId = $googleAdsClientId ?? config('util.test_client_id');
-        @endphp
-
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ $googleAdsClientId }}" crossorigin="anonymous"></script>
 
         @inertiaHead
     </head>

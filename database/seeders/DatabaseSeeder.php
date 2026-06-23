@@ -18,6 +18,8 @@ class DatabaseSeeder extends Seeder
 
         $this->call(ThemeSeeder::class);
 
+        $this->call(GoogleAdsenceSeeder::class);
+
         $this->call(UploadSeeder::class);
     }
 }

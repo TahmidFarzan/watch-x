@@ -1,20 +1,22 @@
 <?php
-
 namespace App\Helpers;
 
 use Illuminate\Support\Collection;
 
-class SystemHelper {
-	public static function perPages() {
-		return collect([
+class SystemHelper
+{
+    public static function perPages()
+    {
+        return collect([
             (object) ['id' => "10", 'name' => "10"],
             (object) ['id' => "25", 'name' => "25"],
             (object) ['id' => "50", 'name' => "50"],
             (object) ['id' => "100", 'name' => "100"],
         ]);
-	}
+    }
 
-    public static function genders(){
+    public static function genders()
+    {
         return collect([
             (object) ['id' => 'Male', 'name' => 'Male'],
             (object) ['id' => 'Female', 'name' => 'Female'],
@@ -22,7 +24,8 @@ class SystemHelper {
         ]);
     }
 
-    public static function religions(){
+    public static function religions()
+    {
         return collect([
             (object) ['id' => 'Islam', 'name' => 'Islam'],
             (object) ['id' => 'Hindu', 'name' => 'Hindu'],
@@ -31,7 +34,8 @@ class SystemHelper {
         ]);
     }
 
-    public static function maritalStatuses(){
+    public static function maritalStatuses()
+    {
         return collect([
             (object) ['id' => 'Single', 'name' => 'Single'],
             (object) ['id' => 'Married', 'name' => 'Married'],
@@ -78,5 +82,11 @@ class SystemHelper {
         ]);
     }
 
-
+    public static function toOptions(array $items): Collection
+    {
+        return collect($items)->map(fn($item) => (object) [
+            'id'   => $item,
+            'name' => $item,
+        ]);
+    }
 }

@@ -9,9 +9,6 @@ class SearchController extends Controller
 {
     protected SearchService $searchService;
 
-    private int $longCacheLimitSecond         = 3600;
-    private int $frequentlyCacheLimitInSecond = 60;
-
     public function __construct(SearchService $searchService)
     {
         $this->searchService = $searchService;
@@ -56,6 +53,20 @@ class SearchController extends Controller
     public function recordStatuses(Request $request): JsonResponse
     {
         return response()->json($this->searchService->recordStatuses($request));
+    }
+
+    public function googleAdsenceTypes(Request $request): JsonResponse
+    {
+        return response()->json(
+            $this->searchService->googleAdsenceTypes($request)
+        );
+    }
+
+    public function googleAdsencePositions(Request $request): JsonResponse
+    {
+        return response()->json(
+            $this->searchService->googleAdsencePositions($request)
+        );
     }
 
     public function users(Request $request): JsonResponse

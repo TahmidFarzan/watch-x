@@ -22,10 +22,12 @@ export const themeOptions = Object.freeze({
     SHOW_TOPBAR_MENU: 'Show Topbar Menu',
     FB_SOCIAL_LINK: 'Fb Social Link',
     YOUTUBE_SOCIAL_LINK: 'Youtube Social Link',
+    SHOW_GOOGLE_AD  : "Show Google Ad",
     GOOGLE_SEARCH_CONSOLE_HEADER  : "Google Search Console Header",
     GOOGLE_ANALYTIC_HEADER  : "Google Analytic Header",
     GOOGLE_TAG_MANAGER_HEADER  : "Google Tag Manager Header",
-    GOOGLE_TAG_MANAGER_BODY  : "Google Tag Manager Body"
+    GOOGLE_TAG_MANAGER_BODY  : "Google Tag Manager Body",
+    GOOGLE_ADSENCE_CLIENT_ID: "Google Adsence Client Id"
 })
 
 export function useTheme() {

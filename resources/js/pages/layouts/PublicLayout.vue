@@ -7,13 +7,13 @@
                 <div class="pt-2 pb-2">
                     <BRow class="g-2 align-items-center">
                         <BCol md="6">
-                            <div v-if="isTruthyValue(showTopbarMenu?.value)" class="d-flex" >
-                                <BLink v-if="facebookTheme?.value" :href="facebookTheme.value" class="btn btn-link text-white text-decoration-none"
-                                    target="_blank">
+                            <div v-if="isTruthyValue(showTopbarMenu?.value)" class="d-flex">
+                                <BLink v-if="facebookTheme?.value" :href="facebookTheme.value"
+                                    class="btn btn-link text-white text-decoration-none" target="_blank">
                                     <FontAwesomeIcon :icon="['fab', 'facebook']" />
                                 </BLink>
-                                <BLink v-if="youtubeTheme?.value" :href="youtubeTheme.value" class="btn btn-link text-white text-decoration-none"
-                                    target="_blank">
+                                <BLink v-if="youtubeTheme?.value" :href="youtubeTheme.value"
+                                    class="btn btn-link text-white text-decoration-none" target="_blank">
                                     <FontAwesomeIcon :icon="['fab', 'linkedin']" />
                                 </BLink>
 
@@ -130,11 +130,11 @@
         <!-- Main -->
         <BContainer class="my-3 flex-grow-1 main-container">
 
-            <GoogleAd :key="'top-' + $page.url" />
+            <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.TOP" />
 
             <slot />
 
-            <GoogleAd :key="'bottom-' + $page.url" />
+            <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BOTTOM" />
 
         </BContainer>
 
@@ -178,7 +178,7 @@
 </template>
 
 <script setup>
-import GoogleAd from '@/components/common/util/GoogleAd.vue'
+import GoogleAdsence from '@/components/common/util/GoogleAdsence.vue'
 import LayoutHeaderMenuItem from '@/components/common/layout/HeaderMenuItem.vue'
 import LayoutOffcanvasMenuItem from '@/components/common/layout/OffcanvasMenuItem.vue'
 
@@ -190,6 +190,7 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
 import { fetchFromApi } from '@/composables/useSystemApi'
 import { useTheme } from '@/composables/useTheme'
+import { adTypes, adPositions } from '@/composables/useGoogleAdsence'
 
 import { faHouse, faUser, faChevronDown, faGauge, faRightFromBracket, faArrowUp, faUserGear, faGears, faChartLine, faBars, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { faFacebook, faLinkedin, faGoogle } from '@fortawesome/free-brands-svg-icons'
@@ -225,7 +226,7 @@ const {
 } = useTheme()
 
 const fetchTheme = async () => {
-const siteThemeResponse = await fetchFromApi(route('site.themes'))
+    const siteThemeResponse = await fetchFromApi(route('site.themes'))
 
     siteThemes.value = Array.isArray(siteThemeResponse)
         ? siteThemeResponse
@@ -278,6 +279,13 @@ const facebookTheme = computed(() => {
 const youtubeTheme = computed(() => {
     return getTheme(themeOptions.YOUTUBE_SOCIAL_LINK, themeGroups.SOCIAL_LINK)
 })
+
+const showGoogleAd = computed(() => {
+    const theme = getTheme(themeOptions.SHOW_GOOGLE_AD, themeGroups.App)
+    return isTruthyValue(theme?.value)
+})
+
+provide('showGoogleAd', showGoogleAd)
 
 watch(flashMessage, (newVal) => {
     if (newVal && newVal.message) {
@@ -476,7 +484,7 @@ onBeforeUnmount(() => {
     left: 0;
     width: 100vw;
     height: 100vh;
-    background: rgba(255,255,255,0.9);
+    background: rgba(255, 255, 255, 0.9);
     z-index: 9999;
 }
 </style>

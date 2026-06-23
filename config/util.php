@@ -47,7 +47,6 @@ return [
 
         'test_client_id' => env('GOOGLE_AD_TEST_CLIENT_ID', "ca-pub-3940256099942544"),
         'test_ad_slot'   => env('GOOGLE_AD_TEST_AD_SLOT', "3940256099942544"),
-        'client_id'      => env('GOOGLE_AD_CLIENT_ID', ""),
     ],
 
     /*

@@ -62,7 +62,7 @@
             </BCol>
 
             <BCol md="12">
-                <GoogleAd :key="'upload-separator-1-' + $page.url" />
+                <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BETWEEN" />
             </BCol>
 
             <BCol md="12" v-if="upload?.description">
@@ -73,7 +73,7 @@
             </BCol>
 
             <BCol md="12">
-                <GoogleAd :key="'upload-separator-2-' + $page.url" />
+                <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BETWEEN" />
             </BCol>
 
             <BCol md="12" v-if="upload?.upload_download_links?.length">
@@ -103,12 +103,13 @@ import Layout from '@/pages/layouts/PublicLayout.vue'
 import UploadMetaView from '@/components/page/upload/MetaView.vue'
 import UploadBadge from '@/components/page/upload/Badge.vue'
 import MediaBlurImage from '@/components/common/media/BlurImage.vue'
-import GoogleAd from '@/components/common/util/GoogleAd.vue'
+import GoogleAdsence from '@/components/common/util/GoogleAdsence.vue'
 
 import VueEasyLightbox from 'vue-easy-lightbox'
 import { Head } from '@inertiajs/vue3'
-import { ref, computed, onMounted, nextTick } from 'vue'
+import { ref, computed, onMounted, nextTick, inject } from 'vue'
 import { formatDate } from '@/composables/useDateTime'
+import { adTypes, adPositions } from '@/composables/useGoogleAdsence'
 import { ShareNetwork } from 'vue3-social-sharing'
 
 import { library } from '@fortawesome/fontawesome-svg-core'
@@ -138,6 +139,8 @@ defineOptions({ layout: Layout })
 const { upload } = defineProps({
     upload: Object
 })
+
+const showGoogleAd = inject('showGoogleAd', computed(() => false))
 
 const lightboxVisible = ref(false)
 const lightboxIndex = ref(0)

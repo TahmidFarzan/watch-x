@@ -10,6 +10,9 @@ use App\Http\Controllers\BackOffice\SettingController;
 use App\Http\Controllers\BackOffice\ThemeController;
 use App\Http\Controllers\BackOffice\UploadManagerController;
 use App\Http\Controllers\BackOffice\UserController;
+use App\Http\Controllers\BackOffice\GoogleAdsenceController;
+
+//
 use App\Http\Controllers\FeedsController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\SearchController;
@@ -54,6 +57,9 @@ Route::prefix('search')->name('search.')->group(function () {
 
         Route::get('menu-models', [SearchController::class, 'menuModels'])->name('menu-models');
         Route::get('record-statuses', [SearchController::class, 'recordStatuses'])->name('record-statuses');
+
+        Route::get('google-adsence-types', [SearchController::class, 'googleAdsenceTypes'])->name('google-adsence-types');
+        Route::get('google-adsence-positions', [SearchController::class, 'googleAdsencePositions'])->name('google-adsence-positions');
     });
 
     Route::middleware('response.cache:60,public,30,etag')->group(function () {
@@ -218,6 +224,17 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
         Route::patch('update/{slug}', [ThemeController::class, 'update'])->name('update');
     });
 
+    Route::prefix('google-adsences')->name('google-adsences.')->group(function () {
+        Route::get('/', [GoogleAdsenceController::class, 'index'])->name('index');
+        Route::get('create', [GoogleAdsenceController::class, 'create'])->name('create');
+        Route::get('edit/{slug}', [GoogleAdsenceController::class, 'edit'])->name('edit');
+        Route::get('details/{slug}', [GoogleAdsenceController::class, 'details'])->name('details');
+
+        Route::post('save', [GoogleAdsenceController::class, 'save'])->name('save');
+        Route::patch('update/{slug}', [GoogleAdsenceController::class, 'update'])->name('update');
+        Route::delete('delete/{slug}', [GoogleAdsenceController::class, 'delete'])->name('delete');
+    });
+
     Route::prefix('activity-logs')->name('activity-logs.')->group(function () {
         Route::get('index', [ActivityLogController::class, 'index'])->name('index');
 
@@ -292,6 +309,8 @@ Route::prefix('site')->name('site.')->group(function () {
     Route::get('topbar-tree', [SiteController::class, 'getTopMenuTree'])->name('topbar-tree');
     Route::get('header-tree', [SiteController::class, 'getHeaderMenuTree'])->name('header-tree');
     Route::get('footer-tree', [SiteController::class, 'getFooterMenuTree'])->name('footer-tree');
+
+    Route::get('google-adsences', [SiteController::class, 'getGoogleAdsence'])->name('google-adsences');
 });
 
 Route::middleware(['response.cache:300,public,180,etag'])->group(function () {

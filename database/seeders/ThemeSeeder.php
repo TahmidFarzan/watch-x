@@ -29,36 +29,8 @@ class ThemeSeeder extends Seeder
         }
 
         Theme::factory()->state([
-            'group' => ThemeHelper::GROUP_APP,
-            'label' => ThemeHelper::OPTION_SHOW_NAME_ON_HEADER_MENU,
-            'type'  => ThemeHelper::VALUE_TYPE_BOOLEAN,
-            'value' => true,
-        ])->create();
-
-        Theme::factory()->state([
-            'group' => ThemeHelper::GROUP_APP,
-            'label' => ThemeHelper::OPTION_SHOW_LOGO_ON_HEADER_MENU,
-            'type'  => ThemeHelper::VALUE_TYPE_BOOLEAN,
-            'value' => true,
-        ])->create();
-
-        Theme::factory()->state([
-            'group' => ThemeHelper::GROUP_APP,
-            'label' => ThemeHelper::OPTION_SHOW_BREAKING_NEWS,
-            'type'  => ThemeHelper::VALUE_TYPE_BOOLEAN,
-            'value' => true,
-        ])->create();
-
-        Theme::factory()->state([
             'group' => ThemeHelper::GROUP_MENU,
             'label' => ThemeHelper::OPTION_SHOW_TOPBAR_MENU,
-            'type'  => ThemeHelper::VALUE_TYPE_BOOLEAN,
-            'value' => true,
-        ])->create();
-
-        Theme::factory()->state([
-            'group' => ThemeHelper::GROUP_MENU,
-            'label' => ThemeHelper::OPTION_SHOW_FOOTER_MENU,
             'type'  => ThemeHelper::VALUE_TYPE_BOOLEAN,
             'value' => true,
         ])->create();
@@ -75,6 +47,13 @@ class ThemeSeeder extends Seeder
             'label' => ThemeHelper::OPTION_YOUTUBE_SOCIAL_LINK,
             'type'  => ThemeHelper::VALUE_TYPE_URL,
             'value' => "https://youtube.com",
+        ])->create();
+
+        Theme::factory()->state([
+            'group' => ThemeHelper::GROUP_APP,
+            'label' => ThemeHelper::OPTION_SHOW_GOOGLE_AD,
+            'type'  => ThemeHelper::VALUE_TYPE_BOOLEAN,
+            'value' => true,
         ])->create();
 
         Theme::factory()->state([
@@ -103,6 +82,13 @@ class ThemeSeeder extends Seeder
             'label' => ThemeHelper::OPTION_GOOGLE_TAG_MANAGER_BODY,
             'type'  => ThemeHelper::VALUE_TYPE_TEXT,
             'value' => null,
+        ])->create();
+
+        Theme::factory()->state([
+            'group' => ThemeHelper::GROUP_APP,
+            'label' => ThemeHelper::OPTION_GOOGLE_ADSENCE_CLIENT_ID,
+            'type'  => ThemeHelper::VALUE_TYPE_TEXT,
+            'value' => "ca-pub-3940256099942544",
         ])->create();
     }
 }

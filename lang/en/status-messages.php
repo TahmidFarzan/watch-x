@@ -2,15 +2,14 @@
 
 return [
 
-
-    'activity_log'    => [
+    'activity_log'               => [
         'delete' => [
             'success' => 'Activity log deleted successfully.',
             'failed'  => 'Failed to delete activity log.',
         ],
     ],
 
-    'upload_category' => [
+    'upload_category'            => [
         'save'     => [
             'success' => 'Upload Category saved successfully.',
             'failed'  => 'Failed to save upload category.',
@@ -29,7 +28,7 @@ return [
         ],
     ],
 
-    'upload_tag'      => [
+    'upload_tag'                 => [
         'save'     => [
             'success' => 'Upload tag saved successfully.',
             'failed'  => 'Failed to save upload tag.',
@@ -48,7 +47,7 @@ return [
         ],
     ],
 
-    'upload_download_resolution'      => [
+    'upload_download_resolution' => [
         'save'     => [
             'success' => 'Upload Download Resolution saved successfully.',
             'failed'  => 'Failed to save upload download resolution.',
@@ -67,7 +66,7 @@ return [
         ],
     ],
 
-    'upload'          => [
+    'upload'                     => [
         'save'     => [
             'success' => 'Upload saved successfully.',
             'failed'  => 'Failed to save upload.',
@@ -86,7 +85,7 @@ return [
         ],
     ],
 
-    'upload_download_link' => [
+    'upload_download_link'       => [
         'save'     => [
             'success' => 'Upload Download Link saved successfully.',
             'failed'  => 'Failed to save upload download link.',
@@ -105,7 +104,7 @@ return [
         ],
     ],
 
-    'setting'         => [
+    'setting'                    => [
         'robots_txt'    => [
             'success'                       => 'Robots.txt saved successfully.',
             'failed'                        => 'Failed to save robots.txt.',
@@ -162,7 +161,7 @@ return [
         ],
     ],
 
-    'user'            => [
+    'user'                       => [
         'save'     => [
             'success' => 'User saved successfully.',
             'failed'  => 'Failed to save user.',
@@ -181,8 +180,7 @@ return [
         ],
     ],
 
-
-    'menu'             => [
+    'menu'                       => [
         'save'     => [
             'success' => 'Menu saved successfully.',
             'failed'  => 'Failed to save menu.',
@@ -201,7 +199,7 @@ return [
         ],
     ],
 
-    'menu_item'        => [
+    'menu_item'                  => [
         'save'     => [
             'success' => 'Menu item saved successfully.',
             'failed'  => 'Failed to save menu item.',
@@ -220,23 +218,40 @@ return [
         ],
     ],
 
-    'theme'            => [
-        'warning'  => [
+    'theme'                      => [
+        'warning' => [
             "theme_is_active"     => "Theme is active. Active theme can not delete.",
             'at_least_one_active' => 'At leaset one theme need to be active.',
         ],
-        'save'     => [
+        'save'    => [
             'success' => 'Theme saved successfully.',
             'failed'  => 'Failed to save theme.',
         ],
-        'update'     => [
+        'update'  => [
             'success' => 'Theme update successfully.',
             'failed'  => 'Failed to update theme.',
         ],
     ],
 
+    'google-adsence'             => [
+        'save'   => [
+            'success' => 'Google adsence saved successfully.',
+            'failed'  => 'Failed to save google adsence.',
+        ],
+
+        'update' => [
+            'success' => 'Google adsence update successfully.',
+            'failed'  => 'Failed to save update',
+        ],
+
+        'delete' => [
+            'success' => 'Google adsence deleted successfully.',
+            'failed'  => 'Failed to delete google adsence.',
+        ],
+    ],
+
     // Auth
-    'auth'            => [
+    'auth'                       => [
         'login'              => [
             'success'         => 'Logged in successfully.',
             'fail'            => 'Login failed.',

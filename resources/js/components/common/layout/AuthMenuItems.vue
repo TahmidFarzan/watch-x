@@ -71,6 +71,12 @@
             </BNav>
         </BCollapse>
 
+        <BNavItem :href="route('back-office.google-adsences.index')"
+            :link-class="{ active: isCurrentPage('/back-office/google-adsences/*') }" v-if="authUser?.is_administrator">
+            <FontAwesomeIcon icon="bullhorn" />
+            Google Adsences
+        </BNavItem>
+
     </BNav>
 </template>
 
@@ -85,14 +91,14 @@ import {
     faBed, faBars, faUser, faUsers, faUserTag, faLayerGroup, faPhotoFilm,
     faChartLine, faBox, faGear, faChevronDown, faShop, faRectangleList,
     faMagnifyingGlass, faRightFromBracket, faFileInvoice, faCloud,
-    faGauge,
+    faGauge, faBullhorn
 } from "@fortawesome/free-solid-svg-icons";
 
 library.add(
     faBed, faBars, faUser, faUsers, faUserTag, faLayerGroup, faGauge,
     faPhotoFilm, faChartLine, faBox, faGear, faChevronDown, faShop,
     faRectangleList, faMagnifyingGlass, faRightFromBracket, faFileInvoice,
-    faCloud,
+    faCloud, faBullhorn
 );
 
 defineProps(["authUser"]);

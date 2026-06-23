@@ -64,7 +64,7 @@
             </BCol>
 
             <BCol md="12">
-                <GoogleAd :key="'upload-tag-separator-1-' + $page.url" />
+                <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BETWEEN" />
             </BCol>
 
             <BCol md="12">
@@ -146,7 +146,7 @@
 
 <script setup>
 import Layout from '@/pages/layouts/PublicLayout.vue'
-import GoogleAd from '@/components/common/util/GoogleAd.vue'
+import GoogleAdsence from '@/components/common/util/GoogleAdsence.vue'
 
 import ModelPagination from '@/components/common/model/Pagination.vue'
 import UploadSingleItemCard from '@/components/page/upload/SingleItemCard.vue'
@@ -168,6 +168,7 @@ import { itemListFilterParameters } from '@/composables/useUtil'
 import {
     fetchFromApi,
 } from '@/composables/useSystemApi'
+import { adTypes, adPositions } from '@/composables/useGoogleAdsence'
 
 FontAwesomeLibrary.add(
     faTrash, faFilter, faInfo, faPlus, faPen,
@@ -176,6 +177,8 @@ FontAwesomeLibrary.add(
 )
 
 defineOptions({ layout: Layout })
+
+const showGoogleAd = inject('showGoogleAd', computed(() => false))
 
 const currentUrl = computed(() => window.location.href)
 

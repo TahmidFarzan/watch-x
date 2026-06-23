@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\SiteService;
+use Illuminate\Http\Request;
 
 class SiteController extends Controller
 {
@@ -34,6 +35,12 @@ class SiteController extends Controller
     {
         $menus = $this->siteService->getFooterMenuTree();
         return response()->json($menus);
+    }
+
+    public function getGoogleAdsence(Request $request)
+    {
+        $googleAdsences = $this->siteService->getGoogleAdsence($request);
+        return response()->json($googleAdsences);
     }
 
 }

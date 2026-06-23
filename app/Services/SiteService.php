@@ -2,11 +2,15 @@
 namespace App\Services;
 
 use App\Helpers\CacheServerHelper;
+use App\Helpers\GoogleAdsenceHelper;
 use App\Helpers\ThemeHelper;
 use App\Models\Menu;
 use App\Models\MenuItem;
 use App\Models\Theme;
+use App\Models\GoogleAdsence;
+use Illuminate\Http\Request;
 use Staudenmeir\LaravelAdjacencyList\Eloquent\Builder as TreeQueryBuilder;
+use Illuminate\Support\Str;
 
 class SiteService
 {
@@ -104,6 +108,67 @@ class SiteService
         return $data;
     }
 
+    public function themeGoogleAdCLientId()
+    {
+        $cacheKey = 'site:theme:google:ad-client-id';
+
+        $cacheTags = [
+            'site',
+            'site:theme',
+            'site:theme:google',
+        ];
+
+        $cachedData = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
+
+        if ($cachedData !== null) {
+            return $cachedData;
+        }
+
+        $data = Theme::query()->where('group', ThemeHelper::GROUP_APP)->where('label', ThemeHelper::OPTION_GOOGLE_ADSENCE_CLIENT_ID)->firstOrFail();
+
+        CacheServerHelper::cachedData(
+            $cacheKey,
+            $data,
+            CacheServerHelper::sixHoursInSecond,
+            $cacheTags
+        );
+
+        return $data;
+    }
+
+    public function getGoogleAdsence(Request $request)
+    {
+        $type     = $request->input("type", GoogleAdsenceHelper::TYPE_SECTION);
+        $position = $request->input("position", GoogleAdsenceHelper::POSITION_TOP);
+
+        $typeCacheKey = Str::lower($type);
+        $positionCacheKey = Str::lower($position);
+
+        $cacheKey = "site:google-adsence:type:{$typeCacheKey}:position:{$positionCacheKey}";
+
+        $cacheTags = [
+            'site',
+            'site:google-adsence',
+        ];
+
+        $cachedData = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
+
+        if ($cachedData !== null) {
+            return $cachedData;
+        }
+
+        $data = GoogleAdsence::query()->where('type', $type)->where('position', $position)->get();
+
+        CacheServerHelper::cachedData(
+            $cacheKey,
+            $data,
+            CacheServerHelper::sixHoursInSecond,
+            $cacheTags
+        );
+
+        return $data;
+    }
+
     public function getTopMenuTree(): array
     {
         $cacheKey = 'site:theme:topbar:menu-items';
@@ -121,9 +186,9 @@ class SiteService
             return $cachedData;
         }
 
-        $menu   = Menu::where('is_topbar', true)->where('is_active', true)->firstOrFail();
+        $menu = Menu::where('is_topbar', true)->where('is_active', true)->firstOrFail();
 
-        $table  = (new MenuItem())->getTable();
+        $table = (new MenuItem())->getTable();
 
         $tree = MenuItem::withQueryConstraint(
             function (TreeQueryBuilder $query) use ($table, $menu) {
@@ -173,8 +238,8 @@ class SiteService
             return $cachedData;
         }
 
-        $menu   = Menu::where('is_header', true)->where('is_active', true)->firstOrFail();
-        $table  = (new MenuItem())->getTable();
+        $menu  = Menu::where('is_header', true)->where('is_active', true)->firstOrFail();
+        $table = (new MenuItem())->getTable();
 
         $tree = MenuItem::withQueryConstraint(
             function (TreeQueryBuilder $query) use ($table, $menu) {
@@ -224,8 +289,8 @@ class SiteService
             return $cachedData;
         }
 
-        $menu   = Menu::where('is_footer', true)->where('is_active', true)->firstOrFail();
-        $table  = (new MenuItem())->getTable();
+        $menu  = Menu::where('is_footer', true)->where('is_active', true)->firstOrFail();
+        $table = (new MenuItem())->getTable();
 
         $tree = MenuItem::withQueryConstraint(
             function (TreeQueryBuilder $query) use ($table, $menu) {
