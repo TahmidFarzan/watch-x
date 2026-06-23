@@ -25,7 +25,7 @@ class GoogleAdsenceController extends Controller
 
         $googleAdsences = $this->googleAdsenceService->search($request);
 
-        return Inertia::render('back-office/google-adsence/Index', [
+        return Inertia::render('back-office/google-adsences/Index', [
             'googleAdsences' => $googleAdsences,
         ]);
     }
@@ -37,7 +37,7 @@ class GoogleAdsenceController extends Controller
 
         Gate::authorize('view', $googleAdsence);
 
-        return Inertia::render('back-office/google-adsence/Details', [
+        return Inertia::render('back-office/google-adsences/Details', [
             'googleAdsence' => $googleAdsence,
         ]);
     }
@@ -48,7 +48,7 @@ class GoogleAdsenceController extends Controller
 
         Gate::authorize('create', $googleAdsence);
 
-        return Inertia::render('back-office/google-adsence/Create', [
+        return Inertia::render('back-office/google-adsences/Create', [
             'googleAdsence' => $googleAdsence,
         ]);
     }
@@ -60,7 +60,7 @@ class GoogleAdsenceController extends Controller
 
         Gate::authorize('update', $googleAdsence);
 
-        return Inertia::render('back-office/google-adsence/Create', [
+        return Inertia::render('back-office/google-adsences/Create', [
             'googleAdsence' => $googleAdsence,
         ]);
     }
