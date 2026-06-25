@@ -124,6 +124,13 @@
                     </BCol>
 
                     <BCol md="6">
+                        <BFormGroup label="Send verify email">
+                            <BFormCheckbox v-model="saveForm.send_verify_email" switch>
+                            </BFormCheckbox>
+                        </BFormGroup>
+                    </BCol>
+
+                    <BCol md="6">
                         <BFormGroup label="Change password">
                             <BFormCheckbox v-model="saveForm.change_password" switch>
                             </BFormCheckbox>
@@ -261,6 +268,7 @@ const saveForm = useForm({
     password_confirmation: null,
     change_password: false,
     set_as_verify_email: false,
+    send_verify_email: false,
 })
 
 function validateForm() {

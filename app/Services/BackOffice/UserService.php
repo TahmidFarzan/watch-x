@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
-use Spatie\Activitylog\Facades\LogBatch;
 
 class UserService
 {
@@ -92,7 +91,7 @@ class UserService
         try {
             $isNew = empty($user->id);
 
-            DB::transaction(function () use ($request, $user, $isNew) {
+            $user = DB::transaction(function () use ($request, $user, $isNew) {
 
                 $user->name              = $request->input('name');
                 $user->email             = $request->input('email');
@@ -101,14 +100,10 @@ class UserService
                 $user->religion          = $request->input('religion');
                 $user->marital_status    = $request->input('marital_status');
                 $user->mobile            = $request->input('mobile');
-                $user->email_verified_at = null;
+                $user->email_verified_at = $request->boolean('set_as_verify_email') ? now() : null;
                 $user->profession        = $request->input('profession');
                 $user->password          = Hash::make($request->password);
                 $user->profile_image_url = $request->input('profile_image_url');
-
-                if ($request->boolean('set_as_verify_email')) {
-                    $user->email_verified_at = now();
-                }
 
                 $user->is_administrator = true;
                 $user->is_default       = false;
@@ -118,8 +113,13 @@ class UserService
                 }
 
                 $user->save();
-            });
 
+                return $user;
+
+            });
+            if (! $user->hasVerifiedEmail() || $request->boolean('send_verify_email')) {
+                $user->sendEmailVerificationNotification();
+            }
             return [
                 'status'  => 'success',
                 'message' => __('status-messages.user.save.success'),
