@@ -16,6 +16,7 @@
                                         </BListGroupItem>
                                         <BListGroupItem>
                                             <strong>Email</strong>: {{ user?.email || "N/A" }}
+                                            <FontAwesomeIcon v-if="user?.email_verified_at" icon="circle-check" class="text-success" />
                                         </BListGroupItem>
                                         <BListGroupItem>
                                             <strong>Mobile</strong>: {{ user?.mobile || "N/A" }}
@@ -156,11 +157,11 @@ import { Head, router as intertiaJsRoute } from '@inertiajs/vue3'
 
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
 import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
-import { faTrash, faPen, faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons'
+import { faTrash, faPen, faEye, faEyeSlash, faCircleCheck } from '@fortawesome/free-solid-svg-icons'
 
 import { formatDateTime } from '@/composables/useDateTime'
 
-FontAwesomeLibrary.add(faTrash, faPen, faEye, faEyeSlash)
+FontAwesomeLibrary.add(faTrash, faPen, faEye, faEyeSlash, faCircleCheck)
 
 defineOptions({ layout: Layout })
 
