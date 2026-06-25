@@ -100,7 +100,7 @@ class UserService
                 $user->religion          = $request->input('religion');
                 $user->marital_status    = $request->input('marital_status');
                 $user->mobile            = $request->input('mobile');
-                $user->email_verified_at = $request->boolean('set_as_verify_email') ? now() : null;
+                $user->email_verified_at = $request->boolean('set_as_verify_email') ? now() : $user->email_verified_at;
                 $user->profession        = $request->input('profession');
                 $user->password          = Hash::make($request->password);
                 $user->profile_image_url = $request->input('profile_image_url');
