@@ -5,7 +5,6 @@ use App\Helpers\ThemeHelper;
 use App\Models\Theme;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class ThemeSeeder extends Seeder
 {
@@ -31,6 +30,13 @@ class ThemeSeeder extends Seeder
         Theme::factory()->state([
             'group' => ThemeHelper::GROUP_MENU,
             'label' => ThemeHelper::OPTION_SHOW_TOPBAR_MENU,
+            'type'  => ThemeHelper::VALUE_TYPE_BOOLEAN,
+            'value' => true,
+        ])->create();
+
+        Theme::factory()->state([
+            'group' => ThemeHelper::GROUP_MENU,
+            'label' => ThemeHelper::OPTION_SHOW_FOOTER_MENU,
             'type'  => ThemeHelper::VALUE_TYPE_BOOLEAN,
             'value' => true,
         ])->create();

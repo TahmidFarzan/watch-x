@@ -8,54 +8,56 @@
 
         <!-- Upload Manager -->
         <BNavItem role="button" @click.prevent="toggleShowSubMenu('UploadManager')"
-            class="d-flex justify-content-between align-items-center" v-if="authUser?.is_administrator">
+            class="d-flex justify-content-between align-items-center">
             <FontAwesomeIcon icon="cloud" />
             Upload manager
             <FontAwesomeIcon :icon="isSubMenuVisible('UploadManager') ? 'chevron-up' : 'chevron-down'" />
         </BNavItem>
-        <BCollapse :visible="isSubMenuVisible('UploadManager')" class="ms-3" v-if="authUser?.is_administrator">
+        <BCollapse :visible="isSubMenuVisible('UploadManager')" class="ms-3">
             <BNav pills vertical>
                 <BNavItem :href="route('back-office.upload-manager.categories.index')"
-                    :link-class="{ active: isCurrentPage('/back-office/upload-manager/categories/*') }"
-                    v-if="authUser?.is_administrator">
+                    :link-class="{ active: isCurrentPage('/back-office/upload-manager/categories/*') }">
                     <FontAwesomeIcon icon="layer-group" />Categories
                 </BNavItem>
 
                 <BNavItem :href="route('back-office.upload-manager.tags.index')"
-                    :link-class="{ active: isCurrentPage('/back-office/upload-manager/tags/*') }"
-                    v-if="authUser?.is_administrator">
+                    :link-class="{ active: isCurrentPage('/back-office/upload-manager/tags/*') }">
                     <FontAwesomeIcon icon="layer-group" />Tags
                 </BNavItem>
 
                 <BNavItem :href="route('back-office.upload-manager.download-resolutions.index')"
-                    :link-class="{ active: isCurrentPage('/back-office/upload-manager/upload-download-resolutions/*') }"
-                    v-if="authUser?.is_administrator">
+                    :link-class="{ active: isCurrentPage('/back-office/upload-manager/upload-download-resolutions/*') }">
                     <FontAwesomeIcon icon="box" /> Download resolution
                 </BNavItem>
 
                 <BNavItem :href="route('back-office.upload-manager.uploads.index')"
-                    :link-class="{ active: isCurrentPage('/back-office/upload-manager/uploads/*') }"
-                    v-if="authUser?.is_administrator">
+                    :link-class="{ active: isCurrentPage('/back-office/upload-manager/uploads/*') }">
                     <FontAwesomeIcon icon="box" /> Uploads
                 </BNavItem>
             </BNav>
         </BCollapse>
 
         <BNavItem :href="route('back-office.menus.index')"
-            :link-class="{ active: isCurrentPage('/back-office/menus/*') }" v-if="authUser?.is_administrator">
+            :link-class="{ active: isCurrentPage('/back-office/menus/*') }">
             <FontAwesomeIcon icon="bars" />
             Menus
         </BNavItem>
 
         <BNavItem :href="route('back-office.themes.index')"
-            :link-class="{ active: isCurrentPage('/back-office/themes/*') }" v-if="authUser?.is_administrator">
+            :link-class="{ active: isCurrentPage('/back-office/themes/*') }">
             <FontAwesomeIcon icon="layer-group" />
             Themes
         </BNavItem>
 
+        <BNavItem :href="route('back-office.pages.index')"
+            :link-class="{ active: isCurrentPage('/back-office/pages/*') }">
+            <FontAwesomeIcon icon="layer-group" />
+            Pages
+        </BNavItem>
+
         <!-- User Manager -->
         <BNavItem role="button" @click.prevent="toggleShowSubMenu('UserManager')"
-            class="d-flex justify-content-between align-items-center" v-if="authUser?.is_administrator">
+            class="d-flex justify-content-between align-items-center">
             <FontAwesomeIcon icon="users" />
             User Manager
             <FontAwesomeIcon :icon="isSubMenuVisible('UserManager') ? 'chevron-up' : 'chevron-down'" />

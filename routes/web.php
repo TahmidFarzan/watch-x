@@ -5,13 +5,13 @@ use App\Http\Controllers\AuthController;
 // Auth
 use App\Http\Controllers\BackOffice\ActivityLogController;
 use App\Http\Controllers\BackOffice\GeminiAIController;
+use App\Http\Controllers\BackOffice\GoogleAdsenceController;
 use App\Http\Controllers\BackOffice\MenuController;
+use App\Http\Controllers\BackOffice\PageController as BackOfficePageController;
 use App\Http\Controllers\BackOffice\SettingController;
 use App\Http\Controllers\BackOffice\ThemeController;
 use App\Http\Controllers\BackOffice\UploadManagerController;
 use App\Http\Controllers\BackOffice\UserController;
-use App\Http\Controllers\BackOffice\GoogleAdsenceController;
-
 //
 use App\Http\Controllers\FeedsController;
 use App\Http\Controllers\PageController;
@@ -55,7 +55,7 @@ Route::prefix('search')->name('search.')->group(function () {
         Route::get('activity-log-events', [SearchController::class, 'activityLogEvents'])->name('activity-log-events');
         Route::get('activity-log-subject-types', [SearchController::class, 'activityLogSubjectTypes'])->name('activity-log-subject-types');
 
-        Route::get('menu-models', [SearchController::class, 'menuModels'])->name('menu-models');
+        Route::get('menu-item-models', [SearchController::class, 'menuItemModels'])->name('menu-models');
         Route::get('record-statuses', [SearchController::class, 'recordStatuses'])->name('record-statuses');
 
         Route::get('google-adsence-types', [SearchController::class, 'googleAdsenceTypes'])->name('google-adsence-types');
@@ -72,6 +72,7 @@ Route::prefix('search')->name('search.')->group(function () {
 
         Route::get('upload-category-tree', [SearchController::class, 'uploadCategoryTree'])->name('upload-category-tree');
         Route::get('menu-item-tree', [SearchController::class, 'menuItemTree'])->name('menu-item-tree');
+        Route::get('page-tree', [SearchController::class, 'pageTree'])->name('page-tree');
 
         Route::get('upload-category/{slugOrId}', [SearchController::class, 'uploadCategory'])->name('upload-category');
         Route::get('upload-download-resolution/{slugOrId}', [SearchController::class, 'uploadDownloadResolution'])->name('upload-download-resolution');
@@ -224,6 +225,20 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
         Route::patch('update/{slug}', [ThemeController::class, 'update'])->name('update');
     });
 
+    Route::prefix('pages')->name('pages.')->group(function () {
+        Route::get('/', [BackOfficePageController::class, 'index'])->name('index');
+        Route::get('create', [BackOfficePageController::class, 'create'])->name('create');
+        Route::get('edit/{slug}', [BackOfficePageController::class, 'edit'])->name('edit');
+        Route::get('details/{slug}', [BackOfficePageController::class, 'details'])->name('details');
+
+        Route::post('save', [BackOfficePageController::class, 'save'])->name('save');
+        Route::patch('update/{slug}', [BackOfficePageController::class, 'update'])->name('update');
+
+        Route::patch('trash/{slug}', [BackOfficePageController::class, 'trash'])->name('trash');
+        Route::patch('restore/{slug}', [BackOfficePageController::class, 'restore'])->name('restore');
+        Route::patch('delete/{slug}', [BackOfficePageController::class, 'delete'])->name('delete');
+    });
+
     Route::prefix('google-adsences')->name('google-adsences.')->group(function () {
         Route::get('/', [GoogleAdsenceController::class, 'index'])->name('index');
         Route::get('create', [GoogleAdsenceController::class, 'create'])->name('create');
@@ -306,7 +321,7 @@ Route::prefix('feeds')->name('feeds.')->group(function () {
 
 Route::prefix('site')->name('site.')->group(function () {
     Route::get('themes', [SiteController::class, 'themes'])->name('themes');
-    Route::get('topbar-tree', [SiteController::class, 'getTopMenuTree'])->name('topbar-tree');
+    Route::get('topbar-tree', [SiteController::class, 'getTopbarMenuTree'])->name('topbar-tree');
     Route::get('header-tree', [SiteController::class, 'getHeaderMenuTree'])->name('header-tree');
     Route::get('footer-tree', [SiteController::class, 'getFooterMenuTree'])->name('footer-tree');
 
@@ -317,9 +332,12 @@ Route::middleware(['response.cache:300,public,180,etag'])->group(function () {
     Route::get('/', [PageController::class, 'home']);
     Route::get('home', [PageController::class, 'home'])->name('home');
     Route::get('search', [PageController::class, 'search'])->name('search');
+    Route::get('latest', [PageController::class, 'latest'])->name('latest');
 
     Route::get('tags/{slug}', [PageController::class, 'uploadTagUploadsIndex'])->name('upload-tag-uploads');
     Route::get('category/{slugTree}', [PageController::class, 'uploadCategoryUploadsIndex'])->where('slugTree', '.*')->name('upload-category-uploads');
 
     Route::get('{slug}', [PageController::class, 'upload'])->name('upload');
+
+    Route::get('{slugTree}', [PageController::class, 'page'])->where('slugTree', '.*')->name('page');
 });

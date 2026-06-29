@@ -45,9 +45,9 @@ class SearchController extends Controller
         return response()->json($this->searchService->activityLogSubjectTypes($request));
     }
 
-    public function menuModels(Request $request): JsonResponse
+    public function menuItemModels(Request $request): JsonResponse
     {
-        return response()->json($this->searchService->menuModels($request));
+        return response()->json($this->searchService->menuItemModels($request));
     }
 
     public function recordStatuses(Request $request): JsonResponse
@@ -102,6 +102,11 @@ class SearchController extends Controller
     public function menuItemTree(Request $request): JsonResponse
     {
         return response()->json($this->searchService->menuItemTree($request));
+    }
+
+    public function pageTree(Request $request): JsonResponse
+    {
+        return response()->json($this->searchService->pageTree($request));
     }
 
     public function uploadCategory(string | int $slugOrId): JsonResponse

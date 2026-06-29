@@ -169,7 +169,7 @@ class SiteService
         return $data;
     }
 
-    public function getTopMenuTree(): array
+    public function getTopbarMenuTree(): array
     {
         $cacheKey = 'site:theme:topbar:menu-items';
 
@@ -190,10 +190,10 @@ class SiteService
 
         $table = (new MenuItem())->getTable();
 
-        $tree = MenuItem::withQueryConstraint(
+                $tree = MenuItem::withQueryConstraint(
             function (TreeQueryBuilder $query) use ($table, $menu) {
-                if ($menu->id) {
-                    $query->where("{$table}.menu_id", $menu);
+                if ($menu) {
+                    $query->where("{$table}.menu_id", $menu->id);
                 }
             },
             function () {
@@ -203,7 +203,6 @@ class SiteService
                     ->get();
             }
         )->toTree();
-
         $data = [
             'items'        => $tree,
             'total'        => $tree->count(),

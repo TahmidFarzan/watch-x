@@ -1,9 +1,11 @@
 <?php
 namespace App\Services;
 
-use App\Helpers\SystemHelper;
 use App\Helpers\GoogleAdsenceHelper;
+use App\Helpers\MenuHelper;
+use App\Helpers\SystemHelper;
 use App\Models\MenuItem;
+use App\Models\Page;
 use App\Models\Upload;
 use App\Models\UploadCategory;
 use App\Models\UploadDownloadResolution;
@@ -170,9 +172,9 @@ class SearchService
         ];
     }
 
-    public function menuModels(Request $request): array
+    public function menuItemModels(Request $request): array
     {
-        $items = SystemHelper::menuModels();
+        $items = MenuHelper::menuItemModels();
 
         if ($request->filled('search')) {
             $search = $request->input('search');
@@ -519,6 +521,34 @@ class SearchService
         ];
     }
 
+    public function pageTree(Request $request): array
+    {
+        $query = Page::whereNull('parent_id');
+
+        if ($request->filled('search')) {
+            $query->where('title', 'like', '%' . $request->input('search') . '%');
+        }
+
+        if ($request->filled('menu_id')) {
+            $query->where('menu_id', $request->input('menu_id'));
+        }
+
+        $records = $query->orderBy('id', 'asc')
+            ->with(['children'])
+            ->orderBy('id', 'desc')
+            ->paginate($request->input('per_page', 25));
+
+        $list = self::formatPageTree($records->getCollection());
+
+        return [
+            'items'        => $list,
+            'total'        => $records->total(),
+            'current_page' => $records->currentPage(),
+            'last_page'    => $records->lastPage(),
+            'per_page'     => $records->perPage(),
+        ];
+    }
+
     private static function formatCategoryTree(Collection $records, int $level = 0): array
     {
         $items = [];
@@ -566,6 +596,29 @@ class SearchService
                 $list = array_merge(
                     $list,
                     self::formatMenuItemTree($record->children, $level + 1)
+                );
+            }
+        }
+
+        return $list;
+    }
+
+    private static function formatPageTree($records, $level = 0)
+    {
+        $list = [];
+
+        foreach ($records as $record) {
+            $list[] = [
+                'id'               => $record->id,
+                'title'             => $record->title,
+                'title_tree'        => $record->title_tree,
+                'indentation_title' => $record->indentation_title,
+            ];
+
+            if ($record->children->isNotEmpty()) {
+                $list = array_merge(
+                    $list,
+                    self::formatPageTree($record->children, $level + 1)
                 );
             }
         }

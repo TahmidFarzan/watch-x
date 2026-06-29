@@ -1,20 +1,22 @@
 <template>
 
     <Head>
-        <title>Search</title>
-        <meta name="title" content="Search" />
-        <meta name="description" content="" />
-        <meta name="keywords" content="" />
+        <title>{{ metaTitle }}</title>
+
+        <meta name="title" :content="metaTitle" />
+        <meta name="description" :content="metaDescription" />
+        <meta name="keywords" :content="metaKeywords" />
         <link rel="canonical" :href="currentUrl" />
 
         <meta property="og:type" content="website" />
-        <meta property="og:title" content="Search" />
-        <meta property="og:description" content="" />
+        <meta property="og:title" :content="metaTitle" />
+        <meta property="og:description" :content="metaDescription" />
         <meta property="og:url" :href="currentUrl" />
         <meta property="og:image" :content="appLogoUrl" />
+
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Search" />
-        <meta name="twitter:description" content="" />
+        <meta name="twitter:title" :content="metaTitle" />
+        <meta name="twitter:description" :content="metaDescription" />
         <meta name="twitter:image" :content="appLogoUrl" />
     </Head>
 
@@ -23,6 +25,9 @@
             <BCol md="12">
                 <BCard>
                     <BRow class="g-3" cols="1" cols-md="1">
+                        <BCol>
+                            <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.TOP" />
+                        </BCol>
 
                         <BCol>
                             <BForm @submit.prevent="applyFilter" class="filter-form">
@@ -47,8 +52,7 @@
                                             :apiUrl="route('search.upload-tags')"
                                             :error="searchForm.errors.upload_tag_ids" selectedLabelKey="name"
                                             selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="true"
-                                            :selectedItem="searchForm?.upload_tag_ids"
-                                            placeholder="Select tags" />
+                                            :selectedItem="searchForm?.upload_tag_ids" placeholder="Select tags" />
                                     </BCol>
 
                                     <BCol lg="4" md="4">
@@ -71,7 +75,7 @@
                                         <div class="d-flex justify-content-center">
                                             <BButton type="submit" variant="primary" :disabled="searchForm.processing">
                                                 <BSpinner small class="me-2" v-if="searchForm.processing" />
-                                                <FontAwesomeIcon icon="magnifying-glass"/>
+                                                <FontAwesomeIcon icon="magnifying-glass" />
                                             </BButton>
                                         </div>
                                     </BCol>
@@ -80,7 +84,8 @@
                         </BCol>
 
                         <BCol>
-                            <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BETWEEN" />
+                            <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION"
+                                :position="adPositions.BETWEEN" />
                         </BCol>
 
                         <BCol>
@@ -92,6 +97,11 @@
 
                             <ModelPagination :pagination="paginationOnly" />
                         </BCol>
+
+                        <BCol>
+                            <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BOTTOM" />
+                        </BCol>
+
                     </BRow>
                 </BCard>
             </BCol>
@@ -132,12 +142,35 @@ FontAwesomeLibrary.add(
 
 defineOptions({ layout: Layout })
 
-const currentUrl = computed(() => window.location.href)
+
 const appLogoUrl = import.meta.env.VITE_APP_LOGO
+
+const currentUrl = computed(() => window.location.href)
+
+const metaTitle = computed(() => {
+    return page?.seo_title ?? page?.title ?? t('pages.home.labels.page')
+})
+
+const metaDescription = computed(() => {
+    return page?.seo_brief ?? page?.brief ?? ''
+})
+
+const metaKeywords = computed(() => {
+    if (Array.isArray(page?.seo_keywords)) {
+        return page.seo_keywords.join(', ')
+    }
+
+    return page?.seo_keywords ?? ''
+})
+
 const showGoogleAd = inject('showGoogleAd', computed(() => false))
 
-const { uploads } = defineProps({
+const { uploads, page } = defineProps({
     uploads: Object,
+    page: {
+        type: Object,
+        required: true,
+    },
 })
 
 const searchForm = useForm({
@@ -167,51 +200,6 @@ const applyFilter = () => {
         },
     })
 }
-
-const breadcrumbSchema = computed(() => ({
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-        {
-            '@type': 'ListItem',
-            position: 1,
-            name: 'Home',
-            item: route('home')
-        },
-        {
-            '@type': 'ListItem',
-            position: 2,
-            name: 'Search',
-            item: currentUrl.value
-        }
-    ]
-}))
-
-function injectJsonLd(id, json) {
-    let el = document.getElementById(id)
-
-    if (!json) {
-        if (el) el.remove()
-        return
-    }
-
-    if (!el) {
-        el = document.createElement('script')
-        el.type = 'application/ld+json'
-        el.id = id
-        document.head.appendChild(el)
-    }
-
-    el.textContent = JSON.stringify(json)
-}
-
-watch(
-    breadcrumbSchema,
-    (schema) => {
-        injectJsonLd('breadcrumb-schema', schema)
-    },
-    { immediate: true }
-)
 
 onMounted(async () => {
     const urlParams = new URLSearchParams(window.location.search)

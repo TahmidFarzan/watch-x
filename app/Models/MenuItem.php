@@ -36,8 +36,7 @@ class MenuItem extends Model
         'is_custom',
         'position',
         'created_by_id',
-        "is_only_guest",
-        "is_only_auth",
+
     ];
 
     protected $hidden = [];
@@ -46,8 +45,6 @@ class MenuItem extends Model
 
     protected $casts = [
         "is_custom"     => 'boolean',
-        "is_only_guest" => 'boolean',
-        "is_only_auth"  => 'boolean',
         'created_at'    => 'datetime',
         'updated_at'    => 'datetime',
     ];

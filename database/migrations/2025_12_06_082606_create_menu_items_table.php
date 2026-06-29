@@ -21,8 +21,7 @@ return new class extends Migration
 			$table->string('url', 200)->nullable()->default(null);
             $table->foreignId('parent_id')->nullable()->constrained('menu_items')->cascadeOnDelete();
 
-            $table->boolean('is_only_guest')->default(false);
-            $table->boolean('is_only_auth')->default(false);
+
 			$table->foreignId('created_by_id')->constrained('users')->cascadeOnDelete();
             $table->timestamps();
         });

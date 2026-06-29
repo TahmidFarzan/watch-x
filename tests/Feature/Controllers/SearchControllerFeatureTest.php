@@ -66,7 +66,7 @@ class SearchControllerFeatureTest extends TestCase
 
     public function test_menu_models()
     {
-        $this->getJson(route('search.menu-models'))
+        $this->getJson(route('search.menu-item-models'))
             ->assertOk();
     }
 

@@ -90,8 +90,7 @@
                                             :apiUrl="route('search.upload-tags')"
                                             :error="filterForm.errors.upload_tag_ids" selectedLabelKey="name"
                                             selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="true"
-                                            :selectedItem="filterForm?.upload_tag_ids"
-                                            placeholder="Select tags" />
+                                            :selectedItem="filterForm?.upload_tag_ids" placeholder="Select tags" />
                                     </BCol>
 
                                     <BCol lg="4" md="4">

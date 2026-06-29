@@ -4,6 +4,43 @@
 
     <div class="dynamic-page">
         <BCard :header="isUpdate ? `${menuItem?.name}` + ' edit' : 'Menu item create'" header-tag="header">
+            <div>
+                Latest Url:
+
+                <code class="cursor-pointer bg-gray-100 px-2 py-1 rounded" @click="copyUrl('latest')">
+                    {{ route('latest') }}
+                </code>
+
+                <span v-if="copiedRoute === 'latest'" class="text-green-600 ml-2">
+                    Copied
+                </span>
+            </div>
+
+            <div>
+                Home Url:
+
+                <code class="cursor-pointer bg-gray-100 px-2 py-1 rounded" @click="copyUrl('home')">
+                    {{ route('home') }}
+                </code>
+
+                <span v-if="copiedRoute === 'home'" class="text-green-600 ml-2">
+                    Copied
+                </span>
+            </div>
+
+
+            <div>
+                Search Url:
+
+                <code class="cursor-pointer bg-gray-100 px-2 py-1 rounded" @click="copyUrl('search')">
+                    {{ route('search') }}
+                </code>
+
+                <span v-if="copiedRoute === 'search'" class="text-green-600 ml-2">
+                    Copied
+                </span>
+            </div>
+
             <BForm @submit.prevent="handleSave" enctype="multipart/form-data" name="saveForm">
                 <BRow class="g-3">
                     <BCol md="6">
@@ -34,10 +71,11 @@
                                     </template>
 
                                     <MultiSelectInfinityLoadingApi :selectedItem="menuItem?.parent"
-                                        fieldName="parent_id" :form="saveForm" :apiUrl="route('search.menu-item-tree')+'?menu_id='+menu?.id"
+                                        fieldName="parent_id" :form="saveForm"
+                                        :apiUrl="route('search.menu-item-tree') + '?menu_id=' + menu?.id"
                                         :error="saveForm.errors.parent_id" selectedLabelKey="indentation_name"
-                                        selectedValueKey="id" apiLabelKey="indentation_name" apiValueKey="id" :multiple="false"
-                                        />
+                                        selectedValueKey="id" apiLabelKey="indentation_name" apiValueKey="id"
+                                        :multiple="false" />
 
                                     <BFormInvalidFeedback v-if="saveForm.errors.parent_id">
                                         {{ saveForm.errors.parent_id }}
@@ -79,33 +117,42 @@
                                         Menu model <span class="text-danger">*</span>
                                     </template>
 
-                                    <MultiSelectInfinityLoadingApi :selectedItem="menuItem?.menu_model_name"
-                                        fieldName="menu_model" :form="saveForm" :apiUrl="route('search.menu-models')"
-                                        :error="saveForm.errors.menu_model" selectedLabelKey="name"
-                                        selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="false"
-                                        />
+                                    <MultiSelectInfinityLoadingApi :selectedItem="menuItem?.menu_model_type"
+                                        fieldName="menu_model_type" :form="saveForm"
+                                        :apiUrl="route('search.menu-item-models')"
+                                        :error="saveForm.errors.menu_model_type" selectedLabelKey="name"
+                                        selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="false" />
 
-                                    <BFormInvalidFeedback v-if="saveForm.errors.menu_model">
-                                        {{ saveForm.errors.menu_model }}
+                                    <BFormInvalidFeedback v-if="saveForm.errors.menu_model_type">
+                                        {{ saveForm.errors.menu_model_type }}
                                     </BFormInvalidFeedback>
                                 </BFormGroup>
                             </BCol>
 
-                            <BCol md="6" v-if="!saveForm.is_custom && saveForm.menu_model == 'UploadCategory'">
+                            <BCol md="6" v-if="!saveForm.is_custom">
                                 <BFormGroup>
                                     <template #label>
-                                        Upload Category <span class="text-danger">*</span>
+                                        Model Record <span class="text-danger">*</span>
                                     </template>
 
-                                    <MultiSelectInfinityLoadingApi :selectedItem="menuItem?.menu_model"
-                                        fieldName="upload_category_id" :form="saveForm"
-                                        :apiUrl="route('search.upload-category-tree')"
-                                        :error="saveForm.errors.upload_category_id" selectedLabelKey="indentation_name"
-                                        selectedValueKey="id" apiLabelKey="indentation_name" apiValueKey="id" :multiple="false"
-                                        />
+                                    <MultiSelectInfinityLoadingApi
+                                        v-if="saveForm.menu_model_type == menuItemModels.UPLOAD_CATEGORY"
+                                        :selectedItem="menuItem?.menu_model_type" fieldName="menu_model_id"
+                                        :form="saveForm" :apiUrl="route('search.upload-category-tree')"
+                                        :error="saveForm.errors.menu_model_id" selectedLabelKey="indentation_name"
+                                        selectedValueKey="id" apiLabelKey="indentation_name" apiValueKey="id"
+                                        :multiple="false" />
 
-                                    <BFormInvalidFeedback v-if="saveForm.errors.upload_category_id">
-                                        {{ saveForm.errors.upload_category_id }}
+                                    <MultiSelectInfinityLoadingApi
+                                        v-if="saveForm.menu_model_type == menuItemModels.PAGE"
+                                        :key="`page-${modelIdKey}`" :form="saveForm" fieldName="menu_model_id"
+                                        :selectedItem="menuItem?.model" :apiUrl="pageApiUrl"
+                                        :error="saveForm.errors.menu_model_id" selectedLabelKey="indentation_title"
+                                        selectedValueKey="id" apiLabelKey="indentation_title" apiValueKey="id"
+                                        :multiple="false" :placeholder="'Select record'" />
+
+                                    <BFormInvalidFeedback v-if="saveForm.errors.menu_model_id">
+                                        {{ saveForm.errors.menu_model_id }}
                                     </BFormInvalidFeedback>
                                 </BFormGroup>
                             </BCol>
@@ -122,28 +169,6 @@
                                 {{ saveForm.errors.position }}
                             </BFormInvalidFeedback>
                         </BFormGroup>
-                    </BCol>
-
-                    <BCol md="6">
-                        <BRow>
-                            <BCol md="4" class="d-flex align-items-center">
-                                <label class="col-form-label col-form-label-sm">Only guest</label>
-                            </BCol>
-                            <BCol md="8">
-                                <BFormCheckbox v-model="saveForm.is_only_guest" switch size="sm" />
-                            </BCol>
-                        </BRow>
-                    </BCol>
-
-                    <BCol md="6">
-                        <BRow>
-                            <BCol md="4" class="d-flex align-items-center">
-                                <label class="col-form-label col-form-label-sm">Only auth</label>
-                            </BCol>
-                            <BCol md="8">
-                                <BFormCheckbox v-model="saveForm.is_only_auth" switch size="sm" />
-                            </BCol>
-                        </BRow>
                     </BCol>
 
                     <BCol md="12" class="text-center">
@@ -170,6 +195,11 @@ import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
 import { library as FontAswasomeLibrary } from '@fortawesome/fontawesome-svg-core'
 import { faSave } from '@fortawesome/free-solid-svg-icons'
 
+import {
+    menuItemModels
+} from '@/composables/useMenu'
+import { extractModelName } from '@/composables/useStringFormat'
+
 FontAswasomeLibrary.add(faSave)
 
 defineOptions({ layout: Layout })
@@ -179,6 +209,8 @@ const { menuItem, menu } = defineProps({
     menu: Object,
 })
 
+const copiedRoute = ref(null)
+
 const isUpdate = computed(() => !!menuItem?.slug)
 
 const saveForm = useForm({
@@ -187,15 +219,13 @@ const saveForm = useForm({
     is_custom: menuItem?.is_custom || false,
     position: menuItem?.position || false,
 
-    menu_model: menuItem?.menu_model_name || null,
-
-    upload_category_id: (menuItem?.menu_model_name == "UploadCategory") ? menuItem?.menu_model_id : null,
+    menu_model_type: extractModelName(menuItem?.menu_model_type) || null,
+    menu_model_id: menuItem?.menu_model_id || null,
 
     has_parent: menuItem?.has_parent || false,
     parent_id: menuItem?.parent_id || null,
-    is_only_guest: menuItem?.is_only_guest ?? true,
-    is_only_auth: menuItem?.is_only_auth ?? true,
 })
+
 
 function validateForm() {
     saveForm.clearErrors()
@@ -220,19 +250,30 @@ function validateForm() {
     }
 
     if (!saveForm.is_custom) {
-        if (!saveForm.menu_model) {
-            saveForm.setError('menu_model', 'Menu model is required.')
+        if (!saveForm.menu_model_type) {
+            saveForm.setError('menu_model_type', 'Menu model is required.')
             valid = false
         }
 
-        if ((saveForm.menu_model == "UploadCategory") && !saveForm.upload_category_id) {
-            saveForm.setError('upload_category_id', 'Upload category is required.')
+        if (!saveForm.menu_model_id) {
+            saveForm.setError('menu_model_id', 'Menu model record is required.')
             valid = false
         }
-
     }
 
     return valid
+}
+
+const copyUrl = async (routeName) => {
+    const url = route(routeName)
+
+    await navigator.clipboard.writeText(url)
+
+    copiedRoute.value = routeName
+
+    setTimeout(() => {
+        copiedRoute.value = null
+    }, 1500)
 }
 
 function handleSave() {

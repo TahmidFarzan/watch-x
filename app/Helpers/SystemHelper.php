@@ -64,16 +64,6 @@ class SystemHelper
         ]);
     }
 
-    public static function menuModels()
-    {
-        return collect([
-            (object) [
-                'id'   => 'UploadCategory',
-                'name' => 'Upload Category',
-            ],
-        ]);
-    }
-
     public static function recordStatuses()
     {
         return collect([

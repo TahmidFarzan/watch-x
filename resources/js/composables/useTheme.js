@@ -20,6 +20,7 @@ export const themeGroups = Object.freeze({
 
 export const themeOptions = Object.freeze({
     SHOW_TOPBAR_MENU: 'Show Topbar Menu',
+    SHOW_FOOTER_MENU: 'Show Footer Menu',
     FB_SOCIAL_LINK: 'Fb Social Link',
     YOUTUBE_SOCIAL_LINK: 'Youtube Social Link',
     SHOW_GOOGLE_AD  : "Show Google Ad",

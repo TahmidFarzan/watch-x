@@ -20,6 +20,7 @@ class ThemeHelper
     public const VALUE_TYPE_COLOR   = 'Color';
 
     public const OPTION_SHOW_TOPBAR_MENU = "Show Topbar Menu";
+    public const OPTION_SHOW_FOOTER_MENU = "Show Footer Menu";
 
     public const OPTION_FB_SOCIAL_LINK      = "Fb Social Link";
     public const OPTION_YOUTUBE_SOCIAL_LINK = "Youtube Social Link";

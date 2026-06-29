@@ -1,6 +1,7 @@
 <?php
 namespace App\Services;
 
+use App\Services\Cache\PageCacheService;
 use App\Services\Cache\UploadCacheService;
 use App\Services\Cache\UploadCategoryCacheService;
 use App\Services\Cache\UploadTagCacheService;
@@ -11,15 +12,18 @@ class SitemapService
     protected UploadCacheService $uploadCacheService;
     protected UploadTagCacheService $uploadTagCacheService;
     protected UploadCategoryCacheService $uploadCategoryCacheService;
+    protected PageCacheService $pageCacheService;
 
     public function __construct(
         UploadCategoryCacheService $uploadCategoryCacheService,
         UploadTagCacheService $uploadTagCacheService,
-        UploadCacheService $uploadCacheService
+        UploadCacheService $uploadCacheService,
+        PageCacheService $pageCacheService
     ) {
         $this->uploadCategoryCacheService = $uploadCategoryCacheService;
-        $this->uploadTagCacheService = $uploadTagCacheService;
-        $this->uploadCacheService = $uploadCacheService;
+        $this->uploadTagCacheService      = $uploadTagCacheService;
+        $this->uploadCacheService         = $uploadCacheService;
+        $this->pageCacheService           = $pageCacheService;
     }
 
     public function getUploadCategories(Request $request)
@@ -58,5 +62,15 @@ class SitemapService
     public function latestUploads()
     {
         return $this->uploadCacheService->latest('sitemap');
+    }
+
+    public function getPages(Request $request)
+    {
+        return $this->pageCacheService->pages("sitemap", $request->input());
+    }
+
+    public function getPagesLastPageNo(Request $request)
+    {
+        return $this->pageCacheService->lastPageNo("sitemap", $request->input());
     }
 }

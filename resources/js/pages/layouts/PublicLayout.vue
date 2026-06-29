@@ -7,7 +7,7 @@
                 <div class="pt-2 pb-2">
                     <BRow class="g-2 align-items-center">
                         <BCol md="6">
-                            <div v-if="isTruthyValue(showTopbarMenu?.value)" class="d-flex">
+                            <div class="d-flex">
                                 <BLink v-if="facebookTheme?.value" :href="facebookTheme.value"
                                     class="btn btn-link text-white text-decoration-none" target="_blank">
                                     <FontAwesomeIcon :icon="['fab', 'facebook']" />
@@ -25,10 +25,9 @@
                                 <BCol sm="11">
                                     <div class="overflow-y-hidden overflow-x-auto float-md-end">
                                         <div class="d-flex align-items-center gap-2">
-                                            <template v-for="item in topbarMenus" :key="item.id">
-                                                <BLink
-                                                    v-if="(!item.is_only_guest && !item.is_only_auth) || (item.is_only_guest && !authUser) || (item.is_only_auth && authUser)"
-                                                    :href="item.menu_url"
+                                            <template v-if="isTruthyValue(showTopbarMenu?.value)"
+                                                v-for="item in topbarMenus" :key="item.id">
+                                                <BLink :href="item.menu_url"
                                                     class="btn btn-link text-secondary text-decoration-none">
                                                     {{ item.name }}
                                                 </BLink>
@@ -150,9 +149,7 @@
                         <div class="overflow-y-hidden overflow-x-auto float-md-end">
                             <div class="d-flex align-items-center gap-2">
                                 <template v-for="item in footerMenus" :key="item.id">
-                                    <BLink
-                                        v-if="(!item.is_only_guest && !item.is_only_auth) || (item.is_only_guest && !authUser) || (item.is_only_auth && authUser)"
-                                        :href="item.menu_url"
+                                    <BLink :href="item.menu_url"
                                         class="btn btn-link text-secondary text-decoration-none text-nowrap">
                                         {{ item.name }}
                                     </BLink>
@@ -232,11 +229,11 @@ const fetchTheme = async () => {
         ? siteThemeResponse
         : siteThemeResponse?.data ?? []
 
-    const topbarMenus = await fetchFromApi(route('site.topbar-tree'))
+    const topbarMenusRes = await fetchFromApi(route('site.topbar-tree'))
     const headerMenusRes = await fetchFromApi(route('site.header-tree'))
     const footerMenusRes = await fetchFromApi(route('site.footer-tree'))
 
-    topbarMenus.value = topbarMenus?.items ?? []
+    topbarMenus.value = topbarMenusRes?.items ?? []
     headerMenus.value = headerMenusRes.items ?? []
     footerMenus.value = footerMenusRes?.items ?? []
 }
@@ -270,6 +267,10 @@ const normalizeText = (value) => {
 
 const showTopbarMenu = computed(() => {
     return getTheme(themeOptions.SHOW_TOPBAR_MENU, themeGroups.MENU)
+})
+
+const showFooterMenu = computed(() => {
+    return getTheme(themeOptions.SHOW_FOOTER_MENU, themeGroups.MENU)
 })
 
 const facebookTheme = computed(() => {

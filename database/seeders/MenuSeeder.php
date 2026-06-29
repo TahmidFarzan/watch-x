@@ -36,14 +36,14 @@ class MenuSeeder extends Seeder
         ];
 
         foreach ($menus as $menu) {
-            Menu::create([
+            Menu::factory()->state([
                 'name'          => $menu['name'],
                 'is_topbar'     => $menu['is_topbar'],
                 'is_header'     => $menu['is_header'],
                 'is_footer'     => $menu['is_footer'],
                 "created_by_id" => $user?->id ?? "1",
                 'is_active'     => $menu["is_active"],
-            ]);
+            ])->create();
         }
     }
 }

@@ -19,9 +19,9 @@ class SiteController extends Controller
         return response()->json($theme);
     }
 
-    public function getTopMenuTree()
+    public function getTopbarMenuTree()
     {
-        $menus = $this->siteService->getTopMenuTree();
+        $menus = $this->siteService->getTopbarMenuTree();
         return response()->json($menus);
     }
 

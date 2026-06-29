@@ -2,6 +2,8 @@
 namespace App\Services;
 
 use App\Helpers\CacheServerHelper;
+use App\Helpers\PageHelper;
+use App\Models\Page;
 use App\Models\Upload;
 use App\Models\UploadCategory;
 use App\Models\UploadTag;
@@ -11,6 +13,136 @@ use Illuminate\Support\Str;
 
 class PageService
 {
+    public function page(string $slugTree): Page
+    {
+        $safeSlugTreeForCache = str_replace('/', '_', trim($slugTree, '/'));
+
+        $pageCacheKey = "page:page:{$safeSlugTreeForCache}";
+
+        $pageCacheTags = [
+            'page',
+            "page:page",
+            "page:page:{$safeSlugTreeForCache}",
+        ];
+
+        $pageCachedData = CacheServerHelper::getCachedData($pageCacheKey, $pageCacheTags);
+
+        if (($pageCachedData !== null) && ($pageCachedData instanceof Page)) {
+            return $pageCachedData;
+        }
+
+        $page = Page::query()
+            ->where("slug_tree", $slugTree)
+            ->where("is_default", false)
+            ->where("is_published", true)
+            ->firstOrFail();
+
+        CacheServerHelper::cachedData(
+            $pageCacheKey,
+            $page,
+            CacheServerHelper::threeMinInSecond,
+            $pageCacheTags
+        );
+
+        return $page;
+    }
+
+    public function homePage(): Page
+    {
+        $pageCacheKey = "page:page:home";
+
+        $pageCacheTags = [
+            'page',
+            "page:page",
+            "page:page:home",
+        ];
+
+        $pageCachedData = CacheServerHelper::getCachedData($pageCacheKey, $pageCacheTags);
+
+        if (($pageCachedData !== null) && ($pageCachedData instanceof Page)) {
+            return $pageCachedData;
+        }
+
+        $page = Page::query()
+            ->where("default_use_as", PageHelper::DAFAULT_USE_AS_HOME)
+            ->where("is_default", true)
+            ->where("is_published", true)
+            ->firstOrFail();
+
+        CacheServerHelper::cachedData(
+            $pageCacheKey,
+            $page,
+            CacheServerHelper::threeMinInSecond,
+            $pageCacheTags
+        );
+
+        return $page;
+    }
+
+    public function latestPage(): Page
+    {
+        $pageCacheKey = "page:page:latest";
+
+        $pageCacheTags = [
+            'page',
+            "page:page",
+            "page:page:latest",
+        ];
+
+        $pageCachedData = CacheServerHelper::getCachedData($pageCacheKey, $pageCacheTags);
+
+        if (($pageCachedData !== null) && ($pageCachedData instanceof Page)) {
+            return $pageCachedData;
+        }
+
+        $page = Page::query()
+            ->where("default_use_as", PageHelper::DAFAULT_USE_AS_LATEST)
+            ->where("is_default", true)
+            ->where("is_published", true)
+            ->firstOrFail();
+
+        CacheServerHelper::cachedData(
+            $pageCacheKey,
+            $page,
+            CacheServerHelper::threeMinInSecond,
+            $pageCacheTags
+        );
+
+        return $page;
+    }
+
+    public function searchPage(): Page
+    {
+        $pageCacheKey = "page:page:search";
+
+        $pageCacheTags = [
+            'page',
+            "page:page",
+            "page:page:search",
+        ];
+
+        $pageCachedData = CacheServerHelper::getCachedData($pageCacheKey, $pageCacheTags);
+
+        if (($pageCachedData !== null) && ($pageCachedData instanceof Page)) {
+            return $pageCachedData;
+        }
+
+        $page = Page::query()
+            ->where("default_use_as", PageHelper::DAFAULT_USE_AS_SEARCH)
+            ->where("is_default", true)
+            ->where("is_published", true)
+            ->firstOrFail();
+
+        CacheServerHelper::cachedData(
+            $pageCacheKey,
+            $page,
+            CacheServerHelper::threeMinInSecond,
+            $pageCacheTags
+        );
+
+        return $page;
+    }
+
     public function uploadCategory(string $slugTree): UploadCategory
     {
         $safeSlugTreeForCache = str_replace('/', '_', trim($slugTree, '/'));
@@ -354,7 +486,7 @@ class PageService
 
     public function upload(string $slug): Upload
     {
-        $cacheKey  = "page:upload:{$slug}";
+        $cacheKey = "page:upload:{$slug}";
 
         $cacheTags = [
             "page",

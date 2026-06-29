@@ -1,8 +1,10 @@
 <?php
 namespace Database\Seeders;
 
+use App\Helpers\PageHelper;
 use App\Models\Menu;
 use App\Models\MenuItem;
+use App\Models\Page;
 use App\Models\UploadCategory;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -30,42 +32,33 @@ class MenuItemSeeder extends Seeder
             MenuItem::truncate();
         }
 
-        $headerMenu = Menu::where("is_header", true)->first() ?? null;
-        $topbarMenu = Menu::where("is_topbar", true)->first() ?? null;
-        $footerMenu = Menu::where("is_footer", true)->first() ?? null;
-        $user       = User::where("id", 1)->first() ?? null;
+        // Topbar menu
+        $topbarMenu  = Menu::where("is_topbar", true)->first() ?? null;
+        $topbarPages = Page::whereIn("default_use_as", [PageHelper::DAFAULT_USE_AS_SEARCH])->where("is_default", true)->where("is_published", true)->get();
 
-        $headerMenuItems = [
-            ["name" => "Home", "parent_id" => null, "is_custom" => true, "url" => route("home"), "menu_model_type" => null, "menu_model_id" => null, "position" => null, "is_only_guest" => false, "is_only_auth" => false,],
-
-        ];
-        $topbarMenuItems = [
-            ["name" => "Search", "parent_id" => null, "is_custom" => true, "url" => route("search"), "menu_model_type" => null, "menu_model_id" => null, "position" => null, "is_only_guest" => false, "is_only_auth" => false,],
-            ["name" => "Dashboard", "parent_id" => null, "is_custom" => true, "url" => route("auth-user.dashboard.index"), "menu_model_type" => null, "menu_model_id" => null, "position" => null, "is_only_guest" => false, "is_only_auth" => true,],
-        ];
-
-        $footerMenuItems = [
-            ["name" => "Privacy Policy", "parent_id" => null, "is_custom" => true, "url" => "", "menu_model_type" => null, "menu_model_id" => null, "position" => null, "is_only_guest" => false, "is_only_auth" => false,],
-            ["name" => "Term & Condition", "parent_id" => null, "is_custom" => true, "url" => "", "menu_model_type" => null, "menu_model_id" => null, "position" => null, "is_only_guest" => false, "is_only_auth" => false,],
-        ];
+        foreach ($topbarPages as $page) {
+            $this->createPageMenuItem($page, $topbarMenu, null);
+        }
 
         // Header menu
-        foreach ($headerMenuItems as $headerMenuItem) {
-            $this->createCustomMenuItem($headerMenu, $headerMenuItem);
-        }
-
+        $headerMenu  = Menu::where("is_header", true)->first() ?? null;
         $uploadCategories = UploadCategory::orderBy("id", "desc")->whereNull("parent_id")->get();
+        $headerPages = Page::whereIn("default_use_as", [PageHelper::DAFAULT_USE_AS_LATEST])->where("is_default", true)->where("is_published", true)->get();
+
+        foreach ($headerPages as $page) {
+            $this->createPageMenuItem($page, $headerMenu, null);
+        }
+
         foreach ($uploadCategories as $uploadCategory) {
-            $this->createUploadCategoryMenuItem($uploadCategory, $headerMenu, null,);
+            $this->createUploadCategoryMenuItem($uploadCategory, $headerMenu, null, );
         }
 
-        // Topbar menu
-        foreach ($topbarMenuItems as $topbarMenuItem) {
-            $this->createCustomMenuItem($topbarMenu, $topbarMenuItem);
-        }
+        // Footer menu
+        $footerMenu  = Menu::where("is_footer", true)->first() ?? null;
+        $footerPages = Page::where("is_default", false)->where("is_published", true)->get();
 
-        foreach ($footerMenuItems as $footerMenuItem) {
-            $this->createCustomMenuItem($footerMenu, $footerMenuItem);
+        foreach ($footerPages as $page) {
+            $this->createPageMenuItem($page, $footerMenu, null);
         }
     }
 
@@ -74,7 +67,7 @@ class MenuItemSeeder extends Seeder
         $user     = User::where("id", 1)->first() ?? null;
         $position = MenuItem::where('menu_id', $menu->id)->max('position') + 1;
 
-        $menuItem = MenuItem::create([
+        $menuItem = MenuItem::factory()->state([
             "menu_id"         => $menu?->id ?? "1",
             'name'            => $uploadCategory->name,
             'position'        => $position,
@@ -85,10 +78,33 @@ class MenuItemSeeder extends Seeder
             "menu_model_id"   => $uploadCategory->id,
 
             "created_by_id"   => $user?->id ?? "1",
-        ]);
+        ])->create();
 
-        foreach($uploadCategory->children as $perSubUploadCategory){
+        foreach ($uploadCategory->children as $perSubUploadCategory) {
             $this->createUploadCategoryMenuItem($perSubUploadCategory, $menu, $menuItem);
+        }
+    }
+
+    protected function createPageMenuItem(Page $page, Menu $menu, ?MenuItem $parentMenuItem): void
+    {
+        $user     = User::where("id", 1)->first() ?? null;
+        $position = MenuItem::where('menu_id', $menu->id)->max('position') + 1;
+
+        $menuItem = MenuItem::factory()->state([
+            "menu_id"         => $menu?->id ?? "1",
+            'name'            => $page->title,
+            'position'        => $position,
+            'is_custom'       => false,
+            'url'             => null,
+            'parent_id'       => $parentMenuItem?->id ?? null,
+            "menu_model_type" => $page->getMorphClass(),
+            "menu_model_id"   => $page->id,
+
+            "created_by_id"   => $user?->id ?? "1",
+        ])->create();
+
+        foreach ($page->children as $perSubPage) {
+            $this->createPageMenuItem($perSubPage, $menu, $menuItem);
         }
     }
 
@@ -97,7 +113,7 @@ class MenuItemSeeder extends Seeder
         $user     = User::where("id", 1)->first() ?? null;
         $position = MenuItem::where('menu_id', $menu->id)->max('position') + 1;
 
-        MenuItem::create([
+        MenuItem::factory()->state([
             "menu_id"         => $menu?->id ?? "1",
             'name'            => $menuItem["name"],
             'position'        => $position,
@@ -108,8 +124,7 @@ class MenuItemSeeder extends Seeder
             "menu_model_id"   => $menuItem["menu_model_id"],
 
             "created_by_id"   => $user?->id ?? "1",
-            "is_only_guest"   => $menuItem["is_only_guest"],
-            "is_only_auth"    => $menuItem["is_only_auth"],
-        ]);
+
+        ])->create();
     }
 }

@@ -20,15 +20,50 @@ class PageController extends Controller
         if ($request->query()) {
             return $this->pageService->uploads($request, true, true);
         }
-        return Inertia::render('Home');
+        $page = $this->pageService->homePage();
+        return Inertia::render('Home', [
+            "page" => $page,
+        ]);
     }
 
     public function search(Request $request)
     {
+        $page = $this->pageService->searchPage();
+
+        if ($request->query()) {
+            return $this->pageService->uploads($request, true, true);
+        }
+
         $uploads = $this->pageService->uploads($request, false, false);
 
         return Inertia::render('Search', [
+            'page'    => $page,
             'uploads' => $uploads,
+        ]);
+    }
+
+    public function latest(Request $request)
+    {
+        $page = $this->pageService->latestPage();
+
+        if ($request->query()) {
+            return $this->pageService->uploads($request, true, true);
+        }
+
+        $uploads = $this->pageService->uploads($request, false, false);
+
+        return Inertia::render('Latest', [
+            'page'    => $page,
+            'uploads' => $uploads,
+        ]);
+    }
+
+    public function page(string $slugTree)
+    {
+        $page = $this->pageService->page($slugTree);
+
+        return Inertia::render('Page', [
+            "page" => $page,
         ]);
     }
 

@@ -1,8 +1,10 @@
 <?php
 namespace App\Http\Requests;
 
+use App\Helpers\MenuHelper;
 use App\Models\Menu;
 use App\Models\MenuItem;
+use App\Models\Page;
 use App\Models\UploadCategory;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -126,8 +128,12 @@ class MenuItemRequest extends FormRequest
         $model = null;
 
         switch ($menuModel) {
-            case 'UploadCategory':
+            case MenuHelper::MENU_ITEM_MODEL_UPLOAD_CATEGORY:
                 $model = UploadCategory::where("id", $menuModelId)->first() ?? null;
+                break;
+
+            case MenuHelper::MENU_ITEM_MODEL_PAGE:
+                $model = Page::where("id", $menuModelId)->first() ?? null;
                 break;
 
             default:

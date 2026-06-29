@@ -13,6 +13,8 @@ class DatabaseSeeder extends Seeder
         $this->call(UploadCategorySeeder::class);
         $this->call(UploadDownloadResolutionSeeder::class);
 
+        $this->call(PageSeeder::class);
+
         $this->call(MenuSeeder::class);
         $this->call(MenuItemSeeder::class);
 

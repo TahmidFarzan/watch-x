@@ -46,15 +46,7 @@
                                             <strong>Menu url</strong>:
                                             {{ menuItem?.menu_url || 'N/A' }}
                                         </BListGroupItem>
-                                        <BListGroupItem>
-                                            <strong>Only guest</strong>:
-                                            {{ menuItem?.is_only_guest ? 'Yes' : 'No' }}
-                                        </BListGroupItem>
 
-                                        <BListGroupItem>
-                                            <strong>Only auth</strong>:
-                                            {{ menuItem?.is_only_guest ? 'Yes' : 'No' }}
-                                        </BListGroupItem>
                                     </BListGroup>
                                 </BCard>
                             </BCol>
