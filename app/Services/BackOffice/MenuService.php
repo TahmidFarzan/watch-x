@@ -44,9 +44,8 @@ class MenuService
 
         $query = Menu::query();
 
-        if ($request->filled('status')) {
-            $isActive = Str::lower($request->input('status')) === 'active';
-            $query->where('is_active', $isActive);
+        if ($request->filled('is_active')) {
+            $query->where('is_active', $request->input('is_active'));
         }
 
         if ($request->filled('created_by_id')) {

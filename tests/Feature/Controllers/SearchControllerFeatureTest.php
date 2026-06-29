@@ -70,11 +70,7 @@ class SearchControllerFeatureTest extends TestCase
             ->assertOk();
     }
 
-    public function test_record_statuses()
-    {
-        $this->getJson(route('search.record-statuses'))
-            ->assertOk();
-    }
+
 
     /*
     |--------------------------------------------------------------------------

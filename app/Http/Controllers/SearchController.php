@@ -50,10 +50,6 @@ class SearchController extends Controller
         return response()->json($this->searchService->menuItemModels($request));
     }
 
-    public function recordStatuses(Request $request): JsonResponse
-    {
-        return response()->json($this->searchService->recordStatuses($request));
-    }
 
     public function googleAdsenceTypes(Request $request): JsonResponse
     {

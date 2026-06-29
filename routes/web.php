@@ -56,7 +56,6 @@ Route::prefix('search')->name('search.')->group(function () {
         Route::get('activity-log-subject-types', [SearchController::class, 'activityLogSubjectTypes'])->name('activity-log-subject-types');
 
         Route::get('menu-item-models', [SearchController::class, 'menuItemModels'])->name('menu-models');
-        Route::get('record-statuses', [SearchController::class, 'recordStatuses'])->name('record-statuses');
 
         Route::get('google-adsence-types', [SearchController::class, 'googleAdsenceTypes'])->name('google-adsence-types');
         Route::get('google-adsence-positions', [SearchController::class, 'googleAdsencePositions'])->name('google-adsence-positions');

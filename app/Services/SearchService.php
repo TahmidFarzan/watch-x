@@ -199,30 +199,7 @@ class SearchService
         ];
     }
 
-    public function recordStatuses(Request $request): array
-    {
-        $items = SystemHelper::recordStatuses();
 
-        if ($request->filled('search')) {
-            $search = $request->input('search');
-            $items  = $items->filter(fn($row) =>
-                stripos($row->id, $search) !== false ||
-                stripos($row->name, $search) !== false
-            );
-        }
-
-        $list = $items->map(fn($row) => [
-            'id'   => $row->id,
-            'name' => $row->name,
-        ]);
-
-        return [
-            'items'        => $list,
-            'total'        => 1,
-            'current_page' => 1,
-            'last_page'    => 1,
-        ];
-    }
 
     public function googleAdsenceTypes(Request $request): array
     {
