@@ -13,7 +13,7 @@ class SystemHelper
             (object) ['id' => "50", 'name' => "50"],
             (object) ['id' => "100", 'name' => "100"],
         ]);
-
+    }
 
     public static function toOptions(array $items): Collection
     {
