@@ -5,7 +5,7 @@ use App\Helpers\GoogleAdsenceHelper;
 use App\Helpers\MenuHelper;
 use App\Helpers\UserHelper;
 use App\Helpers\ActivityLogHelper;
-use App\Helpers\SystemHelper;
+use App\Helpers\DatatableHelper;
 use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\Upload;
@@ -46,7 +46,7 @@ class SearchService
 
     public function perPages(Request $request): array
     {
-        $options = SystemHelper::perPages();
+        $options = DatatableHelper::perPages();
 
         if ($request->filled('search')) {
             $search  = strtolower($request->input('search'));
