@@ -15,55 +15,6 @@ class SystemHelper
         ]);
     }
 
-    public static function genders()
-    {
-        return collect([
-            (object) ['id' => 'Male', 'name' => 'Male'],
-            (object) ['id' => 'Female', 'name' => 'Female'],
-            (object) ['id' => 'Other', 'name' => 'Other'],
-        ]);
-    }
-
-    public static function religions()
-    {
-        return collect([
-            (object) ['id' => 'Islam', 'name' => 'Islam'],
-            (object) ['id' => 'Hindu', 'name' => 'Hindu'],
-            (object) ['id' => 'Chistian', 'name' => 'Chistian'],
-            (object) ['id' => 'Other', 'name' => 'Other'],
-        ]);
-    }
-
-    public static function maritalStatuses()
-    {
-        return collect([
-            (object) ['id' => 'Single', 'name' => 'Single'],
-            (object) ['id' => 'Married', 'name' => 'Married'],
-            (object) ['id' => 'Divorce', 'name' => 'Divorce'],
-            (object) ['id' => 'Separated', 'name' => 'Separated'],
-            (object) ['id' => 'Other', 'name' => 'Other'],
-        ]);
-    }
-
-    public static function activityLogEvents()
-    {
-        return collect([
-            (object) ['id' => 'Created', 'name' => 'Created'],
-            (object) ['id' => 'Updated', 'name' => 'Updated'],
-            (object) ['id' => 'Deleted', 'name' => 'Deleted'],
-            (object) ['id' => 'Trashed', 'name' => 'Trashed'],
-            (object) ['id' => 'Restored', 'name' => 'Restored'],
-        ]);
-    }
-
-    public static function activityLogSubjectTypes()
-    {
-        return collect([
-            (object) ['id' => 'User', 'name' => 'User'],
-            (object) ['id' => 'UserRole', 'name' => 'User role'],
-        ]);
-    }
-
     public static function recordStatuses()
     {
         return collect([

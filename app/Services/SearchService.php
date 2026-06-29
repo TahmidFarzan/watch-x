@@ -3,6 +3,8 @@ namespace App\Services;
 
 use App\Helpers\GoogleAdsenceHelper;
 use App\Helpers\MenuHelper;
+use App\Helpers\UserHelper;
+use App\Helpers\ActivityLogHelper;
 use App\Helpers\SystemHelper;
 use App\Models\MenuItem;
 use App\Models\Page;
@@ -18,7 +20,7 @@ class SearchService
 {
     public function genders(Request $request): array
     {
-        $options = SystemHelper::genders();
+        $options = UserHelper::genders();
 
         if ($request->filled('search')) {
             $search  = strtolower($request->input('search'));
@@ -70,7 +72,7 @@ class SearchService
 
     public function religions(Request $request): array
     {
-        $options = SystemHelper::religions();
+        $options = UserHelper::religions();
 
         if ($request->filled('search')) {
             $search  = $request->input('search');
@@ -96,7 +98,7 @@ class SearchService
 
     public function maritalStatuses(Request $request): array
     {
-        $options = SystemHelper::maritalStatuses();
+        $options = UserHelper::maritalStatuses();
 
         if ($request->filled('search')) {
             $search  = $request->input('search');
@@ -122,7 +124,7 @@ class SearchService
 
     public function activityLogEvents(Request $request): array
     {
-        $options = SystemHelper::activityLogEvents();
+        $options = ActivityLogHelper::activityLogEvents();
 
         if ($request->filled('search')) {
             $search  = $request->input('search');
@@ -148,7 +150,7 @@ class SearchService
 
     public function activityLogSubjectTypes(Request $request): array
     {
-        $options = SystemHelper::activityLogSubjectTypes();
+        $options = ActivityLogHelper::activityLogSubjectTypes();
 
         if ($request->filled('search')) {
             $search  = $request->input('search');
