@@ -43,10 +43,12 @@ class PageController extends Controller
 
     public function create()
     {
-        Gate::authorize('create', Page::class);
+        $page = $this->pageService->new();
+        Gate::authorize('create', $page);
+
 
         return Inertia::render('back-office/pages/Create', [
-            'page' => null,
+            'page' => $page,
         ]);
     }
 

@@ -14,8 +14,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Support\Str;
-use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
@@ -43,10 +43,10 @@ class Page extends Model
     protected function casts(): array
     {
         return [
-            'is_default' => 'boolean',
+            'is_default'   => 'boolean',
             'is_published' => 'boolean',
-            'created_at' => 'datetime',
-            'updated_at' => 'datetime',
+            'created_at'   => 'datetime',
+            'updated_at'   => 'datetime',
         ];
     }
 
@@ -91,6 +91,10 @@ class Page extends Model
 
     public function getPublicUrlAttribute(): ?string
     {
+        if (! $this->slug_tree || ! $this->slug) {
+            return null;
+        }
+
         if (! $this->is_default) {
             return route('page', ['slugTree' => $this->slug_tree]);
         }
