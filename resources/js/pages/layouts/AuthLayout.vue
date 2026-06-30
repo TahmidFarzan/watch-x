@@ -14,8 +14,8 @@
                         <BRow class="g-2 align-items-center">
                             <BCol>
                                 <div class="d-flex justify-content-end">
-                                    <BButton v-if="!offcanvasSidebarShow" @click="toggleOffcanvasSidebarShow"
-                                        variant="outline-info" class="btn-offcanvas d-block d-md-none me-2">
+                                    <BButton v-if="offcanvasSidebarEnable" @click="toggleOffcanvasSidebarShow"
+                                        variant="outline-info" class="btn-offcanvas me-2">
                                         <FontAwesomeIcon :icon="offcanvasSidebarShow ? 'xmark' : 'bars'" />
                                     </BButton>
                                 </div>
@@ -30,7 +30,9 @@
                                         </template>
 
                                         <BDropdownHeader v-if="authUser">
-                                            <h6 class="mb-0">{{ authUser.name }}</h6>
+                                            <h6 class="mb-0">
+                                                {{ authUser.name }}
+                                            </h6>
                                         </BDropdownHeader>
 
                                         <BDropdownDivider />
@@ -54,40 +56,28 @@
                                         <template v-if="authUser?.is_super_admin">
                                             <BDropdownDivider />
 
-                                            <BDropdownItem :href="route('back-office.settings.index')" :link-class="{
-                                                active: isCurrentPage('/back-office/settings/*'),
-                                                'dropdown-item text-dark': true
-                                            }">
+                                            <BDropdownItem :href="route('back-office.settings.index')">
                                                 <FontAwesomeIcon icon="gears" class="me-2" />
                                                 Setting
                                             </BDropdownItem>
 
                                             <BDropdownDivider />
 
-                                            <BDropdownItem :href="route('back-office.activity-logs.index')" :link-class="{
-                                                active: isCurrentPage('/back-office/activity-logs/*'),
-                                                'dropdown-item text-dark': true
-                                            }">
+                                            <BDropdownItem :href="route('back-office.activity-logs.index')">
                                                 <FontAwesomeIcon icon="chart-line" class="me-2" />
                                                 Activity logs
                                             </BDropdownItem>
 
                                             <BDropdownDivider />
 
-                                            <BDropdownItem :href="route('log-viewer.index')" :link-class="{
-                                                active: isCurrentPage('/back-office/log-viewer/*'),
-                                                'dropdown-item text-dark': true
-                                            }">
+                                            <BDropdownItem :href="route('log-viewer.index')">
                                                 <FontAwesomeIcon icon="chart-line" class="me-2" />
                                                 Log viewer
                                             </BDropdownItem>
 
                                             <BDropdownDivider />
 
-                                            <BDropdownItem :href="route('back-office.queue-monitor.index')" :link-class="{
-                                                active: isCurrentPage('/back-office/queue-monitor/*'),
-                                                'dropdown-item text-dark': true
-                                            }">
+                                            <BDropdownItem :href="route('back-office.queue-monitor.index')">
                                                 <FontAwesomeIcon icon="chart-line" class="me-2" />
                                                 Queue monitor
                                             </BDropdownItem>
@@ -111,30 +101,26 @@
         <main class="main-container pt-4 mt-5">
             <BContainer fluid>
                 <BRow>
-                    <BCol md="3" lg="2" :class="{ 'd-none d-md-block': offcanvasSidebarEnable }">
-                        <div class="border-end h-100 p-2" :class="{ 'd-none d-md-block': offcanvasSidebarEnable }">
+                    <BCol v-if="!offcanvasSidebarEnable" md="3" lg="2">
+                        <div class="border-end h-100 p-2">
                             <LayoutAuthMenuItems :authUser="authUser" />
                         </div>
                     </BCol>
 
                     <BCol :md="offcanvasSidebarEnable ? 12 : 9" :lg="offcanvasSidebarEnable ? 12 : 10">
-                        <div>
-                            <BBreadcrumb v-if="breadcrumbItems.length"
-                                class="border border-1 pt-3 mb-3 rounded rounded-2">
-                                <BBreadcrumbItem v-for="(item, i) in breadcrumbItems" :key="i" :href="item.href"
-                                    :active="item.active" class="ps-2">
-                                    {{ item.text }}
-                                </BBreadcrumbItem>
-                            </BBreadcrumb>
+                        <BBreadcrumb v-if="breadcrumbItems.length" class="border pt-3 mb-3 rounded">
+                            <BBreadcrumbItem v-for="(item, i) in breadcrumbItems" :key="i" :href="item.href"
+                                :active="item.active">
+                                {{ item.text }}
+                            </BBreadcrumbItem>
+                        </BBreadcrumb>
 
-                            <BAlert v-if="authUser && !authUser.email_verified_at"
-                                :model-value="authUser && !authUser.email_verified_at" variant="warning" dismissible>
-                                We've sent a verification email to your address. Please verify it to continue using all
-                                features.
-                            </BAlert>
+                        <BAlert v-if="authUser && !authUser.email_verified_at" variant="warning" dismissible
+                            :model-value="true">
+                            We've sent a verification email to your address.
+                        </BAlert>
 
-                            <slot />
-                        </div>
+                        <slot />
                     </BCol>
                 </BRow>
             </BContainer>
@@ -142,25 +128,19 @@
 
         <footer class="footer py-3 border-top mt-4">
             <div class="text-center text-muted">
-                &copy; {{ currentYear }} {{ appName }}. All rights reserved.
+                © {{ currentYear }} {{ appName }}
             </div>
         </footer>
 
-        <BOffcanvas id="offcanvasMobileMenu" title="Menu" placement="start" v-model="offcanvasSidebarShow" backdrop
-            body-scrolling class="p-sm-1 d-md-none" responsive="md">
+        <BOffcanvas v-if="offcanvasSidebarEnable" id="offcanvasMobileMenu" title="Menu" placement="start"
+            v-model="offcanvasSidebarShow" backdrop body-scrolling>
             <LayoutAuthMenuItems :authUser="authUser" />
         </BOffcanvas>
 
         <FlashMessage />
 
-        <BModal v-if="authUser" v-model="logoutShowConfirmationModal" id="logoutShowConfirmationModal"
-            title="Logout Confirmation" @ok="handleLogout" :ok-disabled="logoutProcessing" ok-title="Logout"
-            cancel-title="Cancel" ok-variant="danger" cancel-variant="success">
-            <template #ok-content>
-                <BSpinner v-if="logoutProcessing" small class="me-2" label="Logging out..." />
-                Logout
-            </template>
-
+        <BModal v-if="authUser" v-model="logoutShowConfirmationModal" title="Logout Confirmation" @ok="handleLogout"
+            :ok-disabled="logoutProcessing" ok-title="Logout">
             Are you sure you want to logout?
         </BModal>
     </div>
@@ -170,10 +150,9 @@
 import LayoutAuthMenuItems from '@/components/common/layout/AuthMenuItems.vue'
 import FlashMessage from '@/components/common/layout/FlashMessage.vue'
 
-import { usePage, router as inertiaRouter } from '@inertiajs/vue3'
+import { usePage, router } from '@inertiajs/vue3'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { ref, onMounted, onBeforeUnmount, computed, watch, provide } from 'vue'
 
 import {
     faBars,
@@ -181,12 +160,17 @@ import {
     faXmark,
     faGears,
     faUserGear,
-    faArrowUp,
-    faChevronUp,
     faChartLine,
-    faGear,
     faRightFromBracket
 } from '@fortawesome/free-solid-svg-icons'
+
+import {
+    ref,
+    computed,
+    provide,
+    onMounted,
+    onBeforeUnmount
+} from 'vue'
 
 library.add(
     faBars,
@@ -194,85 +178,115 @@ library.add(
     faXmark,
     faGears,
     faUserGear,
-    faArrowUp,
-    faChevronUp,
     faChartLine,
-    faGear,
     faRightFromBracket
 )
 
-const logoutProcessing = ref(false)
-const logoutShowConfirmationModal = ref(false)
-const breadcrumbItems = ref([])
-const offcanvasSidebarShow = ref(false)
-const offcanvasSidebarEnable = ref(typeof window !== 'undefined' ? window.innerWidth < 768 : false)
+const page = usePage()
 
 const appName = import.meta.env.VITE_APP_NAME
 const appLogo = import.meta.env.VITE_APP_LOGO
 
+const authUser = computed(
+    () => page.props.auth?.user ?? null
+)
+
+provide('authUser', authUser)
+
 const currentYear = new Date().getFullYear()
 
-const page = usePage()
-const authUser = computed(() => page.props.auth?.user ?? null)
-provide('authUser', authUser)
+const breadcrumbItems = ref([])
+
+const logoutProcessing = ref(false)
+const logoutShowConfirmationModal = ref(false)
+
+const offcanvasSidebarShow = ref(false)
+const offcanvasSidebarEnable = ref(false)
 
 function setBreadcrumb(event) {
     breadcrumbItems.value = event.detail || []
 }
 
 function toggleOffcanvasSidebarShow() {
-    offcanvasSidebarShow.value = !offcanvasSidebarShow.value
+    offcanvasSidebarShow.value =
+        !offcanvasSidebarShow.value
 }
 
 function handlePageResize() {
-    offcanvasSidebarEnable.value = window.innerWidth < 768
+    const mobile =
+        window.innerWidth < 768
 
-    if (!offcanvasSidebarEnable.value) {
+    if (!mobile) {
         offcanvasSidebarShow.value = false
     }
+
+    offcanvasSidebarEnable.value = mobile
 }
 
 function isCurrentPage(url) {
-    const currentUrl = typeof page.url === 'string' ? page.url.replace(/\/+$/, '') : ''
-    const cleanUrl = url.replace(/\/+$/, '')
+    const current =
+        page.url.replace(/\/+$/, '')
 
-    if (cleanUrl.endsWith('/*')) {
-        const basePattern = cleanUrl.slice(0, -2)
-        return currentUrl === basePattern || currentUrl.startsWith(basePattern + '/')
+    const target =
+        url.replace(/\/+$/, '')
+
+    if (target.endsWith('/*')) {
+        const base =
+            target.slice(0, -2)
+
+        return (
+            current === base ||
+            current.startsWith(base + '/')
+        )
     }
 
-    return currentUrl === cleanUrl
+    return current === target
 }
 
 function handleLogout() {
-    if (logoutProcessing.value) return
+    if (logoutProcessing.value) {
+        return
+    }
 
     logoutProcessing.value = true
 
-    inertiaRouter.post(route('logout'), {}, {
-        onSuccess: () => {
-            logoutShowConfirmationModal.value = false
-        },
-        onFinish: () => {
-            logoutProcessing.value = false
+    router.post(
+        route('logout'),
+        {},
+        {
+            onSuccess() {
+                logoutShowConfirmationModal.value = false
+            },
+            onFinish() {
+                logoutProcessing.value = false
+            }
         }
-    })
+    )
 }
-
-
 
 onMounted(() => {
     handlePageResize()
 
-    window.addEventListener('resize', handlePageResize)
-    window.addEventListener('set-breadcrumb', setBreadcrumb)
+    window.addEventListener(
+        'resize',
+        handlePageResize
+    )
+
+    window.addEventListener(
+        'set-breadcrumb',
+        setBreadcrumb
+    )
 })
 
 onBeforeUnmount(() => {
-    window.removeEventListener('resize', handlePageResize)
-    window.removeEventListener('set-breadcrumb', setBreadcrumb)
+    window.removeEventListener(
+        'resize',
+        handlePageResize
+    )
 
-    document.body.style.overflow = ''
+    window.removeEventListener(
+        'set-breadcrumb',
+        setBreadcrumb
+    )
 })
 </script>
-
