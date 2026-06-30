@@ -11,7 +11,7 @@ trait InteractsWithUnitTestCase
         $user = User::factory()->create([
             'name'             => 'Testcase Test Administrator',
             'email'            => 'testcase.admin@gmail.com',
-            'is_administrator' => true,
+            'is_super_admin' => true,
             'is_default'       => false,
             'email_verified_at' => now(),
         ]);

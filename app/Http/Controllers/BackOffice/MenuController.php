@@ -22,7 +22,6 @@ class MenuController extends Controller
     ) {
         $this->menuService = $menuService;
         $this->menuItemService = $menuItemService;
-        $this->middleware(['auth', 'verified', 'administrator.only']);
     }
 
     public function index(Request $request)

@@ -256,7 +256,6 @@ class SearchService
     public function users(Request $request): array
     {
         $query = User::query()
-            ->where('is_administrator', true)
             ->whereNull('deleted_at');
 
         if ($request->filled('search')) {

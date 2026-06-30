@@ -51,7 +51,7 @@
                                             Account
                                         </BDropdownItem>
 
-                                        <template v-if="authUser?.is_administrator">
+                                        <template >
                                             <BDropdownDivider />
 
                                             <BDropdownItem :href="route('back-office.settings.index')" :link-class="{

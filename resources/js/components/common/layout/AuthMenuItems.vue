@@ -63,7 +63,7 @@
             <FontAwesomeIcon :icon="isSubMenuVisible('UserManager') ? 'chevron-up' : 'chevron-down'" />
         </BNavItem>
 
-        <BCollapse :visible="isSubMenuVisible('UserManager')" class="ms-3" v-if="authUser?.is_administrator">
+        <BCollapse :visible="isSubMenuVisible('UserManager')" class="ms-3">
             <BNav pills vertical>
                 <BNavItem :href="route('back-office.users.index')"
                     :link-class="{ active: isCurrentPage('/back-office/user-manager/users/*') }">
@@ -74,7 +74,7 @@
         </BCollapse>
 
         <BNavItem :href="route('back-office.google-adsences.index')"
-            :link-class="{ active: isCurrentPage('/back-office/google-adsences/*') }" v-if="authUser?.is_administrator">
+            :link-class="{ active: isCurrentPage('/back-office/google-adsences/*') }" >
             <FontAwesomeIcon icon="bullhorn" />
             Google Adsences
         </BNavItem>

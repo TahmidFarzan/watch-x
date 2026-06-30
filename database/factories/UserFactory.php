@@ -29,7 +29,7 @@ class UserFactory extends Factory
             'mobile'            => "+8801" . $this->faker->numberBetween(3, 9) . $this->faker->numberBetween(10000000, 99999999),
 
             "created_by_id"     => $user?->id ?? "1",
-            'is_administrator'  => false,
+            'is_super_admin'  => false,
             'is_default'        => false,
             "profile_image_url" => "https://i.ibb.co.com/whpjWPcp/user.png",
         ];

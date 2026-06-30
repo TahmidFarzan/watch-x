@@ -15,7 +15,6 @@ class ThemeController extends Controller
     public function __construct(ThemeService $themes)
     {
         $this->themes = $themes;
-        $this->middleware(['auth', 'verified', 'administrator.only']);
     }
 
     public function index(Request $request)

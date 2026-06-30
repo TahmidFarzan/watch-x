@@ -90,7 +90,7 @@ Route::middleware('auth')->group(function () {
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 });
 
-Route::middleware('auth')->prefix('auth-user')->name('auth-user.')->group(function () {
+Route::prefix('auth-user')->name('auth-user.')->middleware(['auth'])->group(function () {
     Route::prefix('dashboard')->name('dashboard.')->group(function () {
         Route::get('index', [AuthController::class, 'dashboard'])->name('index');
     });
@@ -106,7 +106,7 @@ Route::middleware('auth')->prefix('auth-user')->name('auth-user.')->group(functi
     });
 });
 
-Route::prefix('back-office')->name('back-office.')->group(function () {
+Route::prefix('back-office')->name('back-office.')->middleware(['auth', 'verified'])->group(function () {
     Route::prefix('gemini')->name('gemini.')->group(function () {
         Route::prefix('upload')->name('upload.')->group(function () {
             Route::prefix('description')->name('description.')->group(function () {
@@ -249,7 +249,7 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
         Route::delete('delete/{slug}', [GoogleAdsenceController::class, 'delete'])->name('delete');
     });
 
-    Route::prefix('activity-logs')->name('activity-logs.')->group(function () {
+    Route::prefix('activity-logs')->name('activity-logs.')->middleware(['is.super.admin'])->group(function () {
         Route::get('index', [ActivityLogController::class, 'index'])->name('index');
 
         Route::get('details/{id}', [ActivityLogController::class, 'details'])->whereNumber('id')->name('details');
@@ -258,11 +258,11 @@ Route::prefix('back-office')->name('back-office.')->group(function () {
         Route::delete('delete/{id}', [ActivityLogController::class, 'delete'])->whereNumber('id')->name('delete');
     });
 
-    Route::prefix('queue-monitor')->name('queue-monitor.')->middleware('auth')->group(function () {
+    Route::prefix('queue-monitor')->name('queue-monitor.')->middleware(['is.super.admin'])->group(function () {
         Route::get('/', ShowQueueMonitorController::class)->name('index');
     });
 
-    Route::prefix('settings')->name('settings.')->group(function () {
+    Route::prefix('settings')->name('settings.')->middleware(['is.super.admin'])->group(function () {
         Route::get('/', [SettingController::class, 'index'])->name('index');
 
         Route::prefix('queue')->name('queue.')->group(function () {

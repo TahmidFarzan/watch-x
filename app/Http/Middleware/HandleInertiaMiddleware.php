@@ -33,7 +33,7 @@ class HandleInertiaMiddleware extends Middleware
                 'user' => $requestUser
                 ? [
                     'name'               => $requestUser->name,
-                    'is_administrator'   => $requestUser->is_administrator,
+                    'is_super_admin'   => $requestUser->is_super_admin,
 
                     'email'              => $requestUser->email,
                     'email_verified_at'  => $requestUser->email_verified_at,

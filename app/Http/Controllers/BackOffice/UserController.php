@@ -16,7 +16,6 @@ class UserController extends Controller
     public function __construct(UserService $service)
     {
         $this->service = $service;
-        $this->middleware(['auth', 'verified', 'administrator.only']);
     }
 
     public function index(Request $request)

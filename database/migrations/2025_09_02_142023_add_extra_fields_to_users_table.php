@@ -9,9 +9,9 @@ return new class extends Migration {
         Schema::table('users', function (Blueprint $table) {
             $table->string('slug');
             $table->boolean('is_default')->default(false)->after('remember_token');
-            $table->boolean('is_administrator')->default(false)->after('is_default');
+            $table->boolean('is_super_admin')->default(false)->after('is_default');
 
-            $table->date('birth_date')->nullable()->after('is_administrator');
+            $table->date('birth_date')->nullable()->after('is_super_admin');
             $table->enum('marital_status', ['Single', 'Married', 'Divorced', 'Separated', 'Other'])->nullable()->after('birth_date');
             $table->enum('religion', ['Islam', 'Hindu', 'Christian', 'Other'])->nullable()->after('marital_status');
             $table->enum('gender', ['Male', 'Female', 'Other'])->nullable()->after('religion');
@@ -32,7 +32,7 @@ return new class extends Migration {
         Schema::table('users', function (Blueprint $table) {
             $table->dropColumn([
                 'is_default',
-                'is_administrator',
+                'is_super_admin',
 
                 'marital_status',
                 'religion',

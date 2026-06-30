@@ -1,14 +1,21 @@
 <?php
-
 namespace App\Policies;
 
-use App\Models\User;
 use App\Models\UploadDownloadResolution;
+use App\Models\User;
 use Illuminate\Auth\Access\Response;
-use Illuminate\Support\Facades\Log;
 
 class UploadDownloadResolutionPolicy
 {
+    public function before(User $authUser, string $ability): bool | null
+    {
+        if ($authUser->is_super_admin) {
+            return true;
+        }
+
+        return null;
+    }
+
     public function viewAny(User $user): Response
     {
         return Response::allow();

@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Middleware\AdministratorOnly;
+use App\Http\Middleware\IsSuperAdmin;
 use App\Http\Middleware\HandleInertiaMiddleware;
 use Illuminate\Foundation\Application;
 use App\Http\Middleware\ResponseCache;
@@ -21,7 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'handle.inertia.middleware' => HandleInertiaMiddleware::class,
             'xml.response'              => XmlResponse::class,
-            'administrator.only'        => AdministratorOnly::class,
+            'is.super.admin'        => IsSuperAdmin::class,
             'response.cache' => ResponseCache::class,
         ]);
     })

@@ -26,7 +26,7 @@ class ThemeRequestTest extends TestCase
         parent::setUp();
 
         $this->administrator = User::factory()->create([
-            'is_administrator' => true,
+            'is_super_admin' => true,
         ]);
 
         $this->actingAs($this->administrator);

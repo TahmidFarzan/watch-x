@@ -14,7 +14,6 @@ class ActivityLogController extends Controller
     public function __construct(ActivityLogService $service)
     {
         $this->service = $service;
-        $this->middleware(['auth', 'verified', 'administrator.only']);
     }
 
     public function index(Request $request)

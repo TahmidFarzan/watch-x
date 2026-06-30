@@ -39,7 +39,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'email',
         'password',
         'is_default',
-        'is_administrator',
+        'is_super_admin',
         'marital_status',
         'religion',
         'gender',
@@ -55,7 +55,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'remember_token',
 
         'is_default',
-        'is_administrator',
+        'is_super_admin',
     ];
 
     protected function casts(): array
@@ -90,7 +90,7 @@ class User extends Authenticatable implements MustVerifyEmail
                 'religion',
                 'profession',
                 'marital_status',
-                'is_administrator',
+                'is_super_admin',
                 "profile_image_url"
 
             ])

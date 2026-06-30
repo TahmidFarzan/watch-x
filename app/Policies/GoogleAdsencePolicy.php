@@ -7,6 +7,15 @@ use Illuminate\Auth\Access\Response;
 
 class GoogleAdsencePolicy
 {
+    public function before(User $authUser, string $ability): bool | null
+    {
+        if ($authUser->is_super_admin) {
+            return true;
+        }
+
+        return null;
+    }
+
     public function viewAny(User $user): Response
     {
         return Response::allow();

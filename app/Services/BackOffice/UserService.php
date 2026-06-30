@@ -105,7 +105,9 @@ class UserService
                 $user->password          = Hash::make($request->password);
                 $user->profile_image_url = $request->input('profile_image_url');
 
-                $user->is_administrator = true;
+                if(Auth::user()->is_super_admin){
+                    $user->is_super_admin = $request->boolean('is_super_admin') ? true : false;
+                }
                 $user->is_default       = false;
 
                 if ($isNew) {

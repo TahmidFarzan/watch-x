@@ -73,7 +73,7 @@ class AuthService
                 'email'            => $request->email,
                 'password'         => Hash::make($request->password),
                 'created_by_id'    => null,
-                'is_administrator' => false,
+                'is_super_admin' => false,
                 'is_default'       => false,
                 'created_at'       => now(),
                 'updated_at'       => null,

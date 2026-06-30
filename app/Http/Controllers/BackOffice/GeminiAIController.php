@@ -14,7 +14,6 @@ class GeminiAIController extends Controller
     public function __construct(GeminiAIService $geminiAIService)
     {
         $this->geminiAIService = $geminiAIService;
-        $this->middleware(['auth', 'verified', 'administrator.only']);
     }
 
     public function generate(Request $request): JsonResponse

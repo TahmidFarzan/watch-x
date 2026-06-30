@@ -14,7 +14,6 @@ class GoogleAdsenceController extends Controller
 
     public function __construct(GoogleAdsenceService $googleAdsenceService) {
         $this->googleAdsenceService = $googleAdsenceService;
-        $this->middleware(['auth', 'verified', 'administrator.only']);
     }
 
     public function index(Request $request)

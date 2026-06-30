@@ -1,13 +1,21 @@
 <?php
 namespace App\Policies;
 
-use App\Helpers\UserPermissionHelper;
 use App\Models\Page;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
 
 class PagePolicy
 {
+    public function before(User $authUser, string $ability): bool | null
+    {
+        if ($authUser->is_super_admin) {
+            return true;
+        }
+
+        return null;
+    }
+
     public function viewAny(User $authUser): Response
     {
         return Response::allow();

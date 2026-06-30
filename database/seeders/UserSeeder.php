@@ -32,7 +32,7 @@ class UserSeeder extends Seeder
             'name'              => "Main Admin",
             'email'             => "admin@gmail.com",
             'email_verified_at' => now(),
-            'is_administrator'  => true,
+            'is_super_admin'  => true,
             "is_default"        => true,
             "created_by_id"     => null,
             "profile_image_url" => "https://i.ibb.co.com/whpjWPcp/user.png",

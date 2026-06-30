@@ -56,8 +56,7 @@
                                                 <FontAwesomeIcon icon="user-gear" class="me-2" /> Account
                                             </BDropdownItem>
                                             <BDropdownDivider />
-                                            <BDropdownItem :href="route('back-office.settings.index')"
-                                                v-if="authUser?.is_administrator">
+                                            <BDropdownItem :href="route('back-office.settings.index')">
                                                 <FontAwesomeIcon icon="fa-gears" class="me-2" /> Setting
                                             </BDropdownItem>
                                             <BDropdownDivider />

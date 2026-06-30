@@ -40,7 +40,6 @@ class UploadManagerController extends Controller
         $this->uploadDownloadLinkService = $uploadDownloadLinkService;
         $this->uploadDownloadResolutionService = $uploadDownloadResolutionService;
 
-        $this->middleware(['auth', 'verified', 'administrator.only']);
     }
 
     public function index()

@@ -73,7 +73,7 @@ class SearchServiceTest extends TestCase
     public function test_searches_administrator_users(): void
     {
         User::factory()->count(3)->create([
-            'is_administrator' => true,
+            'is_super_admin' => true,
         ]);
 
         $request = new Request(['per_page' => 10]);
