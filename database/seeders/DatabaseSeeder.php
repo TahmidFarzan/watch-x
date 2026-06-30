@@ -7,6 +7,8 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call(UserPermissionSeeder::class);
+
         $this->call(UserSeeder::class);
 
         $this->call(UploadTagSeeder::class);

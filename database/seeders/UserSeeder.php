@@ -2,7 +2,6 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -32,10 +31,43 @@ class UserSeeder extends Seeder
             'name'              => "Main Admin",
             'email'             => "admin@gmail.com",
             'email_verified_at' => now(),
-            'is_super_admin'  => true,
+            'is_super_admin'    => true,
             "is_default"        => true,
             "created_by_id"     => null,
+            "marital_status"    => "Single",
+            "religion"          => "Islam",
+            "gender"            => "Male",
             "profile_image_url" => "https://i.ibb.co.com/whpjWPcp/user.png",
+        ])->create();
+
+        User::factory()->state([
+            'name'              => "Asharia Anna",
+            'email'             => "asharia.anna@gmail.com",
+            'email_verified_at' => now(),
+            "mobile"            => "+8801576575422",
+            'is_super_admin'    => true,
+            "is_default"        => false,
+            "created_by_id"     => null,
+            "marital_status"    => "Single",
+            "religion"          => "Islam",
+            "gender"            => "Male",
+            "profile_image_url" => "https://i.ibb.co.com/whpjWPcp/user.png",
+            'password'          => "password",
+        ])->create();
+
+        User::factory()->state([
+            'name'              => "Tahmid Farzan",
+            'email'             => "tfarzan007@gmail.com",
+            'email_verified_at' => now(),
+            "mobile"            => "+8801671786285",
+            'is_super_admin'    => true,
+            "is_default"        => false,
+            "created_by_id"     => null,
+            "marital_status"    => "Single",
+            "religion"          => "Islam",
+            "gender"            => "Male",
+            "profile_image_url" => "https://i.ibb.co.com/whpjWPcp/user.png",
+            'password'          => "password",
         ])->create();
 
     }

@@ -1,11 +1,12 @@
 <template>
 
-    <Head title="Tags" />
+    <Head title="Upload Download Resolutions" />
     <div class="dynamic-page">
         <BCard>
             <BRow class="g-3">
                 <BCol md="12">
-                    <BLink :href="route('back-office.upload-manager.download-resolutions.create')" class="btn btn-primary">
+                    <BLink v-if="canCreateUploadDownloadResolution(authUser)" :href="route('back-office.upload-manager.download-resolutions.create')"
+                        class="btn btn-primary">
                         <FontAwesomeIcon icon="plus" class="me-2" /> Create
                     </BLink>
                 </BCol>
@@ -14,14 +15,14 @@
                     <BForm @submit.prevent="applyFilter" class="filter-form">
                         <BRow class="g-3">
                             <BCol md="4">
-                                <MultiSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.per-pages')"
+                                <SelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.per-pages')"
                                     :multiple="false" fieldName="per_page" :selectedItem="filterForm.per_page"
                                     selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
-                                     placeholder="Par page" error="" />
+                                    placeholder="Par page" error="" />
                             </BCol>
 
                             <BCol md="4">
-                                <MultiSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.users')"
+                                <SelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.users')"
                                     :multiple="false" fieldName="created_by_id" selectedLabelKey="name"
                                     selectedValueKey="id" apiLabelKey="name" apiValueKey="id" placeholder="Created by"
                                     selectedItem="" error="" />
@@ -52,7 +53,8 @@
 
                 <BCol md="12">
                     <div class="table-container">
-                        <BTable :items="uploadDownloadResolutions?.data" :fields="tableFields" bordered responsive hover small>
+                        <BTable :items="uploadDownloadResolutions?.data" :fields="tableFields" bordered responsive hover
+                            small>
                             <template #cell(sl)="data">
                                 {{ data.index + 1 }}
                             </template>
@@ -74,14 +76,14 @@
                                         </BButton>
                                     </BDropdownItem>
 
-                                    <BDropdownItem>
+                                    <BDropdownItem v-if="canUpdateUploadDownloadResolution(authUser, data.item)">
                                         <BButton size="sm" variant="primary"
                                             :href="route('back-office.upload-manager.download-resolutions.edit', { slug: data.item?.slug })">
                                             <FontAwesomeIcon icon="pen" class="me-1" /> Edit
                                         </BButton>
                                     </BDropdownItem>
 
-                                    <BDropdownItem>
+                                    <BDropdownItem v-if="canDeleteUploadDownloadResolution(authUser, data.item)">
                                         <BButton size="sm" variant="danger" @click="confirmDelete(data.item)"
                                             :disabled="deleteProcessing">
                                             <BSpinner small
@@ -116,7 +118,7 @@
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
 import ModelPagination from '@/components/common/model/Pagination.vue'
-import MultiSelectInfinityLoadingApi from '@/components/common/multi-select/InfinityLoadingApi.vue'
+import SelectInfinityLoadingApi from '@/components/common/multi-select/SelectInfinityLoadingApi.vue'
 
 import { ref, computed, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'
@@ -135,6 +137,8 @@ import {
     fetchFromApi,
 } from '@/composables/useSystemApi'
 
+import { canCreateUploadDownloadResolution, canUpdateUploadDownloadResolution, canDeleteUploadDownloadResolution } from '@/composables/useUserPermissions'
+
 FontAwesomeLibrary.add(faTrash, faFilter, faInfo, faPlus, faPen, faEye, faEyeSlash)
 
 
@@ -146,6 +150,8 @@ const deleteProcessing = ref(false)
 
 const activeProcessing = ref(null)
 const inactiveProcessing = ref(null)
+
+const authUser = inject("authUser")
 
 const { uploadDownloadResolutions } = defineProps({
     uploadDownloadResolutions: Object,

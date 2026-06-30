@@ -38,7 +38,7 @@
                                     </BCol>
 
                                     <BCol lg="3" md="3">
-                                        <MultiSelectInfinityLoadingApi fieldName="upload_category_id" :form="searchForm"
+                                        <SelectInfinityLoadingApi fieldName="upload_category_id" :form="searchForm"
                                             :apiUrl="route('search.upload-category-tree')"
                                             :error="searchForm.errors.upload_category_id"
                                             selectedLabelKey="indentation_name"
@@ -48,7 +48,7 @@
                                     </BCol>
 
                                     <BCol lg="3" md="3">
-                                        <MultiSelectInfinityLoadingApi fieldName="upload_tag_ids" :form="searchForm"
+                                        <SelectInfinityLoadingApi fieldName="upload_tag_ids" :form="searchForm"
                                             :apiUrl="route('search.upload-tags')"
                                             :error="searchForm.errors.upload_tag_ids" selectedLabelKey="name"
                                             selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="true"
@@ -115,7 +115,7 @@ import GoogleAdsence from '@/components/common/util/GoogleAdsence.vue'
 
 import ModelPagination from '@/components/common/model/Pagination.vue'
 import UploadSingleItemCard from '@/components/page/upload/SingleItemCard.vue'
-import MultiSelectInfinityLoadingApi from '@/components/common/multi-select/InfinityLoadingApi.vue'
+import SelectInfinityLoadingApi from '@/components/common/multi-select/SelectInfinityLoadingApi.vue'
 
 import { inject, onMounted, computed, nextTick, watch } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'

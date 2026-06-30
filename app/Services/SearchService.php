@@ -1,11 +1,11 @@
 <?php
 namespace App\Services;
 
+use App\Helpers\ActivityLogHelper;
+use App\Helpers\DatatableHelper;
 use App\Helpers\GoogleAdsenceHelper;
 use App\Helpers\MenuHelper;
 use App\Helpers\UserHelper;
-use App\Helpers\ActivityLogHelper;
-use App\Helpers\DatatableHelper;
 use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\Upload;
@@ -13,6 +13,7 @@ use App\Models\UploadCategory;
 use App\Models\UploadDownloadResolution;
 use App\Models\UploadTag;
 use App\Models\User;
+use App\Models\UserPermission;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
@@ -199,8 +200,6 @@ class SearchService
         ];
     }
 
-
-
     public function googleAdsenceTypes(Request $request): array
     {
         $options = GoogleAdsenceHelper::types();
@@ -251,6 +250,66 @@ class SearchService
             'current_page' => 1,
             'last_page'    => 1,
         ];
+    }
+
+    public function userPermissions(Request $request): array
+    {
+        $query = UserPermission::query();
+
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('module', 'like', "%{$search}%")
+                    ->orWhere('access', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('except_id')) {
+            $query->whereNot("id", $request->input('except_id'));
+        }
+
+        $records = $query
+            ->orderByDesc('id')
+            ->paginate($request->input('per_page', 25));
+
+        $items = $records->map(fn($user) => [
+            'id'     => $user->id,
+            'module' => $user->module,
+            'access' => $user->access,
+            'name'   => $user->name,
+        ]);
+
+        return [
+            'items'        => $items,
+            'total'        => $records->total(),
+            'current_page' => $records->currentPage(),
+            'last_page'    => $records->lastPage(),
+        ];
+    }
+
+    public function userPermissionsByGroup(Request $request): array
+    {
+        $query = UserPermission::query();
+
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+
+            $query->where(function ($q) use ($search) {
+                $q->where('module', 'like', "%{$search}%")
+                    ->orWhere('access', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('except_id')) {
+            $query->whereKeyNot($request->input('except_id'));
+        }
+
+        return $query
+            ->orderBy('module')
+            ->orderBy('access')
+            ->get()
+            ->groupBy('module')
+            ->toArray();
     }
 
     public function users(Request $request): array
@@ -452,7 +511,7 @@ class SearchService
 
     public function user(int | string $slugOrId): User
     {
-        return User::where('id', $slugOrId)
+        return User::with('userPermission')->where('id', $slugOrId)
             ->orWhere('slug', $slugOrId)
             ->firstOrFail();
     }
@@ -469,6 +528,11 @@ class SearchService
         return UploadDownloadResolution::where('id', $slugOrId)
             ->orWhere('slug', $slugOrId)
             ->firstOrFail();
+    }
+
+    public function userPermission(int | string $slugOrId): UserPermission
+    {
+        return UserPermission::where('id', $slugOrId)->firstOrFail();
     }
 
     public function menuItemTree(Request $request): array
@@ -587,7 +651,7 @@ class SearchService
 
         foreach ($records as $record) {
             $list[] = [
-                'id'               => $record->id,
+                'id'                => $record->id,
                 'title'             => $record->title,
                 'title_tree'        => $record->title_tree,
                 'indentation_title' => $record->indentation_title,

@@ -28,7 +28,7 @@
                                         Upload Category <span class="text-danger">*</span>
                                     </template>
 
-                                    <MultiSelectInfinityLoadingApi :selectedItem="upload?.upload_category"
+                                    <SelectInfinityLoadingApi :selectedItem="upload?.upload_category"
                                         fieldName="upload_category_id" :form="saveForm"
                                         :apiUrl="route('search.upload-category-tree')"
                                         :error="saveForm.errors.upload_category_id" selectedLabelKey="indentation_name"
@@ -45,7 +45,7 @@
                             <BCol md="6">
                                 <BFormGroup label="Tags">
 
-                                    <MultiSelectInfinityLoadingApi :selectedItem="upload?.upload_tags"
+                                    <SelectInfinityLoadingApi :selectedItem="upload?.upload_tags"
                                         fieldName="upload_tag_ids" :form="saveForm"
                                         :apiUrl="route('search.upload-tags')" :error="saveForm.errors.upload_tag_ids"
                                         selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name"
@@ -240,7 +240,7 @@
 import Layout from '@/pages/layouts/AuthLayout.vue'
 import MediaBlurImage from '@/components/common/media/BlurImage.vue'
 import TinyMCEEditor from '@/components/common/tinymce/Editor.vue'
-import MultiSelectInfinityLoadingApi from '@/components/common/multi-select/InfinityLoadingApi.vue'
+import SelectInfinityLoadingApi from '@/components/common/multi-select/SelectInfinityLoadingApi.vue'
 
 import axios from 'axios'
 

@@ -8,7 +8,7 @@
                     <BForm @submit.prevent="applyFilter" class="filter-form">
                         <BRow class="g-3">
                             <BCol md="4">
-                                <MultiSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.per-pages')"
+                                <SelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.per-pages')"
                                     :multiple="false" fieldName="per_page" :selectedItem="filterForm.per_page"
                                     selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name"
                                     apiValueKey="id" placeholder="Par page"
@@ -16,7 +16,7 @@
                             </BCol>
 
                             <BCol md="4" v-if="showSubjectType" >
-                                <MultiSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.activity-log-subject-types')"
+                                <SelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.activity-log-subject-types')"
                                     :multiple="false" fieldName="subject_type" :selectedItem="filterForm.subject_type"
                                     selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name"
                                     apiValueKey="id" placeholder="Select subject"
@@ -24,7 +24,7 @@
                             </BCol>
 
                             <BCol md="4">
-                                <MultiSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.users')"
+                                <SelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.users')"
                                     :multiple="false"  fieldName="causer_id" selectedLabelKey="name"
                                     selectedValueKey="id" apiLabelKey="name" apiValueKey="id" placeholder="Select causer"
                                     selectedItem="" error=""/>
@@ -96,7 +96,7 @@
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
 import ModelPagination from '@/components/common/model/Pagination.vue'
-import MultiSelectInfinityLoadingApi from '@/components/common/multi-select/InfinityLoadingApi.vue'
+import SelectInfinityLoadingApi from '@/components/common/multi-select/SelectInfinityLoadingApi.vue'
 
 import { ref, computed, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm ,router as intertiaJsRoute } from '@inertiajs/vue3'

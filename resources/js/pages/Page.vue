@@ -25,12 +25,11 @@ import Layout from '@/pages/layouts/PublicLayout.vue'
 import RelatedNewsGrid from '@/components/common/news/RelatedNewsGrid.vue'
 import GoogleAdsence from '@/components/common/util/GoogleAdsence.vue'
 
-import { useTranslate } from '@/composables/useTranslate'
+
 import { adTypes, adPositions } from '@/composables/useGoogleAdsence'
 
 defineOptions({ layout: Layout })
 
-const { t } = useTranslate()
 
 const { page } = defineProps({
     page: {

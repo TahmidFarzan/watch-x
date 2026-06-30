@@ -48,7 +48,7 @@
                             <BForm @submit.prevent="applyFilter" class="filter-form">
                                 <BRow class="g-3">
                                     <BCol lg="4" md="4">
-                                        <MultiSelectInfinityLoadingApi fieldName="upload_category_id" :form="filterForm"
+                                        <SelectInfinityLoadingApi fieldName="upload_category_id" :form="filterForm"
                                             :apiUrl="route('search.upload-category-tree')"
                                             :error="filterForm.errors.upload_category_id"
                                             selectedLabelKey="indentation_name" selectedValueKey="id"
@@ -58,7 +58,7 @@
                                     </BCol>
 
                                     <BCol lg="4" md="4">
-                                        <MultiSelectInfinityLoadingApi fieldName="upload_tag_ids" :form="filterForm"
+                                        <SelectInfinityLoadingApi fieldName="upload_tag_ids" :form="filterForm"
                                             :apiUrl="route('search.upload-tags')"
                                             :error="filterForm.errors.upload_tag_ids" selectedLabelKey="name"
                                             selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="true"
@@ -122,7 +122,7 @@ import GoogleAdsence from '@/components/common/util/GoogleAdsence.vue'
 
 import ModelPagination from '@/components/common/model/Pagination.vue'
 import UploadSingleItemCard from '@/components/page/upload/SingleItemCard.vue'
-import MultiSelectInfinityLoadingApi from '@/components/common/multi-select/InfinityLoadingApi.vue'
+import SelectInfinityLoadingApi from '@/components/common/multi-select/SelectInfinityLoadingApi.vue'
 
 import { inject, onMounted, computed, nextTick, watch } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'

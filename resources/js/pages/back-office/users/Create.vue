@@ -47,7 +47,7 @@
                             <template #label>
                                 Gender <span class="text-danger">*</span>
                             </template>
-                            <MultiSelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.genders')"
+                            <SelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.genders')"
                                 :multiple="false" fieldName="gender" :selectedItem="saveForm.gender"
                                 selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
                                 placeholder="Select" error="" />
@@ -63,7 +63,7 @@
                                 Religion <span class="text-danger">*</span>
                             </template>
 
-                            <MultiSelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.religions')"
+                            <SelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.religions')"
                                 :multiple="false" fieldName="religion" :selectedItem="saveForm.religion"
                                 selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
                                 placeholder="Select" error="" />
@@ -78,7 +78,7 @@
                             <template #label>
                                 Marital Status <span class="text-danger">*</span>
                             </template>
-                            <MultiSelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.marital-statuses')"
+                            <SelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.marital-statuses')"
                                 :multiple="false" fieldName="marital_status" :selectedItem="saveForm.marital_status"
                                 selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
                                 placeholder="Select" error="" />
@@ -116,6 +116,50 @@
                         </BFormGroup>
                     </BCol>
 
+
+                    <BCol md="6">
+                        <div v-if="authUser?.is_super_admin">
+
+                            <label class="form-label fw-medium">
+                                Super Admin
+                            </label>
+
+                            <div class="form-check form-switch">
+
+                                <input v-model="saveForm.is_super_admin" class="form-check-input" type="checkbox"
+                                    role="switch" >
+
+                                <label class="form-check-label">
+
+                                    {{
+                                        saveForm.is_super_admin
+                                            ? 'Yes'
+                                            : 'No'
+                                    }}
+
+                                </label>
+
+                            </div>
+
+                        </div>
+                    </BCol>
+
+                    <BCol md="12">
+                        <div v-if="!saveForm.is_super_admin">
+
+                            <SelectByGroupApi :selectedItem="saveForm.user_permission_ids"
+                                fieldName="user_permission_ids" :form="saveForm"
+                                :apiUrl="route('search.user-permissions-by-group')" apiLabelKey="access"
+                                apiValueKey="id" :isRequired="!saveForm.is_super_admin"
+                                defaultLabel="User Permission" />
+
+                            <div v-if="saveForm.errors.user_permission_ids" class="text-danger small mt-1">
+                                {{ saveForm.errors.user_permission_ids }}
+                            </div>
+
+                        </div>
+                    </BCol>
+
                     <BCol md="6">
                         <BFormGroup label="Set as verify email">
                             <BFormCheckbox v-model="saveForm.set_as_verify_email" switch>
@@ -136,6 +180,7 @@
                             </BFormCheckbox>
                         </BFormGroup>
                     </BCol>
+
 
                     <BCol md="12" v-if="saveForm.change_password">
                         <BRow class="g-3">
@@ -191,7 +236,7 @@
 
                     <BCol md="12">
                         <BFormGroup label="Profile Image">
-                            <BFormInput v-model="saveForm.profile_image_url" type="email"
+                            <BFormInput v-model="saveForm.profile_image_url" type="url"
                                 :state="saveForm.errors.profile_image_url ? false : null" />
 
                             <p class=" text-sm text-muted">
@@ -222,7 +267,8 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import MultiSelectInfinityLoadingApi from '@/components/common/multi-select/InfinityLoadingApi.vue'
+import SelectInfinityLoadingApi from '@/components/common/multi-select/SelectInfinityLoadingApi.vue'
+import SelectByGroupApi from '@/components/common/multi-select/SelectByGroupApi.vue'
 
 import { computed, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'
@@ -247,6 +293,8 @@ FontAswasomeLibrary.add(faSave, faEye, faEyeSlash)
 
 defineOptions({ layout: Layout })
 
+const authUser = inject('authUser')
+
 const { user } = defineProps({
     user: Object,
 })
@@ -269,6 +317,8 @@ const saveForm = useForm({
     change_password: false,
     set_as_verify_email: false,
     send_verify_email: false,
+    is_super_admin: user?.is_super_admin || false,
+    user_permission_ids: user?.user_permissions?.map(item => item.id) || [],
 })
 
 function validateForm() {

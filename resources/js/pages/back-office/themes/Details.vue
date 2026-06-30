@@ -21,6 +21,8 @@ import { faPen } from '@fortawesome/free-solid-svg-icons'
 import { formatDateTime } from '@/composables/useDateTime'
 import { useTheme } from '@/composables/useTheme'
 
+import { canUpdateTheme, } from '@/composables/useUserPermissions'
+
 FontAwesomeLibrary.add(faPen)
 
 defineOptions({ layout: Layout })
@@ -31,6 +33,8 @@ const { theme = {} } = defineProps({
         default: () => ({}),
     },
 })
+
+const authUser = inject("authUser")
 
 const {
     themeValueTypes,
@@ -181,7 +185,8 @@ onMounted(async () => {
                                             theme?.type === themeValueTypes.TEXT ||
                                             theme?.type === themeValueTypes.JSON ||
                                             theme?.type === themeValueTypes.ARRAY
-                                        " class="value-pre bg-body-tertiary border rounded-3 p-2 small overflow-auto m-0 text-start">{{ formattedValue }}</pre>
+                                        "
+                                            class="value-pre bg-body-tertiary border rounded-3 p-2 small overflow-auto m-0 text-start">{{ formattedValue }}</pre>
 
                                         <span v-else class="fw-medium text-break text-end">
                                             {{ formattedValue }}
@@ -266,7 +271,7 @@ onMounted(async () => {
                 <BCol md="12">
                     <BCard>
                         <BButtonGroup>
-                            <BButton variant="outline-primary"
+                            <BButton v-if="canUpdateTheme(authUser, theme)" variant="outline-primary"
                                 :href="route('back-office.themes.edit', { slug: theme?.slug })">
                                 <FontAwesomeIcon icon="pen" class="me-2" /> Edit
                             </BButton>

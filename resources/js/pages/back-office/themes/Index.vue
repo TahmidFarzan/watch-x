@@ -9,14 +9,14 @@
                     <BForm @submit.prevent="applyFilter" class="filter-form">
                         <BRow class="g-3">
                             <BCol md="4">
-                                <MultiSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.per-pages')"
+                                <SelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.per-pages')"
                                     :multiple="false" fieldName="per_page" :selectedItem="filterForm.per_page"
                                     selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
                                     placeholder="Par page" error="" />
                             </BCol>
 
                             <BCol md="4">
-                                <MultiSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.users')"
+                                <SelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.users')"
                                     :multiple="false" fieldName="created_by_id" selectedLabelKey="name"
                                     selectedValueKey="id" apiLabelKey="name" apiValueKey="id" placeholder="Created by"
                                     selectedItem="" error="" />
@@ -66,7 +66,7 @@
                                         </BButton>
                                     </BDropdownItem>
 
-                                    <BDropdownItem>
+                                    <BDropdownItem v-if="canUpdateTheme(authUser,data.item)">
                                         <BButton size="sm" variant="primary"
                                             :href="route('back-office.themes.edit', { slug: data.item?.slug })">
                                             <FontAwesomeIcon icon="pen" class="me-1" /> Edit
@@ -91,7 +91,7 @@
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
 import ModelPagination from '@/components/common/model/Pagination.vue'
-import MultiSelectInfinityLoadingApi from '@/components/common/multi-select/InfinityLoadingApi.vue'
+import SelectInfinityLoadingApi from '@/components/common/multi-select/SelectInfinityLoadingApi.vue'
 
 import { ref, computed, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'
@@ -110,6 +110,8 @@ import {
     fetchFromApi,
 } from '@/composables/useSystemApi'
 
+import { canUpdateTheme, } from '@/composables/useUserPermissions'
+
 FontAwesomeLibrary.add(faTrash, faFilter, faInfo, faPlus, faPen, faEye, faEyeSlash, faBars)
 
 defineOptions({ layout: Layout })
@@ -117,6 +119,8 @@ defineOptions({ layout: Layout })
 const { themes } = defineProps({
     themes: Object,
 })
+
+const authUser = inject("authUser")
 
 const filterForm = useForm({
     per_page: '',

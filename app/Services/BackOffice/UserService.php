@@ -35,6 +35,7 @@ class UserService
     public function loadRelations(User $user): User
     {
         $user->load([
+            'userPermissions',
             'createdBy',
             'activities' => fn($query) => $query->latest(),
             'activities.causer',
@@ -67,6 +68,18 @@ class UserService
             $date = $request->input('date');
             $date = is_string($date) ? new \DateTime($date) : $date;
             $query->whereDate('created_at', '<=', $date);
+        }
+
+        if ($request->filled('user_permission_id')) {
+            $query->whereHas(
+                'userPermissions',
+                function ($userPermissionQuery) use ($request) {
+                    $userPermissionQuery->where(
+                        'user_permissions.id',
+                        $request->input('user_permission_id')
+                    );
+                }
+            );
         }
 
         if ($request->filled('search')) {
@@ -105,10 +118,11 @@ class UserService
                 $user->password          = Hash::make($request->password);
                 $user->profile_image_url = $request->input('profile_image_url');
 
-                if(Auth::user()->is_super_admin){
+                if (Auth::user()->is_super_admin) {
                     $user->is_super_admin = $request->boolean('is_super_admin') ? true : false;
                 }
-                $user->is_default       = false;
+
+                $user->is_default = false;
 
                 if ($isNew) {
                     $user->created_by_id = $user->created_by_id ?? Auth::id();
@@ -116,9 +130,14 @@ class UserService
 
                 $user->save();
 
+                if ($user->is_super_admin == false) {
+                    self::syncUserPermission($request, $user);
+                }
+
                 return $user;
 
             });
+
             if (! $user->hasVerifiedEmail() || $request->boolean('send_verify_email')) {
                 $user->sendEmailVerificationNotification();
             }
@@ -211,6 +230,18 @@ class UserService
                 'status'  => 'error',
                 'message' => __('status-messages.user.delete.failed'),
             ];
+        }
+    }
+
+    private static function syncUserPermission(UserRequest $request, User $user): void
+    {
+        if ($request->has('user_permission_ids')) {
+            $user->userPermissions()->sync(
+                (array) $request->input(
+                    'user_permission_ids',
+                    []
+                )
+            );
         }
     }
 }

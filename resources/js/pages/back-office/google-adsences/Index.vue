@@ -5,7 +5,7 @@
         <BCard>
             <BRow class="g-3">
                 <BCol md="12">
-                    <BLink :href="route('back-office.google-adsences.create')" rel="noopener" class="btn btn-primary">
+                    <BLink v-if="canCreateGoogleAdsence(authUser)" :href="route('back-office.google-adsences.create')" rel="noopener" class="btn btn-primary">
                         <FontAwesomeIcon icon="plus" class="me-2" /> Create
                     </BLink>
                 </BCol>
@@ -14,14 +14,14 @@
                     <BForm @submit.prevent="applyFilter" class="filter-form">
                         <BRow class="g-3">
                             <BCol md="4">
-                                <MultiSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.per-pages')"
+                                <SelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.per-pages')"
                                     :multiple="false" fieldName="per_page" :selectedItem="filterForm.per_page"
                                     selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
                                     placeholder="Par page" error="" />
                             </BCol>
 
                             <BCol md="4">
-                                <MultiSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.users')"
+                                <SelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.users')"
                                     :multiple="false" fieldName="created_by_id" selectedLabelKey="name"
                                     selectedValueKey="id" apiLabelKey="name" apiValueKey="id" placeholder="Created by"
                                     selectedItem="" error="" />
@@ -38,14 +38,14 @@
                             </BCol>
 
                             <BCol md="4">
-                                <MultiSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.google-adsence-types')"
+                                <SelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.google-adsence-types')"
                                     :multiple="false" fieldName="type" selectedLabelKey="name" selectedValueKey="id"
                                     apiLabelKey="name" apiValueKey="id" placeholder="Type" selectedItem="" error=""
                                     />
                             </BCol>
 
                             <BCol md="4">
-                                <MultiSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.google-adsence-positions')"
+                                <SelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.google-adsence-positions')"
                                     :multiple="false" fieldName="position" selectedLabelKey="name" selectedValueKey="id"
                                     apiLabelKey="name" apiValueKey="id" placeholder="Position" selectedItem="" error=""
                                     />
@@ -88,14 +88,14 @@
                                         </BButton>
                                     </BDropdownItem>
 
-                                    <BDropdownItem>
+                                    <BDropdownItem v-if="canUpdateGoogleAdsence(authUser, data.item)">
                                         <BButton size="sm" variant="primary"
                                             :href="route('back-office.google-adsences.edit', { slug: data.item?.slug })">
                                             <FontAwesomeIcon icon="pen" class="me-1" /> Edit
                                         </BButton>
                                     </BDropdownItem>
 
-                                    <BDropdownItem>
+                                    <BDropdownItem v-if="canDeleteGoogleAdsence(authUser, data.item)">
                                         <BButton size="sm" variant="danger" @click="confirmDelete(data.item)"
                                             :disabled="deleteProcessing">
                                             <BSpinner small
@@ -130,7 +130,7 @@
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
 import ModelPagination from '@/components/common/model/Pagination.vue'
-import MultiSelectInfinityLoadingApi from '@/components/common/multi-select/InfinityLoadingApi.vue'
+import SelectInfinityLoadingApi from '@/components/common/multi-select/SelectInfinityLoadingApi.vue'
 
 import { ref, computed, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'
@@ -149,10 +149,13 @@ import {
     fetchFromApi,
 } from '@/composables/useSystemApi'
 
+import { canCreateGoogleAdsence, canUpdateGoogleAdsence, canDeleteGoogleAdsence } from '@/composables/useUserPermissions'
+
 FontAwesomeLibrary.add(faTrash, faFilter, faInfo, faPlus, faPen, faEye, faEyeSlash, faBars)
 
-
 defineOptions({ layout: Layout })
+
+const authUser = inject("authUser")
 
 const deletingRow = ref(null)
 const showDeleteModal = ref(false)

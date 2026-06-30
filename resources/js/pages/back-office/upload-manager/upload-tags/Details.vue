@@ -94,22 +94,22 @@
                 <BCol md="12">
                     <BCard>
                         <BButtonGroup>
-                            <BButton variant="outline-primary"
+                            <BButton v-if="canUpdateUploadTag(authUser,uploadTag)" variant="outline-primary"
                                 :href="route('back-office.upload-manager.tags.edit', { slug: uploadTag?.slug })">
                                 <FontAwesomeIcon icon="pen" class="me-2" /> Edit
                             </BButton>
 
-                            <BButton v-if="uploadTag?.is_active" variant="outline-secondary"
+                            <BButton v-if="uploadTag?.is_active && canUpdateUploadTag(authUser,uploadTag)" variant="outline-secondary"
                                 @click="handleInactive" :disabled="inactiveProcessing">
                                 <FontAwesomeIcon icon="eye-slash" class="me-2" />
                                 <BSpinner small v-if="inactiveProcessing" class="me-2" /> Inactive
                             </BButton>
-                            <BButton v-else variant="outline-success" @click="handleActive" :disabled="activeProcessing">
+                            <BButton v-if="!uploadTag?.is_active && canUpdateUploadTag(authUser,uploadTag)" variant="outline-success" @click="handleActive" :disabled="activeProcessing">
                                 <FontAwesomeIcon icon="eye" class="me-2" />
                                 <BSpinner small v-if="activeProcessing" class="me-2" /> Active
                             </BButton>
 
-                            <BButton variant="outline-danger" @click="showDeleteModal = true">
+                            <BButton v-if="canDeleteUploadTag(authUser,uploadTag)" variant="outline-danger" @click="showDeleteModal = true">
                                 <FontAwesomeIcon icon="trash" class="me-2" /> Delete
                             </BButton>
                         </BButtonGroup>
@@ -150,6 +150,8 @@ import {
 
 import { formatDateTime } from '@/composables/useDateTime'
 
+import { canUpdateUploadTag, canDeleteUploadTag } from '@/composables/useUserPermissions'
+
 FontAwesomeLibrary.add(faTrash, faPen, faEye, faEyeSlash)
 
 defineOptions({ layout: Layout })
@@ -158,6 +160,8 @@ const showDeleteModal = ref(false)
 const deleteProcessing = ref(false)
 const activeProcessing = ref(false)
 const inactiveProcessing = ref(false)
+
+const authUser = inject("authUser")
 
 const { uploadTag } = defineProps({
     uploadTag: Object,

@@ -2,6 +2,7 @@
 namespace App\Http\Requests;
 
 use App\Models\User;
+use App\Models\UserPermission;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UserRequest extends FormRequest
@@ -20,7 +21,7 @@ class UserRequest extends FormRequest
             'birth_date'            => ["nullable", "date"],
             'gender'                => ["required", "in:Male,Female,Other"],
             'religion'              => ["required", "in:Islam,Hindu,Chistian,Other"],
-            'marital_status'        => ["required", "in:Single,Married,Divorce,Separated,Other"],
+            'marital_status'        => ["required", "in:Single,Married,Divorced,Separated,Other"],
             'mobile'                => ["nullable", "max:20", "regex:/^[+0-9 ]+$/"],
 
             'profession'            => ["nullable", "max:255"],
@@ -31,6 +32,8 @@ class UserRequest extends FormRequest
 
             "password"              => ["nullable", "string", "min:8", "confirmed"],
             "password_confirmation" => ["nullable", "string"],
+
+            'user_permission_ids'   => ["nullable"],
         ];
     }
 
@@ -93,6 +96,32 @@ class UserRequest extends FormRequest
                     $validator->errors()->add(
                         'email', __("form-requests.user.email.unique"),
                     );
+                }
+            }
+
+            if (! $aVData['is_super_admin']){
+
+                if (! array_key_exists(
+                    'user_permission_ids',
+                    $aVData
+                )) {
+                    $validator->errors()->add(
+                        'user_permission_ids',
+                        __('form-requests.user.user_permission_ids.required')
+                    );
+                }
+            }
+
+            if (array_key_exists('user_permission_ids', $aVData)){
+                $permissionIds = array_filter( (array) ( $aVData[ 'user_permission_ids'] ?? []) );
+
+                if (count($permissionIds)) {
+
+                    $count = UserPermission::whereIn('id', $permissionIds)->count();
+
+                    if ($count !== count($permissionIds)) {
+                        $validator ->errors()->add('user_permission_ids',__('form-requests.user.user_permission_ids.not_found'));
+                    }
                 }
             }
 

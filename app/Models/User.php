@@ -1,7 +1,6 @@
 <?php
 namespace App\Models;
 
-
 use App\Observers\UserObserver;
 use App\Policies\UserPolicy;
 use Carbon\Carbon;
@@ -10,19 +9,15 @@ use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-
 use Illuminate\Support\Str;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
-
 use Spatie\Sluggable\HasSlug;
-
 use Spatie\Sluggable\SlugOptions;
 
 #[UsePolicy(UserPolicy::class)]
@@ -47,20 +42,19 @@ class User extends Authenticatable implements MustVerifyEmail
         'profession',
         'birth_date',
         'created_by_id',
-        "profile_image_url"
+        "profile_image_url",
     ];
 
     protected $hidden = [
         'password',
         'remember_token',
-
-        'is_default',
-        'is_super_admin',
     ];
 
     protected function casts(): array
     {
         return [
+            "is_super_admin"    => "boolean",
+            "is_default"        => "boolean",
             'email_verified_at' => 'datetime',
             'birth_date'        => 'date',
             'created_at'        => 'datetime',
@@ -71,7 +65,7 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     protected $appends = [
-        'age','is_active'
+        'age', 'is_active',
     ];
 
     public function getActivitylogOptions(): LogOptions
@@ -91,7 +85,7 @@ class User extends Authenticatable implements MustVerifyEmail
                 'profession',
                 'marital_status',
                 'is_super_admin',
-                "profile_image_url"
+                "profile_image_url",
 
             ])
             ->useLogName('User')
@@ -150,5 +144,18 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         $latestActivity = $this->activities()->latest()->first();
         return $latestActivity ? $latestActivity->causer : null;
+    }
+
+    public function userPermissions(): BelongsToMany
+    {
+        return $this->belongsToMany(UserPermission::class, 'user_user_permission');
+    }
+
+    public function hasUserPermission(string $module, string $access): bool
+    {
+        return $this->userPermissions()
+            ->where('module', $module)
+            ->where('access', $access)
+            ->exists();
     }
 }

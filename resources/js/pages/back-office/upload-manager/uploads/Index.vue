@@ -5,7 +5,7 @@
         <BCard>
             <BRow class="g-3">
                 <BCol md="12">
-                    <BLink :href="route('back-office.upload-manager.uploads.create')" rel="noopener"
+                    <BLink v-if="canCreateUpload(authUser)" :href="route('back-office.upload-manager.uploads.create')" rel="noopener"
                         class="btn btn-primary">
                         <FontAwesomeIcon icon="plus" class="me-2" /> Create
                     </BLink>
@@ -15,7 +15,7 @@
                     <BForm @submit.prevent="applyFilter" class="filter-form">
                         <BRow class="g-3">
                             <BCol md="4">
-                                <MultiSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.per-pages')"
+                                <SelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.per-pages')"
                                     :multiple="false" fieldName="per_page" :selectedItem="filterForm.per_page"
                                     selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name"
                                     apiValueKey="id" placeholder="Par page"
@@ -23,14 +23,14 @@
                             </BCol>
 
                             <BCol md="4">
-                                <MultiSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.users')"
+                                <SelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.users')"
                                     :multiple="false"  fieldName="created_by_id" selectedLabelKey="name"
                                     selectedValueKey="id" apiLabelKey="name" apiValueKey="id" placeholder="Created by"
                                     selectedItem="" error=""/>
                             </BCol>
 
                             <BCol md="4">
-                                <MultiSelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.upload-category-tree')"
+                                <SelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.upload-category-tree')"
                                     :multiple="false"  fieldName="upload_category_id" selectedLabelKey="indentation_name"
                                     selectedValueKey="id" apiLabelKey="indentation_name" apiValueKey="id" placeholder="Select upload category"
                                     :selectedItem="filterForm.upload_category_id" error="" />
@@ -117,14 +117,14 @@
                                         </BButton>
                                     </BDropdownItem>
 
-                                    <BDropdownItem>
+                                    <BDropdownItem v-if="canUpdateUpload(authUser,data.item)">
                                         <BButton size="sm" variant="primary"
                                             :href="route('back-office.upload-manager.uploads.edit', { slug: data.item.slug })">
                                             <FontAwesomeIcon icon="pen" class="me-1" /> Edit
                                         </BButton>
                                     </BDropdownItem>
 
-                                    <BDropdownItem>
+                                    <BDropdownItem v-if="canAccessUploadDownloadLink(authUser)">
                                         <BButton size="sm" variant="primary"
                                             :href="route('back-office.upload-manager.uploads.download-links.index', { uploadSlug: data.item.slug })">
                                             <FontAwesomeIcon icon="list" class="me-0" /> Links
@@ -132,7 +132,7 @@
                                     </BDropdownItem>
 
                                     <BDropdownItem>
-                                        <BForm v-if="data.item.is_active" @submit.prevent="handleInactive(data.item)">
+                                        <BForm v-if="data.item.is_active && canUpdateUpload(authUser,data.item)" @submit.prevent="handleInactive(data.item)">
                                             <BButton type="submit" variant="outline-secondary" size="sm"
                                                 :disabled="inactiveProcessing === data.item.slug">
                                                 <BSpinner small v-if="inactiveProcessing === data.item.slug"
@@ -141,7 +141,7 @@
                                             </BButton>
                                         </BForm>
 
-                                        <BForm v-else @submit.prevent="handleActive(data.item)">
+                                        <BForm v-if="!data.item.is_active && canUpdateUpload(authUser,data.item)" @submit.prevent="handleActive(data.item)">
                                             <BButton type="submit" variant="outline-secondary" size="sm"
                                                 :disabled="activeProcessing === data.item.slug">
                                                 <BSpinner small v-if="activeProcessing === data.item.slug"
@@ -151,7 +151,7 @@
                                         </BForm>
                                     </BDropdownItem>
 
-                                    <BDropdownItem>
+                                    <BDropdownItem v-if="canDeleteUpload(authUser,data.item)">
                                         <BButton size="sm" variant="danger" @click="confirmDelete(data.item)"
                                             :disabled="deleteProcessing">
                                             <BSpinner small
@@ -185,7 +185,7 @@
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
 import ModelPagination from '@/components/common/model/Pagination.vue'
-import MultiSelectInfinityLoadingApi from '@/components/common/multi-select/InfinityLoadingApi.vue'
+import SelectInfinityLoadingApi from '@/components/common/multi-select/SelectInfinityLoadingApi.vue'
 
 import { ref, computed, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'
@@ -204,6 +204,8 @@ import {
     fetchFromApi,
 } from '@/composables/useSystemApi'
 
+import { canCreateUpload, canUpdateUpload, canDeleteUpload, canAccessUploadDownloadLink } from '@/composables/useUserPermissions'
+
 FontAwesomeLibrary.add(faTrash, faFilter, faInfo, faPlus, faPen, faEye, faEyeSlash, faList)
 
 defineOptions({ layout: Layout })
@@ -214,6 +216,8 @@ const deleteProcessing = ref(false)
 
 const activeProcessing = ref(null)
 const inactiveProcessing = ref(null)
+
+const authUser = inject("authUser")
 
 const { uploads } = defineProps({
     uploads: Object,

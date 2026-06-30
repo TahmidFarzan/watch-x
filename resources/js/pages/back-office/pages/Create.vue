@@ -1,8 +1,8 @@
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
 
-import SelectInfinityLoadingApi from '@/components/common/multi-select/InfinityLoadingApi.vue'
-import SelectTaggable from '@/components/common/multi-select/TaggableSelect.vue'
+import SelectInfinityLoadingApi from '@/components/common/multi-select/SelectInfinityLoadingApi.vue'
+import SelectTaggable from '@/components/common/multi-select/SelectTaggable.vue'
 import TinyMCEEditor from '@/components/common/tinymce/Editor.vue'
 
 import { computed, onMounted, nextTick, ref } from 'vue'

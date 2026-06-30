@@ -97,17 +97,17 @@
                 <BCol md="12">
                     <BCard>
                         <BButtonGroup>
-                            <BButton variant="outline-primary"
+                            <BButton v-if="canUpdateGoogleAdsence(authUser, googleAdsence)" variant="outline-primary"
                                 :href="route('back-office.google-adsences.edit', { slug: googleAdsence?.slug })">
                                 <FontAwesomeIcon icon="pen" class="me-2" /> Edit
                             </BButton>
 
-                            <BButton variant="outline-danger" @click="showDeleteModal = true">
+                            <BButton v-if="canDeleteGoogleAdsence(authUser, googleAdsence)" variant="outline-danger" @click="showDeleteModal = true">
                                 <FontAwesomeIcon icon="trash" class="me-2" /> Delete
                             </BButton>
                         </BButtonGroup>
 
-                        <BModal v-model="showDeleteModal" title="Delete Confirmation" @ok="handleDelete"
+                        <BModal v-if="canDeleteGoogleAdsence(authUser, googleAdsence)" v-model="showDeleteModal" title="Delete Confirmation" @ok="handleDelete"
                             :ok-disabled="deleteProcessing" ok-title="Delete" cancel-title="Cancel" ok-variant="danger"
                             cancel-variant="secondary">
                             <template #ok-content>
@@ -142,9 +142,13 @@ import {
 
 import { formatDateTime } from '@/composables/useDateTime'
 
+import { canUpdateGoogleAdsence, canDeleteGoogleAdsence } from '@/composables/useUserPermissions'
+
 FontAwesomeLibrary.add(faTrash, faPen, faEye, faEyeSlash, faBars)
 
 defineOptions({ layout: Layout })
+
+const authUser = inject("authUser")
 
 const showDeleteModal = ref(false)
 const deleteProcessing = ref(false)

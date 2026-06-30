@@ -194,27 +194,27 @@
                 <BCol md="12">
                     <BCard>
                         <BButtonGroup>
-                            <BButton variant="outline-primary"
+                            <BButton v-if="canUpdateUpload(authUser,upload)" variant="outline-primary"
                                 :href="route('back-office.upload-manager.uploads.edit', { slug: upload?.slug })">
                                 <FontAwesomeIcon icon="pen" class="me-2" /> Edit
                             </BButton>
 
-                            <BButton v-if="upload?.is_active" variant="outline-secondary" @click="handleInactive"
+                            <BButton v-if="upload?.is_active && canUpdateUpload(authUser,upload)" variant="outline-secondary" @click="handleInactive"
                                 :disabled="inactiveProcessing">
                                 <FontAwesomeIcon icon="eye-slash" class="me-2" />
                                 <BSpinner small v-if="inactiveProcessing" class="me-2" /> Inactive
                             </BButton>
-                            <BButton v-else variant="outline-success" @click="handleActive"
+                            <BButton v-if="!upload?.is_active && canUpdateUpload(authUser,upload)" variant="outline-success" @click="handleActive"
                                 :disabled="activeProcessing">
                                 <FontAwesomeIcon icon="eye" class="me-2" />
                                 <BSpinner small v-if="activeProcessing" class="me-2" /> Active
                             </BButton>
 
-                            <BButton variant="outline-danger" @click="showDeleteModal = true">
+                            <BButton v-if="canDeleteUpload(authUser,upload)" variant="outline-danger" @click="showDeleteModal = true">
                                 <FontAwesomeIcon icon="trash" class="me-2" /> Delete
                             </BButton>
 
-                            <BButton variant="outline-primary"
+                            <BButton v-if="canAccessUploadDownloadLink(authUser)" variant="outline-primary"
                                 :href="route('back-office.upload-manager.uploads.download-links.index', { uploadSlug: upload?.slug })">
                                 <FontAwesomeIcon icon="list" class="me-2" /> Download Link
                             </BButton>
@@ -256,6 +256,8 @@ import { faTrash, faPen, faEye, faEyeSlash, faList } from '@fortawesome/free-sol
 
 import { formatDate, formatDateTime } from '@/composables/useDateTime'
 
+import { canUpdateUpload, canDeleteUpload, canAccessUploadDownloadLink } from '@/composables/useUserPermissions'
+
 FontAwesomeLibrary.add(faTrash, faPen, faEye, faEyeSlash, faList)
 
 defineOptions({ layout: Layout })
@@ -264,6 +266,8 @@ const showDeleteModal = ref(false)
 const deleteProcessing = ref(false)
 const activeProcessing = ref(false)
 const inactiveProcessing = ref(false)
+
+const authUser = inject("authUser")
 
 const { upload } = defineProps({
     upload: Object,

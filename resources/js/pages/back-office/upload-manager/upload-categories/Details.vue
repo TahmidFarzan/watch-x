@@ -131,28 +131,28 @@
                 <BCol md="12">
                     <BCard>
                         <BButtonGroup>
-                            <BButton variant="outline-primary"
+                            <BButton v-if="canUpdateUploadCategory(authUser,uploadCategory)" variant="outline-primary"
                                 :href="route('back-office.upload-manager.categories.edit', { slug: uploadCategory?.slug })">
                                 <FontAwesomeIcon icon="pen" class="me-2" /> Edit
                             </BButton>
 
-                            <BButton v-if="uploadCategory?.is_active" variant="outline-secondary"
+                            <BButton v-if="uploadCategory?.is_active && canUpdateUploadCategory(authUser,uploadCategory)" variant="outline-secondary"
                                 @click="handleInactive" :disabled="inactiveProcessing">
                                 <FontAwesomeIcon icon="eye-slash" class="me-2" />
                                 <BSpinner small v-if="inactiveProcessing" class="me-2" /> Inactive
                             </BButton>
-                            <BButton v-else variant="outline-success" @click="handleActive"
+                            <BButton v-if="!uploadCategory?.is_active && canUpdateUploadCategory(authUser,uploadCategory)" variant="outline-success" @click="handleActive"
                                 :disabled="activeProcessing">
                                 <FontAwesomeIcon icon="eye" class="me-2" />
                                 <BSpinner small v-if="activeProcessing" class="me-2" /> Active
                             </BButton>
 
-                            <BButton variant="outline-danger" @click="showDeleteModal = true">
+                            <BButton v-if="canDeleteUploadCategory(authUser,uploadCategory)" variant="outline-danger" @click="showDeleteModal = true">
                                 <FontAwesomeIcon icon="trash" class="me-2" /> Delete
                             </BButton>
                         </BButtonGroup>
 
-                        <BModal v-model="showDeleteModal" title="Delete Confirmation" @ok="handleDelete"
+                        <BModal v-if="canDeleteUploadCategory(authUser,uploadCategory)" v-model="showDeleteModal" title="Delete Confirmation" @ok="handleDelete"
                             :ok-disabled="deleteProcessing" ok-title="Delete" cancel-title="Cancel" ok-variant="danger"
                             cancel-variant="secondary">
                             <template #ok-content>
@@ -187,6 +187,8 @@ import { faTrash, faPen, faEye, faEyeSlash } from '@fortawesome/free-solid-svg-i
 
 import { formatDateTime } from '@/composables/useDateTime'
 
+import { canUpdateUploadCategory, canDeleteUploadCategory } from '@/composables/useUserPermissions'
+
 FontAwesomeLibrary.add(faTrash, faPen, faEye, faEyeSlash)
 
 defineOptions({ layout: Layout })
@@ -195,6 +197,8 @@ const showDeleteModal = ref(false)
 const deleteProcessing = ref(false)
 const activeProcessing = ref(false)
 const inactiveProcessing = ref(false)
+
+const authUser = inject("authUser")
 
 const { uploadCategory } = defineProps({
     uploadCategory: Object,

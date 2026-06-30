@@ -88,17 +88,17 @@
                 <BCol md="12">
                     <BCard>
                         <BButtonGroup>
-                            <BButton variant="outline-primary"
+                            <BButton v-if="canUpdateUploadDownloadLink(authUser,uploadDownloadLink)" variant="outline-primary"
                                 :href="route('back-office.upload-manager.uploads.download-links.edit', { uploadSlug: upload?.slug, slug: uploadDownloadLink?.slug })">
                                 <FontAwesomeIcon icon="pen" class="me-2" /> Edit
                             </BButton>
 
-                            <BButton variant="outline-danger" @click="showDeleteModal = true">
+                            <BButton v-if="canDeleteUploadDownloadLink(authUser,uploadDownloadLink)" variant="outline-danger" @click="showDeleteModal = true">
                                 <FontAwesomeIcon icon="trash" class="me-2" /> Delete
                             </BButton>
                         </BButtonGroup>
 
-                        <BModal v-model="showDeleteModal" title="Delete Confirmation" @ok="handleDelete"
+                        <BModal v-if="canDeleteUploadDownloadLink(authUser,uploadDownloadLink)" v-model="showDeleteModal" title="Delete Confirmation" @ok="handleDelete"
                             :ok-disabled="deleteProcessing" ok-title="Delete" cancel-title="Cancel" ok-variant="danger"
                             cancel-variant="secondary">
                             <template #ok-content>
@@ -131,12 +131,15 @@ import { faTrash, faPen, faEye, faEyeSlash } from '@fortawesome/free-solid-svg-i
 
 import { formatDateTime } from '@/composables/useDateTime'
 
+import { canUpdateUploadDownloadLink, canDeleteUploadDownloadLink } from '@/composables/useUserPermissions'
+
 FontAwesomeLibrary.add(faTrash, faPen, faEye, faEyeSlash)
 
 defineOptions({ layout: Layout })
 
 const showDeleteModal = ref(false)
 const deleteProcessing = ref(false)
+const authUser = inject("authUser")
 
 const { upload, uploadDownloadLink } = defineProps({
     upload: Object,

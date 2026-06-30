@@ -74,17 +74,17 @@
                 <BCol md="12">
                     <BCard>
                         <BButtonGroup>
-                            <BButton variant="outline-primary"
+                            <BButton v-if="canUpdateUploadDownloadResolution(authUser,uploadDownloadResolution)" variant="outline-primary"
                                 :href="route('back-office.upload-manager.download-resolutions.edit', { slug: uploadDownloadResolution?.slug })">
                                 <FontAwesomeIcon icon="pen" class="me-2" /> Edit
                             </BButton>
 
-                            <BButton variant="outline-danger" @click="showDeleteModal = true">
+                            <BButton v-if="canDeleteUploadDownloadResolution(authUser,uploadDownloadResolution)" variant="outline-danger" @click="showDeleteModal = true">
                                 <FontAwesomeIcon icon="trash" class="me-2" /> Delete
                             </BButton>
                         </BButtonGroup>
 
-                        <BModal v-model="showDeleteModal" title="Delete Confirmation" @ok="handleDelete"
+                        <BModal v-if="canDeleteUploadDownloadResolution(authUser,uploadDownloadResolution)" v-model="showDeleteModal" title="Delete Confirmation" @ok="handleDelete"
                             :ok-disabled="deleteProcessing" ok-title="Delete" cancel-title="Cancel" ok-variant="danger"
                             cancel-variant="secondary">
                             <template #ok-content>
@@ -119,6 +119,8 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 
 import { formatDateTime } from '@/composables/useDateTime'
+import { canUpdateUploadDownloadResolution, canDeleteUploadDownloadResolution } from '@/composables/useUserPermissions'
+
 
 FontAwesomeLibrary.add(faTrash, faPen, faEye, faEyeSlash)
 
@@ -126,6 +128,7 @@ defineOptions({ layout: Layout })
 
 const showDeleteModal = ref(false)
 const deleteProcessing = ref(false)
+const authUser = inject("authUser")
 
 const { uploadDownloadResolution } = defineProps({
     uploadDownloadResolution: Object,

@@ -4,6 +4,7 @@ namespace App\Policies;
 use App\Models\UploadDownloadLink;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
+use App\Helpers\UserPermissionHelper;
 
 class UploadDownloadLinkPolicy
 {
@@ -16,29 +17,52 @@ class UploadDownloadLinkPolicy
         return null;
     }
 
-    public function viewAny(User $user): Response
+    public function viewAny(User $authUser): Response
     {
-        return Response::allow();
+        $module = UserPermissionHelper::MODULE_UPLOAD_DOWNLOAD_LINK;
+        $access = UserPermissionHelper::ACCESS_VIEW_ANY;
+
+        return $authUser->hasUserPermission($module, $access) ? Response::allow() : Response::deny();
     }
 
-    public function view(User $user, UploadDownloadLink $uploadDownloadLink): Response
+    public function view(User $authUser, UploadDownloadLink $uploadDownloadLink): Response
     {
-        return Response::allow();
+        $module = UserPermissionHelper::MODULE_UPLOAD_DOWNLOAD_LINK;
+        $access = UserPermissionHelper::ACCESS_VIEW;
+
+        return $authUser->hasUserPermission($module, $access) ? Response::allow() : Response::deny();
     }
 
-    public function create(User $user): Response
+    public function create(User $authUser): Response
     {
-        return Response::allow();
+        $module = UserPermissionHelper::MODULE_UPLOAD_DOWNLOAD_LINK;
+        $access = UserPermissionHelper::ACCESS_CREATE;
+
+        return $authUser->hasUserPermission($module, $access) ? Response::allow() : Response::deny();
     }
 
-    public function update(User $user, UploadDownloadLink $uploadDownloadLink): Response
+    public function update(User $authUser, UploadDownloadLink $uploadDownloadLink): Response
     {
-        return Response::allow();
+        $module = UserPermissionHelper::MODULE_UPLOAD_DOWNLOAD_LINK;
+        $access = UserPermissionHelper::ACCESS_UPDATE;
+
+        if ($authUser->hasUserPermission($module, $access)) {
+            return Response::allow();
+        }
+
+        return Response::deny();
     }
 
-    public function delete(User $user, UploadDownloadLink $uploadDownloadLink): Response
+    public function delete(User $authUser, UploadDownloadLink $uploadDownloadLink): Response
     {
 
-        return Response::allow();
+        $module = UserPermissionHelper::MODULE_UPLOAD_DOWNLOAD_LINK;
+        $access = UserPermissionHelper::ACCESS_DELETE;
+
+        if ($authUser->hasUserPermission($module, $access)) {
+            return Response::allow();
+        }
+
+        return Response::deny();
     }
 }

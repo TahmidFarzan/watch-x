@@ -55,7 +55,10 @@ Route::prefix('search')->name('search.')->group(function () {
         Route::get('activity-log-events', [SearchController::class, 'activityLogEvents'])->name('activity-log-events');
         Route::get('activity-log-subject-types', [SearchController::class, 'activityLogSubjectTypes'])->name('activity-log-subject-types');
 
-        Route::get('menu-item-models', [SearchController::class, 'menuItemModels'])->name('menu-models');
+        Route::get('menu-item-models', [SearchController::class, 'menuItemModels'])->name('menu-item-models');
+
+        Route::get('user-permissions', [SearchController::class, 'userPermissions'])->name('user-permissions');
+        Route::get('user-permissions-by-group', [SearchController::class, 'userPermissionsByGroup'])->name('user-permissions-by-group');
 
         Route::get('google-adsence-types', [SearchController::class, 'googleAdsenceTypes'])->name('google-adsence-types');
         Route::get('google-adsence-positions', [SearchController::class, 'googleAdsencePositions'])->name('google-adsence-positions');
@@ -73,8 +76,11 @@ Route::prefix('search')->name('search.')->group(function () {
         Route::get('menu-item-tree', [SearchController::class, 'menuItemTree'])->name('menu-item-tree');
         Route::get('page-tree', [SearchController::class, 'pageTree'])->name('page-tree');
 
+        Route::get('user-permission/{slugOrId}', [SearchController::class, 'userPermission'])->name('user-permission');
+
         Route::get('upload-category/{slugOrId}', [SearchController::class, 'uploadCategory'])->name('upload-category');
         Route::get('upload-download-resolution/{slugOrId}', [SearchController::class, 'uploadDownloadResolution'])->name('upload-download-resolution');
+
     });
 
     Route::middleware(['response.cache:300,public,180,etag'])->get('user/{slugOrId}', [SearchController::class, 'user'])->name('user');

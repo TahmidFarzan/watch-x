@@ -3,6 +3,7 @@ import { ref, computed, onMounted, watch, nextTick } from "vue"
 import Multiselect from "vue-multiselect"
 import "vue-multiselect/dist/vue-multiselect.css"
 
+
 const {
     selectedItem,
     fieldName,
@@ -194,128 +195,134 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="multi-select-cointainer" :class="[
-        error ? 'border border-red-500 rounded-md' : '',
-        compactDesign ? 'multi-select-compact' : '',
-        useDarkTheme ? 'multi-select-dark' : ''
-    ]">
+    <div class="multi-select-container" :class="{
+        'is-invalid': error,
+        'multi-select-compact': compactDesign,
+        'multi-select-dark': useDarkTheme
+    }">
+
         <Multiselect ref="vselectRef" v-model="proxyModel" :options="formattedOptions" :multiple="multiple"
             :searchable="true" :clear-on-select="!multiple" :close-on-select="!multiple" :placeholder="placeholder"
             label="label" track-by="value" @search-change="onSearchDebounced" @open="onDropdownOpen">
+
             <template #afterList>
-                <div v-if="loadingMore" class="text-center py-2 text-xs text-gray-400">
+
+                <div v-if="loadingMore" class="text-center py-2 small text-secondary">
                     Loading
                 </div>
-                <div v-else class="text-center py-1 text-xs text-gray-400">
-                    Page {{ page}} / {{ lastPage }}
+
+                <div v-else class="text-center py-1 small text-secondary">
+                    Page {{ page }} / {{ lastPage }}
                 </div>
+
             </template>
+
         </Multiselect>
+
     </div>
 </template>
 
 <style scoped>
+.multi-select-container.is-invalid {
+    border: 1px solid var(--bs-danger);
+    border-radius: .375rem;
+}
+
 .multi-select-compact :deep(.multiselect) {
-    min-height: 31px;
-    font-size: 13px;
+    min-height: 32px;
+    font-size: .875rem;
 }
 
 .multi-select-compact :deep(.multiselect__select) {
-    height: 31px;
-    padding: 4px 8px;
+    height: 32px;
 }
 
 .multi-select-compact :deep(.multiselect__tags) {
-    min-height: 31px;
-    padding: 4px 32px 0 8px;
-    font-size: 13px;
+    min-height: 32px;
+    padding: .25rem 2rem .25rem .5rem;
 }
 
 .multi-select-compact :deep(.multiselect__single) {
     margin-bottom: 0;
-    padding-top: 2px;
-    font-size: 13px;
 }
 
 .multi-select-compact :deep(.multiselect__input) {
-    font-size: 13px;
     margin-bottom: 0;
-    padding: 0;
 }
 
 .multi-select-compact :deep(.multiselect__placeholder) {
     margin-bottom: 0;
-    padding-top: 2px;
-    font-size: 13px;
 }
 
 .multi-select-compact :deep(.multiselect__option) {
-    min-height: 30px;
-    padding: 6px 10px;
-    font-size: 13px;
+    min-height: 32px;
+    padding: .5rem .75rem;
 }
 
 .multi-select-compact :deep(.multiselect__tag) {
-    margin-bottom: 2px;
-    padding: 3px 22px 3px 8px;
-    font-size: 12px;
+    margin-bottom: .125rem;
 }
 
 .multi-select-dark :deep(.multiselect) {
-    color: #e5e7eb;
+    color: var(--bs-light);
 }
 
 .multi-select-dark :deep(.multiselect__tags) {
-    background: #111827;
-    border-color: #374151;
-    color: #e5e7eb;
+    background: var(--bs-dark);
+    border-color: var(--bs-border-color);
+    color: var(--bs-light);
 }
 
 .multi-select-dark :deep(.multiselect__single) {
     background: transparent;
-    color: #e5e7eb;
+    color: var(--bs-light);
 }
 
 .multi-select-dark :deep(.multiselect__input) {
     background: transparent;
-    color: #e5e7eb;
+    color: var(--bs-light);
 }
 
 .multi-select-dark :deep(.multiselect__placeholder) {
-    color: #9ca3af;
+    color: var(--bs-secondary-color);
 }
 
 .multi-select-dark :deep(.multiselect__content-wrapper) {
-    background: #111827;
-    border-color: #374151;
+    background: var(--bs-dark);
+    border-color: var(--bs-border-color);
 }
 
 .multi-select-dark :deep(.multiselect__option) {
-    background: #111827;
-    color: #e5e7eb;
+    background: var(--bs-dark);
+    color: var(--bs-light);
 }
 
 .multi-select-dark :deep(.multiselect__option--highlight) {
-    background: #1f2937;
-    color: #ffffff;
+    background: var(--bs-primary);
+    color: white;
 }
 
 .multi-select-dark :deep(.multiselect__option--selected) {
-    background: #374151;
-    color: #ffffff;
+    background: var(--bs-secondary);
+    color: white;
 }
 
 .multi-select-dark :deep(.multiselect__tag) {
-    background: #374151;
-    color: #ffffff;
+    background: var(--bs-secondary);
+    color: white;
 }
 
 .multi-select-dark :deep(.multiselect__tag-icon::after) {
-    color: #ffffff;
+    color: white;
 }
 
 .multi-select-dark :deep(.multiselect__spinner) {
-    background: #111827;
+    background: var(--bs-dark);
+}
+
+:deep(.multiselect__option::after),
+:deep(.multiselect__option--highlight::after),
+:deep(.multiselect__option--selected::after) {
+    display: none !important;
 }
 </style>
-

@@ -70,7 +70,7 @@
                                         Parent <span class="text-danger">*</span>
                                     </template>
 
-                                    <MultiSelectInfinityLoadingApi :selectedItem="menuItem?.parent"
+                                    <SelectInfinityLoadingApi :selectedItem="menuItem?.parent"
                                         fieldName="parent_id" :form="saveForm"
                                         :apiUrl="route('search.menu-item-tree') + '?menu_id=' + menu?.id"
                                         :error="saveForm.errors.parent_id" selectedLabelKey="indentation_name"
@@ -117,7 +117,7 @@
                                         Menu model <span class="text-danger">*</span>
                                     </template>
 
-                                    <MultiSelectInfinityLoadingApi :selectedItem="menuItem?.menu_model_type"
+                                    <SelectInfinityLoadingApi :selectedItem="saveForm?.menu_model_type"
                                         fieldName="menu_model_type" :form="saveForm"
                                         :apiUrl="route('search.menu-item-models')"
                                         :error="saveForm.errors.menu_model_type" selectedLabelKey="name"
@@ -135,7 +135,7 @@
                                         Model Record <span class="text-danger">*</span>
                                     </template>
 
-                                    <MultiSelectInfinityLoadingApi
+                                    <SelectInfinityLoadingApi
                                         v-if="saveForm.menu_model_type == menuItemModels.UPLOAD_CATEGORY"
                                         :selectedItem="menuItem?.menu_model_type" fieldName="menu_model_id"
                                         :form="saveForm" :apiUrl="route('search.upload-category-tree')"
@@ -143,10 +143,10 @@
                                         selectedValueKey="id" apiLabelKey="indentation_name" apiValueKey="id"
                                         :multiple="false" />
 
-                                    <MultiSelectInfinityLoadingApi
+                                    <SelectInfinityLoadingApi
                                         v-if="saveForm.menu_model_type == menuItemModels.PAGE"
-                                        :key="`page-${modelIdKey}`" :form="saveForm" fieldName="menu_model_id"
-                                        :selectedItem="menuItem?.model" :apiUrl="pageApiUrl"
+                                        :form="saveForm" fieldName="menu_model_id"
+                                        :selectedItem="menuItem?.menu_model" :apiUrl="route('search.page-tree')"
                                         :error="saveForm.errors.menu_model_id" selectedLabelKey="indentation_title"
                                         selectedValueKey="id" apiLabelKey="indentation_title" apiValueKey="id"
                                         :multiple="false" :placeholder="'Select record'" />
@@ -186,7 +186,7 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import MultiSelectInfinityLoadingApi from '@/components/common/multi-select/InfinityLoadingApi.vue'
+import SelectInfinityLoadingApi from '@/components/common/multi-select/SelectInfinityLoadingApi.vue'
 
 import { computed, ref, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'

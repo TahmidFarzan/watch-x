@@ -51,7 +51,7 @@
                                             Account
                                         </BDropdownItem>
 
-                                        <template >
+                                        <template v-if="authUser?.is_super_admin">
                                             <BDropdownDivider />
 
                                             <BDropdownItem :href="route('back-office.settings.index')" :link-class="{
@@ -209,10 +209,12 @@ const offcanvasSidebarEnable = ref(typeof window !== 'undefined' ? window.innerW
 
 const appName = import.meta.env.VITE_APP_NAME
 const appLogo = import.meta.env.VITE_APP_LOGO
+
 const currentYear = new Date().getFullYear()
 
 const page = usePage()
 const authUser = computed(() => page.props.auth?.user ?? null)
+provide('authUser', authUser)
 
 function setBreadcrumb(event) {
     breadcrumbItems.value = event.detail || []
@@ -274,14 +276,3 @@ onBeforeUnmount(() => {
 })
 </script>
 
-<style scoped>
-.auth-layout .main-container .page-loader {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: rgba(255, 255, 255, 0.9);
-    z-index: 9999;
-}
-</style>

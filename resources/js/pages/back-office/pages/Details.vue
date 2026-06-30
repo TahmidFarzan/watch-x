@@ -1,7 +1,7 @@
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
 
-import { ref, onMounted, nextTick } from 'vue'
+import { ref, onMounted, nextTick, inject } from 'vue'
 import { Head, router } from '@inertiajs/vue3'
 
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
@@ -13,6 +13,13 @@ import {
 
 import { formatDateTime } from '@/composables/useDateTime'
 
+import {
+    canUpdatePage,
+    canTrashPage,
+    canRestorePage,
+    canDeletePage
+} from '@/composables/useUserPermissions'
+
 library.add(faTrash, faPen, faEye, faEyeSlash)
 
 defineOptions({ layout: Layout })
@@ -20,6 +27,8 @@ defineOptions({ layout: Layout })
 const { page } = defineProps({
     page: Object,
 })
+
+const authUser = inject("authUser")
 
 const showDeleteModal = ref(false)
 
@@ -41,7 +50,7 @@ const handleDelete = () => {
 const handleActive = () => {
     activeProcessing.value = true
 
-    router.patch(route('back-office.pages.active', { slug: page?.slug }), {
+    router.patch(route('back-office.pages.restore', { slug: page?.slug }), {
         onFinish: () => {
             activeProcessing.value = false
         }
@@ -51,7 +60,7 @@ const handleActive = () => {
 const handleInactive = () => {
     inactiveProcessing.value = true
 
-    router.patch(route('back-office.pages.inactive', { slug: page?.slug }), {
+    router.patch(route('back-office.pages.trash', { slug: page?.slug }), {
         onFinish: () => {
             inactiveProcessing.value = false
         }
@@ -191,27 +200,28 @@ onMounted(async () => {
 
                         <BButtonGroup>
 
-                            <BButton variant="outline-primary"
+                            <BButton v-if="canUpdatePage(authUser, page)" variant="outline-primary"
                                 :href="route('back-office.pages.edit', { slug: page?.slug })">
                                 <FontAwesomeIcon icon="pen" class="me-2" />
                                 Edit
                             </BButton>
 
-                            <BButton v-if="page?.is_published" variant="outline-secondary" @click="handleInactive"
-                                :disabled="inactiveProcessing">
+                            <BButton v-if="page?.is_published && canUpdatePage(authUser, page)"
+                                variant="outline-secondary" @click="handleInactive" :disabled="inactiveProcessing">
 
                                 <FontAwesomeIcon icon="eye-slash" class="me-2" />
                                 Inactive
                             </BButton>
 
-                            <BButton v-else variant="outline-success" @click="handleActive"
-                                :disabled="activeProcessing">
+                            <BButton v-if="!page?.is_published && canUpdatePage(authUser, page)"
+                                variant="outline-success" @click="handleActive" :disabled="activeProcessing">
 
                                 <FontAwesomeIcon icon="eye" class="me-2" />
                                 Active
                             </BButton>
 
-                            <BButton variant="outline-danger" @click="showDeleteModal = true">
+                            <BButton v-if="canDeletePage(authUser, page)" variant="outline-danger"
+                                @click="showDeleteModal = true">
                                 <FontAwesomeIcon icon="trash" class="me-2" />
                                 Delete
                             </BButton>
@@ -227,7 +237,7 @@ onMounted(async () => {
 
     </div>
 
-    <BModal v-model="showDeleteModal" title="Delete Confirmation">
+    <BModal v-if="canDeletePage(authUser, page)" v-model="showDeleteModal" title="Delete Confirmation">
 
         <BListGroup flush>
 

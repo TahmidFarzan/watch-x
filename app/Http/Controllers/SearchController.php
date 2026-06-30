@@ -50,7 +50,6 @@ class SearchController extends Controller
         return response()->json($this->searchService->menuItemModels($request));
     }
 
-
     public function googleAdsenceTypes(Request $request): JsonResponse
     {
         return response()->json(
@@ -62,6 +61,20 @@ class SearchController extends Controller
     {
         return response()->json(
             $this->searchService->googleAdsencePositions($request)
+        );
+    }
+
+    public function userPermissions(Request $request): JsonResponse
+    {
+        return response()->json(
+            $this->searchService->userPermissions($request)
+        );
+    }
+
+    public function userPermissionsByGroup(Request $request): JsonResponse
+    {
+        return response()->json(
+            $this->searchService->userPermissionsByGroup($request)
         );
     }
 
@@ -118,6 +131,13 @@ class SearchController extends Controller
     public function user(string | int $slugOrId): JsonResponse
     {
         return response()->json($this->searchService->user($slugOrId));
+    }
+
+    public function userPermission(string | int $slugOrId): JsonResponse
+    {
+        return response()->json(
+            $this->searchService->userPermission($slugOrId)
+        );
     }
 
 }

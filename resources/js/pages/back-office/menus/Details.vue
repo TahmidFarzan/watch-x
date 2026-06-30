@@ -79,32 +79,32 @@
                 <BCol md="12">
                     <BCard>
                         <BButtonGroup>
-                            <BButton variant="outline-primary"
+                            <BButton v-if="canUpdateMenu(authUser,menu)" variant="outline-primary"
                                 :href="route('back-office.menus.edit', { slug: menu?.slug })">
                                 <FontAwesomeIcon icon="pen" class="me-2" /> Edit
                             </BButton>
 
-                            <BButton variant="outline-secondary"
+                            <BButton v-if="canAccessMenuItem(authUser,menu)" variant="outline-secondary"
                                 :href="route('back-office.menus.menu-items.index', { menuSlug: menu?.slug })">
                                 <FontAwesomeIcon icon="bars" class="me-2" /> Menu items
                             </BButton>
 
-                            <BButton v-if="menu?.is_active" variant="outline-secondary"
+                            <BButton v-if="menu?.is_active && canUpdateMenu(authUser,menu)" variant="outline-secondary"
                                 @click="handleInactive" :disabled="inactiveProcessing">
                                 <FontAwesomeIcon icon="eye-slash" class="me-2" />
                                 <BSpinner small v-if="inactiveProcessing" class="me-2" /> Inactive
                             </BButton>
-                            <BButton v-else variant="outline-success" @click="handleActive" :disabled="activeProcessing">
+                            <BButton v-if="!menu?.is_active && canUpdateMenu(authUser,menu)" variant="outline-success" @click="handleActive" :disabled="activeProcessing">
                                 <FontAwesomeIcon icon="eye" class="me-2" />
                                 <BSpinner small v-if="activeProcessing" class="me-2" /> Active
                             </BButton>
 
-                            <BButton variant="outline-danger" @click="showDeleteModal = true">
+                            <BButton v-if="canDeleteMenu(authUser,menu)" variant="outline-danger" @click="showDeleteModal = true">
                                 <FontAwesomeIcon icon="trash" class="me-2" /> Delete
                             </BButton>
                         </BButtonGroup>
 
-                        <BModal v-model="showDeleteModal" title="Delete Confirmation" @ok="handleDelete"
+                        <BModal v-if="canDeleteMenu(authUser,menu)" v-model="showDeleteModal" title="Delete Confirmation" @ok="handleDelete"
                             :ok-disabled="deleteProcessing" ok-title="Delete" cancel-title="Cancel" ok-variant="danger"
                             cancel-variant="secondary">
                             <template #ok-content>
@@ -138,6 +138,10 @@ import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core
 import {
     faTrash, faPen, faEye, faEyeSlash, faBars
 } from '@fortawesome/free-solid-svg-icons'
+
+import { canUpdateMenu, canDeleteMenu, canAccessMenuItem, } from '@/composables/useUserPermissions'
+
+const authUser = inject("authUser")
 
 import { formatDateTime } from '@/composables/useDateTime'
 

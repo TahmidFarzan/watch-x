@@ -38,12 +38,12 @@
 
                                 <BCol sm="1" v-if="authUser">
                                     <div class="d-flex">
-                                        <BDropdown variant="white" size="sm">
+                                        <BDropdown variant="white" size="sm" >
                                             <template #button-content>
                                                 <FontAwesomeIcon icon="user" class="text-white" />
                                             </template>
                                             <BDropdownHeader>
-                                                <h6 class="mb-0 text-white">{{ authUser.name }}</h6>
+                                                <h6 class="mb-0 text-black">{{ authUser.name }}</h6>
                                             </BDropdownHeader>
                                             <BDropdownDivider />
                                             <BDropdownItem :href="route('auth-user.dashboard.index')">
@@ -54,10 +54,6 @@
                                             </BDropdownItem>
                                             <BDropdownItem :href="route('auth-user.account.index')">
                                                 <FontAwesomeIcon icon="user-gear" class="me-2" /> Account
-                                            </BDropdownItem>
-                                            <BDropdownDivider />
-                                            <BDropdownItem :href="route('back-office.settings.index')">
-                                                <FontAwesomeIcon icon="fa-gears" class="me-2" /> Setting
                                             </BDropdownItem>
                                             <BDropdownDivider />
                                             <BDropdownItem @click.prevent="showLogoutModal = true">
@@ -477,14 +473,4 @@ onBeforeUnmount(() => {
     border-radius: 10px;
 }
 
-
-.guest-layout .main-container .page-loader {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: rgba(255, 255, 255, 0.9);
-    z-index: 9999;
-}
 </style>

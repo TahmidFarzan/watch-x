@@ -2,19 +2,28 @@
 import Layout from '@/pages/layouts/AuthLayout.vue'
 import ModelPagination from '@/components/common/model/Pagination.vue'
 
-import { ref, computed, onMounted } from 'vue'
-import { Head, router } from '@inertiajs/vue3'
+import { ref, computed, onMounted, inject } from 'vue'
+import { Head, router as intertiaJsRoute  } from '@inertiajs/vue3'
 
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
 import { library } from '@fortawesome/fontawesome-svg-core'
-import { faTrash, faInfo, faPen, faPlus } from '@fortawesome/free-solid-svg-icons'
+import { faTrash, faInfo, faPen, faPlus, faEyeSlash, faEye } from '@fortawesome/free-solid-svg-icons'
 
 import { formatDateTime } from '@/composables/useDateTime'
 import { itemListFilterParameters } from '@/composables/useUtil'
+import {
+    canCreatePage,
+    canUpdatePage,
+    canTrashPage,
+    canRestorePage,
+    canDeletePage
+} from '@/composables/useUserPermissions'
 
-library.add(faTrash, faInfo, faPen, faPlus)
+library.add(faTrash, faInfo, faPen, faPlus, faEyeSlash,faEye)
 
 defineOptions({ layout: Layout })
+
+const authUser = inject("authUser")
 
 const { pages } = defineProps({
     pages: Object
@@ -23,6 +32,12 @@ const { pages } = defineProps({
 const deletingRow = ref(null)
 const showDeleteModal = ref(false)
 const deleteProcessing = ref(false)
+
+const trashingRow = ref(null)
+const trashProcessing = ref(false)
+
+const restoringRow = ref(null)
+const restoreProcessing = ref(false)
 
 const filterForm = ref({
     per_page: '',
@@ -50,7 +65,7 @@ const paginationOnly = computed(() => {
 const applyFilter = () => {
     const cleanParams = itemListFilterParameters(filterForm.value)
 
-    router.get(route('back-office.pages.index'), cleanParams, {
+    intertiaJsRoute.get(route('back-office.pages.index'), cleanParams, {
         replace: true,
         preserveScroll: true,
         preserveState: true
@@ -65,11 +80,37 @@ const confirmDelete = (page) => {
 const handleDelete = (page) => {
     deleteProcessing.value = true
 
-    router.delete(route('back-office.pages.delete', { slug: page.slug }), {
+    intertiaJsRoute.delete(route('back-office.pages.delete', { slug: page.slug }), {
         onFinish: () => {
             deleteProcessing.value = false
             showDeleteModal.value = false
             deletingRow.value = null
+        }
+    })
+}
+
+const handleTrash = (page) => {
+    if (!page || trashProcessing.value) return
+
+    trashProcessing.value = true
+
+    intertiaJsRoute.patch(route('back-office.pages.trash', { slug: page?.slug }), {}, {
+        preserveScroll: true,
+        onFinish: () => {
+            trashProcessing.value = false
+        }
+    })
+}
+
+const handleRestore = (page) => {
+    if (!page || restoreProcessing.value) return
+
+    restoreProcessing.value = true
+
+    intertiaJsRoute.patch(route('back-office.pages.restore', { slug: page?.slug }), {}, {
+        preserveScroll: true,
+        onFinish: () => {
+            restoreProcessing.value = false
         }
     })
 }
@@ -89,7 +130,7 @@ const handleDelete = (page) => {
                 <BCol md="12" class="d-flex justify-content-between align-items-center">
                     <h5 class="mb-0">Pages</h5>
 
-                    <BLink :href="route('back-office.pages.create')" class="btn btn-primary">
+                    <BLink v-if="canCreatePage(authUser)" :href="route('back-office.pages.create')" class="btn btn-primary">
                         <FontAwesomeIcon icon="plus" class="me-2" />
                         Create
                     </BLink>
@@ -165,7 +206,7 @@ const handleDelete = (page) => {
                                         </BButton>
                                     </BDropdownItem>
 
-                                    <BDropdownItem>
+                                    <BDropdownItem v-if="canUpdatePage(authUser, data.item)">
                                         <BButton size="sm" variant="primary"
                                             :href="route('back-office.pages.edit', { slug: data.item.slug })">
                                             <FontAwesomeIcon icon="pen" class="me-1" />
@@ -173,7 +214,21 @@ const handleDelete = (page) => {
                                         </BButton>
                                     </BDropdownItem>
 
-                                    <BDropdownItem>
+                                    <BDropdownItem v-if="data.item.is_published && canTrashPage(authUser, data.item)">
+                                        <BButton size="sm" variant="warning" @click="handleTrash(data.item)">
+                                            <FontAwesomeIcon icon="eye-slash" class="me-1" />
+                                            Trash
+                                        </BButton>
+                                    </BDropdownItem>
+
+                                    <BDropdownItem v-if="!data.item.is_published && canRestorePage(authUser, data.item)">
+                                        <BButton size="sm" variant="primary" @click="handleRestore(data.item)">
+                                            <FontAwesomeIcon icon="eye" class="me-1" />
+                                            Restory
+                                        </BButton>
+                                    </BDropdownItem>
+
+                                    <BDropdownItem v-if="!data.item.is_published && canDeletePage(authUser, data.item)">
                                         <BButton size="sm" variant="danger" @click="confirmDelete(data.item)">
                                             <FontAwesomeIcon icon="trash" class="me-1" />
                                             Delete

@@ -39,7 +39,7 @@
                                         Type <span class="text-danger">*</span>
                                     </template>
 
-                                    <MultiSelectInfinityLoadingApi :selectedItem="googleAdsence?.type"
+                                    <SelectInfinityLoadingApi :selectedItem="googleAdsence?.type"
                                         fieldName="type" :form="saveForm" :apiUrl="route('search.google-adsence-types')"
                                         :error="saveForm.errors.type" selectedLabelKey="name"
                                         selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="false"
@@ -57,7 +57,7 @@
                                         Position <span class="text-danger">*</span>
                                     </template>
 
-                                    <MultiSelectInfinityLoadingApi :selectedItem="googleAdsence?.position"
+                                    <SelectInfinityLoadingApi :selectedItem="googleAdsence?.position"
                                         fieldName="position" :form="saveForm" :apiUrl="route('search.google-adsence-positions')"
                                         :error="saveForm.errors.position" selectedLabelKey="name"
                                         selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="false"
@@ -99,7 +99,7 @@
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
-import MultiSelectInfinityLoadingApi from '@/components/common/multi-select/InfinityLoadingApi.vue'
+import SelectInfinityLoadingApi from '@/components/common/multi-select/SelectInfinityLoadingApi.vue'
 
 import { computed, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'

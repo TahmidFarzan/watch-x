@@ -11,11 +11,11 @@ import {
     faAngleUp,
 } from '@fortawesome/free-solid-svg-icons'
 
-import { useTranslate } from '@/composables/useTranslate'
+
 
 FontAwesomeLibrary.add(faAngleDown, faAngleUp)
 
-const { t } = useTranslate()
+
 
 const {
     pagination,

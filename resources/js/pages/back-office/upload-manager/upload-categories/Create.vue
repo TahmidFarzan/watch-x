@@ -54,7 +54,7 @@
                                         Parent <span class="text-danger">*</span>
                                     </template>
 
-                                    <MultiSelectInfinityLoadingApi :selectedItem="uploadCategory?.parent"
+                                    <SelectInfinityLoadingApi :selectedItem="uploadCategory?.parent"
                                         fieldName="parent_id" :form="saveForm"
                                         :apiUrl="route('search.upload-category-tree')"
                                         :error="saveForm.errors.parent_id" selectedLabelKey="indentation_name"
@@ -152,7 +152,7 @@
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
 import MediaBlurImage from '@/components/common/media/BlurImage.vue'
-import MultiSelectInfinityLoadingApi from '@/components/common/multi-select/InfinityLoadingApi.vue'
+import SelectInfinityLoadingApi from '@/components/common/multi-select/SelectInfinityLoadingApi.vue'
 
 import { computed, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'

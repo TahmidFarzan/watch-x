@@ -16,10 +16,14 @@
                                         </BListGroupItem>
                                         <BListGroupItem>
                                             <strong>Email</strong>: {{ user?.email || "N/A" }}
-                                            <FontAwesomeIcon v-if="user?.email_verified_at" icon="circle-check" class="text-success" />
+                                            <FontAwesomeIcon v-if="user?.email_verified_at" icon="circle-check"
+                                                class="text-success" />
                                         </BListGroupItem>
                                         <BListGroupItem>
                                             <strong>Mobile</strong>: {{ user?.mobile || "N/A" }}
+                                        </BListGroupItem>
+                                        <BListGroupItem>
+                                            <strong>Is super admin</strong>: {{ user?.is_super_admin ? 'Yes' : 'No' }}
                                         </BListGroupItem>
                                         <BListGroupItem>
                                             <strong>Active</strong>: {{ user?.is_active ? 'Yes' : 'No' }}
@@ -58,6 +62,50 @@
                                         </BListGroupItem>
                                     </BListGroup>
                                 </BCard>
+                            </BCol>
+
+                            <BCol v-if="!user?.is_super_admin" md="12">
+                                <div class="border rounded p-4 small">
+
+                                    <span class="text-secondary">
+                                        User Permission
+                                    </span>
+
+                                    <div class="mt-3">
+
+                                        <div v-if="Object.keys(groupedPermissions).length" class="row g-3">
+
+                                            <div v-for="(permissions, module) in groupedPermissions" :key="module"
+                                                class="col-12 col-md-6">
+
+                                                <div class="border rounded overflow-hidden">
+
+                                                    <div class="bg-light px-4 py-3 fw-semibold text-secondary">
+                                                        {{ module }}
+                                                    </div>
+
+                                                    <div class="p-4 d-flex flex-wrap gap-2">
+
+                                                        <span v-for="permission in permissions" :key="permission.id"
+                                                            class="badge rounded-pill text-primary bg-primary-subtle border border-primary px-3 py-2">
+                                                            {{ permission.access }}
+                                                        </span>
+
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+                                        <span v-else class="fw-medium">
+                                            Not Available
+                                        </span>
+
+                                    </div>
+
+                                </div>
                             </BCol>
                         </BRow>
                     </BCard>
@@ -108,28 +156,28 @@
                 <BCol md="12">
                     <BCard>
                         <BButtonGroup>
-                            <BButton variant="outline-primary"
+                            <BButton v-if="canUpdateUser(authUser, user)" variant="outline-primary"
                                 :href="route('back-office.users.edit', { slug: user?.slug })">
                                 <FontAwesomeIcon icon="pen" class="me-2" /> Edit
                             </BButton>
 
-                            <BButton v-if="user?.is_active" variant="outline-secondary" @click="handleInactive"
+                            <BButton v-if="user?.is_active && canActiveInactiveUser(authUser, user)" variant="outline-secondary" @click="handleInactive"
                                 :disabled="inactiveProcessing">
                                 <FontAwesomeIcon icon="eye-slash" class="me-2" />
                                 <BSpinner small v-if="inactiveProcessing" class="me-2" /> Inactive
                             </BButton>
-                            <BButton v-else variant="outline-success" @click="handleActive"
+                            <BButton v-if="!user?.is_active && canActiveInactiveUser(authUser, user)" variant="outline-success" @click="handleActive"
                                 :disabled="activeProcessing">
                                 <FontAwesomeIcon icon="eye" class="me-2" />
                                 <BSpinner small v-if="activeProcessing" class="me-2" /> Active
                             </BButton>
 
-                            <BButton variant="outline-danger" @click="showDeleteModal = true">
+                            <BButton v-if="canUpdateUser(authUser, user)" variant="outline-danger" @click="showDeleteModal = true">
                                 <FontAwesomeIcon icon="trash" class="me-2" /> Delete
                             </BButton>
                         </BButtonGroup>
 
-                        <BModal v-model="showDeleteModal" title="Delete Confirmation" @ok="handleDelete"
+                        <BModal v-if="canUpdateUser(authUser, user)" v-model="showDeleteModal" title="Delete Confirmation" @ok="handleDelete"
                             :ok-disabled="deleteProcessing" ok-title="Delete" cancel-title="Cancel" ok-variant="danger"
                             cancel-variant="secondary">
                             <template #ok-content>
@@ -152,7 +200,7 @@
 import Layout from '@/pages/layouts/AuthLayout.vue'
 import RecentActivities from '@/components/back-office/activity-log/RecentModelActivities.vue'
 
-import { ref, onMounted, nextTick, inject } from 'vue'
+import { ref, onMounted, nextTick, inject, computed } from 'vue'
 import { Head, router as intertiaJsRoute } from '@inertiajs/vue3'
 
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
@@ -160,6 +208,8 @@ import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core
 import { faTrash, faPen, faEye, faEyeSlash, faCircleCheck } from '@fortawesome/free-solid-svg-icons'
 
 import { formatDateTime } from '@/composables/useDateTime'
+
+import { canUpdateUser, canDeleteUser, canActiveInactiveUser } from '@/composables/useUserPermissions'
 
 FontAwesomeLibrary.add(faTrash, faPen, faEye, faEyeSlash, faCircleCheck)
 
@@ -170,8 +220,33 @@ const deleteProcessing = ref(false)
 const activeProcessing = ref(false)
 const inactiveProcessing = ref(false)
 
+const authUser = inject("authUser")
+
 const { user } = defineProps({
     user: Object,
+})
+
+const groupedPermissions = computed(() => {
+    const permissions =
+        user?.user_permissions || []
+
+    return permissions.reduce(
+        (groups, permission) => {
+            const module =
+                permission.module
+
+            if (!groups[module]) {
+                groups[module] = []
+            }
+
+            groups[module].push(
+                permission
+            )
+
+            return groups
+        },
+        {}
+    )
 })
 
 const handleDelete = () => {
@@ -200,6 +275,7 @@ const handleInactive = () => {
         }
     })
 }
+
 
 onMounted(async () => {
 

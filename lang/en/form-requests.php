@@ -265,6 +265,11 @@ return [
             'min'       => 'Password must be at least 8 characters.',
             'confirmed' => 'Password confirmation does not match.',
         ],
+        'user_permission_ids'   => [
+            'required'               => 'Please select user permission.',
+            "not_found"              => 'Selected user permission does not exit.',
+            "do_not_have_permission" => 'Please select another user permission. You can not create user using this user permission.',
+        ],
     ],
 
     'menu'                       => [

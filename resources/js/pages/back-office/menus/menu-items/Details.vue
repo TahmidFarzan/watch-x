@@ -100,17 +100,17 @@
                 <BCol md="12">
                     <BCard>
                         <BButtonGroup>
-                            <BButton variant="outline-primary"
+                            <BButton v-if="canUpdateMenuItem(authUser,menuItem)" variant="outline-primary"
                                 :href="route('back-office.menus.menu-items.edit', { menuSlug: menu?.slug,slug: menuItem?.slug })">
                                 <FontAwesomeIcon icon="pen" class="me-2" /> Edit
                             </BButton>
 
-                            <BButton variant="outline-danger" @click="showDeleteModal = true">
+                            <BButton v-if="canDeleteMenuItem(authUser,menuItem)" variant="outline-danger" @click="showDeleteModal = true">
                                 <FontAwesomeIcon icon="trash" class="me-2" /> Delete
                             </BButton>
                         </BButtonGroup>
 
-                        <BModal v-model="showDeleteModal" title="Delete Confirmation" @ok="handleDelete"
+                        <BModal v-if="canDeleteMenuItem(authUser,menuItem)" v-model="showDeleteModal" title="Delete Confirmation" @ok="handleDelete"
                             :ok-disabled="deleteProcessing" ok-title="Delete" cancel-title="Cancel" ok-variant="danger"
                             cancel-variant="secondary">
                             <template #ok-content>
@@ -146,9 +146,13 @@ import {
 
 import { formatDateTime } from '@/composables/useDateTime'
 
+import { canUpdateMenuItem, canDeleteMenuItem, } from '@/composables/useUserPermissions'
+
 FontAwesomeLibrary.add(faTrash, faPen, faEye, faEyeSlash)
 
 defineOptions({ layout: Layout })
+
+const authUser = inject("authUser")
 
 const showDeleteModal = ref(false)
 const deleteProcessing = ref(false)

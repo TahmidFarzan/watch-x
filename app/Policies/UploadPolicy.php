@@ -4,6 +4,7 @@ namespace App\Policies;
 use App\Models\Upload;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
+use App\Helpers\UserPermissionHelper;
 
 class UploadPolicy
 {
@@ -16,29 +17,52 @@ class UploadPolicy
         return null;
     }
 
-    public function viewAny(User $user): Response
+    public function viewAny(User $authUser): Response
     {
-        return Response::allow();
+        $module = UserPermissionHelper::MODULE_UPLOAD;
+        $access = UserPermissionHelper::ACCESS_VIEW_ANY;
+
+        return $authUser->hasUserPermission($module, $access) ? Response::allow() : Response::deny();
     }
 
-    public function view(User $user, Upload $upload): Response
+    public function view(User $authUser, Upload $upload): Response
     {
-        return Response::allow();
+        $module = UserPermissionHelper::MODULE_UPLOAD;
+        $access = UserPermissionHelper::ACCESS_VIEW;
+
+        return $authUser->hasUserPermission($module, $access) ? Response::allow() : Response::deny();
     }
 
-    public function create(User $user): Response
+    public function create(User $authUser): Response
     {
-        return Response::allow();
+        $module = UserPermissionHelper::MODULE_UPLOAD;
+        $access = UserPermissionHelper::ACCESS_CREATE;
+
+        return $authUser->hasUserPermission($module, $access) ? Response::allow() : Response::deny();
     }
 
-    public function update(User $user, Upload $upload): Response
+    public function update(User $authUser, Upload $upload): Response
     {
-        return Response::allow();
+        $module = UserPermissionHelper::MODULE_UPLOAD;
+        $access = UserPermissionHelper::ACCESS_UPDATE;
+
+        if ($authUser->hasUserPermission($module, $access)) {
+            return Response::allow();
+        }
+
+        return Response::deny();
     }
 
-    public function delete(User $user, Upload $upload): Response
+    public function delete(User $authUser, Upload $upload): Response
     {
 
-        return Response::allow();
+        $module = UserPermissionHelper::MODULE_UPLOAD;
+        $access = UserPermissionHelper::ACCESS_DELETE;
+
+        if ($authUser->hasUserPermission($module, $access)) {
+            return Response::allow();
+        }
+
+        return Response::deny();
     }
 }
