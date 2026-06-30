@@ -194,7 +194,7 @@ onMounted(async () => {
                     </div></div>
                 </div>
 
-                
+
                 <div class="col-md-12">
                     <div class="card shadow-sm"><div class="card-body">
 
@@ -217,7 +217,7 @@ onMounted(async () => {
                                 Active
                             </button>
 
-                            <button v-if="canDeletePage(authUser, page)" @click="showDeleteModal = true" class="btn btn-outline-danger" type="button">
+                            <button v-if="!page?.is_published && canDeletePage(authUser, page)" @click="showDeleteModal = true" class="btn btn-outline-danger" type="button">
                                 <FontAwesomeIcon icon="trash" class="me-2" />
                                 Delete
                             </button>

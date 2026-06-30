@@ -168,7 +168,7 @@
                                 <span v-if="activeProcessing" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Active
                             </button>
 
-                            <button v-if="canUpdateUser(authUser, user)" @click="showDeleteModal = true" class="btn btn-outline-danger" type="button">
+                            <button v-if="!page?.is_active && canUpdateUser(authUser, user)" @click="showDeleteModal = true" class="btn btn-outline-danger" type="button">
                                 <FontAwesomeIcon icon="trash" class="me-2" /> Delete
                             </button>
                         </div>
