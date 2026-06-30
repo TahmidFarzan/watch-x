@@ -9,34 +9,34 @@
 
     <Head title="Home" />
 
-    <div class="dynamic-page">
-        <BRow class="g-3">
+    <div class="dynamic-page home-page">
+        <div class="row g-3">
 
-            <BCol md="12">
+            <div class="col-md-12">
                 <HomeSearch />
-            </BCol>
+            </div>
 
-            <BCol md="12">
+            <div class="col-md-12">
                 <HomeTopSection />
-            </BCol>
+            </div>
 
             <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BETWEEN" />
 
-            <BCol md="12">
+            <div class="col-md-12">
                 <HomeTrendingSection />
-            </BCol>
+            </div>
 
-            <BCol md="12">
+            <div class="col-md-12">
                 <HomeLatestReleaseSection />
-            </BCol>
+            </div>
 
             <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BETWEEN" />
 
-            <BCol md="12">
+            <div class="col-md-12">
                 <HomeAllReleaseSection />
-            </BCol>
+            </div>
 
-        </BRow>
+        </div>
     </div>
 </template>
 

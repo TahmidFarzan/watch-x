@@ -1,23 +1,23 @@
 <template>
-    <BCard class="upload-card h-100 shadow-sm" body-class="p-2" role="button" @click="goToUpload">
-        <BRow class="g-3">
-            <BCol md="4" lg="3">
+    <div class="card shadow-sm upload-card h-100 shadow-sm" body-class="p-2" role="button" @click="goToUpload"><div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4 col-lg-3">
                 <div class="image-box">
                     <MediaBlurImage :src="upload?.feature_image_url" :alt="upload?.name" />
                 </div>
-            </BCol>
+            </div>
 
-            <BCol md="8" lg="9">
+            <div class="col-md-8 col-lg-9">
                 <div class="mt-2">
                     <div @click.stop>
                         <UploadBadge :upload="upload" :showBadge="true" :showTrendingBadge="showTrendingBadge" :showLatestReleaseBadge="showLatestReleaseBadge" :showPopulerBadge="showPopulerBadge" :showLatestAddedBadge="showLatestAddedBadge"/>
                     </div>
 
-                    <BCardTitle class="mt-1 mb-1">
-                        <BLink :href="upload?.public_url" class="text-dark text-decoration-none card-title" @click.stop>
+                    <h5 class="card-title mt-1 mb-1">
+                        <a :href="upload?.public_url" class="text-dark text-decoration-none card-title" @click.stop>
                             {{ upload?.name }}
-                        </BLink>
-                    </BCardTitle>
+                        </a>
+                    </h5>
 
                     <p class="brief text-muted" :class="{ expanded: isBriefExpanded }" @click.stop="toggleBrief">
                         {{ upload?.brief }}
@@ -27,10 +27,10 @@
                         <UploadMetaView :upload="upload" />
                     </div>
                 </div>
-            </BCol>
-        </BRow>
+            </div>
+        </div>
 
-    </BCard>
+    </div></div>
 </template>
 
 <script setup>
@@ -90,7 +90,7 @@ function goToUpload() {
     overflow: hidden;
 }
 
-/* Wrapper does nothing */
+
 .upload-card .card-title {
     background: none;
 }

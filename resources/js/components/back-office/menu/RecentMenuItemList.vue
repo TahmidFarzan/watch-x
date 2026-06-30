@@ -1,32 +1,44 @@
 <template>
     <div>
         <div v-if="menu?.menu_items && menu?.menu_items?.length">
-            <BTable :items="menu.menu_items" :fields="tableFields" striped hover responsive bordered>
-                <template #cell(sl)="{ index }">
-                    {{ index + 1 }}
-                </template>
-
-                <template #cell(created_at)="{ item }">
-                    {{ formatDateTime(item.created_at) }}
-                </template>
-                <template #cell(link)="{ item }">
-                    <BButton :href="route('back-office.menus.menu-items.details', { menuSlug: menu?.slug, slug: item.slug })"
-                        variant="outline-info" size="sm" class="m-1">
-                        <FontAwesomeIcon icon="info" /> Details
-                    </BButton>
-                </template>
-            </BTable>
+            <div class="table-responsive">
+                        <table class="table align-middle mb-0 table-bordered table-hover table-sm table-striped">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col">SL</th>
+                                    <th scope="col">Name</th>
+                                    <th scope="col">Menu url</th>
+                                    <th scope="col">Date</th>
+                                    <th scope="col">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(item, index) in menu.menu_items || []" :key="item?.id || item?.slug || index">
+                                    <td>{{ index + 1 }}</td>
+                                    <td>{{ item?.name }}</td>
+                                    <td>{{ item?.menu_url }}</td>
+                                    <td>{{ formatDateTime(item.created_at) }}</td>
+                                    <td>
+                                        <a :href="route('back-office.menus.menu-items.details', { menuSlug: menu?.slug, slug: item.slug })" class="btn btn-info btn-sm">
+                                            <FontAwesomeIcon icon="info" /> Details
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr v-if="!(menu.menu_items || []).length">
+                                    <td colspan="5" class="text-center text-muted py-4">No records found.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
 
             <div class="d-flex justify-content-center">
-                <BButton
-                    :href="route('back-office.menus.menu-items.index', { menuSlug: menu?.slug })"
-                    variant="outline-secondary" class="d-flex justify-content-center">
+                <a :href="route('back-office.menus.menu-items.index', { menuSlug: menu?.slug })" class="btn btn-outline-secondary d-flex justify-content-center">
                     Show all
-                </BButton>
+                </a>
             </div>
         </div>
         <div v-else>
-            <BAlert variant="warning" :show="true">Menu items is empty</BAlert>
+            <div class="alert alert-warning" role="alert">Menu items is empty</div>
         </div>
     </div>
 </template>
@@ -44,13 +56,5 @@ FontAwesomeLibrary.add(faInfo)
 const { menu } = defineProps({
     menu: { type: Object, required: true }
 })
-
-const tableFields = [
-    { key: 'sl', label: 'SL' },
-    { key: 'name', label: 'Name' },
-    { key: 'menu_url', label: 'Menu url' },
-    { key: 'created_at', label: 'Date' },
-    { key: 'link', label: 'Action' },
-]
 
 </script>

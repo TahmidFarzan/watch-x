@@ -28,7 +28,7 @@ const loaded = ref(false);
     overflow: hidden;
 }
 
-/* Blurred preview image */
+
 .blur {
     position: absolute;
     inset: 0;
@@ -39,13 +39,13 @@ const loaded = ref(false);
     transition: opacity 0.4s ease;
 }
 
-/* Actual video starts hidden */
+
 .real {
     opacity: 0;
     transition: opacity 0.4s ease;
 }
 
-/* When real video has loaded */
+
 .video-blur-wrapper.loaded .real {
     opacity: 1;
 }

@@ -2,8 +2,6 @@ import { defineConfig } from 'vite'
 import laravel from 'laravel-vite-plugin'
 import vue from '@vitejs/plugin-vue'
 import path from 'path'
-import Components from 'unplugin-vue-components/vite'
-import { BootstrapVueNextResolver } from 'bootstrap-vue-next'
 
 export default defineConfig({
     plugins: [
@@ -12,16 +10,13 @@ export default defineConfig({
             refresh: true,
         }),
         vue(),
-        Components({
-            resolvers: [BootstrapVueNextResolver()],
-        }),
     ],
     server: {
-        host: '127.0.0.1', // or 'localhost'
+        host: '127.0.0.1',
         port: 5173,
-        strictPort: true, // prevents Vite from auto-changing the port
+        strictPort: true,
         hmr: {
-            host: '127.0.0.1', // useful for WSL or Docker
+            host: '127.0.0.1',
         },
     },
     resolve: {

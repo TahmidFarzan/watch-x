@@ -5,15 +5,6 @@ import RecentActivities from '@/components/back-office/activity-log/RecentModelA
 import { computed, onMounted, nextTick, inject } from 'vue'
 import { Head } from '@inertiajs/vue3'
 
-import {
-    BRow,
-    BCol,
-    BCard,
-    BButton,
-    BBadge,
-    BImg,
-} from 'bootstrap-vue-next'
-
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
 import { faPen } from '@fortawesome/free-solid-svg-icons'
@@ -106,18 +97,18 @@ onMounted(async () => {
 <template>
 
     <Head title="Themes" />
-    <div class="dynamic-page">
-        <BCard>
-            <BRow class="g-3">
+    <div class="dynamic-page back-office-themes-details-page">
+        <div class="card shadow-sm"><div class="card-body">
+            <div class="row g-3">
 
-                <BCol md="12">
-                    <BCard class="border border-light-subtle shadow-sm rounded-4">
+                <div class="col-md-12">
+                    <div class="card shadow-sm border border-light-subtle shadow-sm rounded-4"><div class="card-body">
                         <h3 class="h6 fw-semibold border-bottom pb-2 mb-4">
                             Basic Information
                         </h3>
 
-                        <BRow class="g-4 small">
-                            <BCol cols="12" md="6">
+                        <div class="row g-4 small">
+                            <div cols="12" class="col-md-6">
                                 <div class="border rounded-3 p-3 d-flex flex-column gap-3 h-100">
                                     <div class="d-flex justify-content-between align-items-start gap-3">
                                         <span class="text-secondary">
@@ -139,18 +130,18 @@ onMounted(async () => {
                                         </span>
                                     </div>
                                 </div>
-                            </BCol>
+                            </div>
 
-                            <BCol cols="12" md="6">
+                            <div cols="12" class="col-md-6">
                                 <div class="border rounded-3 p-3 d-flex flex-column gap-3 h-100">
                                     <div class="d-flex justify-content-between align-items-start gap-3">
                                         <span class="text-secondary">
                                             Type
                                         </span>
 
-                                        <BBadge variant="secondary" class="fw-medium">
+                                        <span class="badge text-bg-secondary fw-medium">
                                             {{ theme?.type ?? notAvailableLabel }}
-                                        </BBadge>
+                                        </span>
                                     </div>
 
                                     <div class="d-flex justify-content-between align-items-start gap-3">
@@ -158,10 +149,9 @@ onMounted(async () => {
                                             Value
                                         </span>
 
-                                        <BBadge v-if="theme?.type === themeValueTypes.BOOLEAN"
-                                            :variant="isTrueValue ? 'success' : 'danger'" class="fw-medium">
+                                        <span v-if="theme?.type === themeValueTypes.BOOLEAN" :variant="isTrueValue ? 'success' : 'danger'" class="badge text-bg-primary fw-medium">
                                             {{ formattedValue }}
-                                        </BBadge>
+                                        </span>
 
                                         <a v-else-if="theme?.type === themeValueTypes.URL && hasDisplayValue"
                                             :href="formattedValue" target="_blank" rel="noopener noreferrer"
@@ -169,9 +159,7 @@ onMounted(async () => {
                                             {{ formattedValue }}
                                         </a>
 
-                                        <BImg v-else-if="theme?.type === themeValueTypes.IMAGE && hasDisplayValue"
-                                            :src="formattedValue" alt="Theme Image"
-                                            class="theme-image border rounded-3" />
+                                        <img v-else-if="theme?.type === themeValueTypes.IMAGE && hasDisplayValue" :src="formattedValue" alt="Theme Image" class="img-fluid theme-image border rounded-3">
 
                                         <span v-else-if="theme?.type === themeValueTypes.COLOR && hasDisplayValue"
                                             class="fw-medium d-inline-flex align-items-center gap-2 text-end">
@@ -193,20 +181,20 @@ onMounted(async () => {
                                         </span>
                                     </div>
                                 </div>
-                            </BCol>
-                        </BRow>
-                    </BCard>
-                </BCol>
+                            </div>
+                        </div>
+                    </div></div>
+                </div>
 
-                <BCol md="12">
+                <div class="col-md-12">
 
-                    <BCard class="border border-light-subtle shadow-sm rounded-4">
+                    <div class="card shadow-sm border border-light-subtle shadow-sm rounded-4"><div class="card-body">
                         <h3 class="h6 fw-semibold border-bottom pb-2 mb-4">
                             System Information
                         </h3>
 
-                        <BRow class="g-4 small">
-                            <BCol cols="12" md="6">
+                        <div class="row g-4 small">
+                            <div cols="12" class="col-md-6">
                                 <div class="border rounded-3 p-3 d-flex flex-column gap-3 h-100">
                                     <div class="d-flex justify-content-between align-items-start gap-3">
                                         <span class="text-secondary">
@@ -222,9 +210,9 @@ onMounted(async () => {
                                         </span>
                                     </div>
                                 </div>
-                            </BCol>
+                            </div>
 
-                            <BCol cols="12" md="6">
+                            <div cols="12" class="col-md-6">
                                 <div class="border rounded-3 p-3 d-flex flex-column gap-3 h-100">
                                     <div class="d-flex justify-content-between align-items-start gap-3">
                                         <span class="text-secondary">
@@ -253,36 +241,35 @@ onMounted(async () => {
                                         </span>
                                     </div>
                                 </div>
-                            </BCol>
-                        </BRow>
-                    </BCard>
-                </BCol>
+                            </div>
+                        </div>
+                    </div></div>
+                </div>
 
-                <BCol md="12">
-                    <BCard class="border border-light-subtle shadow-sm rounded-4">
+                <div class="col-md-12">
+                    <div class="card shadow-sm border border-light-subtle shadow-sm rounded-4"><div class="card-body">
                         <h3 class="h6 fw-semibold border-bottom pb-2 mb-4">
                             Activity Logs
                         </h3>
 
                         <RecentActivities :model-type="'theme'" :model="theme" />
-                    </BCard>
-                </BCol>
+                    </div></div>
+                </div>
 
-                <BCol md="12">
-                    <BCard>
-                        <BButtonGroup>
-                            <BButton v-if="canUpdateTheme(authUser, theme)" variant="outline-primary"
-                                :href="route('back-office.themes.edit', { slug: theme?.slug })">
+                <div class="col-md-12">
+                    <div class="card shadow-sm"><div class="card-body">
+                        <div class="btn-group">
+                            <a v-if="canUpdateTheme(authUser, theme)" :href="route('back-office.themes.edit', { slug: theme?.slug })" class="btn btn-outline-primary">
                                 <FontAwesomeIcon icon="pen" class="me-2" /> Edit
-                            </BButton>
+                            </a>
 
-                        </BButtonGroup>
-                    </BCard>
-                </BCol>
+                        </div>
+                    </div></div>
+                </div>
 
-            </BRow>
+            </div>
 
-        </BCard>
+        </div></div>
     </div>
 </template>
 

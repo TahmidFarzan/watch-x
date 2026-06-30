@@ -259,9 +259,9 @@ onMounted(async () => {
 
     <Head :title="pageTitle" />
 
-    <div class="dynamic-page">
-        <BCard :header="pageTitle" header-tag="header">
-            <BAlert v-if="!hasThemeIdentity" variant="danger" class="rounded-3">
+    <div class="dynamic-page back-office-themes-create-page">
+        <div class="card shadow-sm"><div class="card-header fw-semibold">pageTitle</div><div class="card-body">
+            <div v-if="!hasThemeIdentity" class="alert alert-danger" role="alert">
                 <h3 class="h6 fw-semibold mb-1">
                     Invalid Theme Data
                 </h3>
@@ -279,83 +279,73 @@ onMounted(async () => {
                         {{ saveForm.errors.label }}
                     </p>
                 </div>
-            </BAlert>
+            </div>
 
-            <BForm v-else @submit.prevent="handleSave">
-                <BCard>
-                    <BRow class="g-3">
-                        <BCol cols="12" md="6">
-                            <BFormGroup>
-                                <template #label>
+            <form v-else @submit.prevent="handleSave">
+                <div class="card shadow-sm"><div class="card-body">
+                    <div class="row g-3">
+                        <div cols="12" class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">
                                     {{ saveForm.label }}
                                     <span class="text-danger">*</span>
-                                </template>
+                                </label>
 
                                 <textarea v-if="saveForm.type === themeValueTypes.TEXT" v-model="saveForm.value"
                                     rows="4" class="form-control"
                                     :class="{ 'is-invalid': saveForm.errors.value }"></textarea>
 
-                                <BFormInput v-else-if="saveForm.type === themeValueTypes.STRING"
-                                    v-model="saveForm.value" type="text"
-                                    :state="saveForm.errors.value ? false : null" />
+                                <input v-else-if="saveForm.type === themeValueTypes.STRING" v-model="saveForm.value" type="text" class="form-control" :class="{ 'is-invalid': saveForm.errors.value }">
 
-                                <BFormSelect v-else-if="saveForm.type === themeValueTypes.BOOLEAN"
-                                    v-model="saveForm.value" :options="booleanOptions"
-                                    :state="saveForm.errors.value ? false : null" />
+                                <select v-else-if="saveForm.type === themeValueTypes.BOOLEAN" v-model="saveForm.value" class="form-select" :class="{ 'is-invalid': saveForm.errors.value }">
+                                    <option v-for="option in booleanOptions" :key="option.value" :value="option.value">
+                                        {{ option.text }}
+                                    </option>
+                                </select>
 
-                                <BFormInput v-else-if="saveForm.type === themeValueTypes.INTEGER"
-                                    v-model="saveForm.value" type="number" step="1"
-                                    :state="saveForm.errors.value ? false : null" />
+                                <input v-else-if="saveForm.type === themeValueTypes.INTEGER" v-model="saveForm.value" type="number" step="1" class="form-control" :class="{ 'is-invalid': saveForm.errors.value }">
 
-                                <BFormInput v-else-if="
+                                <input v-else-if="
                                     saveForm.type === themeValueTypes.FLOAT ||
                                     saveForm.type === themeValueTypes.DECIMAL
-                                " v-model="saveForm.value" type="number" step="any"
-                                    :state="saveForm.errors.value ? false : null" />
+                                " v-model="saveForm.value" type="number" step="any" class="form-control" :class="{ 'is-invalid': saveForm.errors.value }">
 
-                                <BFormTextarea v-else-if="
+                                <textarea v-else-if="
                                     saveForm.type === themeValueTypes.JSON ||
                                     saveForm.type === themeValueTypes.ARRAY
-                                " v-model="saveForm.value" rows="6" placeholder='{"key": "value"}'
-                                    class="font-monospace" :state="saveForm.errors.value ? false : null" />
+                                " v-model="saveForm.value" rows="6" placeholder="{&quot;key&quot;: &quot;value&quot;}" class="form-control font-monospace" :class="{ 'is-invalid': saveForm.errors.value }"></textarea>
 
-                                <BFormInput v-else-if="saveForm.type === themeValueTypes.URL" v-model="saveForm.value"
-                                    type="url" placeholder="https://example.com"
-                                    :state="saveForm.errors.value ? false : null" />
+                                <input v-else-if="saveForm.type === themeValueTypes.URL" v-model="saveForm.value" type="url" placeholder="https://example.com" class="form-control" :class="{ 'is-invalid': saveForm.errors.value }">
 
-                                <BFormInput v-else-if="saveForm.type === themeValueTypes.IMAGE" type="file"
-                                    accept="image/*" :state="saveForm.errors.value ? false : null"
-                                    @change="handleImageChange" />
+                                <input v-else-if="saveForm.type === themeValueTypes.IMAGE" type="file" accept="image/*" @change="handleImageChange" class="form-control" :class="{ 'is-invalid': saveForm.errors.value }">
 
                                 <div v-else-if="saveForm.type === themeValueTypes.COLOR">
-                                    <BFormInput v-model="saveForm.value" type="color" class="theme-color-input" />
+                                    <input v-model="saveForm.value" type="color" class="form-control theme-color-input">
 
-                                    <BFormInput v-model="saveForm.value" type="text" placeholder="#000000"
-                                        :state="saveForm.errors.value ? false : null" />
+                                    <input v-model="saveForm.value" type="text" placeholder="#000000" class="form-control" :class="{ 'is-invalid': saveForm.errors.value }">
                                 </div>
 
-                                <BFormInput v-else v-model="saveForm.value" type="text"
-                                    :state="saveForm.errors.value ? false : null" />
+                                <input v-else v-model="saveForm.value" type="text" class="form-control" :class="{ 'is-invalid': saveForm.errors.value }">
 
-                                <BFormInvalidFeedback v-if="saveForm.errors.value" :state="false">
+                                <div class="invalid-feedback d-block">
                                     {{ saveForm.errors.value }}
-                                </BFormInvalidFeedback>
-                            </BFormGroup>
-                        </BCol>
+                                </div>
+                            </div>
+                        </div>
 
-                        <BCol md="12" class="text-center">
-                            <BButton type="submit" variant="success" :disabled="!canSubmit">
-                                <BSpinner small v-if="saveForm.processing" />
+                        <div class="col-md-12 text-center">
+                            <button type="submit" :disabled="!canSubmit" class="btn btn-success">
+                                <span v-if="saveForm.processing" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
                                 <FontAwesomeIcon icon="save" v-else class="me-1" />
 
                                 {{ saveForm.processing ? 'Saving...' : 'Save' }}
-                            </BButton>
-                        </BCol>
-                    </BRow>
-                </BCard>
+                            </button>
+                        </div>
+                    </div>
+                </div></div>
 
-            </BForm>
-        </BCard>
+            </form>
+        </div></div>
     </div>
 </template>
 

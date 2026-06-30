@@ -1,43 +1,41 @@
 <template>
 
     <Head :title="isUpdate ? `${googleAdsence?.name}` + ' edit' : 'Google adsence create'" />
-    <div class="dynamic-page">
-        <BCard :header="isUpdate ? `${googleAdsence?.name}` + ' edit' : 'Google adsence create'" header-tag="header">
-            <BForm @submit.prevent="handleSave" enctype="multipart/form-data" name="saveForm">
-                <BRow class="g-3">
-                    <BCol md="6">
-                        <BFormGroup>
-                            <template #label>
+    <div class="dynamic-page back-office-google-adsences-create-page">
+        <div class="card shadow-sm"><div class="card-header fw-semibold">isUpdate ? `${googleAdsence?.name}` + ' edit' : 'Google adsence create'</div><div class="card-body">
+            <form @submit.prevent="handleSave" enctype="multipart/form-data" name="saveForm">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">
                                 Name <span class="text-danger">*</span>
-                            </template>
-                            <BFormInput v-model="saveForm.name" :state="saveForm.errors.name ? false : null"
-                                placeholder="Enter name" size="sm" />
-                            <BFormInvalidFeedback v-if="saveForm.errors.name">
+                            </label>
+                            <input v-model="saveForm.name" placeholder="Enter name" size="sm" class="form-control" :class="{ 'is-invalid': saveForm.errors.name }">
+                            <div class="invalid-feedback d-block">
                                 {{ saveForm.errors.name }}
-                            </BFormInvalidFeedback>
-                        </BFormGroup>
-                    </BCol>
+                            </div>
+                        </div>
+                    </div>
 
-                    <BCol md="6">
-                        <BFormGroup>
-                            <template #label>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">
                                 Slot id <span class="text-danger">*</span>
-                            </template>
-                            <BFormInput v-model="saveForm.slot_id" :state="saveForm.errors.slot_id ? false : null"
-                                placeholder="Enter slot id" size="sm" />
-                            <BFormInvalidFeedback v-if="saveForm.errors.slot_id">
+                            </label>
+                            <input v-model="saveForm.slot_id" placeholder="Enter slot id" size="sm" class="form-control" :class="{ 'is-invalid': saveForm.errors.slot_id }">
+                            <div class="invalid-feedback d-block">
                                 {{ saveForm.errors.slot_id }}
-                            </BFormInvalidFeedback>
-                        </BFormGroup>
-                    </BCol>
+                            </div>
+                        </div>
+                    </div>
 
-                    <BCol md="12">
-                        <BRow class="g-3">
-                            <BCol md="6">
-                                <BFormGroup>
-                                    <template #label>
+                    <div class="col-md-12">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">
                                         Type <span class="text-danger">*</span>
-                                    </template>
+                                    </label>
 
                                     <SelectInfinityLoadingApi :selectedItem="googleAdsence?.type"
                                         fieldName="type" :form="saveForm" :apiUrl="route('search.google-adsence-types')"
@@ -45,17 +43,17 @@
                                         selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="false"
                                         />
 
-                                    <BFormInvalidFeedback v-if="saveForm.errors.type">
+                                    <div class="invalid-feedback d-block">
                                         {{ saveForm.errors.type }}
-                                    </BFormInvalidFeedback>
-                                </BFormGroup>
-                            </BCol>
+                                    </div>
+                                </div>
+                            </div>
 
-                            <BCol md="6">
-                                <BFormGroup>
-                                    <template #label>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">
                                         Position <span class="text-danger">*</span>
-                                    </template>
+                                    </label>
 
                                     <SelectInfinityLoadingApi :selectedItem="googleAdsence?.position"
                                         fieldName="position" :form="saveForm" :apiUrl="route('search.google-adsence-positions')"
@@ -63,37 +61,37 @@
                                         selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="false"
                                         />
 
-                                    <BFormInvalidFeedback v-if="saveForm.errors.position">
+                                    <div class="invalid-feedback d-block">
                                         {{ saveForm.errors.position }}
-                                    </BFormInvalidFeedback>
-                                </BFormGroup>
-                            </BCol>
+                                    </div>
+                                </div>
+                            </div>
 
 
-                        </BRow>
-                    </BCol>
+                        </div>
+                    </div>
 
-                    <BCol md="6">
-                        <BRow>
-                            <BCol md="4" class="d-flex align-items-center">
+                    <div class="col-md-6">
+                        <div class="row">
+                            <div class="col-md-4 d-flex align-items-center">
                                 <label class="col-form-label col-form-label-sm">Use full width responsive</label>
-                            </BCol>
-                            <BCol md="8">
-                                <BFormCheckbox v-model="saveForm.use_full_width_responsive" switch size="sm" />
-                            </BCol>
-                        </BRow>
-                    </BCol>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" v-model="saveForm.use_full_width_responsive"><label class="form-check-label"></label></div>
+                            </div>
+                        </div>
+                    </div>
 
-                    <BCol md="12" class="text-center">
-                        <BButton type="submit" variant="outline-success" :disabled="saveForm.processing">
-                            <BSpinner small v-if="saveForm.processing" />
+                    <div class="col-md-12 text-center">
+                        <button type="submit" :disabled="saveForm.processing" class="btn btn-outline-success">
+                            <span v-if="saveForm.processing" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
                             <FontAwesomeIcon icon="save" v-else class="me-1" />
                             Save
-                        </BButton>
-                    </BCol>
-                </BRow>
-            </BForm>
-        </BCard>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div></div>
     </div>
 </template>
 

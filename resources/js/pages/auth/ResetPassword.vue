@@ -1,72 +1,64 @@
 <template>
 
     <Head title="Reset Password" />
-    <div class="dynamic-page">
+    <div class="dynamic-page auth-reset-password-page">
         <div class="d-flex align-items-center justify-content-center min-vh-100">
-            <BCard class="shadow-sm p-4 card-reset-password">
+            <div class="card shadow-sm shadow-sm p-4 card-reset-password"><div class="card-body">
 
                 <div class="text-center mb-4">
-                    <BImg src="/uploads/icons/auth/forgot-password.png" alt="Reset Password" width="72" class="mb-3" />
+                    <img :src="'/uploads/icons/auth/forgot-password.png'" alt="Reset Password" width="72" class="img-fluid mb-3">
                     <h2 class="h4 text-primary">Reset Password</h2>
                     <p class="text-muted small">Enter a new password to reset your account.</p>
                 </div>
 
-                <BForm @submit.prevent="handleResetPassword">
+                <form @submit.prevent="handleResetPassword">
 
-                    <BFormGroup label="Email address" class="mb-3 d-none">
-                        <BFormInput id="email" v-model="resetPasswordForm.email" type="email"
-                            placeholder="example@email.com" :state="resetPasswordForm.errors.email ? false : null"
-                            autofocus readonly disabled hidden />
-                        <BFormInvalidFeedback v-if="resetPasswordForm.errors.email">
+                    <div class="mb-3"><label class="form-label">Email address</label>
+                        <input id="email" v-model="resetPasswordForm.email" type="email" placeholder="example@email.com" autofocus readonly disabled hidden class="form-control" :class="{ 'is-invalid': resetPasswordForm.errors.email }">
+                        <div class="invalid-feedback d-block">
                             {{ resetPasswordForm.errors.email }}
-                        </BFormInvalidFeedback>
-                    </BFormGroup>
+                        </div>
+                    </div>
 
-                    <BInputGroup label="New Password" class="mb-3 position-relative">
-                        <template #append>
+                    <div class="input-group">
+                        
                             <button type="button" class="btn btn-sm btn-outline-secondary"
                                 @click="togglePasswordVisibility">
                                 <FontAwesomeIcon :icon="showPassword ? 'eye-slash' : 'eye'" />
                             </button>
-                        </template>
-                        <BFormInput id="password" :type="showPassword ? 'text' : 'password'"
-                            v-model="resetPasswordForm.password" placeholder="Enter new password"
-                            :state="resetPasswordForm.errors.password ? false : null" required />
-                        <BFormInvalidFeedback v-if="resetPasswordForm.errors.password">
+                        
+                        <input id="password" :type="showPassword ? 'text' : 'password'" v-model="resetPasswordForm.password" placeholder="Enter new password" required class="form-control" :class="{ 'is-invalid': resetPasswordForm.errors.password }">
+                        <div class="invalid-feedback d-block">
                             {{ resetPasswordForm.errors.password }}
-                        </BFormInvalidFeedback>
-                    </BInputGroup>
+                        </div>
+                    </div>
 
-                    <BInputGroup label="Confirm Password" class="mb-3 position-relative">
-                        <template #append>
+                    <div class="input-group">
+                        
                             <button type="button" class="btn btn-sm btn-outline-secondary"
                                 @click="toggleConfirmPasswordVisibility">
                                 <FontAwesomeIcon :icon="showConfirmPassword ? 'eye-slash' : 'eye'" />
                             </button>
-                        </template>
-                        <BFormInput id="password_confirmation" :type="showConfirmPassword ? 'text' : 'password'"
-                            v-model="resetPasswordForm.password_confirmation" placeholder="Confirm password"
-                            :state="resetPasswordForm.errors.password_confirmation ? false : null" required />
-                        <BFormInvalidFeedback v-if="resetPasswordForm.errors.password_confirmation">
+                        
+                        <input id="password_confirmation" :type="showConfirmPassword ? 'text' : 'password'" v-model="resetPasswordForm.password_confirmation" placeholder="Confirm password" required class="form-control" :class="{ 'is-invalid': resetPasswordForm.errors.password_confirmation }">
+                        <div class="invalid-feedback d-block">
                             {{ resetPasswordForm.errors.password_confirmation }}
-                        </BFormInvalidFeedback>
-                    </BInputGroup>
+                        </div>
+                    </div>
 
                     <input type="hidden" v-model="resetPasswordForm.token" />
 
-                    <BButton type="submit" variant="primary"
-                        class="w-100 d-flex align-items-center justify-content-center"
-                        :disabled="resetPasswordForm.processing">
-                        <BSpinner small class="me-2" v-if="resetPasswordForm.processing" label="Resetting..." />
+                    <button type="submit" class="btn btn-primary w-100 d-flex align-items-center justify-content-center" :disabled="resetPasswordForm.processing">
+                        <span class="spinner-border spinner-border-sm me-2" v-if="resetPasswordForm.processing" role="status" aria-hidden="true"></span>
                         {{ resetPasswordForm.processing ? 'Resetting...' : 'Reset Password' }}
-                    </BButton>
-                </BForm>
+                    </button>
+                </form>
 
                 <div class="mt-3 text-center small">
                     Already have an account?
-                    <BLink :href="route('login')" class="text-primary">Back to login</BLink>
+                    <a :href="route('login')" class="text-primary">Back to login</a>
                 </div>
-            </BCard>
+            </div></div>
         </div>
     </div>
 </template>

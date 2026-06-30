@@ -2,57 +2,60 @@
 
     <Head :title="isUpdate ? `${uploadCategory?.name}` + ' edit' : 'Category create'" />
 
-    <div class="dynamic-page">
-        <BCard :header="isUpdate ? `${uploadCategory?.name}` + ' edit' : 'Category create'" header-tag="header">
-            <BForm @submit.prevent="handleSave" enctype="multipart/form-data" name="saveForm">
-                <BRow class="g-3">
-                    <BCol md="6">
-                        <BFormGroup>
-                            <template #label>
+    <div class="dynamic-page back-office-upload-manager-upload-categories-create-page">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">
+                {{ isUpdate ? `${uploadCategory?.name}` + ' edit' : 'Category create' }}
+            </div>
+            <div class="card-body">
+                <form @submit.prevent="handleSave" enctype="multipart/form-data" name="saveForm">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">
                                 Name <span class="text-danger">*</span>
-                            </template>
-                            <BFormInput v-model="saveForm.name" :state="saveForm.errors.name ? false : null"
-                                placeholder="Enter name" size="sm" />
-                            <BFormInvalidFeedback v-if="saveForm.errors.name">
+                            </label>
+                            <input v-model="saveForm.name" placeholder="Enter name" class="form-control form-control-sm"
+                                :class="{ 'is-invalid': saveForm.errors.name }">
+                            <div class="invalid-feedback d-block">
                                 {{ saveForm.errors.name }}
-                            </BFormInvalidFeedback>
-                        </BFormGroup>
-                    </BCol>
+                            </div>
+                        </div>
 
-                    <BCol md="6">
-                        <BFormGroup label="Brief">
-                            <BFormTextarea v-model="saveForm.brief" size="sm" placeholder="Enter brief"
-                                rows="4" :state="saveForm.errors.brief ? false : null" />
-                            <BFormInvalidFeedback v-if="saveForm.errors.brief">
+                        <div class="col-md-6">
+                            <label class="form-label">Brief</label>
+                            <textarea v-model="saveForm.brief" class="form-control form-control-sm"
+                                placeholder="Enter brief" rows="4"
+                                :class="{ 'is-invalid': saveForm.errors.brief }"></textarea>
+                            <div class="invalid-feedback d-block">
                                 {{ saveForm.errors.brief }}
-                            </BFormInvalidFeedback>
-                        </BFormGroup>
-                    </BCol>
+                            </div>
+                        </div>
 
-                    <BCol md="12">
-                        <BFormGroup label="Description">
-                            <BFormTextarea v-model="saveForm.description" size="sm"
-                                placeholder="Enter description" rows="8"
-                                :state="saveForm.errors.description ? false : null" />
-                            <BFormInvalidFeedback v-if="saveForm.errors.description">
+                        <div class="col-md-12">
+                            <label class="form-label">Description</label>
+                            <textarea v-model="saveForm.description" placeholder="Enter description" rows="8"
+                                class="form-control form-control-sm"
+                                :class="{ 'is-invalid': saveForm.errors.description }"></textarea>
+                            <div class="invalid-feedback d-block">
                                 {{ saveForm.errors.description }}
-                            </BFormInvalidFeedback>
-                        </BFormGroup>
-                    </BCol>
+                            </div>
+                        </div>
 
-                    <BCol md="12">
-                        <BRow class="g-3">
-                            <BCol md="6">
-                                <BFormGroup label="Has Parent">
-                                    <BFormCheckbox v-model="saveForm.has_parent" switch size="sm" />
-                                </BFormGroup>
-                            </BCol>
+                        <div class="col-md-12">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Has Parent</label>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch"
+                                            v-model="saveForm.has_parent">
+                                        <label class="form-check-label"></label>
+                                    </div>
+                                </div>
 
-                            <BCol md="6" v-if="saveForm.has_parent">
-                                <BFormGroup>
-                                    <template #label>
+                                <div v-if="saveForm.has_parent" class="col-md-6">
+                                    <label class="form-label">
                                         Parent <span class="text-danger">*</span>
-                                    </template>
+                                    </label>
 
                                     <SelectInfinityLoadingApi :selectedItem="uploadCategory?.parent"
                                         fieldName="parent_id" :form="saveForm"
@@ -61,91 +64,102 @@
                                         selectedValueKey="id" apiLabelKey="indentation_name" apiValueKey="id"
                                         :multiple="false" />
 
-                                    <BFormInvalidFeedback v-if="saveForm.errors.parent_id">
+                                    <div class="invalid-feedback d-block">
                                         {{ saveForm.errors.parent_id }}
-                                    </BFormInvalidFeedback>
-                                </BFormGroup>
-                            </BCol>
-                        </BRow>
-                    </BCol>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
-                    <BCol md="12">
-                        <BRow class="g-3">
-                            <BCol md="6">
-                                <BFormGroup label="Thumbnail Image Url">
-                                    <BFormInput v-model="saveForm.thumbnail_url"
-                                        :state="saveForm.errors.thumbnail_url ? false : null"
-                                        placeholder="Enter thumbnail image url" size="sm" />
-                                    Please upload image to a free image server like <b>
-                                        <BLink href="https://imgbb.com/">Imgbb</BLink>
-                                    </b>
-                                    and add the direct link here.
-                                    <BFormInvalidFeedback>
+                        <div class="col-md-12">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Thumbnail Image Url</label>
+                                    <input v-model="saveForm.thumbnail_url" placeholder="Enter thumbnail image url"
+                                        class="form-control form-control-sm"
+                                        :class="{ 'is-invalid': saveForm.errors.thumbnail_url }">
+                                    <p>
+                                        Please upload image to a free image server like <b> <a
+                                                href="https://imgbb.com/">Imgbb</a> </b>
+                                        and add the direct link here.
+                                    </p>
+                                    <div class="invalid-feedback d-block">
                                         {{ saveForm.errors.thumbnail_url }}
-                                    </BFormInvalidFeedback>
-                                </BFormGroup>
-                                <MediaBlurImage v-if="saveForm.thumbnail_url" :src="saveForm.thumbnail_url" :alt="saveForm?.name" />
-                            </BCol>
-                        </BRow>
-                    </BCol>
+                                    </div>
+                                </div>
+                            </div>
 
-                    <BCol md="12">
-                        <BRow class="g-3">
-                            <BCol md="6">
-                                <BFormGroup label="SEO Title">
-                                    <BFormInput v-model="saveForm.seo_title" type="text" size="sm"
-                                        placeholder="Enter SEO title"
-                                        :state="saveForm.errors.seo_title ? false : null" />
-                                    <BFormInvalidFeedback>
-                                        {{ saveForm.errors.seo_title }}
-                                    </BFormInvalidFeedback>
-                                </BFormGroup>
-                            </BCol>
+                            <div class="col-md-6">
+                                <MediaBlurImage v-if="saveForm.thumbnail_url" :src="saveForm.thumbnail_url"
+                                    :alt="saveForm?.name" />
+                            </div>
+                        </div>
 
-                            <BCol md="6">
-                                <BFormGroup label="SEO Brief">
-                                    <BFormTextarea v-model="saveForm.seo_brief" size="sm" rows="3"
-                                        placeholder="Enter SEO brief"
-                                        :state="saveForm.errors.seo_brief ? false : null" />
-                                    <BFormInvalidFeedback>
-                                        {{ saveForm.errors.seo_brief }}
-                                    </BFormInvalidFeedback>
-                                </BFormGroup>
-                            </BCol>
+                        <div class="col-md-12">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="mb-3"><label class="form-label">SEO Title</label>
+                                        <input v-model="saveForm.seo_title" type="text"
+                                            placeholder="Enter SEO title" class="form-control form-control-sm"
+                                            :class="{ 'is-invalid': saveForm.errors.seo_title }">
+                                        <div class="invalid-feedback d-block">
+                                            {{ saveForm.errors.seo_title }}
+                                        </div>
+                                    </div>
+                                </div>
 
-                            <BCol md="6">
-                                <BFormGroup label="SEO Keywords">
-                                    <BFormTags v-model="saveForm.seo_keywords" placeholder="Add keyword" separator=","
-                                        :state="saveForm.errors.seo_keywords ? false : null" size="sm" />
-                                    <BFormInvalidFeedback>
-                                        {{ saveForm.errors.seo_keywords }}
-                                    </BFormInvalidFeedback>
-                                </BFormGroup>
-                            </BCol>
-                        </BRow>
-                    </BCol>
+                                <div class="col-md-6">
+                                    <div class="mb-3"><label class="form-label">SEO Brief</label>
+                                        <textarea v-model="saveForm.seo_brief" rows="3"
+                                            placeholder="Enter SEO brief" class="form-control form-control-sm"
+                                            :class="{ 'is-invalid': saveForm.errors.seo_brief }"></textarea>
+                                        <div class="invalid-feedback d-block">
+                                            {{ saveForm.errors.seo_brief }}
+                                        </div>
+                                    </div>
+                                </div>
 
-                    <BCol md="6">
-                        <BRow>
-                            <BCol md="4" class="d-flex align-items-center">
-                                <label class="col-form-label col-form-label-sm">Active</label>
-                            </BCol>
-                            <BCol md="8">
-                                <BFormCheckbox v-model="saveForm.is_active" switch size="sm" />
-                            </BCol>
-                        </BRow>
-                    </BCol>
+                                <div class="col-md-6">
+                                    <div class="mb-3"><label class="form-label">SEO Keywords</label>
+                                        <input v-model="saveForm.seo_keywords" placeholder="Add keyword" separator=","
+                                            class="form-control form-control-sm"
+                                            :class="{ 'is-invalid': saveForm.errors.seo_keywords }">
+                                        <div class="invalid-feedback d-block">
+                                            {{ saveForm.errors.seo_keywords }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
-                    <BCol md="12" class="text-center">
-                        <BButton type="submit" variant="outline-success" :disabled="saveForm.processing" size="sm">
-                            <BSpinner small v-if="saveForm.processing" />
-                            <FontAwesomeIcon icon="save" v-else class="me-1" />
-                            Save
-                        </BButton>
-                    </BCol>
-                </BRow>
-            </BForm>
-        </BCard>
+                        <div class="col-md-6">
+                            <div class="row">
+                                <div class="col-md-4 d-flex align-items-center">
+                                    <label class="col-form-label col-form-label-sm">Active</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch"
+                                            v-model="saveForm.is_active">
+                                        <label class="form-check-label"></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12 text-center">
+                            <button type="submit" :disabled="saveForm.processing"
+                                class="btn btn-outline-success btn-sm">
+                                <span v-if="saveForm.processing" class="spinner-border spinner-border-sm" role="status"
+                                    aria-hidden="true"></span>
+                                <FontAwesomeIcon icon="save" v-else class="me-1" />
+                                Save
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
 </template>
 

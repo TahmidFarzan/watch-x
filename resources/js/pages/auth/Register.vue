@@ -1,75 +1,67 @@
 <template>
     <Head title="Register" />
-    <div class="dynamic-page">
+    <div class="dynamic-page auth-register-page">
         <div class="d-flex align-items-center justify-content-center min-vh-100">
-            <BCard class="shadow-sm p-4 card-register">
+            <div class="card shadow-sm shadow-sm p-4 card-register"><div class="card-body">
 
                 <div class="text-center mb-4">
-                    <BImg src="/uploads/icons/auth/register.png" alt="Register" width="72" class="mb-3" />
+                    <img :src="'/uploads/icons/auth/register.png'" alt="Register" width="72" class="img-fluid mb-3">
                     <h2 class="h4 text-success">Create Account</h2>
                     <p class="text-muted small">Fill in your details to get started.</p>
                 </div>
 
-                <BForm @submit.prevent="handleRegister">
-                    <BFormGroup class="mb-3">
-                        <BFormInput id="name" v-model="registerForm.name" type="text" placeholder="Your full name"
-                            :state="registerForm.errors.name ? false : null" autofocus />
-                        <BFormInvalidFeedback v-if="registerForm.errors.name">
+                <form @submit.prevent="handleRegister">
+                    <div class="mb-3">
+                        <input id="name" v-model="registerForm.name" type="text" placeholder="Your full name" autofocus class="form-control" :class="{ 'is-invalid': registerForm.errors.name }">
+                        <div class="invalid-feedback d-block">
                             {{ registerForm.errors.name }}
-                        </BFormInvalidFeedback>
-                    </BFormGroup>
+                        </div>
+                    </div>
 
-                    <BFormGroup class="mb-3">
-                        <BFormInput id="email" v-model="registerForm.email" type="email" placeholder="example@email.com"
-                            :state="registerForm.errors.email ? false : null" />
-                        <BFormInvalidFeedback v-if="registerForm.errors.email">
+                    <div class="mb-3">
+                        <input id="email" v-model="registerForm.email" type="email" placeholder="example@email.com" class="form-control" :class="{ 'is-invalid': registerForm.errors.email }">
+                        <div class="invalid-feedback d-block">
                             {{ registerForm.errors.email }}
-                        </BFormInvalidFeedback>
-                    </BFormGroup>
+                        </div>
+                    </div>
 
-                    <BInputGroup class="mb-3 position-relative">
-                        <template #append>
+                    <div class="input-group">
+                        
                             <button type="button" class="btn btn-sm btn-outline-secondary"
                                 @click="togglePasswordVisibility">
                                 <FontAwesomeIcon :icon="showPassword ? 'eye-slash' : 'eye'" />
                             </button>
-                        </template>
-                        <BFormInput id="password" :type="showPassword ? 'text' : 'password'"
-                            v-model="registerForm.password" placeholder="Enter password"
-                            :state="registerForm.errors.password ? false : null" />
-                        <BFormInvalidFeedback v-if="registerForm.errors.password">
+                        
+                        <input id="password" :type="showPassword ? 'text' : 'password'" v-model="registerForm.password" placeholder="Enter password" class="form-control" :class="{ 'is-invalid': registerForm.errors.password }">
+                        <div class="invalid-feedback d-block">
                             {{ registerForm.errors.password }}
-                        </BFormInvalidFeedback>
-                    </BInputGroup>
+                        </div>
+                    </div>
 
-                    <BInputGroup class="mb-4 position-relative">
-                        <template #append>
+                    <div class="input-group">
+                        
                             <button type="button" class="btn btn-sm btn-outline-secondary"
                                 @click="toggleConfirmPasswordVisibility">
                                 <FontAwesomeIcon :icon="showConfirmPassword ? 'eye-slash' : 'eye'" />
                             </button>
-                        </template>
-                        <BFormInput id="passwordConfirmation" :type="showConfirmPassword ? 'text' : 'password'"
-                            v-model="registerForm.password_confirmation" placeholder="Confirm password"
-                            :state="registerForm.errors.password_confirmation ? false : null" />
-                        <BFormInvalidFeedback v-if="registerForm.errors.password_confirmation">
+                        
+                        <input id="passwordConfirmation" :type="showConfirmPassword ? 'text' : 'password'" v-model="registerForm.password_confirmation" placeholder="Confirm password" class="form-control" :class="{ 'is-invalid': registerForm.errors.password_confirmation }">
+                        <div class="invalid-feedback d-block">
                             {{ registerForm.errors.password_confirmation }}
-                        </BFormInvalidFeedback>
-                    </BInputGroup>
+                        </div>
+                    </div>
 
-                    <BButton type="submit" variant="primary"
-                        class="w-100 d-flex align-items-center justify-content-center"
-                        :disabled="registerForm.processing">
-                        <BSpinner small class="me-2" v-if="registerForm.processing" label="Registering..." />
+                    <button type="submit" class="btn btn-primary w-100 d-flex align-items-center justify-content-center" :disabled="registerForm.processing">
+                        <span class="spinner-border spinner-border-sm me-2" v-if="registerForm.processing" role="status" aria-hidden="true"></span>
                         {{ registerForm.processing ? 'Registering...' : 'Register' }}
-                    </BButton>
-                </BForm>
+                    </button>
+                </form>
 
                 <div class="mt-3 text-center small">
                     Already have an account?
-                    <BLink :href="route('login')" class="text-dark">Log in here</BLink>
+                    <a :href="route('login')" class="text-dark">Log in here</a>
                 </div>
-            </BCard>
+            </div></div>
         </div>
     </div>
 </template>

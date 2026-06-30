@@ -1,26 +1,26 @@
 <template>
     <li class="offcanvas-menu-item">
-        <!-- Simple menu (no children) -->
+        
         <div v-if="!menu.has_descendants" class="menu-split border-bottom">
-            <BLink :href="menu.menu_url" class="menu-link flex-grow-1 text-decoration-none d-block py-2 px-3">
+            <a :href="menu.menu_url" class="menu-link flex-grow-1 text-decoration-none d-block py-2 px-3">
                 {{ menu.name }}
-            </BLink>
+            </a>
         </div>
 
-        <!-- Nested menu (with children) -->
+        
         <div v-else class="menu-split border-bottom d-flex align-items-center">
-            <!-- Left: link to URL -->
-            <BLink :href="menu.menu_url" class="menu-link flex-grow-1 text-decoration-none py-2 px-3">
+            
+            <a :href="menu.menu_url" class="menu-link flex-grow-1 text-decoration-none py-2 px-3">
                 {{ menu.name }}
-            </BLink>
+            </a>
 
-            <!-- Right: toggle submenu -->
+            
             <button class="submenu-toggle btn btn-link rounded-0 p-2" @click.stop="toggle">
                 <FontAwesomeIcon :icon="open ? 'chevron-down' : 'chevron-right'" />
             </button>
         </div>
 
-        <!-- Submenu -->
+        
         <transition name="slide">
             <ul v-show="open" class="offcanvas-submenu list-unstyled ps-3">
                 <template v-for="child in menu.children" :key="child.id">

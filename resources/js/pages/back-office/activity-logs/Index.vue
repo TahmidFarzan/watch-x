@@ -1,95 +1,122 @@
 <template>
 
     <Head title="Activity logs" />
-    <div class="dynamic-page">
-        <BCard>
-            <BRow class="g-3">
-                <BCol md="12">
-                    <BForm @submit.prevent="applyFilter" class="filter-form">
-                        <BRow class="g-3">
-                            <BCol md="4">
+    <div class="dynamic-page back-office-activity-logs-index-page">
+        <div class="card shadow-sm"><div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-12">
+                    <form @submit.prevent="applyFilter" class="filter-form">
+                        <div class="row g-3">
+                            <div class="col-md-4">
                                 <SelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.per-pages')"
                                     :multiple="false" fieldName="per_page" :selectedItem="filterForm.per_page"
                                     selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name"
                                     apiValueKey="id" placeholder="Par page"
                                     error=""/>
-                            </BCol>
+                            </div>
 
-                            <BCol md="4" v-if="showSubjectType" >
+                            <div v-if="showSubjectType" class="col-md-4">
                                 <SelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.activity-log-subject-types')"
                                     :multiple="false" fieldName="subject_type" :selectedItem="filterForm.subject_type"
                                     selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name"
                                     apiValueKey="id" placeholder="Select subject"
                                     error=""/>
-                            </BCol>
+                            </div>
 
-                            <BCol md="4">
+                            <div class="col-md-4">
                                 <SelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.users')"
                                     :multiple="false"  fieldName="causer_id" selectedLabelKey="name"
                                     selectedValueKey="id" apiLabelKey="name" apiValueKey="id" placeholder="Select causer"
                                     selectedItem="" error=""/>
-                            </BCol>
+                            </div>
 
-                            <BCol md="4">
-                                <BInputGroup prepend="Date">
-                                    <BFormInput type="date" v-model="filterForm.date" />
-                                </BInputGroup>
-                            </BCol>
+                            <div class="col-md-4">
+                                <div class="input-group"><span class="input-group-text">Date</span>
+                                    <input type="date" v-model="filterForm.date" class="form-control">
+                                </div>
+                            </div>
 
-                            <BCol md="4">
-                                <BFormInput type="search" v-model="filterForm.search" placeholder="Search logs..." />
-                            </BCol>
+                            <div class="col-md-4">
+                                <input type="search" v-model="filterForm.search" placeholder="Search logs..." class="form-control">
+                            </div>
 
-                            <BCol md="12">
+                            <div class="col-md-12">
                                 <div class="d-flex justify-content-center">
-                                    <BButton type="submit" variant="primary" :disabled="filterForm.processing">
-                                        <BSpinner small class="me-2" v-if="filterForm.processing" />
+                                    <button type="submit" :disabled="filterForm.processing" class="btn btn-primary">
+                                        <span class="spinner-border spinner-border-sm me-2" v-if="filterForm.processing" role="status" aria-hidden="true"></span>
                                         <FontAwesomeIcon icon="filter" class="me-2" />
                                         Filter
-                                    </BButton>
+                                    </button>
                                 </div>
-                            </BCol>
-                        </BRow>
-                    </BForm>
-                </BCol>
+                            </div>
+                        </div>
+                    </form>
+                </div>
 
-                <!-- Table -->
-                <BCol md="12">
+                
+                <div class="col-md-12">
                     <div class="table-container">
-                        <BTable :items="activityLogs?.data" :fields="tableFields" bordered responsive hover>
-                            <template #cell(sl)="data">
-                                {{ data.index + 1 }}
-                            </template>
-
-                            <template #cell(created_at)="data">
-                                {{ formatDateTime(data.item.created_at) }}
-                            </template>
-
-                            <template #cell(actions)="data">
-                                <div class="d-flex gap-2">
-                                    <BButton size="sm" variant="info"
-                                        :href="route('back-office.activity-logs.details', { id: data.item.id })">
-                                        <FontAwesomeIcon icon="info" /> Details
-                                    </BButton>
-                                    <BButton size="sm" variant="danger" @click="confirmDelete(data.item)">
-                                        <FontAwesomeIcon icon="trash" /> Trash
-                                    </BButton>
-                                </div>
-                            </template>
-                        </BTable>
+                        <div class="table-responsive">
+                        <table class="table align-middle mb-0 table-bordered table-hover table-sm">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col">SL</th>
+                                    <th scope="col">Log Name</th>
+                                    <th scope="col">Event</th>
+                                    <th scope="col">Created At</th>
+                                    <th scope="col">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(item, index) in activityLogs?.data || []" :key="item?.id || item?.slug || index">
+                                    <td>{{ index + 1 }}</td>
+                                    <td>{{ item?.log_name }}</td>
+                                    <td>{{ item?.event }}</td>
+                                    <td>{{ formatDateTime(item.created_at) }}</td>
+                                    <td>
+                                        <div class="d-flex flex-wrap gap-1 align-items-center">
+                                            <a :href="route('back-office.activity-logs.details', { id: item.id })" class="btn btn-info btn-sm">
+                                                <FontAwesomeIcon icon="info" /> Details
+                                            </a>
+                                            <button @click="confirmDelete(item)" class="btn btn-danger btn-sm" type="button">
+                                                <FontAwesomeIcon icon="trash" /> Delete
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr v-if="!(activityLogs?.data || []).length">
+                                    <td colspan="5" class="text-center text-muted py-4">No records found.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
 
                         <ModelPagination :pagination="paginationOnly" />
                     </div>
-                </BCol>
+                </div>
 
-            </BRow>
+            </div>
 
-            <BModal v-model="showDeleteModal" title="Delete Confirmation" @ok="() => handleDelete(deletingRow)"
-                ok-title="Yes, Delete" ok-variant="danger" :ok-disabled="deleteProcessing">
-                <p><strong>{{ deletingRow?.log_name }}</strong></p>
+            <div v-if="showDeleteModal" class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content shadow">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Delete Confirmation</h5>
+                        <button type="button" class="btn-close" aria-label="Close" @click="showDeleteModal = false"></button>
+                    </div>
+                    <div class="modal-body">
+<p><strong>{{ deletingRow?.log_name }}</strong></p>
                 <p>Are you sure you want to delete this activity log? This action cannot be undone.</p>
-            </BModal>
-        </BCard>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" @click="showDeleteModal = false">Cancel</button>
+                        <button type="button" class="btn btn-danger" :disabled="deleteProcessing" @click="() => handleDelete(deletingRow)">Yes, Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div v-if="showDeleteModal" class="modal-backdrop fade show"></div>
+        </div></div>
     </div>
 </template>
 
@@ -133,14 +160,6 @@ const filterForm = useForm({
     date: null,
     search: null
 })
-
-const tableFields = [
-    { key: 'sl', label: 'SL' },
-    { key: 'log_name', label: 'Log Name' },
-    { key: 'event', label: 'Event' },
-    { key: 'created_at', label: 'Created At' },
-    { key: 'actions', label: '', class: 'text-end' },
-]
 
 const paginationOnly = computed(() => {
     if (!activityLogs) return {}

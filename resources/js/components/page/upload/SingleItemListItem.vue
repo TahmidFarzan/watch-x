@@ -1,9 +1,9 @@
 <template>
     <div class="list-item" role="button" @click="goToUpload">
         <h6 class="title">
-            <BLink :href="upload?.public_url" class="text-decoration-none" @click.stop>
+            <a :href="upload?.public_url" class="text-decoration-none" @click.stop>
                 {{ upload?.name }}
-            </BLink>
+            </a>
         </h6>
     </div>
 </template>

@@ -1,16 +1,29 @@
 <template>
-    <BToastOrchestrator />
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+        <div v-for="message in messages" :key="message.id" class="toast show border-0 shadow" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header" :class="`text-bg-${message.variant}`">
+                <strong class="me-auto">{{ message.title }}</strong>
+                <button type="button" class="btn-close btn-close-white" aria-label="Close" @click="dismiss(message.id)"></button>
+            </div>
+            <div class="toast-body bg-white">
+                {{ message.body }}
+            </div>
+        </div>
+    </div>
 </template>
 
 <script setup>
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { usePage } from '@inertiajs/vue3'
-import { useToastController } from 'bootstrap-vue-next'
 
 const page = usePage()
-const { create: toastCreate } = useToastController()
 
 const flashMessage = computed(() => page.props.flashMessage)
+const messages = ref([])
+
+function dismiss(id) {
+    messages.value = messages.value.filter(message => message.id !== id)
+}
 
 function getToastOptions(status) {
     switch (status) {
@@ -52,14 +65,16 @@ watch(
         if (!newVal?.message) return
 
         const { variant, title } = getToastOptions(newVal.status)
+        const id = Date.now()
 
-        toastCreate({
+        messages.value.push({
+            id,
             title,
             body: newVal.message,
-            variant,
-            solid: true,
-            autoHideDelay: 3000
+            variant
         })
+
+        window.setTimeout(() => dismiss(id), 3000)
 
         page.props.flashMessage = null
     },

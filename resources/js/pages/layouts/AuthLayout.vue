@@ -1,129 +1,164 @@
 <template>
     <div class="auth-layout">
         <div class="header-navbar fixed-top d-flex align-items-center pt-2 pb-2 bg-light">
-            <BContainer fluid>
-                <BRow class="g-2 align-items-center">
-                    <BCol>
-                        <BLink :href="route('home')" class="logo d-flex align-items-center text-decoration-none">
+            <div class="container-fluid">
+                <div class="row g-2 align-items-center">
+                    <div class="col">
+                        <a :href="route('home')" class="logo d-flex align-items-center text-decoration-none">
                             <img :src="appLogo" :alt="appName" loading="lazy" />
                             <span class="ms-2">{{ appName }}</span>
-                        </BLink>
-                    </BCol>
+                        </a>
+                    </div>
 
-                    <BCol>
-                        <BRow class="g-2 align-items-center">
-                            <BCol>
+                    <div class="col">
+                        <div class="row g-2 align-items-center">
+                            <div class="col">
                                 <div class="d-flex justify-content-end">
-                                    <BButton v-if="offcanvasSidebarEnable" @click="toggleOffcanvasSidebarShow"
-                                        variant="outline-info" class="btn-offcanvas me-2">
+                                    <button v-if="offcanvasSidebarEnable" @click="toggleOffcanvasSidebarShow"
+                                        class="btn btn-outline-info btn-offcanvas me-2" type="button">
                                         <FontAwesomeIcon :icon="offcanvasSidebarShow ? 'xmark' : 'bars'" />
-                                    </BButton>
+                                    </button>
                                 </div>
-                            </BCol>
+                            </div>
 
-                            <BCol>
-                                <BNavbarNav>
-                                    <BDropdown end variant="link" class="nav-item ms-auto" toggle-class="nav-link">
-                                        <template #button-content>
+                            <div class="col">
+                                <ul class="navbar-nav align-items-end">
+                                    <div class="dropdown">
+                                        <button type="button" class="btn btn-light dropdown-toggle"
+                                            data-bs-toggle="dropdown" aria-expanded="false">
                                             <img :src="authUser?.profile_image_url || '/uploads/icons/auth/user.png'"
                                                 alt="profile" class="rounded-circle me-2" width="25" />
-                                        </template>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            <li>
+                                                <h6 class="dropdown-header mb-0">
+                                                    {{ authUser.name }}
+                                                </h6>
+                                            </li>
 
-                                        <BDropdownHeader v-if="authUser">
-                                            <h6 class="mb-0">
-                                                {{ authUser.name }}
-                                            </h6>
-                                        </BDropdownHeader>
+                                            <li>
+                                                <hr class="dropdown-divider">
+                                            </li>
 
-                                        <BDropdownDivider />
+                                            <li>
+                                                <a class="dropdown-item" :class="{
+                                                    active: isCurrentPage('/auth-user/profile/*'),
+                                                    'dropdown-item text-dark': true
+                                                }" :href="route('auth-user.profile.index')">
+                                                    <FontAwesomeIcon icon="user" class="me-2" />
+                                                    Profile
+                                                </a>
+                                            </li>
 
-                                        <BDropdownItem :href="route('auth-user.profile.index')" :link-class="{
-                                            active: isCurrentPage('/auth-user/profile/*'),
-                                            'dropdown-item text-dark': true
-                                        }">
-                                            <FontAwesomeIcon icon="user" class="me-2" />
-                                            Profile
-                                        </BDropdownItem>
+                                            <li>
+                                                <a class="dropdown-item" :class="{
+                                                    active: isCurrentPage('/auth-user/account/*'),
+                                                    'dropdown-item text-dark': true
+                                                }" :href="route('auth-user.account.index')">
+                                                    <FontAwesomeIcon icon="user-gear" class="me-2" />
+                                                    Account
+                                                </a>
+                                            </li>
 
-                                        <BDropdownItem :href="route('auth-user.account.index')" :link-class="{
-                                            active: isCurrentPage('/auth-user/account/*'),
-                                            'dropdown-item text-dark': true
-                                        }">
-                                            <FontAwesomeIcon icon="user-gear" class="me-2" />
-                                            Account
-                                        </BDropdownItem>
+                                            <template v-if="authUser?.is_super_admin">
+                                                <li>
+                                                    <hr class="dropdown-divider">
+                                                </li>
 
-                                        <template v-if="authUser?.is_super_admin">
-                                            <BDropdownDivider />
+                                                <li>
+                                                    <a class="dropdown-item"
+                                                        :href="route('back-office.settings.index')">
+                                                        <FontAwesomeIcon icon="gears" class="me-2" />
+                                                        Setting
+                                                    </a>
+                                                </li>
 
-                                            <BDropdownItem :href="route('back-office.settings.index')">
-                                                <FontAwesomeIcon icon="gears" class="me-2" />
-                                                Setting
-                                            </BDropdownItem>
+                                                <li>
+                                                    <hr class="dropdown-divider">
+                                                </li>
 
-                                            <BDropdownDivider />
+                                                <li>
+                                                    <a class="dropdown-item"
+                                                        :href="route('back-office.activity-logs.index')">
+                                                        <FontAwesomeIcon icon="chart-line" class="me-2" />
+                                                        Activity logs
+                                                    </a>
+                                                </li>
 
-                                            <BDropdownItem :href="route('back-office.activity-logs.index')">
-                                                <FontAwesomeIcon icon="chart-line" class="me-2" />
-                                                Activity logs
-                                            </BDropdownItem>
+                                                <li>
+                                                    <hr class="dropdown-divider">
+                                                </li>
 
-                                            <BDropdownDivider />
+                                                <li>
+                                                    <a class="dropdown-item" :href="route('log-viewer.index')">
+                                                        <FontAwesomeIcon icon="chart-line" class="me-2" />
+                                                        Log viewer
+                                                    </a>
+                                                </li>
 
-                                            <BDropdownItem :href="route('log-viewer.index')">
-                                                <FontAwesomeIcon icon="chart-line" class="me-2" />
-                                                Log viewer
-                                            </BDropdownItem>
+                                                <li>
+                                                    <hr class="dropdown-divider">
+                                                </li>
 
-                                            <BDropdownDivider />
+                                                <li>
+                                                    <a class="dropdown-item"
+                                                        :href="route('back-office.queue-monitor.index')">
+                                                        <FontAwesomeIcon icon="chart-line" class="me-2" />
+                                                        Queue monitor
+                                                    </a>
+                                                </li>
+                                            </template>
 
-                                            <BDropdownItem :href="route('back-office.queue-monitor.index')">
-                                                <FontAwesomeIcon icon="chart-line" class="me-2" />
-                                                Queue monitor
-                                            </BDropdownItem>
-                                        </template>
+                                            <li>
+                                                <hr class="dropdown-divider">
+                                            </li>
 
-                                        <BDropdownDivider />
-
-                                        <BDropdownItem @click="logoutShowConfirmationModal = true">
-                                            <FontAwesomeIcon icon="right-from-bracket" class="me-2" />
-                                            Logout
-                                        </BDropdownItem>
-                                    </BDropdown>
-                                </BNavbarNav>
-                            </BCol>
-                        </BRow>
-                    </BCol>
-                </BRow>
-            </BContainer>
+                                            <li>
+                                                <button type="button" class="dropdown-item"
+                                                    @click="logoutShowConfirmationModal = true">
+                                                    <FontAwesomeIcon icon="right-from-bracket" class="me-2" />
+                                                    Logout
+                                                </button>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <main class="main-container pt-4 mt-5">
-            <BContainer fluid>
-                <BRow>
-                    <BCol v-if="!offcanvasSidebarEnable" md="3" lg="2">
+            <div class="container-fluid">
+                <div class="row">
+                    <div v-if="!offcanvasSidebarEnable" class="col-md-3 col-lg-2">
                         <div class="border-end h-100 p-2">
                             <LayoutAuthMenuItems :authUser="authUser" />
                         </div>
-                    </BCol>
+                    </div>
 
-                    <BCol :md="offcanvasSidebarEnable ? 12 : 9" :lg="offcanvasSidebarEnable ? 12 : 10">
-                        <BBreadcrumb v-if="breadcrumbItems.length" class="border pt-3 mb-3 rounded">
-                            <BBreadcrumbItem v-for="(item, i) in breadcrumbItems" :key="i" :href="item.href"
-                                :active="item.active">
-                                {{ item.text }}
-                            </BBreadcrumbItem>
-                        </BBreadcrumb>
+                    <div :class="offcanvasSidebarEnable ? 'col-md-12 col-lg-12' : 'col-md-9 col-lg-10'">
+                        <nav v-if="breadcrumbItems.length" class="border bg-white px-3 py-2 mb-3 shadow-sm"
+                            aria-label="breadcrumb">
+                            <ol class="breadcrumb mb-0">
+                                <li v-for="(item, i) in breadcrumbItems" :key="i" class="breadcrumb-item"
+                                    :class="{ active: item.active }">
+                                    <a v-if="item.href && !item.active" :href="item.href">{{ item.text }}</a>
+                                    <span v-else>{{ item.text }}</span>
+                                </li>
+                            </ol>
+                        </nav>
 
-                        <BAlert v-if="authUser && !authUser.email_verified_at" variant="warning" dismissible
-                            :model-value="true">
+                        <div v-if="authUser && !authUser.email_verified_at" class="alert alert-warning" role="alert">
                             We've sent a verification email to your address.
-                        </BAlert>
+                        </div>
 
                         <slot />
-                    </BCol>
-                </BRow>
-            </BContainer>
+                    </div>
+                </div>
+            </div>
         </main>
 
         <footer class="footer py-3 border-top mt-4">
@@ -132,17 +167,44 @@
             </div>
         </footer>
 
-        <BOffcanvas v-if="offcanvasSidebarEnable" id="offcanvasMobileMenu" title="Menu" placement="start"
-            v-model="offcanvasSidebarShow" backdrop body-scrolling>
-            <LayoutAuthMenuItems :authUser="authUser" />
-        </BOffcanvas>
+        <div v-if="offcanvasSidebarShow" class="offcanvas offcanvas-start show" tabindex="-1"
+            style="visibility: visible;">
+            <div class="offcanvas-header">
+                <h5 class="offcanvas-title">Menu</h5>
+                <button type="button" class="btn-close" aria-label="Close"
+                    @click="offcanvasSidebarShow = false"></button>
+            </div>
+            <div class="offcanvas-body">
+                <LayoutAuthMenuItems :authUser="authUser" />
+            </div>
+        </div>
+        <div v-if="offcanvasSidebarShow" class="offcanvas-backdrop fade show" @click="offcanvasSidebarShow = false">
+        </div>
 
         <FlashMessage />
 
-        <BModal v-if="authUser" v-model="logoutShowConfirmationModal" title="Logout Confirmation" @ok="handleLogout"
-            :ok-disabled="logoutProcessing" ok-title="Logout">
-            Are you sure you want to logout?
-        </BModal>
+        <div v-if="logoutShowConfirmationModal" class="modal fade show d-block" tabindex="-1" role="dialog"
+            aria-modal="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content shadow">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Logout Confirmation</h5>
+                        <button type="button" class="btn-close" aria-label="Close"
+                            @click="logoutShowConfirmationModal = false"></button>
+                    </div>
+                    <div class="modal-body">
+                        Are you sure you want to logout?
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary"
+                            @click="logoutShowConfirmationModal = false">Cancel</button>
+                        <button type="button" class="btn btn-primary" :disabled="logoutProcessing"
+                            @click="handleLogout">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div v-if="logoutShowConfirmationModal" class="modal-backdrop fade show"></div>
     </div>
 </template>
 

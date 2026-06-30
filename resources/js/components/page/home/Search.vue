@@ -1,13 +1,13 @@
 <template>
-    <BForm @submit.prevent="submit">
-        <BInputGroup class="mt-3">
-            <BFormInput type="search" v-model="form.search" placeholder="Search..." />
-            <BButton type="submit" variant="primary" :disabled="form.processing">
-                <BSpinner v-if="form.processing" small class="me-2" />
+    <form @submit.prevent="submit">
+        <div class="input-group">
+            <input type="search" v-model="form.search" placeholder="Search..." class="form-control">
+            <button type="submit" :disabled="form.processing" class="btn btn-primary">
+                <span v-if="form.processing" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
                 <FontAwesomeIcon icon="magnifying-glass" />
-            </BButton>
-        </BInputGroup>
-    </BForm>
+            </button>
+        </div>
+    </form>
 </template>
 
 <script setup>

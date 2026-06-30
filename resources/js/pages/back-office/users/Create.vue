@@ -2,51 +2,48 @@
 
     <Head :title="isUpdate ? `${user?.name}` + ' edit' : 'Client create'" />
 
-    <div class="dynamic-page">
-        <BCard :header="isUpdate ? `${user?.name}` + ' edit' : 'Client create'" header-tag="header">
-            <BForm @submit.prevent="handleSave" enctype="multipart/form-data" name="saveForm">
-                <BRow class="g-3">
-                    <BCol md="6">
-                        <BFormGroup>
-                            <template #label>
+    <div class="dynamic-page back-office-users-create-page">
+        <div class="card shadow-sm"><div class="card-header fw-semibold">isUpdate ? `${user?.name}` + ' edit' : 'Client create'</div><div class="card-body">
+            <form @submit.prevent="handleSave" enctype="multipart/form-data" name="saveForm">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">
                                 Name <span class="text-danger">*</span>
-                            </template>
-                            <BFormInput v-model="saveForm.name" type="text"
-                                :state="saveForm.errors.name ? false : null" />
-                            <BFormInvalidFeedback v-if="saveForm.errors.name">
+                            </label>
+                            <input v-model="saveForm.name" type="text" class="form-control" :class="{ 'is-invalid': saveForm.errors.name }">
+                            <div class="invalid-feedback d-block">
                                 {{ saveForm.errors.name }}
-                            </BFormInvalidFeedback>
-                        </BFormGroup>
-                    </BCol>
+                            </div>
+                        </div>
+                    </div>
 
-                    <BCol md="6">
-                        <BFormGroup>
-                            <template #label>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">
                                 Email <span class="text-danger">*</span>
-                            </template>
-                            <BFormInput v-model="saveForm.email" type="email"
-                                :state="saveForm.errors.email ? false : null" />
-                            <BFormInvalidFeedback v-if="saveForm.errors.email">
+                            </label>
+                            <input v-model="saveForm.email" type="email" class="form-control" :class="{ 'is-invalid': saveForm.errors.email }">
+                            <div class="invalid-feedback d-block">
                                 {{ saveForm.errors.email }}
-                            </BFormInvalidFeedback>
-                        </BFormGroup>
-                    </BCol>
+                            </div>
+                        </div>
+                    </div>
 
-                    <BCol md="6">
-                        <BFormGroup label="Birth Date">
-                            <BFormInput v-model="saveForm.birth_date" type="date"
-                                :state="saveForm.errors.birth_date ? false : null" />
-                            <BFormInvalidFeedback v-if="saveForm.errors.birth_date">
+                    <div class="col-md-6">
+                        <div class="mb-3"><label class="form-label">Birth Date</label>
+                            <input v-model="saveForm.birth_date" type="date" class="form-control" :class="{ 'is-invalid': saveForm.errors.birth_date }">
+                            <div class="invalid-feedback d-block">
                                 {{ saveForm.errors.birth_date }}
-                            </BFormInvalidFeedback>
-                        </BFormGroup>
-                    </BCol>
+                            </div>
+                        </div>
+                    </div>
 
-                    <BCol md="6">
-                        <BFormGroup>
-                            <template #label>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">
                                 Gender <span class="text-danger">*</span>
-                            </template>
+                            </label>
                             <SelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.genders')"
                                 :multiple="false" fieldName="gender" :selectedItem="saveForm.gender"
                                 selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
@@ -54,14 +51,14 @@
                             <div v-if="saveForm.errors.gender" class="invalid-feedback d-block">
                                 {{ saveForm.errors.gender }}
                             </div>
-                        </BFormGroup>
-                    </BCol>
+                        </div>
+                    </div>
 
-                    <BCol md="6">
-                        <BFormGroup label="Religion">
-                            <template #label>
+                    <div class="col-md-6">
+                        <div class="mb-3"><label class="form-label">Religion</label>
+                            <label class="form-label">
                                 Religion <span class="text-danger">*</span>
-                            </template>
+                            </label>
 
                             <SelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.religions')"
                                 :multiple="false" fieldName="religion" :selectedItem="saveForm.religion"
@@ -70,14 +67,14 @@
                             <div v-if="saveForm.errors.religion" class="invalid-feedback d-block">
                                 {{ saveForm.errors.religion }}
                             </div>
-                        </BFormGroup>
-                    </BCol>
+                        </div>
+                    </div>
 
-                    <BCol md="6">
-                        <BFormGroup>
-                            <template #label>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">
                                 Marital Status <span class="text-danger">*</span>
-                            </template>
+                            </label>
                             <SelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.marital-statuses')"
                                 :multiple="false" fieldName="marital_status" :selectedItem="saveForm.marital_status"
                                 selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
@@ -85,11 +82,11 @@
                             <div v-if="saveForm.errors.marital_status" class="invalid-feedback d-block">
                                 {{ saveForm.errors.marital_status }}
                             </div>
-                        </BFormGroup>
-                    </BCol>
+                        </div>
+                    </div>
 
-                    <BCol md="6">
-                        <BFormGroup label="Mobile">
+                    <div class="col-md-6">
+                        <div class="mb-3"><label class="form-label">Mobile</label>
                             <VueTelInput v-model="saveForm.mobile" :state="saveForm.errors.mobile ? false : null"
                                 :class="{ 'is-invalid': saveForm.errors.mobile }" placeholder="Enter mobile number"
                                 mode="international" :autoFormat="true" :disabledFetchingCountry="true"
@@ -100,24 +97,23 @@
                                     showSearchBox: true,
                                     searchBoxPlaceholder: 'Search country...'
                                 }" />
-                            <BFormInvalidFeedback v-if="saveForm.errors.mobile">
+                            <div class="invalid-feedback d-block">
                                 {{ saveForm.errors.mobile }}
-                            </BFormInvalidFeedback>
-                        </BFormGroup>
-                    </BCol>
+                            </div>
+                        </div>
+                    </div>
 
-                    <BCol md="6">
-                        <BFormGroup label="Profession">
-                            <BFormInput v-model="saveForm.profession" :state="saveForm.errors.profession ? false : null"
-                                placeholder="Enter profession" />
-                            <BFormInvalidFeedback v-if="saveForm.errors.profession">
+                    <div class="col-md-6">
+                        <div class="mb-3"><label class="form-label">Profession</label>
+                            <input v-model="saveForm.profession" placeholder="Enter profession" class="form-control" :class="{ 'is-invalid': saveForm.errors.profession }">
+                            <div class="invalid-feedback d-block">
                                 {{ saveForm.errors.profession }}
-                            </BFormInvalidFeedback>
-                        </BFormGroup>
-                    </BCol>
+                            </div>
+                        </div>
+                    </div>
 
 
-                    <BCol md="6">
+                    <div class="col-md-6">
                         <div v-if="authUser?.is_super_admin">
 
                             <label class="form-label fw-medium">
@@ -142,9 +138,9 @@
                             </div>
 
                         </div>
-                    </BCol>
+                    </div>
 
-                    <BCol md="12">
+                    <div class="col-md-12">
                         <div v-if="!saveForm.is_super_admin">
 
                             <SelectByGroupApi :selectedItem="saveForm.user_permission_ids"
@@ -158,110 +154,99 @@
                             </div>
 
                         </div>
-                    </BCol>
+                    </div>
 
-                    <BCol md="6">
-                        <BFormGroup label="Set as verify email">
-                            <BFormCheckbox v-model="saveForm.set_as_verify_email" switch>
-                            </BFormCheckbox>
-                        </BFormGroup>
-                    </BCol>
+                    <div class="col-md-6">
+                        <div class="mb-3"><label class="form-label">Set as verify email</label>
+                            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" v-model="saveForm.set_as_verify_email"><label class="form-check-label"></label></div>
+                        </div>
+                    </div>
 
-                    <BCol md="6">
-                        <BFormGroup label="Send verify email">
-                            <BFormCheckbox v-model="saveForm.send_verify_email" switch>
-                            </BFormCheckbox>
-                        </BFormGroup>
-                    </BCol>
+                    <div class="col-md-6">
+                        <div class="mb-3"><label class="form-label">Send verify email</label>
+                            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" v-model="saveForm.send_verify_email"><label class="form-check-label"></label></div>
+                        </div>
+                    </div>
 
-                    <BCol md="6">
-                        <BFormGroup label="Change password">
-                            <BFormCheckbox v-model="saveForm.change_password" switch>
-                            </BFormCheckbox>
-                        </BFormGroup>
-                    </BCol>
+                    <div class="col-md-6">
+                        <div class="mb-3"><label class="form-label">Change password</label>
+                            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" v-model="saveForm.change_password"><label class="form-check-label"></label></div>
+                        </div>
+                    </div>
 
 
-                    <BCol md="12" v-if="saveForm.change_password">
-                        <BRow class="g-3">
+                    <div v-if="saveForm.change_password" class="col-md-12">
+                        <div class="row g-3">
 
-                            <BCol md="6">
-                                <BFormGroup>
-                                    <template #label>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">
                                         New password <span class="text-danger">*</span>
-                                    </template>
-                                    <BInputGroup>
-                                        <template #append>
+                                    </label>
+                                    <div class="input-group">
+                                        
                                             <button type="button" class="btn btn-sm btn-outline-secondary"
                                                 @click="togglePasswordVisibility">
                                                 <FontAwesomeIcon :icon="showPassword ? 'eye-slash' : 'eye'" />
                                             </button>
-                                        </template>
-                                        <BFormInput id="password" :type="showPassword ? 'text' : 'password'"
-                                            v-model="saveForm.password" placeholder="Enter password"
-                                            :state="saveForm.errors.password ? false : null"
-                                            :required="saveForm.change_password" />
-                                        <BFormInvalidFeedback v-if="saveForm.errors.password">
+                                        
+                                        <input id="password" :type="showPassword ? 'text' : 'password'" v-model="saveForm.password" placeholder="Enter password" :required="saveForm.change_password" class="form-control" :class="{ 'is-invalid': saveForm.errors.password }">
+                                        <div class="invalid-feedback d-block">
                                             {{ saveForm.errors.password }}
-                                        </BFormInvalidFeedback>
-                                    </BInputGroup>
-                                </BFormGroup>
-                            </BCol>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
 
-                            <BCol md="6">
-                                <BFormGroup label="Confirm new password">
-                                    <template #label>
+                            <div class="col-md-6">
+                                <div class="mb-3"><label class="form-label">Confirm new password</label>
+                                    <label class="form-label">
                                         Confirm new password <span class="text-danger">*</span>
-                                    </template>
-                                    <BInputGroup>
-                                        <template #append>
+                                    </label>
+                                    <div class="input-group">
+                                        
                                             <button type="button" class="btn btn-sm btn-outline-secondary"
                                                 @click="toggleConfirmPasswordVisibility">
                                                 <FontAwesomeIcon :icon="showConfirmPassword ? 'eye-slash' : 'eye'" />
                                             </button>
-                                        </template>
-                                        <BFormInput id="passwordConfirmation"
-                                            :type="showConfirmPassword ? 'text' : 'password'"
-                                            v-model="saveForm.password_confirmation" placeholder="Confirm password"
-                                            :state="saveForm.errors.password_confirmation ? false : null"
-                                            :required="saveForm.change_password" />
-                                        <BFormInvalidFeedback v-if="saveForm.errors.password_confirmation">
+                                        
+                                        <input id="passwordConfirmation" :type="showConfirmPassword ? 'text' : 'password'" v-model="saveForm.password_confirmation" placeholder="Confirm password" :required="saveForm.change_password" class="form-control" :class="{ 'is-invalid': saveForm.errors.password_confirmation }">
+                                        <div class="invalid-feedback d-block">
                                             {{ saveForm.errors.password_confirmation }}
-                                        </BFormInvalidFeedback>
-                                    </BInputGroup>
-                                </BFormGroup>
-                            </BCol>
-                        </BRow>
-                    </BCol>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
-                    <BCol md="12">
-                        <BFormGroup label="Profile Image">
-                            <BFormInput v-model="saveForm.profile_image_url" type="url"
-                                :state="saveForm.errors.profile_image_url ? false : null" />
+                    <div class="col-md-12">
+                        <div class="mb-3"><label class="form-label">Profile Image</label>
+                            <input v-model="saveForm.profile_image_url" type="url" class="form-control" :class="{ 'is-invalid': saveForm.errors.profile_image_url }">
 
                             <p class=" text-sm text-muted">
                                 Please upload image to a free image server like <b>
-                                    <BLink href="https://imgbb.com/">Imgbb</BLink>
+                                    <a href="https://imgbb.com/">Imgbb</a>
                                 </b>
                                 and add the direct link here.
                             </p>
 
-                            <BFormInvalidFeedback v-if="saveForm.errors.profile_image_url">
+                            <div class="invalid-feedback d-block">
                                 {{ saveForm.errors.profile_image_url }}
-                            </BFormInvalidFeedback>
-                        </BFormGroup>
-                    </BCol>
+                            </div>
+                        </div>
+                    </div>
 
-                    <BCol md="12" class="text-center">
-                        <BButton type="submit" variant="outline-success" :disabled="saveForm.processing" size="sm">
-                            <BSpinner small v-if="saveForm.processing" />
+                    <div class="col-md-12 text-center">
+                        <button type="submit" :disabled="saveForm.processing" class="btn btn-outline-success btn-sm">
+                            <span v-if="saveForm.processing" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
                             <FontAwesomeIcon icon="save" v-else class="me-1" />
                             Save
-                        </BButton>
-                    </BCol>
-                </BRow>
-            </BForm>
-        </BCard>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div></div>
     </div>
 </template>
 

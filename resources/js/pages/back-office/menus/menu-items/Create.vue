@@ -2,8 +2,8 @@
 
     <Head :title="isUpdate ? `${menuItem?.name}` + ' edit' : 'Menu item create'" />
 
-    <div class="dynamic-page">
-        <BCard :header="isUpdate ? `${menuItem?.name}` + ' edit' : 'Menu item create'" header-tag="header">
+    <div class="dynamic-page back-office-menus-menu-items-create-page">
+        <div class="card shadow-sm"><div class="card-header fw-semibold">isUpdate ? `${menuItem?.name}` + ' edit' : 'Menu item create'</div><div class="card-body">
             <div>
                 Latest Url:
 
@@ -41,34 +41,33 @@
                 </span>
             </div>
 
-            <BForm @submit.prevent="handleSave" enctype="multipart/form-data" name="saveForm">
-                <BRow class="g-3">
-                    <BCol md="6">
-                        <BFormGroup>
-                            <template #label>
+            <form @submit.prevent="handleSave" enctype="multipart/form-data" name="saveForm">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">
                                 Name <span class="text-danger">*</span>
-                            </template>
-                            <BFormInput v-model="saveForm.name" :state="saveForm.errors.name ? false : null"
-                                placeholder="Enter name" size="sm" />
-                            <BFormInvalidFeedback v-if="saveForm.errors.name">
+                            </label>
+                            <input v-model="saveForm.name" placeholder="Enter name" size="sm" class="form-control" :class="{ 'is-invalid': saveForm.errors.name }">
+                            <div class="invalid-feedback d-block">
                                 {{ saveForm.errors.name }}
-                            </BFormInvalidFeedback>
-                        </BFormGroup>
-                    </BCol>
+                            </div>
+                        </div>
+                    </div>
 
-                    <BCol md="12">
-                        <BRow class="g-3">
-                            <BCol md="6">
-                                <BFormGroup label="Has Parent">
-                                    <BFormCheckbox v-model="saveForm.has_parent" switch size="sm" />
-                                </BFormGroup>
-                            </BCol>
+                    <div class="col-md-12">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="mb-3"><label class="form-label">Has Parent</label>
+                                    <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" v-model="saveForm.has_parent"><label class="form-check-label"></label></div>
+                                </div>
+                            </div>
 
-                            <BCol md="6" v-if="saveForm.has_parent">
-                                <BFormGroup>
-                                    <template #label>
+                            <div v-if="saveForm.has_parent" class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">
                                         Parent <span class="text-danger">*</span>
-                                    </template>
+                                    </label>
 
                                     <SelectInfinityLoadingApi :selectedItem="menuItem?.parent"
                                         fieldName="parent_id" :form="saveForm"
@@ -77,45 +76,44 @@
                                         selectedValueKey="id" apiLabelKey="indentation_name" apiValueKey="id"
                                         :multiple="false" />
 
-                                    <BFormInvalidFeedback v-if="saveForm.errors.parent_id">
+                                    <div class="invalid-feedback d-block">
                                         {{ saveForm.errors.parent_id }}
-                                    </BFormInvalidFeedback>
-                                </BFormGroup>
-                            </BCol>
-                        </BRow>
-                    </BCol>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
-                    <BCol md="12">
-                        <BRow class="g-3">
-                            <BCol md="6">
-                                <BRow>
-                                    <BCol md="4" class="d-flex align-items-center">
+                    <div class="col-md-12">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="row">
+                                    <div class="col-md-4 d-flex align-items-center">
                                         <label class="col-form-label col-form-label-sm">Custom</label>
-                                    </BCol>
-                                    <BCol md="8">
-                                        <BFormCheckbox v-model="saveForm.is_custom" switch size="sm" />
-                                    </BCol>
-                                </BRow>
-                            </BCol>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" v-model="saveForm.is_custom"><label class="form-check-label"></label></div>
+                                    </div>
+                                </div>
+                            </div>
 
-                            <BCol md="6" v-if="saveForm.is_custom">
-                                <BFormGroup>
-                                    <template #label>
+                            <div v-if="saveForm.is_custom" class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">
                                         Url <span class="text-danger">*</span>
-                                    </template>
-                                    <BFormInput v-model="saveForm.url" :state="saveForm.errors.url ? false : null"
-                                        placeholder="Enter url" size="sm" type="url" />
-                                    <BFormInvalidFeedback v-if="saveForm.errors.url">
+                                    </label>
+                                    <input v-model="saveForm.url" placeholder="Enter url" size="sm" type="url" class="form-control" :class="{ 'is-invalid': saveForm.errors.url }">
+                                    <div class="invalid-feedback d-block">
                                         {{ saveForm.errors.url }}
-                                    </BFormInvalidFeedback>
-                                </BFormGroup>
-                            </BCol>
+                                    </div>
+                                </div>
+                            </div>
 
-                            <BCol md="6" v-if="!saveForm.is_custom">
-                                <BFormGroup>
-                                    <template #label>
+                            <div v-if="!saveForm.is_custom" class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">
                                         Menu model <span class="text-danger">*</span>
-                                    </template>
+                                    </label>
 
                                     <SelectInfinityLoadingApi :selectedItem="saveForm?.menu_model_type"
                                         fieldName="menu_model_type" :form="saveForm"
@@ -123,17 +121,17 @@
                                         :error="saveForm.errors.menu_model_type" selectedLabelKey="name"
                                         selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="false" />
 
-                                    <BFormInvalidFeedback v-if="saveForm.errors.menu_model_type">
+                                    <div class="invalid-feedback d-block">
                                         {{ saveForm.errors.menu_model_type }}
-                                    </BFormInvalidFeedback>
-                                </BFormGroup>
-                            </BCol>
+                                    </div>
+                                </div>
+                            </div>
 
-                            <BCol md="6" v-if="!saveForm.is_custom">
-                                <BFormGroup>
-                                    <template #label>
+                            <div v-if="!saveForm.is_custom" class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">
                                         Model Record <span class="text-danger">*</span>
-                                    </template>
+                                    </label>
 
                                     <SelectInfinityLoadingApi
                                         v-if="saveForm.menu_model_type == menuItemModels.UPLOAD_CATEGORY"
@@ -151,36 +149,35 @@
                                         selectedValueKey="id" apiLabelKey="indentation_title" apiValueKey="id"
                                         :multiple="false" :placeholder="'Select record'" />
 
-                                    <BFormInvalidFeedback v-if="saveForm.errors.menu_model_id">
+                                    <div class="invalid-feedback d-block">
                                         {{ saveForm.errors.menu_model_id }}
-                                    </BFormInvalidFeedback>
-                                </BFormGroup>
-                            </BCol>
+                                    </div>
+                                </div>
+                            </div>
 
-                        </BRow>
+                        </div>
 
-                    </BCol>
+                    </div>
 
-                    <BCol md="6">
-                        <BFormGroup label="Position">
-                            <BFormInput v-model="saveForm.position" :state="saveForm.errors.position ? false : null"
-                                placeholder="Enter position" size="sm" type="number" />
-                            <BFormInvalidFeedback v-if="saveForm.errors.position">
+                    <div class="col-md-6">
+                        <div class="mb-3"><label class="form-label">Position</label>
+                            <input v-model="saveForm.position" placeholder="Enter position" size="sm" type="number" class="form-control" :class="{ 'is-invalid': saveForm.errors.position }">
+                            <div class="invalid-feedback d-block">
                                 {{ saveForm.errors.position }}
-                            </BFormInvalidFeedback>
-                        </BFormGroup>
-                    </BCol>
+                            </div>
+                        </div>
+                    </div>
 
-                    <BCol md="12" class="text-center">
-                        <BButton type="submit" variant="outline-success" :disabled="saveForm.processing" size="sm">
-                            <BSpinner small v-if="saveForm.processing" />
+                    <div class="col-md-12 text-center">
+                        <button type="submit" :disabled="saveForm.processing" class="btn btn-outline-success btn-sm">
+                            <span v-if="saveForm.processing" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
                             <FontAwesomeIcon icon="save" v-else class="me-1" />
                             Save
-                        </BButton>
-                    </BCol>
-                </BRow>
-            </BForm>
-        </BCard>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div></div>
     </div>
 </template>
 

@@ -26,33 +26,33 @@
             :href="route('feeds.latest-uploads', { feedType: 'atom' })" />
     </Head>
 
-    <div class="dynamic-page">
-        <BRow class="g-3">
-            <BCol md="12">
-                <BCard>
-                    <BRow class="g-3" cols="1" cols-md="1">
+    <div class="dynamic-page latest-page">
+        <div class="row g-3">
+            <div class="col-md-12">
+                <div class="card shadow-sm"><div class="card-body">
+                    <div class="row row-cols-1 row-cols-md-1 g-3">
 
-                        <BCol>
+                        <div class="col">
                             <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.TOP" />
-                        </BCol>
+                        </div>
 
-                        <BCol>
-                            <BRow class="g-3 mb-2" cols="1" cols-md="2" cols-lg="3">
-                                <BCol v-for="(upload, index) in uploads.data" :key="index">
+                        <div class="col">
+                            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-2">
+                                <div v-for="(upload, index) in uploads.data" :key="index" class="col">
                                     <UploadSingleItemCard :upload="upload" />
-                                </BCol>
-                            </BRow>
+                                </div>
+                            </div>
 
                             <ModelPagination :pagination="paginationOnly" />
-                        </BCol>
+                        </div>
 
-                        <BCol>
+                        <div class="col">
                             <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BOTTOM" />
-                        </BCol>
-                    </BRow>
-                </BCard>
-            </BCol>
-        </BRow>
+                        </div>
+                    </div>
+                </div></div>
+            </div>
+        </div>
     </div>
 </template>
 

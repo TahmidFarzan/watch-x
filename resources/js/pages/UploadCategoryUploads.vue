@@ -27,55 +27,52 @@
             :href="uploadCategory?.feeds_atom_url" />
     </Head>
 
-    <div class="dynamic-page">
-        <BRow class="g-3">
+    <div class="dynamic-page upload-category-uploads-page">
+        <div class="row g-3">
 
-            <BCol md="12">
-                <BCard>
-                    <BRow class="g-2">
-                        <BCol md="3">
+            <div class="col-md-12">
+                <div class="card shadow-sm"><div class="card-body">
+                    <div class="row g-2">
+                        <div class="col-md-3">
                             <MediaBlurImage v-if="uploadCategory?.thumbnail_url" :src="uploadCategory?.thumbnail_url"
                                 :alt="uploadCategory?.name" />
-                        </BCol>
+                        </div>
 
-                        <BCol md="9">
+                        <div class="col-md-9">
                             <h4>{{ uploadCategory?.name }}</h4>
                             <h6 v-if="uploadCategory?.parent">
-                                <BLink :href="uploadCategory?.parent?.public_url"
-                                    class="text-muted text-decoration-none fw-bold">
+                                <a :href="uploadCategory?.parent?.public_url" class="text-muted text-decoration-none fw-bold">
                                     {{ uploadCategory?.parent?.name }}
-                                </BLink>
+                                </a>
                             </h6>
                             <p v-if="uploadCategory?.brief">{{ uploadCategory?.brief }}</p>
 
-                            <BBadge v-for="node in uploadCategory?.bloodline || []" :key="node.id" variant="primary"
-                                class="p-2 m-2">
+                            <span v-for="node in uploadCategory?.bloodline || []" :key="node.id" class="badge text-bg-primary p-2 m-2">
 
-                                <BLink :href="node?.public_url" class="text-decoration-none text-white fw-bold"
-                                    v-if="node?.id != uploadCategory?.id">
+                                <a :href="node?.public_url" class="text-decoration-none text-white fw-bold" v-if="node?.id != uploadCategory?.id">
                                     {{ node?.name }}
-                                </BLink>
+                                </a>
 
-                            </BBadge>
+                            </span>
 
-                        </BCol>
-                    </BRow>
-                </BCard>
-            </BCol>
+                        </div>
+                    </div>
+                </div></div>
+            </div>
 
-            <BCol md="12">
+            <div class="col-md-12">
                 <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BETWEEN" />
-            </BCol>
+            </div>
 
-            <BCol md="12">
-                <BCard>
-                    <BRow class="g-3" cols="1" cols-md="1">
+            <div class="col-md-12">
+                <div class="card shadow-sm"><div class="card-body">
+                    <div class="row row-cols-1 row-cols-md-1 g-3">
 
-                        <BCol>
-                            <BForm @submit.prevent="applyFilter" class="filter-form">
-                                <BRow class="g-3">
+                        <div class="col">
+                            <form @submit.prevent="applyFilter" class="filter-form">
+                                <div class="row g-3">
 
-                                    <BCol lg="4" md="4">
+                                    <div class="col-md-4 col-lg-4">
                                         <SelectInfinityLoadingApi fieldName="upload_category_id" :form="filterForm"
                                             :apiUrl="route('search.upload-category-tree') + '?parent_id=' + uploadCategory?.id"
                                             :error="filterForm.errors.upload_category_id"
@@ -83,63 +80,56 @@
                                             :selectedItem="filterForm?.upload_category_id" selectedValueKey="id"
                                             apiLabelKey="indentation_name" apiValueKey="id" :multiple="false"
                                             placeholder="Select category" />
-                                    </BCol>
+                                    </div>
 
-                                    <BCol lg="4" md="4">
+                                    <div class="col-md-4 col-lg-4">
                                         <SelectInfinityLoadingApi fieldName="upload_tag_ids" :form="filterForm"
                                             :apiUrl="route('search.upload-tags')"
                                             :error="filterForm.errors.upload_tag_ids" selectedLabelKey="name"
                                             selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="true"
                                             :selectedItem="filterForm?.upload_tag_ids" placeholder="Select tags" />
-                                    </BCol>
+                                    </div>
 
-                                    <BCol lg="4" md="4">
+                                    <div class="col-md-4 col-lg-4">
                                         <div class="d-flex gap-3">
-                                            <BFormCheckbox v-model="filterForm.is_trending" switch>
-                                                Trending
-                                            </BFormCheckbox>
+                                            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" v-model="filterForm.is_trending"><label class="form-check-label">Trending</label></div>
 
-                                            <BFormCheckbox v-model="filterForm.is_populer" switch>
-                                                Populer
-                                            </BFormCheckbox>
+                                            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" v-model="filterForm.is_populer"><label class="form-check-label">Populer</label></div>
 
-                                            <BFormCheckbox v-model="filterForm.is_latest_release" switch>
-                                                New released
-                                            </BFormCheckbox>
+                                            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" v-model="filterForm.is_latest_release"><label class="form-check-label">New released</label></div>
                                         </div>
-                                    </BCol>
+                                    </div>
 
-                                    <BCol lg="8" md="8">
-                                        <BFormInput type="search" v-model="filterForm.search"
-                                            placeholder="Search ..." />
-                                    </BCol>
+                                    <div class="col-md-8 col-lg-8">
+                                        <input type="search" v-model="filterForm.search" placeholder="Search ..." class="form-control">
+                                    </div>
 
-                                    <BCol lg="4" md="4">
+                                    <div class="col-md-4 col-lg-4">
                                         <div class="d-flex justify-content-center">
-                                            <BButton type="submit" variant="primary" :disabled="filterForm.processing">
-                                                <BSpinner small class="me-2" v-if="filterForm.processing" />
+                                            <button type="submit" :disabled="filterForm.processing" class="btn btn-primary">
+                                                <span class="spinner-border spinner-border-sm me-2" v-if="filterForm.processing" role="status" aria-hidden="true"></span>
                                                 <FontAwesomeIcon icon="filter" class="me-2" />
                                                 Filter
-                                            </BButton>
+                                            </button>
                                         </div>
-                                    </BCol>
-                                </BRow>
-                            </BForm>
-                        </BCol>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
 
-                        <BCol>
-                            <BRow class="g-3 mb-2" cols="1" cols-md="2" cols-lg="3">
-                                <BCol v-for="(upload, index) in uploads.data" :key="index">
+                        <div class="col">
+                            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-2">
+                                <div v-for="(upload, index) in uploads.data" :key="index" class="col">
                                     <UploadSingleItemCard :upload="upload" />
-                                </BCol>
-                            </BRow>
+                                </div>
+                            </div>
 
                             <ModelPagination :pagination="paginationOnly" />
-                        </BCol>
-                    </BRow>
-                </BCard>
-            </BCol>
-        </BRow>
+                        </div>
+                    </div>
+                </div></div>
+            </div>
+        </div>
     </div>
 </template>
 

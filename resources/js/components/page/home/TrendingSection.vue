@@ -1,5 +1,5 @@
 <template>
-    <BCard title="Trending" class="trending-section">
+    <div title="Trending" class="card shadow-sm trending-section"><div class="card-body">
         <Swiper :slides-per-view="1" :space-between="20" :autoplay="{ delay: 4000, disableOnInteraction: false }"
             :pagination="{ el: '.trending-pagination', clickable: true }" :breakpoints="breakpoints" :modules="modules"
             @swiper="onSwiper" @slideChange="hasSlid = true" @reachEnd="onReachEnd" @reachBeginning="onReachBeginning">
@@ -11,17 +11,17 @@
         <div class="swiper-pagination trending-pagination mb-2"></div>
 
         <div class="d-flex justify-content-between align-items-center mt-2">
-            <BButton size="sm" @click="prevSet">
+            <button @click="prevSet" class="btn btn-primary btn-sm" type="button">
                 <FontAwesomeIcon icon="angle-left" />
-            </BButton>
+            </button>
 
             <span>Set {{ setIndex + 1 }}</span>
 
-            <BButton size="sm" @click="nextSet">
+            <button @click="nextSet" class="btn btn-primary btn-sm" type="button">
                 <FontAwesomeIcon icon="angle-right" />
-            </BButton>
+            </button>
         </div>
-    </BCard>
+    </div></div>
 </template>
 
 <script setup>

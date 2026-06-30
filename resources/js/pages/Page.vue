@@ -8,10 +8,10 @@
         <meta v-if="metaKeywords" name="keywords" :content="metaKeywords" />
     </Head>
 
-    <div class="space-y-6">
+    <div class="dynamic-page page-page">
         <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.TOP" />
 
-        <div v-if="page?.body" class="prose max-w-none" v-html="page.body" />
+        <div v-if="page?.body" class="page-content my-4" v-html="page.body" />
 
         <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BOTTOM" />
     </div>
@@ -22,7 +22,6 @@ import { computed } from 'vue'
 import { Head } from '@inertiajs/vue3'
 
 import Layout from '@/pages/layouts/PublicLayout.vue'
-import RelatedNewsGrid from '@/components/common/news/RelatedNewsGrid.vue'
 import GoogleAdsence from '@/components/common/util/GoogleAdsence.vue'
 
 

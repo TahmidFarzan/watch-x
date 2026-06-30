@@ -59,6 +59,10 @@ class MenuPolicy
         $module = UserPermissionHelper::MODULE_MENU;
         $access = UserPermissionHelper::ACCESS_DELETE;
 
+        if ($menu->is_active) {
+            return Response::deny();
+        }
+
         if ($authUser->hasUserPermission($module, $access)) {
             return Response::allow();
         }

@@ -6,18 +6,18 @@
         <link rel="canonical" :href="upload?.public_url" />
     </Head>
 
-    <div class="dynamic-page">
-        <BRow class="g-3">
-            <BCol md="12">
-                <BCard>
-                    <BRow class="g-4 align-items-start">
-                        <BCol md="4" class="text-center">
+    <div class="dynamic-page upload-page">
+        <div class="row g-3">
+            <div class="col-md-12">
+                <div class="card shadow-sm"><div class="card-body">
+                    <div class="row g-4 align-items-start">
+                        <div class="col-md-4 text-center">
                             <div v-if="upload?.feature_image_url" class="upload-thumb-small" @click="openLightboxAt(0)">
                                 <MediaBlurImage :src="upload.feature_image_url" :alt="upload?.name" />
                             </div>
-                        </BCol>
+                        </div>
 
-                        <BCol md="8">
+                        <div class="col-md-8">
                             <div class="d-flex flex-column h-100">
                                 <UploadBadge :upload="upload" :showBadge="true" />
 
@@ -47,51 +47,49 @@
                                         :url="upload?.public_url" :title="upload?.name"
                                         :description="upload?.seo_brief || upload?.brief"
                                         :media="upload?.social_thumbnail_url || upload?.feature_image_url">
-                                        <BButton size="sm" variant="outline-primary"
-                                            class="share-btn d-flex align-items-center gap-2">
+                                        <button class="btn btn-outline-primary btn-sm share-btn d-flex align-items-center gap-2" type="button">
                                             <FontAwesomeIcon :icon="shareIcons[network]" />
-                                        </BButton>
+                                        </button>
                                     </ShareNetwork>
                                 </div>
 
                                 <div class="mt-auto"></div>
                             </div>
-                        </BCol>
-                    </BRow>
-                </BCard>
-            </BCol>
+                        </div>
+                    </div>
+                </div></div>
+            </div>
 
-            <BCol md="12">
+            <div class="col-md-12">
                 <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BETWEEN" />
-            </BCol>
+            </div>
 
-            <BCol md="12" v-if="upload?.description">
-                <BCard>
+            <div v-if="upload?.description" class="col-md-12">
+                <div class="card shadow-sm"><div class="card-body">
                     <h5>Description</h5>
                     <div class="upload-description" v-html="upload.description"></div>
-                </BCard>
-            </BCol>
+                </div></div>
+            </div>
 
-            <BCol md="12">
+            <div class="col-md-12">
                 <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BETWEEN" />
-            </BCol>
+            </div>
 
-            <BCol md="12" v-if="upload?.upload_download_links?.length">
-                <BCard>
+            <div v-if="upload?.upload_download_links?.length" class="col-md-12">
+                <div class="card shadow-sm"><div class="card-body">
                     <h5 class="mb-3">Download Links</h5>
 
                     <div class="d-flex flex-wrap gap-2">
-                        <BButton v-for="(link, i) in upload.upload_download_links" :key="link.id"
-                            :variant="buttonVariants[i % buttonVariants.length]" size="sm" :href="link.url">
+                        <a v-for="(link, i) in upload.upload_download_links" :key="link.id" :variant="buttonVariants[i % buttonVariants.length]" :href="link.url" class="btn btn-primary btn-sm">
                             Download {{ i + 1 }}
                             <span v-if="link.upload_download_resolution">
                                 ({{ link.upload_download_resolution.name }})
                             </span>
-                        </BButton>
+                        </a>
                     </div>
-                </BCard>
-            </BCol>
-        </BRow>
+                </div></div>
+            </div>
+        </div>
     </div>
 
     <vue-easy-lightbox :visible="lightboxVisible" :imgs="allLightboxImages" :index="lightboxIndex"

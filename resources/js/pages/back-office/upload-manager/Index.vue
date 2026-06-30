@@ -1,58 +1,58 @@
 <template>
     <Head title="Upload manager" />
-    <div class="dynamic-page">
-        <BCard>
-            <BRow class="g-3">
-                <BCol md="4">
+    <div class="dynamic-page back-office-upload-manager-index-page">
+        <div class="card shadow-sm"><div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
                     <div class="d-flex justify-content-center">
-                        <BLink :href="route('back-office.upload-manager.categories.index')" rel="noopener" class="btn btn-link">
+                        <a :href="route('back-office.upload-manager.categories.index')" rel="noopener" class="btn btn-link">
                             <figure class="figure">
-                                <img src="/public/uploads/icons/upload/upload-categories.png" class="img-fluid img-thumbnail"
+                                <img :src="'/public/uploads/icons/upload/upload-categories.png'" class="img-fluid img-thumbnail"
                                     width="225" height="225" />
                                 <figcaption class="figure-caption text-center">Categories</figcaption>
                             </figure>
-                        </BLink>
+                        </a>
                     </div>
-                </BCol>
+                </div>
 
-                <BCol md="4">
+                <div class="col-md-4">
                     <div class="d-flex justify-content-center">
-                        <BLink :href="route('back-office.upload-manager.tags.index')" rel="noopener" class="btn btn-link">
+                        <a :href="route('back-office.upload-manager.tags.index')" rel="noopener" class="btn btn-link">
                             <figure class="figure">
-                                <img src="/public/uploads/icons/upload/upload-tags.png" class="img-fluid img-thumbnail"
+                                <img :src="'/public/uploads/icons/upload/upload-tags.png'" class="img-fluid img-thumbnail"
                                     width="225" height="225" />
                                 <figcaption class="figure-caption text-center">Tag</figcaption>
                             </figure>
-                        </BLink>
+                        </a>
                     </div>
-                </BCol>
+                </div>
 
-                <BCol md="4">
+                <div class="col-md-4">
                     <div class="d-flex justify-content-center">
-                        <BLink :href="route('back-office.upload-manager.download-resolutions.index')" rel="noopener" class="btn btn-link">
+                        <a :href="route('back-office.upload-manager.download-resolutions.index')" rel="noopener" class="btn btn-link">
                             <figure class="figure">
-                                <img src="/public/uploads/icons/upload/upload-download-resolution.png" class="img-fluid img-thumbnail"
+                                <img :src="'/public/uploads/icons/upload/upload-download-resolution.png'" class="img-fluid img-thumbnail"
                                     width="225" height="225" />
                                 <figcaption class="figure-caption text-center">Upload Download Resolutions</figcaption>
                             </figure>
-                        </BLink>
+                        </a>
                     </div>
-                </BCol>
+                </div>
 
-                <BCol md="4">
+                <div class="col-md-4">
                     <div class="d-flex justify-content-center">
-                        <BLink href="route('back-office.upload-manager.download-resolutions.index')" rel="noopener" class="btn btn-link">
+                        <a href="route('back-office.upload-manager.download-resolutions.index')" rel="noopener" class="btn btn-link">
                             <figure class="figure">
-                                <img src="/public/uploads/icons/upload/upload.png" class="img-fluid img-thumbnail"
+                                <img :src="'/public/uploads/icons/upload/upload.png'" class="img-fluid img-thumbnail"
                                     width="225" height="225" />
                                 <figcaption class="figure-caption text-center">Uploads</figcaption>
                             </figure>
-                        </BLink>
+                        </a>
                     </div>
-                </BCol>
-            </BRow>
+                </div>
+            </div>
 
-        </BCard>
+        </div></div>
     </div>
 </template>
 

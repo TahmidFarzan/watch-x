@@ -2,187 +2,191 @@
 
     <Head title="Setting" />
 
-    <div class="dynamic-page">
-        <BCard>
-            <BTabs>
-                <!-- Queue Tab -->
-                <BTab title="Queue">
-                    <BCardText class="p-2">
-                        <BLink :href="route('back-office.settings.queue.start')" class="btn btn-primary m-1">
+    <div class="dynamic-page back-office-settings-index-page">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <ul class="nav nav-tabs nav-fill mb-3" role="tablist">
+                    <li class="nav-item" role="presentation"><button type="button" class="nav-link" :class="{ active: activeTab === 'queue' }" @click="activeTab = 'queue'">Queue</button></li>
+                    <li class="nav-item" role="presentation"><button type="button" class="nav-link" :class="{ active: activeTab === 'schedule' }" @click="activeTab = 'schedule'">Schedule</button></li>
+                    <li class="nav-item" role="presentation"><button type="button" class="nav-link" :class="{ active: activeTab === 'sitemaps' }" @click="activeTab = 'sitemaps'">Sitemaps</button></li>
+                    <li class="nav-item" role="presentation"><button type="button" class="nav-link" :class="{ active: activeTab === 'feeds' }" @click="activeTab = 'feeds'">Feeds</button></li>
+                    <li class="nav-item" role="presentation"><button type="button" class="nav-link" :class="{ active: activeTab === 'ads-txt' }" @click="activeTab = 'ads-txt'">Ads.txt</button></li>
+                    <li class="nav-item" role="presentation"><button type="button" class="nav-link" :class="{ active: activeTab === 'robots-txt' }" @click="activeTab = 'robots-txt'">Robots.txt</button></li>
+                </ul>
+                <div class="tab-content">
+                    <div v-show="activeTab === 'queue'" class="tab-pane fade show active">
+<p class="card-text p-2">
+                        <a :href="route('back-office.settings.queue.start')" class="btn btn-primary m-1">
                             <FontAwesomeIcon icon="play" class="me-2" /> Start
-                        </BLink>
+                        </a>
 
-                        <BLink :href="route('back-office.settings.queue.restart')" class="btn btn-primary m-1">
+                        <a :href="route('back-office.settings.queue.restart')" class="btn btn-primary m-1">
                             <FontAwesomeIcon icon="rotate-left" class="me-2" /> Restart
-                        </BLink>
+                        </a>
 
-                        <BLink :href="route('back-office.settings.queue.clear')" class="btn btn-primary m-1">
+                        <a :href="route('back-office.settings.queue.clear')" class="btn btn-primary m-1">
                             <FontAwesomeIcon icon="broom" class="me-2" /> Clear
-                        </BLink>
+                        </a>
 
-                        <BLink :href="route('back-office.settings.queue.flush')" class="btn btn-primary m-1">
+                        <a :href="route('back-office.settings.queue.flush')" class="btn btn-primary m-1">
                             <FontAwesomeIcon icon="bolt" class="me-2" /> Flush
-                        </BLink>
+                        </a>
 
-                        <BLink :href="route('back-office.settings.queue.monitor.stale')" class="btn btn-primary m-1">
+                        <a :href="route('back-office.settings.queue.monitor.stale')" class="btn btn-primary m-1">
                             <FontAwesomeIcon icon="star" class="me-2" /> Stale
-                        </BLink>
+                        </a>
 
-                        <BLink :href="route('back-office.settings.queue.monitor.purge')" class="btn btn-primary m-1">
+                        <a :href="route('back-office.settings.queue.monitor.purge')" class="btn btn-primary m-1">
                             <FontAwesomeIcon icon="broom" class="me-2" /> Purge
-                        </BLink>
-                    </BCardText>
-                </BTab>
+                        </a>
+                    </p>
+                    </div>
 
-                <!-- Schedule Tab -->
-                <BTab title="Schedule">
-                    <BCardText class="p-2">
-                        <BLink :href="route('back-office.settings.schedule.start')" class="btn btn-primary m-2">
+                    <div v-show="activeTab === 'schedule'" class="tab-pane fade show active">
+<p class="card-text p-2">
+                        <a :href="route('back-office.settings.schedule.start')" class="btn btn-primary m-2">
                             <FontAwesomeIcon icon="check" class="me-2" /> Start
-                        </BLink>
+                        </a>
 
-                        <BLink :href="route('back-office.settings.schedule.stop')" class="btn btn-warning m-2">
+                        <a :href="route('back-office.settings.schedule.stop')" class="btn btn-warning m-2">
                             <FontAwesomeIcon icon="xmark" class="me-2" /> Stop
-                        </BLink>
-                    </BCardText>
-                </BTab>
+                        </a>
+                    </p>
+                    </div>
 
-                <!-- Sitemaps Tab -->
-                <BTab title="Sitemaps">
-                    <BCardText class="p-2">
-                        <BListGroup>
-                            <BListGroupItem>
+                    <div v-show="activeTab === 'sitemaps'" class="tab-pane fade show active">
+                        <div class="card-text p-2">
+                            <ul class="list-group">
+                            <li class="list-group-item">
                                 <b>All Sitemaps:</b>
                                 <div>
-                                    <BLink :href="route('sitemaps.index')" target="_blank">
+                                    <a :href="route('sitemaps.index')" target="_blank">
                                         {{ route('sitemaps.index') }}
-                                    </BLink>
+                                    </a>
                                 </div>
-                            </BListGroupItem>
+                            </li>
 
-                            <BListGroupItem>
+                            <li class="list-group-item">
                                 <b>Upload Categories Sitemap:</b>
                                 <div>
-                                    <BLink :href="route('sitemaps.upload-categories')" target="_blank">
+                                    <a :href="route('sitemaps.upload-categories')" target="_blank">
                                         {{ route('sitemaps.upload-categories') }}
-                                    </BLink>
+                                    </a>
                                 </div>
-                            </BListGroupItem>
+                            </li>
 
-                            <BListGroupItem>
+                            <li class="list-group-item">
                                 <b>Upload Tags Sitemap:</b>
                                 <div>
-                                    <BLink :href="route('sitemaps.upload-tags')" target="_blank">
+                                    <a :href="route('sitemaps.upload-tags')" target="_blank">
                                         {{ route('sitemaps.upload-tags') }}
-                                    </BLink>
+                                    </a>
                                 </div>
-                            </BListGroupItem>
+                            </li>
 
-                            <BListGroupItem>
+                            <li class="list-group-item">
                                 <b>All Uploads Sitemap:</b>
                                 <div>
-                                    <BLink :href="route('sitemaps.uploads')" target="_blank">
+                                    <a :href="route('sitemaps.uploads')" target="_blank">
                                         {{ route('sitemaps.uploads') }}
-                                    </BLink>
+                                    </a>
                                 </div>
-                            </BListGroupItem>
+                            </li>
 
-                            <BListGroupItem>
+                            <li class="list-group-item">
                                 <b>Latest Uploads Sitemap:</b>
                                 <div>
-                                    <BLink :href="route('sitemaps.latest-uploads')" target="_blank">
+                                    <a :href="route('sitemaps.latest-uploads')" target="_blank">
                                         {{ route('sitemaps.latest-uploads') }}
-                                    </BLink>
+                                    </a>
                                 </div>
-                            </BListGroupItem>
-                        </BListGroup>
-                    </BCardText>
-                </BTab>
+                            </li>
+                        </ul>
+                    </div>
+                    </div>
 
-                <!-- Feeds Tab -->
-                <BTab title="Feeds">
-                    <BCardText class="p-2">
-                        <BListGroup>
-                            <BListGroupItem>
+                    <div v-show="activeTab === 'feeds'" class="tab-pane fade show active">
+                        <div class="card-text p-2">
+                            <ul class="list-group">
+                            <li class="list-group-item">
                                 <b>All Uploads Feeds (RSS):</b>
                                 <div>
-                                    <BLink :href="route('feeds.uploads', 'rss')" target="_blank">
+                                    <a :href="route('feeds.uploads', 'rss')" target="_blank">
                                         {{ route('feeds.uploads', 'rss') }}
-                                    </BLink>
+                                    </a>
                                 </div>
-                            </BListGroupItem>
+                            </li>
 
-                            <BListGroupItem>
+                            <li class="list-group-item">
                                 <b>All Uploads Feeds (Atom):</b>
                                 <div>
-                                    <BLink :href="route('feeds.uploads', 'atom')" target="_blank">
+                                    <a :href="route('feeds.uploads', 'atom')" target="_blank">
                                         {{ route('feeds.uploads', 'atom') }}
-                                    </BLink>
+                                    </a>
                                 </div>
-                            </BListGroupItem>
+                            </li>
 
-                            <BListGroupItem>
+                            <li class="list-group-item">
                                 <b>Latest Uploads Feeds (RSS):</b>
                                 <div>
-                                    <BLink :href="route('feeds.latest-uploads', 'rss')" target="_blank">
+                                    <a :href="route('feeds.latest-uploads', 'rss')" target="_blank">
                                         {{ route('feeds.latest-uploads', 'rss') }}
-                                    </BLink>
+                                    </a>
                                 </div>
-                            </BListGroupItem>
+                            </li>
 
-                            <BListGroupItem>
+                            <li class="list-group-item">
                                 <b>Latest Uploads Feeds (Atom):</b>
                                 <div>
-                                    <BLink :href="route('feeds.latest-uploads', 'atom')" target="_blank">
+                                    <a :href="route('feeds.latest-uploads', 'atom')" target="_blank">
                                         {{ route('feeds.latest-uploads', 'atom') }}
-                                    </BLink>
+                                    </a>
                                 </div>
-                            </BListGroupItem>
+                            </li>
 
-                            <BListGroupItem>
+                            <li class="list-group-item">
                                 <b>Upload Category Feeds: (siteUrl: SiteUrl, feedType: [atom, rss], slug:
                                     CategorySlug)</b>
                                 <div>
                                     <code>{siteUrl}/feeds/{feedType}/upload-categories/{slug}/uploads</code>
                                 </div>
-                            </BListGroupItem>
+                            </li>
 
-                            <BListGroupItem>
+                            <li class="list-group-item">
                                 <b>Upload Tag Feeds: (siteUrl: SiteUrl, feedType: [atom, rss], slug: TagSlug)</b>
                                 <div>
                                     <code>{siteUrl}/feeds/{feedType}/upload-tags/{slug}/uploads</code>
                                 </div>
-                            </BListGroupItem>
-                        </BListGroup>
-                    </BCardText>
-                </BTab>
+                            </li>
+                        </ul>
+                    </div>
+                    </div>
 
-                <!-- Ads.txt Tab -->
-                <BTab title="Ads.txt">
-                    <BCardText class="p-2">
-                        <BLink :href="route('back-office.settings.ads-txt.edit')" class="btn btn-primary m-1">
+                    <div v-show="activeTab === 'ads-txt'" class="tab-pane fade show active">
+<p class="card-text p-2">
+                        <a :href="route('back-office.settings.ads-txt.edit')" class="btn btn-primary m-1">
                             <FontAwesomeIcon icon="pen" class="me-2" /> Edit Ads.txt
-                        </BLink>
-                    </BCardText>
-                </BTab>
+                        </a>
+                    </p>
+                    </div>
 
-                <!-- Robots.txt Tab -->
-                <BTab title="Robots.txt">
-                    <BCardText class="p-2">
-                        <BLink :href="route('back-office.settings.robots-txt.edit')" class="btn btn-primary m-1">
+                    <div v-show="activeTab === 'robots-txt'" class="tab-pane fade show active">
+<p class="card-text p-2">
+                        <a :href="route('back-office.settings.robots-txt.edit')" class="btn btn-primary m-1">
                             <FontAwesomeIcon icon="pen" class="me-2" /> Edit Robots.txt
-                        </BLink>
-                    </BCardText>
-                </BTab>
-            </BTabs>
-        </BCard>
+                        </a>
+                    </p>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
 
-import { onMounted, nextTick } from 'vue'
+import { ref, onMounted, nextTick } from 'vue'
 import { Head } from '@inertiajs/vue3'
 
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
@@ -210,6 +214,8 @@ FontAwesomeLibrary.add(
 )
 
 defineOptions({ layout: Layout })
+
+const activeTab = ref('queue')
 
 onMounted(async () => {
     await nextTick()

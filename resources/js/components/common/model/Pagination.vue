@@ -13,8 +13,7 @@
                     <li v-for="(link, index) in links" :key="index" class="page-item"
                         :class="{ active: link.active, disabled: !link.url }">
 
-                        <BLink v-if="link.url" href="#" class="page-link"
-                            @click.prevent="goTo(link.url)">
+                        <a v-if="link.url" href="#" class="page-link" @click.prevent="goTo(link.url)">
                             <span v-if="isPrevious(link.label)">
                                 <FontAwesomeIcon icon="chevron-left" />
                             </span>
@@ -22,7 +21,7 @@
                                 <FontAwesomeIcon icon="chevron-right" />
                             </span>
                             <span v-else v-html="sanitizeLabel(link.label)" />
-                        </BLink>
+                        </a>
 
                         <span v-else class="page-link">
                             <span v-if="isPrevious(link.label)">

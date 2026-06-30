@@ -1,17 +1,17 @@
 <template>
-    <BCard title="All">
-        <BRow class="g-3" cols="1" cols-md="2" cols-lg="3">
-            <BCol v-for="upload in items" :key="upload.id">
+    <div title="All" class="card shadow-sm"><div class="card-body">
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+            <div v-for="upload in items" :key="upload.id" class="col">
                 <UploadSingleItemCard :upload="upload" :showLatestReleaseBadge="false" />
-            </BCol>
-        </BRow>
+            </div>
+        </div>
 
         <div class="text-center mt-3">
-            <BButton v-if="showLoadMore" size="sm" :disabled="loading" @click="loadMore">
+            <button v-if="showLoadMore" :disabled="loading" @click="loadMore" class="btn btn-primary btn-sm" type="button">
                 <FontAwesomeIcon icon="angle-down" />
-            </BButton>
+            </button>
         </div>
-    </BCard>
+    </div></div>
 </template>
 
 <script setup>
@@ -25,9 +25,7 @@ import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core
 import { faAngleDown} from '@fortawesome/free-solid-svg-icons'
 FontAwesomeLibrary.add(faAngleDown)
 
-/* --------------------------------------------------------------------------
-| State
-* -------------------------------------------------------------------------- */
+
 
 const items = ref([])
 const cursor = ref(null)
@@ -39,9 +37,7 @@ const showLoadMore = computed(
     () => loadedOnce.value && !!cursor.value
 )
 
-/* --------------------------------------------------------------------------
-| Logic
-* -------------------------------------------------------------------------- */
+
 
 const loadMore = async () => {
     if (loading.value) return
@@ -66,9 +62,7 @@ const loadMore = async () => {
     loading.value = false
 }
 
-/* --------------------------------------------------------------------------
-| Init
-* -------------------------------------------------------------------------- */
+
 onMounted(() => {
     emit('ready')
 })

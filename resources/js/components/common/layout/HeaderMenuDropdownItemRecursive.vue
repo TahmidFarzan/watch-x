@@ -1,11 +1,11 @@
 <template>
     <li class="dropdown-item" @mouseenter="showSub = true" @mouseleave="showSub = false">
-        <!-- If no sub menu -->
+        
         <a v-if="!menu.has_descendants" :href="menu.menu_url" class="dropdown-link">
             {{ menu.name }}
         </a>
 
-        <!-- If has sub menu -->
+        
         <template v-else>
             <a :href="menu.menu_url" class="dropdown-link d-flex justify-content-between align-items-center">
                 {{ menu.name }}

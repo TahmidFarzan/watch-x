@@ -1,29 +1,29 @@
 <template>
-    <BCard class="upload-card h-100 shadow-sm" body-class="p-2" role="button" @click="goToUpload">
-        <!-- IMAGE -->
+    <div class="card shadow-sm upload-card h-100 shadow-sm" body-class="p-2" role="button" @click="goToUpload"><div class="card-body">
+        
         <div class="image-box">
             <MediaBlurImage :src="upload?.feature_image_url" :alt="upload?.name" />
         </div>
 
         <div class="mt-2">
-            <!-- BADGE (STOP CLICK) -->
+            
             <div @click.stop>
                 <UploadBadge :upload="upload" :showBadge="true" :showTrendingBadge="showTrendingBadge" :showLatestReleaseBadge="showLatestReleaseBadge" :showPopulerBadge="showPopulerBadge" :showLatestAddedBadge="showLatestAddedBadge"/>
             </div>
 
-            <!-- TITLE -->
-            <BCardTitle class="mt-1 mb-1">
-                <BLink :href="upload?.public_url" class="text-dark text-decoration-none card-title" @click.stop>
+            
+            <h5 class="card-title mt-1 mb-1">
+                <a :href="upload?.public_url" class="text-dark text-decoration-none card-title" @click.stop>
                     {{ upload?.name }}
-                </BLink>
-            </BCardTitle>
+                </a>
+            </h5>
 
-            <!-- META (STOP CLICK) -->
+            
             <div @click.stop>
                 <UploadMetaView :upload="upload" />
             </div>
         </div>
-    </BCard>
+    </div></div>
 </template>
 
 <script setup>
@@ -77,7 +77,7 @@ function goToUpload() {
     overflow: hidden;
 }
 
-/* Wrapper does nothing */
+
 .upload-card .card-title {
     background: none;
 }

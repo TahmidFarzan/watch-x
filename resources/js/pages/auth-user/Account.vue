@@ -1,177 +1,162 @@
 <template>
 
     <Head title="Account" />
-    <div class="dynamic-page">
-        <BCard>
-            <BTabs fill lazy>
-                <BTab title="Account">
-                    <div class="p-3">
-                        <BRow class="g-3">
-                            <BCol md="3">
-                                <BImg :src="user?.profile_image_url || '/uploads/icons/auth/user.png'" fluid
-                                    rounded />
-                            </BCol>
-                            <BCol md="9">
-                                <BRow class="mb-2">
-                                    <BCol sm="4"><strong>Name:</strong></BCol>
-                                    <BCol sm="8">{{ user?.name }}</BCol>
-                                </BRow>
-                                <BRow class="mb-2">
-                                    <BCol sm="4"><strong>Email:</strong></BCol>
-                                    <BCol sm="8">{{ user?.email || 'N/A' }}</BCol>
-                                </BRow>
+    <div class="dynamic-page auth-user-account-page">
+        <div class="card shadow-sm"><div class="card-body">
+            <ul class="nav nav-tabs nav-fill mb-3" role="tablist">
+                    <li class="nav-item" role="presentation"><button type="button" class="nav-link" :class="{ active: activeTab === 'account' }" @click="activeTab = 'account'">Account</button></li>
+                    <li class="nav-item" role="presentation"><button type="button" class="nav-link" :class="{ active: activeTab === 'account-update' }" @click="activeTab = 'account-update'">Account Update</button></li>
+                    <li class="nav-item" role="presentation"><button type="button" class="nav-link" :class="{ active: activeTab === 'activity-log' }" @click="activeTab = 'activity-log'">Activity Log</button></li>
+                </ul>
+                <div class="tab-content">
+                    <div v-show="activeTab === 'account'" class="tab-pane fade show active">
+<div class="p-3">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <img :src="user?.profile_image_url || '/uploads/icons/auth/user.png'" class="img-fluid">
+                            </div>
+                            <div class="col-md-9">
+                                <div class="row mb-2">
+                                    <div class="col-sm-4"><strong>Name:</strong></div>
+                                    <div class="col-sm-8">{{ user?.name }}</div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-sm-4"><strong>Email:</strong></div>
+                                    <div class="col-sm-8">{{ user?.email || 'N/A' }}</div>
+                                </div>
 
-                                <BRow class="mb-2">
-                                    <BCol sm="4"><strong>Email verify at:</strong></BCol>
-                                    <BCol sm="8">
+                                <div class="row mb-2">
+                                    <div class="col-sm-4"><strong>Email verify at:</strong></div>
+                                    <div class="col-sm-8">
                                         {{ user?.email_verified_at ? formatDateTime(user.email_verified_at) :'Not verify' }}
-                                    </BCol>
-                                </BRow>
-                            </BCol>
-                        </BRow>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                </BTab>
+                    </div>
 
-                <BTab title="Account Update">
-                    <div class="p-3">
-                        <BForm @submit.prevent="handleAccountUpdate" name="update_account" method="post">
-                            <BRow class="g-3">
-                                <BCol md="6">
-                                    <BFormGroup>
-                                        <template #label>
+                    <div v-show="activeTab === 'account-update'" class="tab-pane fade show active">
+<div class="p-3">
+                        <form @submit.prevent="handleAccountUpdate" name="update_account" method="post">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">
                                             Name <span class="text-danger">*</span>
-                                        </template>
-                                        <BFormInput v-model="accountUpdateForm.name" type="text"
-                                            :state="accountUpdateForm.errors.name ? false : null" />
-                                        <BFormInvalidFeedback v-if="accountUpdateForm.errors.name">
+                                        </label>
+                                        <input v-model="accountUpdateForm.name" type="text" class="form-control" :class="{ 'is-invalid': accountUpdateForm.errors.name }">
+                                        <div class="invalid-feedback d-block">
                                             {{ accountUpdateForm.errors.name }}
-                                        </BFormInvalidFeedback>
-                                    </BFormGroup>
-                                </BCol>
+                                        </div>
+                                    </div>
+                                </div>
 
-                                <BCol md="6">
-                                    <BFormGroup>
-                                        <template #label>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">
                                             Email <span class="text-danger">*</span>
-                                        </template>
-                                        <BFormInput v-model="accountUpdateForm.email" type="email"
-                                            :state="accountUpdateForm.errors.email ? false : null" />
-                                        <BFormInvalidFeedback v-if="accountUpdateForm.errors.email">
+                                        </label>
+                                        <input v-model="accountUpdateForm.email" type="email" class="form-control" :class="{ 'is-invalid': accountUpdateForm.errors.email }">
+                                        <div class="invalid-feedback d-block">
                                             {{ accountUpdateForm.errors.email }}
-                                        </BFormInvalidFeedback>
-                                    </BFormGroup>
-                                </BCol>
+                                        </div>
+                                    </div>
+                                </div>
 
-                                <BCol md="6">
-                                    <BFormGroup label="Change password">
-                                        <BFormCheckbox v-model="accountUpdateForm.change_password" switch>
-                                        </BFormCheckbox>
-                                    </BFormGroup>
-                                </BCol>
+                                <div class="col-md-6">
+                                    <div class="mb-3"><label class="form-label">Change password</label>
+                                        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" v-model="accountUpdateForm.change_password"><label class="form-check-label"></label></div>
+                                    </div>
+                                </div>
 
-                                <BCol md="12" v-if="accountUpdateForm.change_password">
-                                    <BRow class="g-3">
-                                        <BCol md="6">
-                                            <BFormGroup>
-                                                <template #label>
+                                <div v-if="accountUpdateForm.change_password" class="col-md-12">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">
                                                     Current password <span class="text-danger">*</span>
-                                                </template>
-                                                <BInputGroup>
-                                                    <template #append>
+                                                </label>
+                                                <div class="input-group">
+                                                    
                                                         <button type="button" class="btn btn-sm btn-outline-secondary"
                                                             @click="toggleCurrentPasswordVisibility">
                                                             <FontAwesomeIcon
                                                                 :icon="showCurrentPassword ? 'eye-slash' : 'eye'" />
                                                         </button>
-                                                    </template>
-                                                    <BFormInput id="currentPassword"
-                                                        :type="showCurrentPassword ? 'text' : 'password'"
-                                                        v-model="accountUpdateForm.current_password"
-                                                        placeholder="Enter password"
-                                                        :state="accountUpdateForm.errors.current_password ? false : null"
-                                                        :required="accountUpdateForm.change_password" />
-                                                    <BFormInvalidFeedback
-                                                        v-if="accountUpdateForm.errors.current_password">
+                                                    
+                                                    <input id="currentPassword" :type="showCurrentPassword ? 'text' : 'password'" v-model="accountUpdateForm.current_password" placeholder="Enter password" :required="accountUpdateForm.change_password" class="form-control" :class="{ 'is-invalid': accountUpdateForm.errors.current_password }">
+                                                    <div class="invalid-feedback d-block">
                                                         {{ accountUpdateForm.errors.current_password }}
-                                                    </BFormInvalidFeedback>
-                                                </BInputGroup>
-                                            </BFormGroup>
-                                        </BCol>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
 
-                                        <BCol md="6"></BCol>
+                                        <div class="col-md-6"></div>
 
-                                        <BCol md="6">
-                                            <BFormGroup>
-                                                <template #label>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">
                                                     New password <span class="text-danger">*</span>
-                                                </template>
-                                                <BInputGroup>
-                                                    <template #append>
+                                                </label>
+                                                <div class="input-group">
+                                                    
                                                         <button type="button" class="btn btn-sm btn-outline-secondary"
                                                             @click="togglePasswordVisibility">
                                                             <FontAwesomeIcon
                                                                 :icon="showPassword ? 'eye-slash' : 'eye'" />
                                                         </button>
-                                                    </template>
-                                                    <BFormInput id="password" :type="showPassword ? 'text' : 'password'"
-                                                        v-model="accountUpdateForm.password"
-                                                        placeholder="Enter password"
-                                                        :state="accountUpdateForm.errors.password ? false : null"
-                                                        :required="accountUpdateForm.change_password" />
-                                                    <BFormInvalidFeedback v-if="accountUpdateForm.errors.password">
+                                                    
+                                                    <input id="password" :type="showPassword ? 'text' : 'password'" v-model="accountUpdateForm.password" placeholder="Enter password" :required="accountUpdateForm.change_password" class="form-control" :class="{ 'is-invalid': accountUpdateForm.errors.password }">
+                                                    <div class="invalid-feedback d-block">
                                                         {{ accountUpdateForm.errors.password }}
-                                                    </BFormInvalidFeedback>
-                                                </BInputGroup>
-                                            </BFormGroup>
-                                        </BCol>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
 
-                                        <BCol md="6">
-                                            <BFormGroup label="Confirm new password">
-                                                <template #label>
+                                        <div class="col-md-6">
+                                            <div class="mb-3"><label class="form-label">Confirm new password</label>
+                                                <label class="form-label">
                                                     Confirm new password <span class="text-danger">*</span>
-                                                </template>
-                                                <BInputGroup>
-                                                    <template #append>
+                                                </label>
+                                                <div class="input-group">
+                                                    
                                                         <button type="button" class="btn btn-sm btn-outline-secondary"
                                                             @click="toggleConfirmPasswordVisibility">
                                                             <FontAwesomeIcon
                                                                 :icon="showConfirmPassword ? 'eye-slash' : 'eye'" />
                                                         </button>
-                                                    </template>
-                                                    <BFormInput id="passwordConfirmation"
-                                                        :type="showConfirmPassword ? 'text' : 'password'"
-                                                        v-model="accountUpdateForm.password_confirmation"
-                                                        placeholder="Confirm password"
-                                                        :state="accountUpdateForm.errors.password_confirmation ? false : null"
-                                                        :required="accountUpdateForm.change_password" />
-                                                    <BFormInvalidFeedback
-                                                        v-if="accountUpdateForm.errors.password_confirmation">
+                                                    
+                                                    <input id="passwordConfirmation" :type="showConfirmPassword ? 'text' : 'password'" v-model="accountUpdateForm.password_confirmation" placeholder="Confirm password" :required="accountUpdateForm.change_password" class="form-control" :class="{ 'is-invalid': accountUpdateForm.errors.password_confirmation }">
+                                                    <div class="invalid-feedback d-block">
                                                         {{ accountUpdateForm.errors.password_confirmation }}
-                                                    </BFormInvalidFeedback>
-                                                </BInputGroup>
-                                            </BFormGroup>
-                                        </BCol>
-                                    </BRow>
-                                </BCol>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
 
-                                <BCol md="12">
-                                    <BButton type="submit" variant="primary" :disabled="accountUpdateForm.processing">
-                                        <BSpinner small class="me-2" v-if="accountUpdateForm.processing" />
+                                <div class="col-md-12">
+                                    <button type="submit" :disabled="accountUpdateForm.processing" class="btn btn-primary">
+                                        <span class="spinner-border spinner-border-sm me-2" v-if="accountUpdateForm.processing" role="status" aria-hidden="true"></span>
                                         Update
-                                    </BButton>
-                                </BCol>
-                            </BRow>
-                        </BForm>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
                     </div>
-                </BTab>
+                    </div>
 
-                <BTab title="Activity Log">
-                    <div class="p-2">
+                    <div v-show="activeTab === 'activity-log'" class="tab-pane fade show active">
+<div class="p-2">
                         <RecentActivities :model-type="'user'" :model="user" />
                     </div>
-                </BTab>
-            </BTabs>
-        </BCard>
+                    </div>
+                </div>
+        </div></div>
     </div>
 </template>
 
@@ -179,7 +164,7 @@
 import Layout from '@/pages/layouts/AuthLayout.vue'
 import RecentActivities from '@/components/back-office/activity-log/RecentModelActivities.vue'
 
-import { onMounted, nextTick, inject } from 'vue'
+import { ref, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'
 
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
@@ -201,6 +186,8 @@ import 'vue-tel-input/vue-tel-input.css'
 FontAwesomeLibrary.add(faInfo, faEye, faEyeSlash)
 
 defineOptions({ layout: Layout })
+
+const activeTab = ref('account')
 
 const { user } = defineProps({
     user: Object,

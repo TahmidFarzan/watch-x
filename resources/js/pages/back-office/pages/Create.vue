@@ -101,44 +101,42 @@ onMounted(async () => {
 
     <Head :title="pageTitle" />
 
-    <div class="dynamic-page">
+    <div class="dynamic-page back-office-pages-create-page">
 
-        <BCard>
+        <div class="card shadow-sm"><div class="card-body">
 
-            <BRow class="g-4">
+            <div class="row g-4">
 
-                <BCol md="12" class="d-flex justify-content-between align-items-center">
+                <div class="col-md-12 d-flex justify-content-between align-items-center">
                     <h5 class="mb-0">{{ pageTitle }}</h5>
-                </BCol>
+                </div>
 
-                <BCol md="12">
-                    <BCard header="Basic Information">
+                <div class="col-md-12">
+                    <div class="card shadow-sm"><div class="card-header fw-semibold">Basic Information</div><div class="card-body">
 
-                        <BRow class="g-3">
+                        <div class="row g-3">
 
-                            <BCol md="6">
-                                <BFormInput v-model="saveForm.title" placeholder="Title" />
-                            </BCol>
+                            <div class="col-md-6">
+                                <input v-model="saveForm.title" placeholder="Title" class="form-control">
+                            </div>
 
-                            <BCol md="12">
-                                <BFormTextarea v-model="saveForm.brief" rows="3" placeholder="Brief" />
-                            </BCol>
+                            <div class="col-md-12">
+                                <textarea v-model="saveForm.brief" rows="3" placeholder="Brief" class="form-control"></textarea>
+                            </div>
 
-                            <BCol md="12" v-if="!saveForm?.is_default">
+                            <div v-if="!saveForm?.is_default" class="col-md-12">
                                 <TinyMCEEditor inputField="body" :form="saveForm" erroField="body" :isSimple="false" />
-                            </BCol>
+                            </div>
 
-                        </BRow>
+                        </div>
 
-                    </BCard>
-                </BCol>
+                    </div></div>
+                </div>
 
-                <BCol md="12">
-                    <BCard header="Hierarchy">
+                <div class="col-md-12">
+                    <div class="card shadow-sm"><div class="card-header fw-semibold">Hierarchy</div><div class="card-body">
 
-                        <BFormCheckbox v-model="saveForm.has_parent">
-                            Has Parent
-                        </BFormCheckbox>
+                        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" v-model="saveForm.has_parent"><label class="form-check-label">Has Parent</label></div>
 
                         <div v-if="saveForm.has_parent" class="mt-3">
                             <SelectInfinityLoadingApi :form="saveForm" fieldName="parent_id" :apiUrl="pageApiUrl"
@@ -147,44 +145,44 @@ onMounted(async () => {
                                 apiLabelKey="indentation_title" apiValueKey="id" />
                         </div>
 
-                    </BCard>
-                </BCol>
+                    </div></div>
+                </div>
 
-                <BCol md="12">
-                    <BCard header="SEO">
+                <div class="col-md-12">
+                    <div class="card shadow-sm"><div class="card-header fw-semibold">SEO</div><div class="card-body">
 
-                        <BRow class="g-3">
+                        <div class="row g-3">
 
-                            <BCol md="6">
-                                <BFormInput v-model="saveForm.seo_title" placeholder="SEO Title" />
-                            </BCol>
+                            <div class="col-md-6">
+                                <input v-model="saveForm.seo_title" placeholder="SEO Title" class="form-control">
+                            </div>
 
-                            <BCol md="6">
-                                <BFormTextarea v-model="saveForm.seo_brief" rows="2" placeholder="SEO Brief" />
-                            </BCol>
+                            <div class="col-md-6">
+                                <textarea v-model="saveForm.seo_brief" rows="2" placeholder="SEO Brief" class="form-control"></textarea>
+                            </div>
 
-                            <BCol md="12">
+                            <div class="col-md-12">
                                 <SelectTaggable :key="seoKeywordsKey" :selectedItem="saveForm.seo_keywords"
                                     fieldName="seo_keywords" :form="saveForm" placeholder="SEO Keywords" />
-                            </BCol>
+                            </div>
 
-                        </BRow>
+                        </div>
 
-                    </BCard>
-                </BCol>
+                    </div></div>
+                </div>
 
 
-                <BCol md="12" class="d-flex justify-content-between align-items-center">
-                    <BButton variant="success" @click="handleSave" :disabled="saveForm.processing">
+                <div class="col-md-12 d-flex justify-content-between align-items-center">
+                    <button @click="handleSave" :disabled="saveForm.processing" class="btn btn-success" type="button">
                         <FontAwesomeIcon v-if="saveForm.processing" icon="spinner" spin class="me-2" />
                         <FontAwesomeIcon v-else icon="save" class="me-2" />
                         Save
-                    </BButton>
-                </BCol>
+                    </button>
+                </div>
 
-            </BRow>
+            </div>
 
-        </BCard>
+        </div></div>
 
     </div>
 

@@ -3,7 +3,7 @@ import Layout from '@/pages/layouts/AuthLayout.vue'
 import ModelPagination from '@/components/common/model/Pagination.vue'
 
 import { ref, computed, onMounted, inject } from 'vue'
-import { Head, router as intertiaJsRoute  } from '@inertiajs/vue3'
+import { Head, router as intertiaJsRoute } from '@inertiajs/vue3'
 
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
 import { library } from '@fortawesome/fontawesome-svg-core'
@@ -19,7 +19,7 @@ import {
     canDeletePage
 } from '@/composables/useUserPermissions'
 
-library.add(faTrash, faInfo, faPen, faPlus, faEyeSlash,faEye)
+library.add(faTrash, faInfo, faPen, faPlus, faEyeSlash, faEye)
 
 defineOptions({ layout: Layout })
 
@@ -46,15 +46,6 @@ const filterForm = ref({
     search: '',
     parent_id: ''
 })
-
-const tableFields = [
-    { key: 'sl', label: 'SL' },
-    { key: 'title', label: 'Title' },
-    { key: 'created_at', label: 'Created At' },
-    { key: 'is_default', label: 'Default' },
-    { key: 'is_published', label: 'Published' },
-    { key: 'actions', label: '' }
-]
 
 const paginationOnly = computed(() => {
     if (!pages) return {}
@@ -121,163 +112,178 @@ const handleRestore = (page) => {
 
     <Head title="Pages" />
 
-    <div class="dynamic-page">
+    <div class="dynamic-page back-office-pages-index-page">
 
-        <BCard>
+        <div class="card shadow-sm">
+            <div class="card-body">
 
-            <BRow class="g-3">
+                <div class="row g-3">
 
-                <BCol md="12" class="d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0">Pages</h5>
+                    <div class="col-md-12 d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Pages</h5>
 
-                    <BLink v-if="canCreatePage(authUser)" :href="route('back-office.pages.create')" class="btn btn-primary">
-                        <FontAwesomeIcon icon="plus" class="me-2" />
-                        Create
-                    </BLink>
-                </BCol>
+                        <a v-if="canCreatePage(authUser)" :href="route('back-office.pages.create')"
+                            class="btn btn-primary">
+                            <FontAwesomeIcon icon="plus" class="me-2" />
+                            Create
+                        </a>
+                    </div>
 
-                <BCol md="12">
-                    <BForm @submit.prevent="applyFilter" class="filter-form">
+                    <div class="col-md-12">
+                        <form @submit.prevent="applyFilter" class="filter-form">
 
-                        <BRow class="g-3">
+                            <div class="row g-3">
 
-                            <BCol md="4">
-                                <BFormInput v-model="filterForm.per_page" placeholder="Per Page" />
-                            </BCol>
+                                <div class="col-md-4">
+                                    <input v-model="filterForm.per_page" placeholder="Per Page" class="form-control">
+                                </div>
 
-                            <BCol md="4">
-                                <BFormInput v-model="filterForm.created_by_id" placeholder="Created By" />
-                            </BCol>
+                                <div class="col-md-4">
+                                    <input v-model="filterForm.created_by_id" placeholder="Created By"
+                                        class="form-control">
+                                </div>
 
-                            <BCol md="4">
-                                <BFormInput type="date" v-model="filterForm.date" />
-                            </BCol>
+                                <div class="col-md-4">
+                                    <input type="date" v-model="filterForm.date" class="form-control">
+                                </div>
 
-                            <BCol md="4">
-                                <BFormInput type="search" v-model="filterForm.search" placeholder="Search..." />
-                            </BCol>
+                                <div class="col-md-4">
+                                    <input type="search" v-model="filterForm.search" placeholder="Search..."
+                                        class="form-control">
+                                </div>
 
-                            <BCol md="4">
-                                <BFormInput v-model="filterForm.parent_id" placeholder="Parent" />
-                            </BCol>
+                                <div class="col-md-4">
+                                    <input v-model="filterForm.parent_id" placeholder="Parent" class="form-control">
+                                </div>
 
-                            <BCol md="12" class="d-flex justify-content-center">
-                                <BButton type="submit" variant="primary">
-                                    Filter
-                                </BButton>
-                            </BCol>
+                                <div class="col-md-12 d-flex justify-content-center">
+                                    <button type="submit" class="btn btn-primary">
+                                        Filter
+                                    </button>
+                                </div>
 
-                        </BRow>
+                            </div>
 
-                    </BForm>
-                </BCol>
+                        </form>
+                    </div>
 
-                <BCol md="12">
+                    <div class="col-md-12">
 
-                    <div class="table-container">
+                        <div class="table-container">
 
-                        <BTable :items="pages?.data" :fields="tableFields" bordered responsive hover small>
+                            <div class="table-responsive">
+                                <table class="table align-middle mb-0 table-bordered table-hover table-sm">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th scope="col">SL</th>
+                                            <th scope="col">Title</th>
+                                            <th scope="col">Created At</th>
+                                            <th scope="col">Default</th>
+                                            <th scope="col">Published</th>
+                                            <th scope="col">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(item, index) in pages?.data || []"
+                                            :key="item?.id || item?.slug || index">
+                                            <td>{{ index + 1 }}</td>
+                                            <td>{{ item?.title }}</td>
+                                            <td>{{ formatDateTime(item.created_at) }}</td>
+                                            <td>{{ item.is_default ? 'Yes' : 'No' }}</td>
+                                            <td>{{ item.is_published ? 'Yes' : 'No' }}</td>
+                                            <td>
+                                                <div class="d-flex flex-wrap gap-1 align-items-center">
+                                                    <a :href="route('back-office.pages.details', { slug: item.slug })"
+                                                        class="btn btn-info btn-sm">
+                                                        <FontAwesomeIcon icon="info" class="me-1" /> Details
+                                                    </a>
+                                                    <a v-if="canUpdatePage(authUser, item)"
+                                                        :href="route('back-office.pages.edit', { slug: item.slug })"
+                                                        class="btn btn-primary btn-sm">
+                                                        <FontAwesomeIcon icon="pen" class="me-1" /> Edit
+                                                    </a>
+                                                    <button v-if="item.is_published && canTrashPage(authUser, item)"
+                                                        @click="handleTrash(item)" class="btn btn-warning btn-sm"
+                                                        type="button">
+                                                        <FontAwesomeIcon icon="eye-slash" class="me-1" /> Trash
+                                                    </button>
+                                                    <button
+                                                        v-if="!item.is_published && canRestorePage(authUser, item)"
+                                                        @click="handleRestore(item)" class="btn btn-primary btn-sm"
+                                                        type="button">
+                                                        <FontAwesomeIcon icon="eye" class="me-1" /> Restore
+                                                    </button>
+                                                    <button
+                                                        v-if="!item.is_published && canDeletePage(authUser, item)"
+                                                        @click="confirmDelete(item)" class="btn btn-danger btn-sm"
+                                                        type="button">
+                                                        <FontAwesomeIcon icon="trash" class="me-1" /> Delete
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr v-if="!(pages?.data || []).length">
+                                            <td colspan="6" class="text-center text-muted py-4">No
+                                                records found.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
 
-                            <template #cell(sl)="data">
-                                {{ data.index + 1 }}
-                            </template>
+                            <ModelPagination :pagination="paginationOnly" />
 
-                            <template #cell(created_at)="data">
-                                {{ formatDateTime(data.item.created_at) }}
-                            </template>
-
-                            <template #cell(is_default)="data">
-                                {{ data.item.is_default ? 'Yes' : 'No' }}
-                            </template>
-
-                            <template #cell(is_published)="data">
-                                {{ data.item.is_published ? 'Yes' : 'No' }}
-                            </template>
-
-                            <template #cell(actions)="data">
-
-                                <BDropdown text="Actions" size="sm">
-
-                                    <BDropdownItem>
-                                        <BButton size="sm" variant="info"
-                                            :href="route('back-office.pages.details', { slug: data.item.slug })">
-                                            <FontAwesomeIcon icon="info" class="me-1" />
-                                            Details
-                                        </BButton>
-                                    </BDropdownItem>
-
-                                    <BDropdownItem v-if="canUpdatePage(authUser, data.item)">
-                                        <BButton size="sm" variant="primary"
-                                            :href="route('back-office.pages.edit', { slug: data.item.slug })">
-                                            <FontAwesomeIcon icon="pen" class="me-1" />
-                                            Edit
-                                        </BButton>
-                                    </BDropdownItem>
-
-                                    <BDropdownItem v-if="data.item.is_published && canTrashPage(authUser, data.item)">
-                                        <BButton size="sm" variant="warning" @click="handleTrash(data.item)">
-                                            <FontAwesomeIcon icon="eye-slash" class="me-1" />
-                                            Trash
-                                        </BButton>
-                                    </BDropdownItem>
-
-                                    <BDropdownItem v-if="!data.item.is_published && canRestorePage(authUser, data.item)">
-                                        <BButton size="sm" variant="primary" @click="handleRestore(data.item)">
-                                            <FontAwesomeIcon icon="eye" class="me-1" />
-                                            Restory
-                                        </BButton>
-                                    </BDropdownItem>
-
-                                    <BDropdownItem v-if="!data.item.is_published && canDeletePage(authUser, data.item)">
-                                        <BButton size="sm" variant="danger" @click="confirmDelete(data.item)">
-                                            <FontAwesomeIcon icon="trash" class="me-1" />
-                                            Delete
-                                        </BButton>
-                                    </BDropdownItem>
-
-                                </BDropdown>
-
-                            </template>
-
-                        </BTable>
-
-                        <ModelPagination :pagination="paginationOnly" />
+                        </div>
 
                     </div>
 
-                </BCol>
+                </div>
 
-            </BRow>
-
-        </BCard>
+            </div>
+        </div>
 
     </div>
 
-    <BModal v-model="showDeleteModal" title="Delete Page">
+    <div v-if="showDeleteModal" class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content shadow">
+                <div class="modal-header">
+                    <h5 class="modal-title">Delete Page</h5>
+                    <button type="button" class="btn-close" aria-label="Close"
+                        @click="showDeleteModal = false"></button>
+                </div>
+                <div class="modal-body">
+                    <ul class="list-group list-group-flush">
 
-        <BListGroup flush>
+                        <li class="list-group-item">
+                            <strong>{{ deletingRow?.title }}</strong>
+                        </li>
 
-            <BListGroupItem>
-                <strong>{{ deletingRow?.title }}</strong>
-            </BListGroupItem>
+                        <li class="list-group-item">
+                            Are you sure you want to delete this page?
+                        </li>
 
-            <BListGroupItem>
-                Are you sure you want to delete this page?
-            </BListGroupItem>
+                        <li class="list-group-item">
+                            This action cannot be undone.
+                        </li>
 
-            <BListGroupItem>
-                This action cannot be undone.
-            </BListGroupItem>
+                    </ul>
 
-        </BListGroup>
-
-        <div class="d-flex justify-content-end gap-2 mt-3">
-            <BButton variant="secondary" @click="showDeleteModal = false">Cancel</BButton>
-            <BButton variant="danger" @click="handleDelete(deletingRow)" :disabled="deleteProcessing">
-                Delete
-            </BButton>
+                    <div class="d-flex justify-content-end gap-2 mt-3">
+                        <button @click="showDeleteModal = false" class="btn btn-secondary" type="button">Cancel</button>
+                        <button @click="handleDelete(deletingRow)" :disabled="deleteProcessing" class="btn btn-danger"
+                            type="button">
+                            Delete
+                        </button>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary"
+                        @click="showDeleteModal = false">Cancel</button>
+                    <button type="button" class="btn btn-primary" @click="showDeleteModal = false">OK</button>
+                </div>
+            </div>
         </div>
-
-    </BModal>
+    </div>
+    <div v-if="showDeleteModal" class="modal-backdrop fade show"></div>
 
 </template>

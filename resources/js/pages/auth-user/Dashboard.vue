@@ -1,13 +1,15 @@
 <template>
 
     <Head title="Dashboard" />
-    <BRow :gutter-x="2" :gutter-y="2">
-        <BCol md="12">
-            <BCard>
+    <div class="dynamic-page auth-user-dashboard-page">
+        <div class="row g-3">
+            <div class="col-md-12">
+                <div class="card shadow-sm"><div class="card-body">
 
-            </BCard>
-        </BCol>
-    </BRow>
+                </div></div>
+            </div>
+        </div>
+    </div>
 </template>
 
 
@@ -26,7 +28,6 @@ onMounted(async () => {
         new CustomEvent('set-breadcrumb', {
             detail: [
                 { text: 'Dashboard', active: true }
-                // { text: 'Dashboard', href: route('auth-user.dashboard.index') },
             ],
         })
     )

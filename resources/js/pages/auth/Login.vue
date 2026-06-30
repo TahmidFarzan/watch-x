@@ -1,52 +1,48 @@
 <template>
     <Head title="Login" />
-    <div class="dynamic-page">
+    <div class="dynamic-page auth-login-page">
         <div class="d-flex align-items-center justify-content-center min-vh-100">
-            <BCard class="shadow-sm p-4 card-sign-in">
+            <div class="card shadow-sm shadow-sm p-4 card-sign-in"><div class="card-body">
                 <div class="text-center mb-4">
-                    <BImg src="/uploads/icons/auth/login.png" alt="Login" width="72" class="mb-3" />
+                    <img :src="'/uploads/icons/auth/login.png'" alt="Login" width="72" class="img-fluid mb-3">
                     <h2 class="h4 text-primary">Welcome</h2>
                     <p class="text-muted small">Please log in to continue.</p>
                 </div>
 
-                <BForm @submit.prevent="handleLogin">
-                    <BFormGroup class="mb-3">
-                        <BFormInput id="email" v-model="loginForm.email" type="email" placeholder="Enter you email."
-                            :state="loginForm.errors.email ? false : null" autofocus />
-                        <BFormInvalidFeedback v-if="loginForm.errors.email">
+                <form @submit.prevent="handleLogin">
+                    <div class="mb-3">
+                        <input id="email" v-model="loginForm.email" type="email" placeholder="Enter you email." autofocus class="form-control" :class="{ 'is-invalid': loginForm.errors.email }">
+                        <div class="invalid-feedback d-block">
                             {{ loginForm.errors.email }}
-                        </BFormInvalidFeedback>
-                    </BFormGroup>
+                        </div>
+                    </div>
 
-                    <BInputGroup class="mb-3 position-relative">
-                        <template #append>
+                    <div class="input-group">
+                        
                             <button type="button" class="btn btn-sm btn-outline-secondary"
                                 @click="togglePasswordVisibility">
                                 <FontAwesomeIcon :icon="showPassword ? 'eye-slash' : 'eye'" />
                             </button>
-                        </template>
-                        <BFormInput id="password" :type="showPassword ? 'text' : 'password'"
-                            v-model="loginForm.password" placeholder="Enter your password"
-                            :state="loginForm.errors.password ? false : null" />
-                        <BFormInvalidFeedback v-if="loginForm.errors.password">
+                        
+                        <input id="password" :type="showPassword ? 'text' : 'password'" v-model="loginForm.password" placeholder="Enter your password" class="form-control" :class="{ 'is-invalid': loginForm.errors.password }">
+                        <div class="invalid-feedback d-block">
                             {{ loginForm.errors.password }}
-                        </BFormInvalidFeedback>
-                    </BInputGroup>
+                        </div>
+                    </div>
 
-                    <BFormCheckbox v-model="loginForm.remember" class="mb-3">Remember me</BFormCheckbox>
+                    <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" v-model="loginForm.remember"><label class="form-check-label">Remember me</label></div>
 
-                    <BButton type="submit" variant="primary"
-                        class="w-100 d-flex align-items-center justify-content-center" :disabled="loginForm.processing">
-                        <BSpinner v-if="loginForm.processing" small label="Loading..." class="me-2" />
+                    <button type="submit" class="btn btn-primary w-100 d-flex align-items-center justify-content-center" :disabled="loginForm.processing">
+                        <span v-if="loginForm.processing" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
                         {{ loginForm.processing ? 'Logging In...' : 'Log In' }}
-                    </BButton>
-                </BForm>
+                    </button>
+                </form>
 
                 <div class="d-flex justify-content-between mt-3">
-                    <BLink :href="route('register')" class="small text-primary" v-if="appEnv =='local'">Create an account</BLink>
-                    <BLink :href="route('forgot-password')" class="small text-primary">Forgot password?</BLink>
+                    <a :href="route('register')" class="small text-primary" v-if="appEnv =='local'">Create an account</a>
+                    <a :href="route('forgot-password')" class="small text-primary">Forgot password?</a>
                 </div>
-            </BCard>
+            </div></div>
         </div>
     </div>
 </template>

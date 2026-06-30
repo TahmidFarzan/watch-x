@@ -1,128 +1,141 @@
 <template>
 
     <Head title="Google Adsences" />
-    <div class="dynamic-page">
-        <BCard>
-            <BRow class="g-3">
-                <BCol md="12">
-                    <BLink v-if="canCreateGoogleAdsence(authUser)" :href="route('back-office.google-adsences.create')" rel="noopener" class="btn btn-primary">
+    <div class="dynamic-page back-office-google-adsences-index-page">
+        <div class="card shadow-sm"><div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-12">
+                    <a v-if="canCreateGoogleAdsence(authUser)" :href="route('back-office.google-adsences.create')" rel="noopener" class="btn btn-primary">
                         <FontAwesomeIcon icon="plus" class="me-2" /> Create
-                    </BLink>
-                </BCol>
+                    </a>
+                </div>
 
-                <BCol md="12">
-                    <BForm @submit.prevent="applyFilter" class="filter-form">
-                        <BRow class="g-3">
-                            <BCol md="4">
+                <div class="col-md-12">
+                    <form @submit.prevent="applyFilter" class="filter-form">
+                        <div class="row g-3">
+                            <div class="col-md-4">
                                 <SelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.per-pages')"
                                     :multiple="false" fieldName="per_page" :selectedItem="filterForm.per_page"
                                     selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
                                     placeholder="Par page" error="" />
-                            </BCol>
+                            </div>
 
-                            <BCol md="4">
+                            <div class="col-md-4">
                                 <SelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.users')"
                                     :multiple="false" fieldName="created_by_id" selectedLabelKey="name"
                                     selectedValueKey="id" apiLabelKey="name" apiValueKey="id" placeholder="Created by"
                                     selectedItem="" error="" />
-                            </BCol>
+                            </div>
 
-                            <BCol md="4">
-                                <BInputGroup prepend="Date">
-                                    <BFormInput type="date" v-model="filterForm.date" />
-                                </BInputGroup>
-                            </BCol>
+                            <div class="col-md-4">
+                                <div class="input-group"><span class="input-group-text">Date</span>
+                                    <input type="date" v-model="filterForm.date" class="form-control">
+                                </div>
+                            </div>
 
-                            <BCol md="4">
-                                <BFormInput type="search" v-model="filterForm.search" placeholder="Search logs..." />
-                            </BCol>
+                            <div class="col-md-4">
+                                <input type="search" v-model="filterForm.search" placeholder="Search logs..." class="form-control">
+                            </div>
 
-                            <BCol md="4">
+                            <div class="col-md-4">
                                 <SelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.google-adsence-types')"
                                     :multiple="false" fieldName="type" selectedLabelKey="name" selectedValueKey="id"
                                     apiLabelKey="name" apiValueKey="id" placeholder="Type" selectedItem="" error=""
                                     />
-                            </BCol>
+                            </div>
 
-                            <BCol md="4">
+                            <div class="col-md-4">
                                 <SelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.google-adsence-positions')"
                                     :multiple="false" fieldName="position" selectedLabelKey="name" selectedValueKey="id"
                                     apiLabelKey="name" apiValueKey="id" placeholder="Position" selectedItem="" error=""
                                     />
-                            </BCol>
+                            </div>
 
-                            <BCol md="12">
+                            <div class="col-md-12">
                                 <div class="d-flex justify-content-center">
-                                    <BButton type="submit" variant="primary" :disabled="filterForm.processing">
-                                        <BSpinner small class="me-2" v-if="filterForm.processing" />
+                                    <button type="submit" :disabled="filterForm.processing" class="btn btn-primary">
+                                        <span class="spinner-border spinner-border-sm me-2" v-if="filterForm.processing" role="status" aria-hidden="true"></span>
                                         <FontAwesomeIcon icon="filter" class="me-2" />
                                         Filter
-                                    </BButton>
+                                    </button>
                                 </div>
-                            </BCol>
-                        </BRow>
-                    </BForm>
-                </BCol>
+                            </div>
+                        </div>
+                    </form>
+                </div>
 
-                <BCol md="12">
+                <div class="col-md-12">
                     <div class="table-container">
-                        <BTable :items="googleAdsences?.data" :fields="tableFields" bordered responsive hover small>
-                            <template #cell(sl)="data">
-                                {{ data.index + 1 }}
-                            </template>
-
-                            <template #cell(created_at)="data">
-                                {{ formatDateTime(data.item.created_at) }}
-                            </template>
-
-                            <template #cell(is_active)="data">
-                                {{ data.item.is_active ? 'Yes' : "No" }}
-                            </template>
-
-                            <template #cell(actions)="data">
-                                <BDropdown variant="secondary" size="sm" right text="Actions" boundary="document">
-                                    <BDropdownItem>
-                                        <BButton size="sm" variant="info"
-                                            :href="route('back-office.google-adsences.details', { slug: data.item?.slug })">
-                                            <FontAwesomeIcon icon="info" class="me-1" /> Details
-                                        </BButton>
-                                    </BDropdownItem>
-
-                                    <BDropdownItem v-if="canUpdateGoogleAdsence(authUser, data.item)">
-                                        <BButton size="sm" variant="primary"
-                                            :href="route('back-office.google-adsences.edit', { slug: data.item?.slug })">
-                                            <FontAwesomeIcon icon="pen" class="me-1" /> Edit
-                                        </BButton>
-                                    </BDropdownItem>
-
-                                    <BDropdownItem v-if="canDeleteGoogleAdsence(authUser, data.item)">
-                                        <BButton size="sm" variant="danger" @click="confirmDelete(data.item)"
-                                            :disabled="deleteProcessing">
-                                            <BSpinner small
-                                                v-if="deleteProcessing && deletingRow?.slug === data.item?.slug"
-                                                class="me-1" />
-                                            <FontAwesomeIcon icon="trash" /> Delete
-                                        </BButton>
-                                    </BDropdownItem>
-                                </BDropdown>
-                            </template>
-                        </BTable>
+                        <div class="table-responsive">
+                        <table class="table align-middle mb-0 table-bordered table-hover table-sm">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col">SL</th>
+                                    <th scope="col">Name</th>
+                                    <th scope="col">Type</th>
+                                    <th scope="col">Position</th>
+                                    <th scope="col">Created At</th>
+                                    <th scope="col">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(item, index) in googleAdsences?.data || []" :key="item?.id || item?.slug || index">
+                                    <td>{{ index + 1 }}</td>
+                                    <td>{{ item?.name }}</td>
+                                    <td>{{ item?.type }}</td>
+                                    <td>{{ item?.position }}</td>
+                                    <td>{{ formatDateTime(item.created_at) }}</td>
+                                    <td>
+                                        <div class="d-flex flex-wrap gap-1 align-items-center">
+                                            <a :href="route('back-office.google-adsences.details', { slug: item?.slug })" class="btn btn-info btn-sm">
+                                                <FontAwesomeIcon icon="info" class="me-1" /> Details
+                                            </a>
+                                            <a v-if="canUpdateGoogleAdsence(authUser, item)" :href="route('back-office.google-adsences.edit', { slug: item?.slug })" class="btn btn-primary btn-sm">
+                                                <FontAwesomeIcon icon="pen" class="me-1" /> Edit
+                                            </a>
+                                            <button v-if="canDeleteGoogleAdsence(authUser, item)" @click="confirmDelete(item)" :disabled="deleteProcessing" class="btn btn-danger btn-sm" type="button">
+                                                <span v-if="deleteProcessing && deletingRow?.slug === item?.slug" class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                                                <FontAwesomeIcon icon="trash" /> Delete
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr v-if="!(googleAdsences?.data || []).length">
+                                    <td colspan="6" class="text-center text-muted py-4">No records found.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                         <ModelPagination :pagination="paginationOnly" />
                     </div>
-                </BCol>
+                </div>
 
-            </BRow>
+            </div>
 
-            <BModal v-model="showDeleteModal" title="Delete Confirmation" @ok="() => handleDelete(deletingRow)"
-                ok-title="Yes, Delete" ok-variant="danger" :ok-disabled="deleteProcessing">
-                <p><strong>{{ deletingRow?.name }}</strong></p>
+            <div v-if="showDeleteModal" class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content shadow">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Delete Confirmation</h5>
+                        <button type="button" class="btn-close" aria-label="Close" @click="showDeleteModal = false"></button>
+                    </div>
+                    <div class="modal-body">
+<p><strong>{{ deletingRow?.name }}</strong></p>
                 <p>You are about to delete this google adsences. This action cannot be undone.</p>
-                <BListGroup flush>
-                    <BListGroupItem>Sync activity logs will be deleted.</BListGroupItem>
-                </BListGroup>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">Sync activity logs will be deleted.</li>
+                </ul>
                 <p><strong>Are you sure you want to proceed?</strong></p>
-            </BModal>
-        </BCard>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" @click="showDeleteModal = false">Cancel</button>
+                        <button type="button" class="btn btn-danger" :disabled="deleteProcessing" @click="() => handleDelete(deletingRow)">Yes, Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div v-if="showDeleteModal" class="modal-backdrop fade show"></div>
+        </div></div>
     </div>
 </template>
 
@@ -173,15 +186,6 @@ const filterForm = useForm({
     type: '',
     position: ''
 })
-
-const tableFields = [
-    { key: 'sl', label: 'SL' },
-    { key: 'name', label: 'Name' },
-    { key: 'type', label: 'Type' },
-    { key: 'position', label: 'Position' },
-    { key: 'created_at', label: 'Created At' },
-    { key: 'actions', label: '' },
-]
 
 const paginationOnly = computed(() => {
     if (!googleAdsences) return {}

@@ -1,38 +1,44 @@
 <template>
     <div>
         <div v-if="upload?.upload_download_links && upload?.upload_download_links?.length">
-            <BTable :items="upload.upload_download_links" :fields="tableFields" striped hover responsive bordered>
-                <template #cell(sl)="{ index }">
-                    {{ index + 1 }}
-                </template>
-
-                <template #cell(created_at)="{ item }">
-                    {{ formatDateTime(item.created_at) }}
-                </template>
-
-                <template #cell(resolution)="data">
-                    {{ data.item?.upload_download_resolution?.name || "N/A" }}
-                </template>
-
-                <template #cell(link)="{ item }">
-                    <BButton
-                        :href="route('back-office.upload-manager.uploads.download-links.details', { uploadSlug: upload?.slug, slug: item.slug })"
-                        variant="outline-info" size="sm" class="m-1">
-                        <FontAwesomeIcon icon="info" /> Details
-                    </BButton>
-                </template>
-            </BTable>
+            <div class="table-responsive">
+                        <table class="table align-middle mb-0 table-bordered table-hover table-sm table-striped">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col">SL</th>
+                                    <th scope="col">Name</th>
+                                    <th scope="col">Resolution</th>
+                                    <th scope="col">Date</th>
+                                    <th scope="col">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(item, index) in upload.upload_download_links || []" :key="item?.id || item?.slug || index">
+                                    <td>{{ index + 1 }}</td>
+                                    <td>{{ item?.name }}</td>
+                                    <td>{{ item?.upload_download_resolution?.name || "N/A" }}</td>
+                                    <td>{{ formatDateTime(item.created_at) }}</td>
+                                    <td>
+                                        <a :href="route('back-office.upload-manager.uploads.download-links.details', { uploadSlug: upload?.slug, slug: item.slug })" class="btn btn-info btn-sm">
+                                            <FontAwesomeIcon icon="info" /> Details
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr v-if="!(upload.upload_download_links || []).length">
+                                    <td colspan="5" class="text-center text-muted py-4">No records found.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
 
             <div class="d-flex justify-content-center">
-                <BButton
-                    :href="route('back-office.upload-manager.uploads.download-links.index', { uploadSlug: upload?.slug })"
-                    variant="outline-secondary" class="d-flex justify-content-center">
+                <a :href="route('back-office.upload-manager.uploads.download-links.index', { uploadSlug: upload?.slug })" class="btn btn-outline-secondary d-flex justify-content-center">
                     Show all
-                </BButton>
+                </a>
             </div>
         </div>
         <div v-else>
-            <BAlert variant="warning" :show="true">Activity log is empty</BAlert>
+            <div class="alert alert-warning" role="alert">Activity log is empty</div>
         </div>
     </div>
 </template>
@@ -50,13 +56,5 @@ FontAwesomeLibrary.add(faInfo)
 const { upload } = defineProps({
     upload: { type: Object, required: true },
 })
-
-const tableFields = [
-    { key: 'sl', label: 'SL' },
-    { key: 'name', label: 'Name' },
-    { key: 'resolution', label: 'Resolution' },
-    { key: 'created_at', label: 'Date' },
-    { key: 'link', label: 'Action' },
-]
 
 </script>

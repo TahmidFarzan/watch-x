@@ -1,30 +1,28 @@
 <template>
 
     <Head title="Setting" />
-    <div class="dynamic-page">
-        <BCard header="Ads.txt edit" header-tag="header">
-            <BForm @submit.prevent="handleSave" enctype="multipart/form-data" name="saveForm">
+    <div class="dynamic-page back-office-settings-ads-txt-edit-page">
+        <div class="card shadow-sm"><div class="card-header fw-semibold">Ads.txt edit</div><div class="card-body">
+            <form @submit.prevent="handleSave" enctype="multipart/form-data" name="saveForm">
                 <div class="row g-3">
                     <div class="col-md-12">
-                        <BFormGroup label="Robots.txt">
-                            <BFormTextarea v-if="textareaReady" v-model="saveForm.ads_txt"
-                                :state="saveForm.errors.ads_txt ? false : null"
-                                placeholder="Enter Ads.txt content" rows="8" />
-                            <BFormInvalidFeedback v-if="saveForm.errors.ads_txt">
+                        <div class="mb-3"><label class="form-label">Robots.txt</label>
+                            <textarea v-if="textareaReady" v-model="saveForm.ads_txt" placeholder="Enter Ads.txt content" rows="8" class="form-control" :class="{ 'is-invalid': saveForm.errors.ads_txt }"></textarea>
+                            <div class="invalid-feedback d-block">
                                 {{ saveForm.errors.ads_txt }}
-                            </BFormInvalidFeedback>
-                        </BFormGroup>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="col-md-12 text-center">
-                        <BButton type="submit" variant="primary" :disabled="saveForm.processing">
-                            <BSpinner small class="me-2" v-if="saveForm.processing" />
+                        <button type="submit" :disabled="saveForm.processing" class="btn btn-primary">
+                            <span class="spinner-border spinner-border-sm me-2" v-if="saveForm.processing" role="status" aria-hidden="true"></span>
                             Save
-                        </BButton>
+                        </button>
                     </div>
                 </div>
-            </BForm>
-        </BCard>
+            </form>
+        </div></div>
     </div>
 </template>
 

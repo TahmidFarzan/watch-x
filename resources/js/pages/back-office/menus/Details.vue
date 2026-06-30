@@ -1,125 +1,132 @@
 <template>
     <Head :title="`${menu?.name}`+ ' details'" />
-    <div class="dynamic-page">
-        <BCard>
-            <BRow class="g-3">
+    <div class="dynamic-page back-office-menus-details-page">
+        <div class="card shadow-sm"><div class="card-body">
+            <div class="row g-3">
 
-                <BCol md="12">
-                    <BCard header="Basic Information" header-tag="header">
-                        <BRow class="g-3">
-                            <BCol md="6">
-                                <BCard>
-                                    <BListGroup flush>
-                                        <BListGroupItem>
+                <div class="col-md-12">
+                    <div class="card shadow-sm"><div class="card-header fw-semibold">Basic Information</div><div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="card shadow-sm"><div class="card-body">
+                                    <ul class="list-group list-group-flush">
+                                        <li class="list-group-item">
                                             <strong>Name</strong>: {{ menu?.name || 'N/A' }}
-                                        </BListGroupItem>
-                                        <BListGroupItem>
+                                        </li>
+                                        <li class="list-group-item">
                                             <strong>Topbar</strong>: {{ menu?.is_topbar ? 'Yes' : 'No' }}
-                                        </BListGroupItem>
-                                        <BListGroupItem>
+                                        </li>
+                                        <li class="list-group-item">
                                             <strong>Header</strong>: {{ menu?.is_header ? 'Yes' : 'No' }}
-                                        </BListGroupItem>
-                                        <BListGroupItem>
+                                        </li>
+                                        <li class="list-group-item">
                                             <strong>Footer</strong>: {{ menu?.is_footer ? 'Yes' : 'No' }}
-                                        </BListGroupItem>
-                                        <BListGroupItem>
+                                        </li>
+                                        <li class="list-group-item">
                                             <strong>Active</strong>: {{ menu?.is_active ? 'Yes' : 'No' }}
-                                        </BListGroupItem>
-                                    </BListGroup>
-                                </BCard>
-                            </BCol>
-                        </BRow>
-                    </BCard>
-                </BCol>
+                                        </li>
+                                    </ul>
+                                </div></div>
+                            </div>
+                        </div>
+                    </div></div>
+                </div>
 
-                <BCol md="12">
-                    <BCard header="System Information" header-tag="header">
-                        <BRow class="g-3">
-                            <BCol md="6">
+                <div class="col-md-12">
+                    <div class="card shadow-sm"><div class="card-header fw-semibold">System Information</div><div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
                                 <div class="p-2 border border-1 rounded-2">
-                                    <BListGroup flush>
-                                        <BListGroupItem>
+                                    <ul class="list-group list-group-flush">
+                                        <li class="list-group-item">
                                             <strong>Created At</strong>: {{ menu?.created_at ? formatDateTime(menu?.created_at) : 'N/A' }}
-                                        </BListGroupItem>
-                                        <BListGroupItem>
+                                        </li>
+                                        <li class="list-group-item">
                                             <strong>Created By</strong>: {{ menu?.created_by?.name || 'N/A' }}
-                                        </BListGroupItem>
-                                    </BListGroup>
+                                        </li>
+                                    </ul>
                                 </div>
-                            </BCol>
+                            </div>
 
-                            <BCol md="6">
+                            <div class="col-md-6">
                                 <div class="p-2 border border-1 rounded-2">
-                                    <BListGroup flush>
-                                        <BListGroupItem>
+                                    <ul class="list-group list-group-flush">
+                                        <li class="list-group-item">
                                             <strong>Updated At</strong>: {{ menu?.updated_at ? formatDateTime(menu?.updated_at) : 'N/A' }}
-                                        </BListGroupItem>
-                                        <BListGroupItem>
+                                        </li>
+                                        <li class="list-group-item">
                                             <strong>Updated By</strong>: {{ menu?.updated_by?.name || 'N/A' }}
-                                        </BListGroupItem>
-                                    </BListGroup>
+                                        </li>
+                                    </ul>
                                 </div>
-                            </BCol>
-                        </BRow>
-                    </BCard>
-                </BCol>
+                            </div>
+                        </div>
+                    </div></div>
+                </div>
 
-                <BCol md="12">
-                    <BCard header="Menu items" header-tag="header">
+                <div class="col-md-12">
+                    <div class="card shadow-sm"><div class="card-header fw-semibold">Menu items</div><div class="card-body">
                         <MenuRecentMenuItemList :menu="menu" />
-                    </BCard>
-                </BCol>
+                    </div></div>
+                </div>
 
-                <BCol md="12">
-                    <BCard header="Activity Logs" header-tag="header">
+                <div class="col-md-12">
+                    <div class="card shadow-sm"><div class="card-header fw-semibold">Activity Logs</div><div class="card-body">
                         <RecentActivities :model-type="'menu'" :model="menu" />
-                    </BCard>
-                </BCol>
+                    </div></div>
+                </div>
 
-                <BCol md="12">
-                    <BCard>
-                        <BButtonGroup>
-                            <BButton v-if="canUpdateMenu(authUser,menu)" variant="outline-primary"
-                                :href="route('back-office.menus.edit', { slug: menu?.slug })">
+                <div class="col-md-12">
+                    <div class="card shadow-sm"><div class="card-body">
+                        <div class="btn-group">
+                            <a v-if="canUpdateMenu(authUser,menu)" :href="route('back-office.menus.edit', { slug: menu?.slug })" class="btn btn-outline-primary">
                                 <FontAwesomeIcon icon="pen" class="me-2" /> Edit
-                            </BButton>
+                            </a>
 
-                            <BButton v-if="canAccessMenuItem(authUser,menu)" variant="outline-secondary"
-                                :href="route('back-office.menus.menu-items.index', { menuSlug: menu?.slug })">
+                            <a v-if="canAccessMenuItem(authUser,menu)" :href="route('back-office.menus.menu-items.index', { menuSlug: menu?.slug })" class="btn btn-outline-secondary">
                                 <FontAwesomeIcon icon="bars" class="me-2" /> Menu items
-                            </BButton>
+                            </a>
 
-                            <BButton v-if="menu?.is_active && canUpdateMenu(authUser,menu)" variant="outline-secondary"
-                                @click="handleInactive" :disabled="inactiveProcessing">
+                            <button v-if="menu?.is_active && canUpdateMenu(authUser,menu)" @click="handleInactive" :disabled="inactiveProcessing" class="btn btn-outline-secondary" type="button">
                                 <FontAwesomeIcon icon="eye-slash" class="me-2" />
-                                <BSpinner small v-if="inactiveProcessing" class="me-2" /> Inactive
-                            </BButton>
-                            <BButton v-if="!menu?.is_active && canUpdateMenu(authUser,menu)" variant="outline-success" @click="handleActive" :disabled="activeProcessing">
+                                <span v-if="inactiveProcessing" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Inactive
+                            </button>
+                            <button v-if="!menu?.is_active && canUpdateMenu(authUser,menu)" @click="handleActive" :disabled="activeProcessing" class="btn btn-outline-success" type="button">
                                 <FontAwesomeIcon icon="eye" class="me-2" />
-                                <BSpinner small v-if="activeProcessing" class="me-2" /> Active
-                            </BButton>
+                                <span v-if="activeProcessing" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Active
+                            </button>
 
-                            <BButton v-if="canDeleteMenu(authUser,menu)" variant="outline-danger" @click="showDeleteModal = true">
+                            <button v-if="canDeleteMenu(authUser,menu)" @click="showDeleteModal = true" class="btn btn-outline-danger" type="button">
                                 <FontAwesomeIcon icon="trash" class="me-2" /> Delete
-                            </BButton>
-                        </BButtonGroup>
+                            </button>
+                        </div>
 
-                        <BModal v-if="canDeleteMenu(authUser,menu)" v-model="showDeleteModal" title="Delete Confirmation" @ok="handleDelete"
-                            :ok-disabled="deleteProcessing" ok-title="Delete" cancel-title="Cancel" ok-variant="danger"
-                            cancel-variant="secondary">
-                            <template #ok-content>
-                                <BSpinner v-if="deleteProcessing" small class="me-2" /> Delete
-                            </template>
-                            <p>You are about to delete this tag. This action cannot be undone.</p>
-                            <BListGroup flush>
-                                <BListGroupItem>Sync activity logs will be deleted.</BListGroupItem>
-                            </BListGroup>
+                        <div v-if="showDeleteModal" class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content shadow">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Delete Confirmation</h5>
+                        <button type="button" class="btn-close" aria-label="Close" @click="showDeleteModal = false"></button>
+                    </div>
+                    <div class="modal-body">
+<p>You are about to delete this tag. This action cannot be undone.</p>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item">Sync activity logs will be deleted.</li>
+                            </ul>
                             <p><strong>Are you sure you want to proceed?</strong></p>
-                        </BModal>
-                    </BCard>
-                </BCol>
-            </BRow>
-        </BCard>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" @click="showDeleteModal = false">Cancel</button>
+                        <button type="button" class="btn btn-danger" :disabled="deleteProcessing" @click="handleDelete"><span v-if="deleteProcessing" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div v-if="showDeleteModal" class="modal-backdrop fade show"></div>
+                    </div></div>
+                </div>
+            </div>
+        </div></div>
     </div>
 </template>
 

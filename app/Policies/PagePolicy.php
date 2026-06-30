@@ -95,6 +95,10 @@ class PagePolicy
             return Response::deny();
         }
 
+        if ($page->is_published) {
+            return Response::deny();
+        }
+
         if ($authUser->hasUserPermission($module, $access)) {
             return Response::allow();
         }

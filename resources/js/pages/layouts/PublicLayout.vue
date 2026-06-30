@@ -1,86 +1,97 @@
 <template>
     <div class="guest-layout">
 
-        <!-- Topbar -->
+
         <div class="topbar bg-dark text-white">
-            <BContainer>
+            <div class="container">
                 <div class="pt-2 pb-2">
-                    <BRow class="g-2 align-items-center">
-                        <BCol md="6">
+                    <div class="row g-2 align-items-center">
+                        <div class="col-md-6">
                             <div class="d-flex">
-                                <BLink v-if="facebookTheme?.value" :href="facebookTheme.value"
+                                <a v-if="facebookTheme?.value" :href="facebookTheme.value"
                                     class="btn btn-link text-white text-decoration-none" target="_blank">
                                     <FontAwesomeIcon :icon="['fab', 'facebook']" />
-                                </BLink>
-                                <BLink v-if="youtubeTheme?.value" :href="youtubeTheme.value"
+                                </a>
+                                <a v-if="youtubeTheme?.value" :href="youtubeTheme.value"
                                     class="btn btn-link text-white text-decoration-none" target="_blank">
                                     <FontAwesomeIcon :icon="['fab', 'linkedin']" />
-                                </BLink>
+                                </a>
 
                             </div>
-                        </BCol>
+                        </div>
 
-                        <BCol md="6">
-                            <BRow class="g-2 align-items-center">
-                                <BCol sm="11">
+                        <div class="col-md-6">
+                            <div class="row g-2 align-items-center">
+                                <div class="col-sm-11">
                                     <div class="overflow-y-hidden overflow-x-auto float-md-end">
                                         <div class="d-flex align-items-center gap-2">
                                             <template v-if="isTruthyValue(showTopbarMenu?.value)"
                                                 v-for="item in topbarMenus" :key="item.id">
-                                                <BLink :href="item.menu_url"
+                                                <a :href="item.menu_url"
                                                     class="btn btn-link text-secondary text-decoration-none">
                                                     {{ item.name }}
-                                                </BLink>
+                                                </a>
                                             </template>
                                         </div>
                                     </div>
-                                </BCol>
+                                </div>
 
-                                <BCol sm="1" v-if="authUser">
+                                <div v-if="authUser" class="col-sm-1">
                                     <div class="d-flex">
-                                        <BDropdown variant="white" size="sm" >
-                                            <template #button-content>
+                                        <div class="dropdown d-inline-block">
+                                            <button type="button" class="btn btn-white btn-sm dropdown-toggle"
+                                                data-bs-toggle="dropdown" aria-expanded="false">
                                                 <FontAwesomeIcon icon="user" class="text-white" />
-                                            </template>
-                                            <BDropdownHeader>
-                                                <h6 class="mb-0 text-black">{{ authUser.name }}</h6>
-                                            </BDropdownHeader>
-                                            <BDropdownDivider />
-                                            <BDropdownItem :href="route('auth-user.dashboard.index')">
-                                                <FontAwesomeIcon icon="gauge" class="me-1" /> Dashboard
-                                            </BDropdownItem>
-                                            <BDropdownItem :href="route('auth-user.profile.index')">
-                                                <FontAwesomeIcon icon="user" class="me-2" /> Profile
-                                            </BDropdownItem>
-                                            <BDropdownItem :href="route('auth-user.account.index')">
-                                                <FontAwesomeIcon icon="user-gear" class="me-2" /> Account
-                                            </BDropdownItem>
-                                            <BDropdownDivider />
-                                            <BDropdownItem @click.prevent="showLogoutModal = true">
-                                                <FontAwesomeIcon icon="right-from-bracket" class="me-2" /> Logout
-                                            </BDropdownItem>
-                                        </BDropdown>
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li>
+                                                    <h6 class="dropdown-header">
+                                                        <h6 class="mb-0 text-black">{{ authUser.name }}</h6>
+                                                    </h6>
+                                                </li>
+                                                <li>
+                                                    <hr class="dropdown-divider">
+                                                </li>
+                                                <li><a class="dropdown-item" :href="route('auth-user.dashboard.index')">
+                                                        <FontAwesomeIcon icon="gauge" class="me-1" /> Dashboard
+                                                    </a></li>
+                                                <li><a class="dropdown-item" :href="route('auth-user.profile.index')">
+                                                        <FontAwesomeIcon icon="user" class="me-2" /> Profile
+                                                    </a></li>
+                                                <li><a class="dropdown-item" :href="route('auth-user.account.index')">
+                                                        <FontAwesomeIcon icon="user-gear" class="me-2" /> Account
+                                                    </a></li>
+                                                <li>
+                                                    <hr class="dropdown-divider">
+                                                </li>
+                                                <li><button type="button" class="dropdown-item"
+                                                        @click.prevent="showLogoutModal = true">
+                                                        <FontAwesomeIcon icon="right-from-bracket" class="me-2" />
+                                                        Logout
+                                                    </button></li>
+                                            </ul>
+                                        </div>
                                     </div>
-                                </BCol>
+                                </div>
 
-                            </BRow>
-                        </BCol>
-                    </BRow>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </BContainer>
+            </div>
         </div>
 
-        <!-- Header/Navbar -->
-        <div class="header-navbar bg-dark text-white shadow-sm pt-1 pb-1" ref="headerNavbar">
-            <BContainer>
-                <BRow class="g-2 align-items-center">
-                    <BCol md="3" class="d-none d-md-block">
-                        <BLink :href="route('home')" class="btn btn-link text-white text-decoration-none">
-                            {{ appName }}
-                        </BLink>
-                    </BCol>
 
-                    <BCol md="9" class="d-none d-md-block">
+        <div class="header-navbar bg-dark text-white shadow-sm pt-1 pb-1" ref="headerNavbar">
+            <div class="container">
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-3 d-none d-md-block">
+                        <a :href="route('home')" class="btn btn-link text-white text-decoration-none">
+                            {{ appName }}
+                        </a>
+                    </div>
+
+                    <div class="col-md-9 d-none d-md-block">
                         <div class="overflow-y-hidden overflow-x-auto">
                             <ul class="d-none d-md-flex flex-row flex-nowrap align-items-center list-unstyled m-0 p-0 ">
                                 <template v-for="menu in headerMenus" :key="menu.id">
@@ -88,41 +99,49 @@
                                 </template>
                             </ul>
                         </div>
-                    </BCol>
+                    </div>
 
-                    <BCol class="d-md-none">
-                        <BLink :href="route('home')" class="btn btn-link text-white text-decoration-none float-start">
+                    <div class="col d-md-none">
+                        <a :href="route('home')" class="btn btn-link text-white text-decoration-none float-start">
                             {{ appName }}
-                        </BLink>
-                    </BCol>
+                        </a>
+                    </div>
 
-                    <BCol class="d-md-none">
-                        <BButton class="float-end" variant="dark" @click="toggleOffcanvasMenu" size="sm">
+                    <div class="col d-md-none">
+                        <button class="btn btn-dark btn-sm float-end" @click="toggleOffcanvasMenu" type="button">
                             <FontAwesomeIcon icon="bars" />
-                        </BButton>
-                    </BCol>
+                        </button>
+                    </div>
 
-                </BRow>
+                </div>
 
-            </BContainer>
+            </div>
 
 
             <div class="dropdown-portal" ref="dropdownPortalEl"></div>
         </div>
 
-        <!-- Offcanvas Menu -->
-        <BOffcanvas id="offcanvasMobileMenu" title="Menu" placement="start" v-model="showOffcanvasMenu" backdrop
-            body-scrolling>
-            <ul class="list-unstyled mb-0">
-                <template v-for="menu in headerMenus" :key="menu.id">
-                    <LayoutOffcanvasMenuItem :menu="menu" />
-                </template>
-            </ul>
-        </BOffcanvas>
+
+        <div v-if="showOffcanvasMenu" class="offcanvas offcanvas-start show" tabindex="-1" style="visibility: visible;">
+            <div class="offcanvas-header">
+                <h5 class="offcanvas-title">Menu</h5>
+                <button type="button" class="btn-close" aria-label="Close" @click="showOffcanvasMenu = false"></button>
+            </div>
+            <div class="offcanvas-body">
+                <ul class="list-unstyled mb-0">
+                    <template v-for="menu in headerMenus" :key="menu.id">
+                        <LayoutOffcanvasMenuItem :menu="menu" />
+                    </template>
+                </ul>
+            </div>
+        </div>
+        <div v-if="showOffcanvasMenu" class="offcanvas-backdrop fade show" @click="showOffcanvasMenu = false"></div>
+
+        <FlashMessage />
 
 
-        <!-- Main -->
-        <BContainer class="my-3 flex-grow-1 main-container">
+
+        <div class="container my-3 flex-grow-1 main-container">
 
             <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.TOP" />
 
@@ -130,40 +149,53 @@
 
             <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BOTTOM" />
 
-        </BContainer>
+        </div>
 
-        <!-- Footer -->
+
         <footer class="footer bg-light py-2 mt-1">
-            <BContainer>
-                <BRow class="g-3 align-items-center">
-                    <BCol md="8">
+            <div class="container">
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-8">
                         © {{ year }} {{ appName }}. All rights reserved.
-                    </BCol>
+                    </div>
 
-                    <BCol md="4">
+                    <div class="col-md-4">
                         <div class="overflow-y-hidden overflow-x-auto float-md-end">
                             <div class="d-flex align-items-center gap-2">
                                 <template v-for="item in footerMenus" :key="item.id">
-                                    <BLink :href="item.menu_url"
+                                    <a :href="item.menu_url"
                                         class="btn btn-link text-secondary text-decoration-none text-nowrap">
                                         {{ item.name }}
-                                    </BLink>
+                                    </a>
                                 </template>
                             </div>
                         </div>
-                    </BCol>
-                </BRow>
-            </BContainer>
+                    </div>
+                </div>
+            </div>
         </footer>
 
-        <BToastOrchestrator />
-
-        <!-- Logout Modal -->
         <template v-if="authUser">
-            <BModal v-model="showLogoutModal" title="Logout Confirmation" ok-title="Logout" ok-variant="danger"
-                cancel-title="Cancel" @ok="logoutHandler">
-                Are you sure you want to logout?
-            </BModal>
+            <div v-if="showLogoutModal" class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content shadow">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Logout Confirmation</h5>
+                            <button type="button" class="btn-close" aria-label="Close"
+                                @click="showLogoutModal = false"></button>
+                        </div>
+                        <div class="modal-body">
+                            Are you sure you want to logout?
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary"
+                                @click="showLogoutModal = false">Cancel</button>
+                            <button type="button" class="btn btn-danger" @click="logoutHandler">Logout</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-if="showLogoutModal" class="modal-backdrop fade show"></div>
         </template>
 
     </div>
@@ -173,10 +205,10 @@
 import GoogleAdsence from '@/components/common/util/GoogleAdsence.vue'
 import LayoutHeaderMenuItem from '@/components/common/layout/HeaderMenuItem.vue'
 import LayoutOffcanvasMenuItem from '@/components/common/layout/OffcanvasMenuItem.vue'
+import FlashMessage from '@/components/common/layout/FlashMessage.vue'
 
-import { ref, onMounted, onBeforeUnmount, computed, nextTick, watch, provide } from "vue";
+import { ref, onMounted, onBeforeUnmount, computed, nextTick, provide } from "vue";
 import { usePage, router as intertiaJsRoute } from '@inertiajs/vue3'
-import { useToastController } from 'bootstrap-vue-next'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
@@ -188,7 +220,7 @@ import { faHouse, faUser, faChevronDown, faGauge, faRightFromBracket, faArrowUp,
 import { faFacebook, faLinkedin, faGoogle } from '@fortawesome/free-brands-svg-icons'
 library.add(faHouse, faUser, faChevronDown, faGauge, faRightFromBracket, faArrowUp, faChartLine, faGears, faUserGear, faFacebook, faLinkedin, faGoogle, faBars, faXmark)
 
-/* state */
+
 const siteThemes = ref([])
 const topbarMenus = ref([])
 const headerMenus = ref([])
@@ -198,15 +230,12 @@ const dropdownPortalEl = ref(null)
 const showOffcanvasMenu = ref(false)
 const showLogoutModal = ref(false)
 
-const { create: toastCreate } = useToastController()
-
 const page = usePage()
 const year = new Date().getFullYear()
 
 const appName = import.meta.env.VITE_APP_NAME
 
 const authUser = computed(() => page.props.auth?.user ?? null)
-const flashMessage = computed(() => page.props.flashMessage)
 
 const toggleOffcanvasMenu = () => showOffcanvasMenu.value = !showOffcanvasMenu.value
 const logoutHandler = () => { showLogoutModal.value = false; intertiaJsRoute.post(route('logout')) }
@@ -282,28 +311,6 @@ const showGoogleAd = computed(() => {
 })
 
 provide('showGoogleAd', showGoogleAd)
-
-watch(flashMessage, (newVal) => {
-    if (newVal && newVal.message) {
-        let variant = 'primary';
-        let title = 'Notification';
-        switch (newVal.status) {
-            case 'success': variant = 'success'; title = 'Success'; break;
-            case 'error': variant = 'danger'; title = 'Error'; break;
-            case 'warning': variant = 'warning'; title = 'Warning'; break;
-            case 'info': variant = 'info'; title = 'Info'; break;
-        }
-        toastCreate({
-            title,
-            body: newVal.message,
-            variant,
-            solid: true,
-            autoHideDelay: 3000
-        });
-        page.props.flashMessage = null;
-    }
-}, { immediate: true });
-
 
 onMounted(async () => {
     await nextTick()
@@ -472,5 +479,4 @@ onBeforeUnmount(() => {
     background-color: rgba(255, 255, 255, 0.35);
     border-radius: 10px;
 }
-
 </style>

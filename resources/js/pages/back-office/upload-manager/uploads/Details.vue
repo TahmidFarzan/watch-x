@@ -1,62 +1,62 @@
 <template>
 
     <Head :title="`${upload?.name}` + ' details'" />
-    <div class="dynamic-page">
-        <BCard>
-            <BRow class="g-3">
+    <div class="dynamic-page back-office-upload-manager-uploads-details-page">
+        <div class="card shadow-sm"><div class="card-body">
+            <div class="row g-3">
 
-                <BCol md="12">
-                    <BCard header="Basic Information" header-tag="header">
-                        <BRow class="g-3">
-                            <BCol md="6">
-                                <BCard>
-                                    <BListGroup flush>
-                                        <BListGroupItem>
+                <div class="col-md-12">
+                    <div class="card shadow-sm"><div class="card-header fw-semibold">Basic Information</div><div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="card shadow-sm"><div class="card-body">
+                                    <ul class="list-group list-group-flush">
+                                        <li class="list-group-item">
                                             <strong>Name</strong>:
                                             {{ upload?.name || 'N/A' }}
-                                        </BListGroupItem>
-                                        <BListGroupItem>
+                                        </li>
+                                        <li class="list-group-item">
                                             <strong>Released date</strong>:
                                             {{ upload?.released_date ? formatDate(upload.released_date) : 'N/A' }}
-                                        </BListGroupItem>
-                                        <BListGroupItem>
+                                        </li>
+                                        <li class="list-group-item">
                                             <strong>Active</strong>:
                                             {{ upload?.is_active ? 'Yes' : 'No' }}
-                                        </BListGroupItem>
-                                        <BListGroupItem>
+                                        </li>
+                                        <li class="list-group-item">
                                             <strong>Trending</strong>:
                                             {{ upload?.is_trending ? 'Yes' : 'No' }}
-                                        </BListGroupItem>
+                                        </li>
 
-                                        <BListGroupItem>
+                                        <li class="list-group-item">
                                             <strong>New released</strong>:
                                             {{ upload?.is_latest_release ? 'Yes' : 'No' }}
-                                        </BListGroupItem>
-                                    </BListGroup>
-                                </BCard>
-                            </BCol>
+                                        </li>
+                                    </ul>
+                                </div></div>
+                            </div>
 
-                            <BCol md="6">
-                                <BCard>
-                                    <BListGroup flush>
-                                        <BListGroupItem>
+                            <div class="col-md-6">
+                                <div class="card shadow-sm"><div class="card-body">
+                                    <ul class="list-group list-group-flush">
+                                        <li class="list-group-item">
                                             <strong>Upload category</strong>:
                                             {{ upload?.upload_category?.name_tree || 'N/A' }}
-                                        </BListGroupItem>
+                                        </li>
 
-                                        <BListGroupItem>
+                                        <li class="list-group-item">
                                             <strong>Upload Tags</strong>:
                                             <div v-for="uploadTag in upload?.upload_tags || []" :key="uploadTag.id"
                                                 class="badge bg-primary p-2 m-2">
                                                 {{ uploadTag.name }}
                                             </div>
-                                        </BListGroupItem>
+                                        </li>
 
-                                    </BListGroup>
-                                </BCard>
-                            </BCol>
+                                    </ul>
+                                </div></div>
+                            </div>
 
-                            <BCol md="12">
+                            <div class="col-md-12">
                                 <span v-if="upload?.is_trending == true" class="badge text-white bg-danger m-1">
                                     Trending
                                 </span>
@@ -69,26 +69,26 @@
                                 <span v-if="upload?.is_latest_added" class="badge text-white bg-secondary m-1">
                                     Latest Added
                                 </span>
-                            </BCol>
+                            </div>
 
-                            <BCol md="12">
-                                <BCard>
+                            <div class="col-md-12">
+                                <div class="card shadow-sm"><div class="card-body">
                                     <h5>Brief</h5>
                                     {{ upload?.brief || 'N/A' }}
-                                </BCard>
-                            </BCol>
+                                </div></div>
+                            </div>
 
-                            <BCol md="12">
-                                <BCard>
+                            <div class="col-md-12">
+                                <div class="card shadow-sm"><div class="card-body">
                                     <h5>Description</h5>
                                     <div v-html="upload?.description || 'N/A'"></div>
-                                </BCard>
-                            </BCol>
+                                </div></div>
+                            </div>
 
-                            <BCol md="12">
-                                <BRow class="g-3">
-                                    <BCol md="6" v-if="upload?.feature_image_url">
-                                        <BCard>
+                            <div class="col-md-12">
+                                <div class="row g-3">
+                                    <div v-if="upload?.feature_image_url" class="col-md-6">
+                                        <div class="card shadow-sm"><div class="card-body">
                                             <h3>Feature image</h3>
 
                                             <div class="d-flex justify-content-center">
@@ -100,11 +100,11 @@
                                                     </figcaption>
                                                 </figure>
                                             </div>
-                                        </BCard>
-                                    </BCol>
+                                        </div></div>
+                                    </div>
 
-                                    <BCol md="6" v-if="upload?.social_thumbnail_url">
-                                        <BCard>
+                                    <div v-if="upload?.social_thumbnail_url" class="col-md-6">
+                                        <div class="card shadow-sm"><div class="card-body">
                                             <h3>Social thumbnail</h3>
                                             <div class="d-flex justify-content-center">
                                                 <figure class="figure">
@@ -115,128 +115,134 @@
                                                     </figcaption>
                                                 </figure>
                                             </div>
-                                        </BCard>
-                                    </BCol>
+                                        </div></div>
+                                    </div>
 
-                                </BRow>
-                            </BCol>
+                                </div>
+                            </div>
 
-                            <BCol md="6">
-                                <BCard>
-                                    <BListGroup flush>
-                                        <BListGroupItem>
+                            <div class="col-md-6">
+                                <div class="card shadow-sm"><div class="card-body">
+                                    <ul class="list-group list-group-flush">
+                                        <li class="list-group-item">
                                             <strong>SEO Title</strong>:
                                             {{ upload?.seo_title || 'N/A' }}
-                                        </BListGroupItem>
-                                        <BListGroupItem>
+                                        </li>
+                                        <li class="list-group-item">
                                             <strong>SEO Brief</strong>:
                                             {{ upload?.seo_brief || 'N/A' }}
-                                        </BListGroupItem>
-                                        <BListGroupItem>
+                                        </li>
+                                        <li class="list-group-item">
                                             <strong>SEO Keywords</strong>:
                                             {{ upload?.seo_keywords || 'N/A' }}
-                                        </BListGroupItem>
-                                    </BListGroup>
-                                </BCard>
-                            </BCol>
-                        </BRow>
-                    </BCard>
-                </BCol>
+                                        </li>
+                                    </ul>
+                                </div></div>
+                            </div>
+                        </div>
+                    </div></div>
+                </div>
 
-                <BCol md="12">
-                    <BCard header="Upload Download Link" header-tag="header">
+                <div class="col-md-12">
+                    <div class="card shadow-sm"><div class="card-header fw-semibold">Upload Download Link</div><div class="card-body">
                         <UploadRecentUploadDownloadLinks :upload="upload" />
-                    </BCard>
-                </BCol>
+                    </div></div>
+                </div>
 
-                <BCol md="12">
-                    <BCard header="System Information" header-tag="header">
-                        <BRow class="g-3">
-                            <BCol md="6">
+                <div class="col-md-12">
+                    <div class="card shadow-sm"><div class="card-header fw-semibold">System Information</div><div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
                                 <div class="p-2 border border-1 rounded-2">
-                                    <BListGroup flush>
-                                        <BListGroupItem>
+                                    <ul class="list-group list-group-flush">
+                                        <li class="list-group-item">
                                             <strong>Created At</strong>:
                                             {{ upload?.created_at ? formatDateTime(upload.created_at) : 'N/A' }}
-                                        </BListGroupItem>
-                                        <BListGroupItem>
+                                        </li>
+                                        <li class="list-group-item">
                                             <strong>Created By</strong>:
                                             {{ upload?.created_by?.name || 'N/A' }}
-                                        </BListGroupItem>
-                                    </BListGroup>
+                                        </li>
+                                    </ul>
                                 </div>
-                            </BCol>
+                            </div>
 
-                            <BCol md="6">
+                            <div class="col-md-6">
                                 <div class="p-2 border border-1 rounded-2">
-                                    <BListGroup flush>
-                                        <BListGroupItem>
+                                    <ul class="list-group list-group-flush">
+                                        <li class="list-group-item">
                                             <strong>Updated At</strong>:
                                             {{ upload?.updated_at ? formatDateTime(upload.updated_at) : 'N/A' }}
-                                        </BListGroupItem>
-                                        <BListGroupItem>
+                                        </li>
+                                        <li class="list-group-item">
                                             <strong>Updated By</strong>:
                                             {{ upload?.updated_by?.name || 'N/A' }}
-                                        </BListGroupItem>
-                                    </BListGroup>
+                                        </li>
+                                    </ul>
                                 </div>
-                            </BCol>
-                        </BRow>
-                    </BCard>
-                </BCol>
+                            </div>
+                        </div>
+                    </div></div>
+                </div>
 
-                <BCol md="12">
-                    <BCard header="Activity Logs" header-tag="header">
+                <div class="col-md-12">
+                    <div class="card shadow-sm"><div class="card-header fw-semibold">Activity Logs</div><div class="card-body">
                         <RecentActivities :model-type="'upload'" :model="upload" />
-                    </BCard>
-                </BCol>
+                    </div></div>
+                </div>
 
-                <BCol md="12">
-                    <BCard>
-                        <BButtonGroup>
-                            <BButton v-if="canUpdateUpload(authUser,upload)" variant="outline-primary"
-                                :href="route('back-office.upload-manager.uploads.edit', { slug: upload?.slug })">
+                <div class="col-md-12">
+                    <div class="card shadow-sm"><div class="card-body">
+                        <div class="btn-group">
+                            <a v-if="canUpdateUpload(authUser,upload)" :href="route('back-office.upload-manager.uploads.edit', { slug: upload?.slug })" class="btn btn-outline-primary">
                                 <FontAwesomeIcon icon="pen" class="me-2" /> Edit
-                            </BButton>
+                            </a>
 
-                            <BButton v-if="upload?.is_active && canUpdateUpload(authUser,upload)" variant="outline-secondary" @click="handleInactive"
-                                :disabled="inactiveProcessing">
+                            <button v-if="upload?.is_active && canUpdateUpload(authUser,upload)" @click="handleInactive" :disabled="inactiveProcessing" class="btn btn-outline-secondary" type="button">
                                 <FontAwesomeIcon icon="eye-slash" class="me-2" />
-                                <BSpinner small v-if="inactiveProcessing" class="me-2" /> Inactive
-                            </BButton>
-                            <BButton v-if="!upload?.is_active && canUpdateUpload(authUser,upload)" variant="outline-success" @click="handleActive"
-                                :disabled="activeProcessing">
+                                <span v-if="inactiveProcessing" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Inactive
+                            </button>
+                            <button v-if="!upload?.is_active && canUpdateUpload(authUser,upload)" @click="handleActive" :disabled="activeProcessing" class="btn btn-outline-success" type="button">
                                 <FontAwesomeIcon icon="eye" class="me-2" />
-                                <BSpinner small v-if="activeProcessing" class="me-2" /> Active
-                            </BButton>
+                                <span v-if="activeProcessing" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Active
+                            </button>
 
-                            <BButton v-if="canDeleteUpload(authUser,upload)" variant="outline-danger" @click="showDeleteModal = true">
+                            <button v-if="canDeleteUpload(authUser,upload)" @click="showDeleteModal = true" class="btn btn-outline-danger" type="button">
                                 <FontAwesomeIcon icon="trash" class="me-2" /> Delete
-                            </BButton>
+                            </button>
 
-                            <BButton v-if="canAccessUploadDownloadLink(authUser)" variant="outline-primary"
-                                :href="route('back-office.upload-manager.uploads.download-links.index', { uploadSlug: upload?.slug })">
+                            <a v-if="canAccessUploadDownloadLink(authUser)" :href="route('back-office.upload-manager.uploads.download-links.index', { uploadSlug: upload?.slug })" class="btn btn-outline-primary">
                                 <FontAwesomeIcon icon="list" class="me-2" /> Download Link
-                            </BButton>
-                        </BButtonGroup>
+                            </a>
+                        </div>
 
-                        <BModal v-model="showDeleteModal" title="Delete Confirmation" @ok="handleDelete"
-                            :ok-disabled="deleteProcessing" ok-title="Delete" cancel-title="Cancel" ok-variant="danger"
-                            cancel-variant="secondary">
-                            <template #ok-content>
-                                <BSpinner v-if="deleteProcessing" small class="me-2" /> Delete
-                            </template>
-                            <p>You are about to delete this category. This action cannot be undone.</p>
-                            <BListGroup flush>
-                                <BListGroupItem>Sync upload download links will be deleted.</BListGroupItem>
-                                <BListGroupItem>Sync activity logs will be deleted.</BListGroupItem>
-                            </BListGroup>
+                        <div v-if="showDeleteModal" class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content shadow">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Delete Confirmation</h5>
+                        <button type="button" class="btn-close" aria-label="Close" @click="showDeleteModal = false"></button>
+                    </div>
+                    <div class="modal-body">
+<p>You are about to delete this category. This action cannot be undone.</p>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item">Sync upload download links will be deleted.</li>
+                                <li class="list-group-item">Sync activity logs will be deleted.</li>
+                            </ul>
                             <p><strong>Are you sure you want to proceed?</strong></p>
-                        </BModal>
-                    </BCard>
-                </BCol>
-            </BRow>
-        </BCard>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" @click="showDeleteModal = false">Cancel</button>
+                        <button type="button" class="btn btn-danger" :disabled="deleteProcessing" @click="handleDelete"><span v-if="deleteProcessing" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div v-if="showDeleteModal" class="modal-backdrop fade show"></div>
+                    </div></div>
+                </div>
+            </div>
+        </div></div>
     </div>
 </template>
 

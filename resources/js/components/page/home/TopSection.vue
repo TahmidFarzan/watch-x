@@ -1,9 +1,9 @@
 <template>
-    <BCard >
-        <BRow class="g-3">
-            <!-- Latest Added -->
-            <BCol :md="hasPopular ? 8 : 12" :lg="hasPopular ? 9 : 12">
-                <BCard class="h-100 latest-added-section">
+    <div class="card shadow-sm"><div class="card-body">
+        <div class="row g-3">
+            
+            <div class="col-md-hasPopular ? 8 : 12 col-lg-hasPopular ? 9 : 12">
+                <div class="card shadow-sm h-100 latest-added-section"><div class="card-body">
                     <Swiper :slides-per-view="1" :space-between="16"
                         :autoplay="{ delay: 3500, disableOnInteraction: false }"
                         :pagination="{ el: '.latest-pagination', clickable: true }" :modules="modules"
@@ -17,38 +17,37 @@
                     <div class="swiper-pagination latest-added-pagination mb-2"></div>
 
                     <div class="d-flex justify-content-between align-items-center mt-2">
-                        <BButton size="sm" @click="prevSet">
+                        <button @click="prevSet" class="btn btn-primary btn-sm" type="button">
                             <FontAwesomeIcon icon="angle-left" />
-                        </BButton>
+                        </button>
 
                         <span>Set {{ setIndex + 1 }}</span>
 
-                        <BButton size="sm" @click="nextSet">
+                        <button @click="nextSet" class="btn btn-primary btn-sm" type="button">
                             <FontAwesomeIcon icon="angle-right" />
-                        </BButton>
+                        </button>
                     </div>
-                </BCard>
-            </BCol>
+                </div></div>
+            </div>
 
-            <!-- Popular -->
-            <BCol v-if="hasPopular" md="4" lg="3">
-                <BCard title="Popular" class="h-100 popular-section">
-                    <BListGroup class="popular-scroll">
-                        <BListGroupItem v-for="upload in popularItems" :key="upload.id" class="p-1">
+            
+            <div v-if="hasPopular" class="col-md-4 col-lg-3">
+                <div title="Popular" class="card shadow-sm h-100 popular-section"><div class="card-body">
+                    <ul class="list-group popular-scroll">
+                        <li v-for="upload in popularItems" :key="upload.id" class="list-group-item p-1">
                             <UploadSingleItemListItem :upload="upload" />
-                        </BListGroupItem>
-                    </BListGroup>
+                        </li>
+                    </ul>
 
                     <div class="text-center mt-2">
-                        <BButton v-if="showPopularLoadMore" size="sm" :disabled="popularLoading"
-                            @click="loadMorePopular">
+                        <button v-if="showPopularLoadMore" :disabled="popularLoading" @click="loadMorePopular" class="btn btn-primary btn-sm" type="button">
                             <FontAwesomeIcon icon="angle-down" />
-                        </BButton>
+                        </button>
                     </div>
-                </BCard>
-            </BCol>
-        </BRow>
-    </BCard>
+                </div></div>
+            </div>
+        </div>
+    </div></div>
 </template>
 
 <script setup>
@@ -72,9 +71,7 @@ import 'swiper/css/pagination'
 const SLIDE_WAIT_DELAY = 1500
 const modules = [Autoplay, Pagination]
 
-/* --------------------------------------------------------------------------
-| Latest Added State
-* -------------------------------------------------------------------------- */
+
 
 const sets = ref([])
 const cursor = ref(null)
@@ -93,9 +90,7 @@ const currentItems = computed(
     () => currentMeta.value.items || []
 )
 
-/* --------------------------------------------------------------------------
-| Popular State
-* -------------------------------------------------------------------------- */
+
 
 const popularItems = ref([])
 const popularCursor = ref(null)
@@ -110,9 +105,7 @@ const showPopularLoadMore = computed(
     () => popularLoadedOnce.value && !!popularCursor.value
 )
 
-/* --------------------------------------------------------------------------
-| Latest Added Logic
-* -------------------------------------------------------------------------- */
+
 
 const onSwiper = s => {
     swiper.value = s
@@ -189,9 +182,7 @@ const onReachBeginning = () => {
     clearTimeout(endTimer)
 }
 
-/* --------------------------------------------------------------------------
-| Popular Logic
-* -------------------------------------------------------------------------- */
+
 
 const loadMorePopular = async () => {
     if (popularLoading.value) return

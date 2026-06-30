@@ -48,8 +48,6 @@ function parseDateTime(datetime) {
 
     if (typeof datetime === "string") {
         let normalized = datetime.trim().replace(" ", "T")
-
-        // ISO case
         if (/Z$|[+-]\d{2}:?\d{2}$/.test(normalized)) {
             return parseISO(normalized)
         }

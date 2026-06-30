@@ -1,122 +1,87 @@
 <template>
-    <BNav pills vertical>
+    <ul class="nav nav-pills flex-column gap-1">
 
-        <BNavItem :href="route('auth-user.dashboard.index')"
-            :link-class="{ active: isCurrentPage('/auth-user/dashboard/*') }">
-            <FontAwesomeIcon icon="gauge" />
-            Dashboard
-        </BNavItem>
+        <li class="nav-item"><a class="nav-link" :class="{ active: isCurrentPage('/auth-user/dashboard/*') }" :href="route('auth-user.dashboard.index')"><FontAwesomeIcon icon="gauge" />
+            Dashboard</a></li>
 
         <template v-if="canShowUploadManager">
 
-            <BNavItem role="button" class="d-flex justify-content-between align-items-center"
-                @click.prevent="toggleShowSubMenu('UploadManager')">
-                <span>
+            <li class="nav-item"><a href="#" class="nav-link d-flex align-items-center justify-content-between" @click.prevent="toggleShowSubMenu('UploadManager')"><span>
                     <FontAwesomeIcon icon="cloud" />
                     Upload manager
                 </span>
 
                 <FontAwesomeIcon :icon="isSubMenuVisible('UploadManager')
                     ? 'chevron-up'
-                    : 'chevron-down'" />
-            </BNavItem>
+                    : 'chevron-down'" /></a></li>
 
-            <BCollapse :visible="isSubMenuVisible('UploadManager')" class="ms-3">
+            <div v-show="isSubMenuVisible('UploadManager')" class="ms-3">
 
-                <BNav pills vertical>
+                <ul class="nav nav-pills flex-column gap-1">
 
-                    <BNavItem v-if="canAccessUploadCategory(authUser)"
-                        :href="route('back-office.upload-manager.categories.index')" :link-class="{
+                    <li v-if="canAccessUploadCategory(authUser)" class="nav-item"><a class="nav-link" :class="{
                             active: isCurrentPage('/back-office/upload-manager/categories/*')
-                        }">
-                        <FontAwesomeIcon icon="layer-group" />
-                        Categories
-                    </BNavItem>
+                        }" :href="route('back-office.upload-manager.categories.index')"><FontAwesomeIcon icon="layer-group" />
+                        Categories</a></li>
 
-                    <BNavItem v-if="canAccessUploadTag(authUser)" :href="route('back-office.upload-manager.tags.index')"
-                        :link-class="{
+                    <li v-if="canAccessUploadTag(authUser)" class="nav-item"><a class="nav-link" :class="{
                             active: isCurrentPage('/back-office/upload-manager/tags/*')
-                        }">
-                        <FontAwesomeIcon icon="layer-group" />
-                        Tags
-                    </BNavItem>
+                        }" :href="route('back-office.upload-manager.tags.index')"><FontAwesomeIcon icon="layer-group" />
+                        Tags</a></li>
 
-                    <BNavItem v-if="canAccessUploadDownloadResolution(authUser)"
-                        :href="route('back-office.upload-manager.download-resolutions.index')" :link-class="{
+                    <li v-if="canAccessUploadDownloadResolution(authUser)" class="nav-item"><a class="nav-link" :class="{
                             active: isCurrentPage('/back-office/upload-manager/upload-download-resolutions/*')
-                        }">
-                        <FontAwesomeIcon icon="box" />
-                        Download resolution
-                    </BNavItem>
+                        }" :href="route('back-office.upload-manager.download-resolutions.index')"><FontAwesomeIcon icon="box" />
+                        Download resolution</a></li>
 
-                    <BNavItem v-if="canAccessUpload(authUser)" :href="route('back-office.upload-manager.uploads.index')"
-                        :link-class="{
+                    <li v-if="canAccessUpload(authUser)" class="nav-item"><a class="nav-link" :class="{
                             active: isCurrentPage('/back-office/upload-manager/uploads/*')
-                        }">
-                        <FontAwesomeIcon icon="box" />
-                        Uploads
-                    </BNavItem>
+                        }" :href="route('back-office.upload-manager.uploads.index')"><FontAwesomeIcon icon="box" />
+                        Uploads</a></li>
 
-                </BNav>
+                </ul>
 
-            </BCollapse>
+            </div>
 
         </template>
 
-        <BNavItem v-if="canAccessMenu(authUser)" :href="route('back-office.menus.index')"
-            :link-class="{ active: isCurrentPage('/back-office/menus/*') }">
-            <FontAwesomeIcon icon="bars" />
-            Menus
-        </BNavItem>
+        <li v-if="canAccessMenu(authUser)" class="nav-item"><a class="nav-link" :class="{ active: isCurrentPage('/back-office/menus/*') }" :href="route('back-office.menus.index')"><FontAwesomeIcon icon="bars" />
+            Menus</a></li>
 
-        <BNavItem v-if="canAccessTheme(authUser)" :href="route('back-office.themes.index')"
-            :link-class="{ active: isCurrentPage('/back-office/themes/*') }">
-            <FontAwesomeIcon icon="layer-group" />
-            Themes
-        </BNavItem>
+        <li v-if="canAccessTheme(authUser)" class="nav-item"><a class="nav-link" :class="{ active: isCurrentPage('/back-office/themes/*') }" :href="route('back-office.themes.index')"><FontAwesomeIcon icon="layer-group" />
+            Themes</a></li>
 
-        <BNavItem v-if="canAccessPage(authUser)" :href="route('back-office.pages.index')"
-            :link-class="{ active: isCurrentPage('/back-office/pages/*') }">
-            <FontAwesomeIcon icon="layer-group" />
-            Pages
-        </BNavItem>
+        <li v-if="canAccessPage(authUser)" class="nav-item"><a class="nav-link" :class="{ active: isCurrentPage('/back-office/pages/*') }" :href="route('back-office.pages.index')"><FontAwesomeIcon icon="layer-group" />
+            Pages</a></li>
 
-        <BNavItem v-if="canAccessUser(authUser)" role="button" class="d-flex justify-content-between align-items-center"
-            @click.prevent="toggleShowSubMenu('UserManager')">
-            <span>
+        <li v-if="canAccessUser(authUser)" class="nav-item"><a href="#" class="nav-link d-flex align-items-center justify-content-between" @click.prevent="toggleShowSubMenu('UserManager')"><span>
                 <FontAwesomeIcon icon="users" />
                 User Manager
             </span>
 
             <FontAwesomeIcon :icon="isSubMenuVisible('UserManager')
                 ? 'chevron-up'
-                : 'chevron-down'" />
-        </BNavItem>
+                : 'chevron-down'" /></a></li>
 
-        <BCollapse v-if="canAccessUser(authUser)" :visible="isSubMenuVisible('UserManager')" class="ms-3">
+        <div v-if="canAccessUser(authUser)" v-show="isSubMenuVisible('UserManager')" class="ms-3">
 
-            <BNav pills vertical>
+            <ul class="nav nav-pills flex-column gap-1">
 
-                <BNavItem :href="route('back-office.users.index')" :link-class="{
+                <li class="nav-item"><a class="nav-link" :class="{
                     active: isCurrentPage('/back-office/user-manager/users/*')
-                }">
-                    <FontAwesomeIcon icon="user" />
-                    Users
-                </BNavItem>
+                }" :href="route('back-office.users.index')"><FontAwesomeIcon icon="user" />
+                    Users</a></li>
 
-            </BNav>
+            </ul>
 
-        </BCollapse>
+        </div>
 
-        <BNavItem v-if="canAccessGoogleAdsence(authUser)" :href="route('back-office.google-adsences.index')"
-            :link-class="{
+        <li v-if="canAccessGoogleAdsence(authUser)" class="nav-item"><a class="nav-link" :class="{
                 active: isCurrentPage('/back-office/google-adsences/*')
-            }">
-            <FontAwesomeIcon icon="bullhorn" />
-            Google Adsences
-        </BNavItem>
+            }" :href="route('back-office.google-adsences.index')"><FontAwesomeIcon icon="bullhorn" />
+            Google Adsences</a></li>
 
-    </BNav>
+    </ul>
 </template>
 
 <script setup>

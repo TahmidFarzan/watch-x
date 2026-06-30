@@ -2,7 +2,7 @@
     scroll-behavior: smooth;
 }
 
-/* Auth layout start */
+
 .auth-layout .header-navbar {
     transition: all 0.3s ease-in-out;
 }
@@ -26,9 +26,9 @@
     }
 }
 
-/* Auth layout end */
 
-/* Public layout start */
+
+
 .guest-layout .main-container {
     min-height: 100vh;
 }
@@ -59,10 +59,10 @@
     transition: height 0.2s ease;
 }
 
-/* Public layout end */
 
 
-/* Layout start */
+
+
 .main .page-loader,
 .main-container .page-loader {
     position: absolute;
@@ -79,7 +79,7 @@
     animation: spin 1s linear infinite;
 }
 
-/* Layout end */
+
 
 @keyframes spin {
     0% {

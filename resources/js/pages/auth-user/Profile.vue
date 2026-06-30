@@ -1,82 +1,84 @@
 <template>
 
     <Head title="Profile" />
-    <div class="dynamic-page">
-        <BCard>
-            <BTabs fill lazy>
-                <BTab title="Profile">
-                    <div class="p-3">
-                        <BRow class="g-3">
-                            <BCol md="3">
-                                <BImg :src="user?.profile_image_url || '/uploads/icons/auth/user.png'" fluid rounded />
-                            </BCol>
-                            <BCol md="9">
-                                <BRow class="mb-2">
-                                    <BCol sm="4"><strong>Name:</strong></BCol>
-                                    <BCol sm="8">{{ user?.name }}</BCol>
-                                </BRow>
-                                <BRow class="mb-2">
-                                    <BCol sm="4"><strong>Gender:</strong></BCol>
-                                    <BCol sm="8">{{ user?.gender || 'N/A' }}</BCol>
-                                </BRow>
-                                <BRow class="mb-2">
-                                    <BCol sm="4"><strong>Marital Status:</strong></BCol>
-                                    <BCol sm="8">{{ user?.marital_status || 'N/A' }}</BCol>
-                                </BRow>
-                                <BRow class="mb-2">
-                                    <BCol sm="4"><strong>Mobile:</strong></BCol>
-                                    <BCol sm="8">{{ user?.mobile || 'N/A' }}</BCol>
-                                </BRow>
-                                <BRow class="mb-2">
-                                    <BCol sm="4"><strong>Birth Date:</strong></BCol>
-                                    <BCol sm="8">{{ user?.birth_date || 'N/A' }}</BCol>
-                                </BRow>
-                                <BRow v-if="user?.birth_date" class="mb-2">
-                                    <BCol sm="4"><strong>Age:</strong></BCol>
-                                    <BCol sm="8">{{ user?.age }}</BCol>
-                                </BRow>
-                                <BRow class="mb-2">
-                                    <BCol sm="4"><strong>Profession:</strong></BCol>
-                                    <BCol sm="8">{{ user?.profession || 'N/A' }}</BCol>
-                                </BRow>
-                            </BCol>
-                        </BRow>
+    <div class="dynamic-page auth-user-profile-page">
+        <div class="card shadow-sm"><div class="card-body">
+            <ul class="nav nav-tabs nav-fill mb-3" role="tablist">
+                    <li class="nav-item" role="presentation"><button type="button" class="nav-link" :class="{ active: activeTab === 'profile' }" @click="activeTab = 'profile'">Profile</button></li>
+                    <li class="nav-item" role="presentation"><button type="button" class="nav-link" :class="{ active: activeTab === 'profile-update' }" @click="activeTab = 'profile-update'">Profile Update</button></li>
+                    <li class="nav-item" role="presentation"><button type="button" class="nav-link" :class="{ active: activeTab === 'activity-log' }" @click="activeTab = 'activity-log'">Activity Log</button></li>
+                </ul>
+                <div class="tab-content">
+                    <div v-show="activeTab === 'profile'" class="tab-pane fade show active">
+<div class="p-3">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <img :src="user?.profile_image_url || '/uploads/icons/auth/user.png'" class="img-fluid">
+                            </div>
+                            <div class="col-md-9">
+                                <div class="row mb-2">
+                                    <div class="col-sm-4"><strong>Name:</strong></div>
+                                    <div class="col-sm-8">{{ user?.name }}</div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-sm-4"><strong>Gender:</strong></div>
+                                    <div class="col-sm-8">{{ user?.gender || 'N/A' }}</div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-sm-4"><strong>Marital Status:</strong></div>
+                                    <div class="col-sm-8">{{ user?.marital_status || 'N/A' }}</div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-sm-4"><strong>Mobile:</strong></div>
+                                    <div class="col-sm-8">{{ user?.mobile || 'N/A' }}</div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-sm-4"><strong>Birth Date:</strong></div>
+                                    <div class="col-sm-8">{{ user?.birth_date || 'N/A' }}</div>
+                                </div>
+                                <div v-if="user?.birth_date" class="row mb-2">
+                                    <div class="col-sm-4"><strong>Age:</strong></div>
+                                    <div class="col-sm-8">{{ user?.age }}</div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-sm-4"><strong>Profession:</strong></div>
+                                    <div class="col-sm-8">{{ user?.profession || 'N/A' }}</div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                </BTab>
+                    </div>
 
-                <BTab title="Profile Update">
-                    <div class="p-3">
-                        <BForm @submit.prevent="handleProfileUpdate" name="profileUpdateForm"
-                            enctype="multipart/form-data" method="post">
-                            <BRow class="g-3">
-                                <BCol md="6">
-                                    <BFormGroup>
-                                        <template #label>
+                    <div v-show="activeTab === 'profile-update'" class="tab-pane fade show active">
+<div class="p-3">
+                        <form @submit.prevent="handleProfileUpdate" name="profileUpdateForm" enctype="multipart/form-data" method="post">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">
                                             Name <span class="text-danger">*</span>
-                                        </template>
-                                        <BFormInput v-model="profileUpdateForm.name" type="text"
-                                            :state="profileUpdateForm.errors.name ? false : null" />
-                                        <BFormInvalidFeedback v-if="profileUpdateForm.errors.name">
+                                        </label>
+                                        <input v-model="profileUpdateForm.name" type="text" class="form-control" :class="{ 'is-invalid': profileUpdateForm.errors.name }">
+                                        <div class="invalid-feedback d-block">
                                             {{ profileUpdateForm.errors.name }}
-                                        </BFormInvalidFeedback>
-                                    </BFormGroup>
-                                </BCol>
+                                        </div>
+                                    </div>
+                                </div>
 
-                                <BCol md="6">
-                                    <BFormGroup label="Birth Date">
-                                        <BFormInput v-model="profileUpdateForm.birth_date" type="date"
-                                            :state="profileUpdateForm.errors.birth_date ? false : null" />
-                                        <BFormInvalidFeedback v-if="profileUpdateForm.errors.birth_date">
+                                <div class="col-md-6">
+                                    <div class="mb-3"><label class="form-label">Birth Date</label>
+                                        <input v-model="profileUpdateForm.birth_date" type="date" class="form-control" :class="{ 'is-invalid': profileUpdateForm.errors.birth_date }">
+                                        <div class="invalid-feedback d-block">
                                             {{ profileUpdateForm.errors.birth_date }}
-                                        </BFormInvalidFeedback>
-                                    </BFormGroup>
-                                </BCol>
+                                        </div>
+                                    </div>
+                                </div>
 
-                                <BCol md="6">
-                                    <BFormGroup>
-                                        <template #label>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">
                                             Gender <span class="text-danger">*</span>
-                                        </template>
+                                        </label>
                                         <SelectInfinityLoadingApi :form="profileUpdateForm"
                                             :apiUrl="route('search.genders')" :multiple="false" fieldName="gender"
                                             :selectedItem="profileUpdateForm.gender" selectedLabelKey="name"
@@ -85,14 +87,14 @@
                                         <div v-if="profileUpdateForm.errors.gender" class="invalid-feedback d-block">
                                             {{ profileUpdateForm.errors.gender }}
                                         </div>
-                                    </BFormGroup>
-                                </BCol>
+                                    </div>
+                                </div>
 
-                                <BCol md="6">
-                                    <BFormGroup label="Religion">
-                                        <template #label>
+                                <div class="col-md-6">
+                                    <div class="mb-3"><label class="form-label">Religion</label>
+                                        <label class="form-label">
                                             Religion <span class="text-danger">*</span>
-                                        </template>
+                                        </label>
 
                                         <SelectInfinityLoadingApi :form="profileUpdateForm"
                                             :apiUrl="route('search.religions')" :multiple="false" fieldName="religion"
@@ -102,14 +104,14 @@
                                         <div v-if="profileUpdateForm.errors.religion" class="invalid-feedback d-block">
                                             {{ profileUpdateForm.errors.religion }}
                                         </div>
-                                    </BFormGroup>
-                                </BCol>
+                                    </div>
+                                </div>
 
-                                <BCol md="6">
-                                    <BFormGroup>
-                                        <template #label>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">
                                             Marital Status <span class="text-danger">*</span>
-                                        </template>
+                                        </label>
                                         <SelectInfinityLoadingApi :form="profileUpdateForm"
                                             :apiUrl="route('search.marital-statuses')" :multiple="false" fieldName="marital_status"
                                             :selectedItem="profileUpdateForm.marital_status" selectedLabelKey="name"
@@ -119,11 +121,11 @@
                                             class="invalid-feedback d-block">
                                             {{ profileUpdateForm.errors.marital_status }}
                                         </div>
-                                    </BFormGroup>
-                                </BCol>
+                                    </div>
+                                </div>
 
-                                <BCol md="6">
-                                    <BFormGroup label="Mobile">
+                                <div class="col-md-6">
+                                    <div class="mb-3"><label class="form-label">Mobile</label>
                                         <VueTelInput v-model="profileUpdateForm.mobile"
                                             :state="profileUpdateForm.errors.mobile ? false : null"
                                             :class="{ 'is-invalid': profileUpdateForm.errors.mobile }"
@@ -135,58 +137,54 @@
                                                 showSearchBox: true,
                                                 searchBoxPlaceholder: 'Search country...'
                                             }" />
-                                        <BFormInvalidFeedback v-if="profileUpdateForm.errors.mobile">
+                                        <div class="invalid-feedback d-block">
                                             {{ profileUpdateForm.errors.mobile }}
-                                        </BFormInvalidFeedback>
-                                    </BFormGroup>
-                                </BCol>
+                                        </div>
+                                    </div>
+                                </div>
 
-                                <BCol md="6">
-                                    <BFormGroup label="Profession">
-                                        <BFormInput v-model="profileUpdateForm.profession"
-                                            :state="profileUpdateForm.errors.profession ? false : null"
-                                            placeholder="Enter profession" />
-                                        <BFormInvalidFeedback v-if="profileUpdateForm.errors.profession">
+                                <div class="col-md-6">
+                                    <div class="mb-3"><label class="form-label">Profession</label>
+                                        <input v-model="profileUpdateForm.profession" placeholder="Enter profession" class="form-control" :class="{ 'is-invalid': profileUpdateForm.errors.profession }">
+                                        <div class="invalid-feedback d-block">
                                             {{ profileUpdateForm.errors.profession }}
-                                        </BFormInvalidFeedback>
-                                    </BFormGroup>
-                                </BCol>
+                                        </div>
+                                    </div>
+                                </div>
 
-                                <BCol md="12">
-                                    <BFormGroup label="Profile Image">
-                                        <BFormInput v-model="profileUpdateForm.profile_image_url"
-                                            :state="profileUpdateForm.errors.profile_image_url ? false : null"
-                                            placeholder="Enter profile image url" />
-                                        <BFormInvalidFeedback v-if="profileUpdateForm.errors.profile_image_url">
+                                <div class="col-md-12">
+                                    <div class="mb-3"><label class="form-label">Profile Image</label>
+                                        <input v-model="profileUpdateForm.profile_image_url" placeholder="Enter profile image url" class="form-control" :class="{ 'is-invalid': profileUpdateForm.errors.profile_image_url }">
+                                        <div class="invalid-feedback d-block">
                                             {{ profileUpdateForm.errors.profile_image_url }}
-                                        </BFormInvalidFeedback>
+                                        </div>
                                         <p class=" text-sm text-muted">
                                             Please upload image to a free image server like <b>
-                                                <BLink href="https://imgbb.com/">Imgbb</BLink>
+                                                <a href="https://imgbb.com/">Imgbb</a>
                                             </b>
                                             and add the direct link here.
                                         </p>
-                                    </BFormGroup>
-                                </BCol>
+                                    </div>
+                                </div>
 
-                                <BCol md="12">
-                                    <BButton type="submit" variant="primary" :disabled="profileUpdateForm.processing">
-                                        <BSpinner small class="me-2" v-if="profileUpdateForm.processing" />
+                                <div class="col-md-12">
+                                    <button type="submit" :disabled="profileUpdateForm.processing" class="btn btn-primary">
+                                        <span class="spinner-border spinner-border-sm me-2" v-if="profileUpdateForm.processing" role="status" aria-hidden="true"></span>
                                         Update
-                                    </BButton>
-                                </BCol>
-                            </BRow>
-                        </BForm>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
                     </div>
-                </BTab>
+                    </div>
 
-                <BTab title="Activity Log">
-                    <div class="p-2">
+                    <div v-show="activeTab === 'activity-log'" class="tab-pane fade show active">
+<div class="p-2">
                         <RecentActivities :model-type="'user'" :model="user" />
                     </div>
-                </BTab>
-            </BTabs>
-        </BCard>
+                    </div>
+                </div>
+        </div></div>
     </div>
 </template>
 
@@ -195,7 +193,7 @@ import Layout from '@/pages/layouts/AuthLayout.vue'
 import SelectInfinityLoadingApi from '@/components/common/multi-select/SelectInfinityLoadingApi.vue'
 import RecentActivities from '@/components/back-office/activity-log/RecentModelActivities.vue'
 
-import { onMounted, nextTick, inject } from 'vue'
+import { ref, onMounted, nextTick, inject } from 'vue'
 import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'
 
 import { VueTelInput } from 'vue-tel-input'
@@ -205,6 +203,8 @@ import { formatDate } from '@/composables/useDateTime'
 import 'vue-tel-input/vue-tel-input.css'
 
 defineOptions({ layout: Layout })
+
+const activeTab = ref('profile')
 
 const { user } = defineProps({
     user: Object,
