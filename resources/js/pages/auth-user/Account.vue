@@ -1,165 +1,3 @@
-<template>
-
-    <Head title="Account" />
-    <div class="dynamic-page auth-user-account-page">
-        <div class="card shadow-sm"><div class="card-body">
-            <ul class="nav nav-tabs nav-fill mb-3" role="tablist">
-                    <li class="nav-item" role="presentation"><button type="button" class="nav-link" :class="{ active: activeTab === 'account' }" @click="activeTab = 'account'">Account</button></li>
-                    <li class="nav-item" role="presentation"><button type="button" class="nav-link" :class="{ active: activeTab === 'account-update' }" @click="activeTab = 'account-update'">Account Update</button></li>
-                    <li class="nav-item" role="presentation"><button type="button" class="nav-link" :class="{ active: activeTab === 'activity-log' }" @click="activeTab = 'activity-log'">Activity Log</button></li>
-                </ul>
-                <div class="tab-content">
-                    <div v-show="activeTab === 'account'" class="tab-pane fade show active">
-<div class="p-3">
-                        <div class="row g-3">
-                            <div class="col-md-3">
-                                <img :src="user?.profile_image_url || '/uploads/icons/auth/user.png'" class="img-fluid">
-                            </div>
-                            <div class="col-md-9">
-                                <div class="row mb-2">
-                                    <div class="col-sm-4"><strong>Name:</strong></div>
-                                    <div class="col-sm-8">{{ user?.name }}</div>
-                                </div>
-                                <div class="row mb-2">
-                                    <div class="col-sm-4"><strong>Email:</strong></div>
-                                    <div class="col-sm-8">{{ user?.email || 'N/A' }}</div>
-                                </div>
-
-                                <div class="row mb-2">
-                                    <div class="col-sm-4"><strong>Email verify at:</strong></div>
-                                    <div class="col-sm-8">
-                                        {{ user?.email_verified_at ? formatDateTime(user.email_verified_at) :'Not verify' }}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    </div>
-
-                    <div v-show="activeTab === 'account-update'" class="tab-pane fade show active">
-<div class="p-3">
-                        <form @submit.prevent="handleAccountUpdate" name="update_account" method="post">
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <div class="mb-3">
-                                        <label class="form-label">
-                                            Name <span class="text-danger">*</span>
-                                        </label>
-                                        <input v-model="accountUpdateForm.name" type="text" class="form-control" :class="{ 'is-invalid': accountUpdateForm.errors.name }">
-                                        <div class="invalid-feedback d-block">
-                                            {{ accountUpdateForm.errors.name }}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <div class="mb-3">
-                                        <label class="form-label">
-                                            Email <span class="text-danger">*</span>
-                                        </label>
-                                        <input v-model="accountUpdateForm.email" type="email" class="form-control" :class="{ 'is-invalid': accountUpdateForm.errors.email }">
-                                        <div class="invalid-feedback d-block">
-                                            {{ accountUpdateForm.errors.email }}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <div class="mb-3"><label class="form-label">Change password</label>
-                                        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" v-model="accountUpdateForm.change_password"><label class="form-check-label"></label></div>
-                                    </div>
-                                </div>
-
-                                <div v-if="accountUpdateForm.change_password" class="col-md-12">
-                                    <div class="row g-3">
-                                        <div class="col-md-6">
-                                            <div class="mb-3">
-                                                <label class="form-label">
-                                                    Current password <span class="text-danger">*</span>
-                                                </label>
-                                                <div class="input-group">
-                                                    
-                                                        <button type="button" class="btn btn-sm btn-outline-secondary"
-                                                            @click="toggleCurrentPasswordVisibility">
-                                                            <FontAwesomeIcon
-                                                                :icon="showCurrentPassword ? 'eye-slash' : 'eye'" />
-                                                        </button>
-                                                    
-                                                    <input id="currentPassword" :type="showCurrentPassword ? 'text' : 'password'" v-model="accountUpdateForm.current_password" placeholder="Enter password" :required="accountUpdateForm.change_password" class="form-control" :class="{ 'is-invalid': accountUpdateForm.errors.current_password }">
-                                                    <div class="invalid-feedback d-block">
-                                                        {{ accountUpdateForm.errors.current_password }}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="col-md-6"></div>
-
-                                        <div class="col-md-6">
-                                            <div class="mb-3">
-                                                <label class="form-label">
-                                                    New password <span class="text-danger">*</span>
-                                                </label>
-                                                <div class="input-group">
-                                                    
-                                                        <button type="button" class="btn btn-sm btn-outline-secondary"
-                                                            @click="togglePasswordVisibility">
-                                                            <FontAwesomeIcon
-                                                                :icon="showPassword ? 'eye-slash' : 'eye'" />
-                                                        </button>
-                                                    
-                                                    <input id="password" :type="showPassword ? 'text' : 'password'" v-model="accountUpdateForm.password" placeholder="Enter password" :required="accountUpdateForm.change_password" class="form-control" :class="{ 'is-invalid': accountUpdateForm.errors.password }">
-                                                    <div class="invalid-feedback d-block">
-                                                        {{ accountUpdateForm.errors.password }}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="col-md-6">
-                                            <div class="mb-3"><label class="form-label">Confirm new password</label>
-                                                <label class="form-label">
-                                                    Confirm new password <span class="text-danger">*</span>
-                                                </label>
-                                                <div class="input-group">
-                                                    
-                                                        <button type="button" class="btn btn-sm btn-outline-secondary"
-                                                            @click="toggleConfirmPasswordVisibility">
-                                                            <FontAwesomeIcon
-                                                                :icon="showConfirmPassword ? 'eye-slash' : 'eye'" />
-                                                        </button>
-                                                    
-                                                    <input id="passwordConfirmation" :type="showConfirmPassword ? 'text' : 'password'" v-model="accountUpdateForm.password_confirmation" placeholder="Confirm password" :required="accountUpdateForm.change_password" class="form-control" :class="{ 'is-invalid': accountUpdateForm.errors.password_confirmation }">
-                                                    <div class="invalid-feedback d-block">
-                                                        {{ accountUpdateForm.errors.password_confirmation }}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-12">
-                                    <button type="submit" :disabled="accountUpdateForm.processing" class="btn btn-primary">
-                                        <span class="spinner-border spinner-border-sm me-2" v-if="accountUpdateForm.processing" role="status" aria-hidden="true"></span>
-                                        Update
-                                    </button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                    </div>
-
-                    <div v-show="activeTab === 'activity-log'" class="tab-pane fade show active">
-<div class="p-2">
-                        <RecentActivities :model-type="'user'" :model="user" />
-                    </div>
-                    </div>
-                </div>
-        </div></div>
-    </div>
-</template>
-
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
 import RecentActivities from '@/components/back-office/activity-log/RecentModelActivities.vue'
@@ -276,3 +114,188 @@ onMounted(async () => {
     )
 })
 </script>
+
+<template>
+
+    <Head title="Account" />
+    <div class="dynamic-page auth-user-account-page">
+        <div class="border border-1 rounded-2 p-2">
+            <ul class="nav nav-tabs nav-fill mb-3" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button type="button" class="nav-link" :class="{ active: activeTab === 'account' }"
+                        @click="activeTab = 'account'">Account</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button type="button" class="nav-link" :class="{ active: activeTab === 'account-update' }"
+                        @click="activeTab = 'account-update'">Account Update</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button type="button" class="nav-link" :class="{ active: activeTab === 'activity-log' }"
+                        @click="activeTab = 'activity-log'">Activity Log</button>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <div v-show="activeTab === 'account'" class="tab-pane fade show active">
+                    <div class="p-3">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <img :src="user?.profile_image_url || '/uploads/icons/auth/user.png'" class="img-fluid">
+                            </div>
+                            <div class="col-md-9">
+                                <div class="row mb-2">
+                                    <div class="col-sm-4"><strong>Name:</strong></div>
+                                    <div class="col-sm-8">{{ user?.name }}</div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-sm-4"><strong>Email:</strong></div>
+                                    <div class="col-sm-8">{{ user?.email || 'N/A' }}</div>
+                                </div>
+
+                                <div class="row mb-2">
+                                    <div class="col-sm-4"><strong>Email verify at:</strong></div>
+                                    <div class="col-sm-8">
+                                        {{
+                                            user?.email_verified_at ?
+                                                formatDateTime(user.email_verified_at) : 'Not verify'
+                                        }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-show="activeTab === 'account-update'" class="tab-pane fade show active">
+                    <div class="p-3">
+                        <form @submit.prevent="handleAccountUpdate" name="update_account" method="post">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">
+                                        Name <span class="text-danger">*</span>
+                                    </label>
+                                    <input v-model="accountUpdateForm.name" type="text" class="form-control"
+                                        :class="{ 'is-invalid': accountUpdateForm.errors.name }">
+                                    <div class="invalid-feedback d-block">
+                                        {{ accountUpdateForm.errors.name }}
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">
+                                        Email <span class="text-danger">*</span>
+                                    </label>
+                                    <input v-model="accountUpdateForm.email" type="email" class="form-control"
+                                        :class="{ 'is-invalid': accountUpdateForm.errors.email }">
+                                    <div class="invalid-feedback d-block">
+                                        {{ accountUpdateForm.errors.email }}
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Change password</label>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch"
+                                            v-model="accountUpdateForm.change_password">
+                                        <label class="form-check-label"></label>
+                                    </div>
+                                </div>
+
+                                <div v-if="accountUpdateForm.change_password" class="col-md-12">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label">
+                                                Current password <span class="text-danger">*</span>
+                                            </label>
+                                            <div class="input-group">
+
+                                                <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                    @click="toggleCurrentPasswordVisibility">
+                                                    <FontAwesomeIcon
+                                                        :icon="showCurrentPassword ? 'eye-slash' : 'eye'" />
+                                                </button>
+
+                                                <input id="currentPassword"
+                                                    :type="showCurrentPassword ? 'text' : 'password'"
+                                                    v-model="accountUpdateForm.current_password"
+                                                    placeholder="Enter password"
+                                                    :required="accountUpdateForm.change_password" class="form-control"
+                                                    :class="{ 'is-invalid': accountUpdateForm.errors.current_password }">
+                                                <div class="invalid-feedback d-block">
+                                                    {{ accountUpdateForm.errors.current_password }}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6"></div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label">
+                                                New password <span class="text-danger">*</span>
+                                            </label>
+                                            <div class="input-group">
+
+                                                <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                    @click="togglePasswordVisibility">
+                                                    <FontAwesomeIcon :icon="showPassword ? 'eye-slash' : 'eye'" />
+                                                </button>
+
+                                                <input id="password" :type="showPassword ? 'text' : 'password'"
+                                                    v-model="accountUpdateForm.password" placeholder="Enter password"
+                                                    :required="accountUpdateForm.change_password" class="form-control"
+                                                    :class="{ 'is-invalid': accountUpdateForm.errors.password }">
+                                                <div class="invalid-feedback d-block">
+                                                    {{ accountUpdateForm.errors.password }}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label">Confirm new password</label>
+                                            <label class="form-label">
+                                                Confirm new password <span class="text-danger">*</span>
+                                            </label>
+                                            <div class="input-group">
+
+                                                <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                    @click="toggleConfirmPasswordVisibility">
+                                                    <FontAwesomeIcon
+                                                        :icon="showConfirmPassword ? 'eye-slash' : 'eye'" />
+                                                </button>
+
+                                                <input id="passwordConfirmation"
+                                                    :type="showConfirmPassword ? 'text' : 'password'"
+                                                    v-model="accountUpdateForm.password_confirmation"
+                                                    placeholder="Confirm password"
+                                                    :required="accountUpdateForm.change_password" class="form-control"
+                                                    :class="{ 'is-invalid': accountUpdateForm.errors.password_confirmation }">
+                                                <div class="invalid-feedback d-block">
+                                                    {{ accountUpdateForm.errors.password_confirmation }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12">
+                                    <button type="submit" :disabled="accountUpdateForm.processing"
+                                        class="btn btn-primary">
+                                        <span class="spinner-border spinner-border-sm me-2"
+                                            v-if="accountUpdateForm.processing" role="status" aria-hidden="true"></span>
+                                        Update
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div v-show="activeTab === 'activity-log'" class="tab-pane fade show active">
+                    <div class="p-2">
+                        <RecentActivities :model-type="'user'" :model="user" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>

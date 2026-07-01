@@ -241,7 +241,7 @@ Route::prefix('back-office')->name('back-office.')->middleware(['auth', 'verifie
 
         Route::patch('trash/{slug}', [BackOfficePageController::class, 'trash'])->name('trash');
         Route::patch('restore/{slug}', [BackOfficePageController::class, 'restore'])->name('restore');
-        Route::patch('delete/{slug}', [BackOfficePageController::class, 'delete'])->name('delete');
+        Route::delete('delete/{slug}', [BackOfficePageController::class, 'delete'])->name('delete');
     });
 
     Route::prefix('google-adsences')->name('google-adsences.')->group(function () {
@@ -342,7 +342,11 @@ Route::middleware(['response.cache:300,public,180,etag'])->group(function () {
     Route::get('tags/{slug}', [PageController::class, 'uploadTagUploadsIndex'])->name('upload-tag-uploads');
     Route::get('category/{slugTree}', [PageController::class, 'uploadCategoryUploadsIndex'])->where('slugTree', '.*')->name('upload-category-uploads');
 
-    Route::get('{slug}', [PageController::class, 'upload'])->name('upload');
+    Route::get('upload/{slug}', [PageController::class, 'upload'])->where('slug', '.*')->name('upload');
+    // Route::get('{uploadCategorySlugTree}/{slug}', [PageController::class, 'upload'])
+    // ->where('uploadCategorySlugTree', '[^/]+')
+    // ->where('slug', '.*')
+    // ->name('upload');
 
     Route::get('{slugTree}', [PageController::class, 'page'])->where('slugTree', '.*')->name('page');
 });

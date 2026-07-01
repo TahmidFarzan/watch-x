@@ -1,100 +1,3 @@
-<template>
-
-    <Head :title="isUpdate ? `${googleAdsence?.name}` + ' edit' : 'Google adsence create'" />
-    <div class="dynamic-page back-office-google-adsences-create-page">
-        <div class="card shadow-sm"><div class="card-header fw-semibold">isUpdate ? `${googleAdsence?.name}` + ' edit' : 'Google adsence create'</div><div class="card-body">
-            <form @submit.prevent="handleSave" enctype="multipart/form-data" name="saveForm">
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label class="form-label">
-                                Name <span class="text-danger">*</span>
-                            </label>
-                            <input v-model="saveForm.name" placeholder="Enter name" size="sm" class="form-control" :class="{ 'is-invalid': saveForm.errors.name }">
-                            <div class="invalid-feedback d-block">
-                                {{ saveForm.errors.name }}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label class="form-label">
-                                Slot id <span class="text-danger">*</span>
-                            </label>
-                            <input v-model="saveForm.slot_id" placeholder="Enter slot id" size="sm" class="form-control" :class="{ 'is-invalid': saveForm.errors.slot_id }">
-                            <div class="invalid-feedback d-block">
-                                {{ saveForm.errors.slot_id }}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-12">
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label class="form-label">
-                                        Type <span class="text-danger">*</span>
-                                    </label>
-
-                                    <SelectInfinityLoadingApi :selectedItem="googleAdsence?.type"
-                                        fieldName="type" :form="saveForm" :apiUrl="route('search.google-adsence-types')"
-                                        :error="saveForm.errors.type" selectedLabelKey="name"
-                                        selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="false"
-                                        />
-
-                                    <div class="invalid-feedback d-block">
-                                        {{ saveForm.errors.type }}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label class="form-label">
-                                        Position <span class="text-danger">*</span>
-                                    </label>
-
-                                    <SelectInfinityLoadingApi :selectedItem="googleAdsence?.position"
-                                        fieldName="position" :form="saveForm" :apiUrl="route('search.google-adsence-positions')"
-                                        :error="saveForm.errors.position" selectedLabelKey="name"
-                                        selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="false"
-                                        />
-
-                                    <div class="invalid-feedback d-block">
-                                        {{ saveForm.errors.position }}
-                                    </div>
-                                </div>
-                            </div>
-
-
-                        </div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <div class="row">
-                            <div class="col-md-4 d-flex align-items-center">
-                                <label class="col-form-label col-form-label-sm">Use full width responsive</label>
-                            </div>
-                            <div class="col-md-8">
-                                <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" v-model="saveForm.use_full_width_responsive"><label class="form-check-label"></label></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-12 text-center">
-                        <button type="submit" :disabled="saveForm.processing" class="btn btn-outline-success">
-                            <span v-if="saveForm.processing" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                            <FontAwesomeIcon icon="save" v-else class="me-1" />
-                            Save
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div></div>
-    </div>
-</template>
-
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
 import SelectInfinityLoadingApi from '@/components/common/multi-select/SelectInfinityLoadingApi.vue'
@@ -206,3 +109,93 @@ onMounted(async () => {
     )
 })
 </script>
+
+<template>
+
+    <Head :title="isUpdate ? `${googleAdsence?.name}` + ' edit' : 'Google adsence create'" />
+    <div class="dynamic-page back-office-google-adsences-create-page">
+        <div class="border border-1 rounded-2 p-2">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">
+                        Name <span class="text-danger">*</span>
+                    </label>
+                    <input v-model="saveForm.name" placeholder="Enter name" class="form-control"
+                        :class="{ 'is-invalid': saveForm.errors.name }">
+                    <div class="invalid-feedback d-block">
+                        {{ saveForm.errors.name }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">
+                        Slot id <span class="text-danger">*</span>
+                    </label>
+                    <input v-model="saveForm.slot_id" placeholder="Enter slot id" class="form-control"
+                        :class="{ 'is-invalid': saveForm.errors.slot_id }">
+                    <div class="invalid-feedback d-block">
+                        {{ saveForm.errors.slot_id }}
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">
+                                Type <span class="text-danger">*</span>
+                            </label>
+
+                            <SelectInfinityLoadingApi :selectedItem="googleAdsence?.type" fieldName="type"
+                                :form="saveForm" :apiUrl="route('search.google-adsence-types')"
+                                :error="saveForm.errors.type" selectedLabelKey="name" selectedValueKey="id"
+                                apiLabelKey="name" apiValueKey="id" :multiple="false" />
+
+                            <div class="invalid-feedback d-block">
+                                {{ saveForm.errors.type }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">
+                                Position <span class="text-danger">*</span>
+                            </label>
+
+                            <SelectInfinityLoadingApi :selectedItem="googleAdsence?.position" fieldName="position"
+                                :form="saveForm" :apiUrl="route('search.google-adsence-positions')"
+                                :error="saveForm.errors.position" selectedLabelKey="name" selectedValueKey="id"
+                                apiLabelKey="name" apiValueKey="id" :multiple="false" />
+
+                            <div class="invalid-feedback d-block">
+                                {{ saveForm.errors.position }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="row">
+                        <div class="col-md-4 d-flex align-items-center">
+                            <label class="col-form-label col-form-label-sm">Use full width responsive</label>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch"
+                                    v-model="saveForm.use_full_width_responsive">
+                                <label class="form-check-label"></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12 text-center">
+                    <button type="button" @click="handleSave" :disabled="saveForm.processing" class="btn btn-outline-success">
+                        <span v-if="saveForm.processing" class="spinner-border spinner-border-sm" role="status"
+                            aria-hidden="true"></span>
+                        <FontAwesomeIcon icon="save" v-else class="me-1" />
+                        Save
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>

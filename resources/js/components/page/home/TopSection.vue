@@ -1,55 +1,3 @@
-<template>
-    <div class="card shadow-sm"><div class="card-body">
-        <div class="row g-3">
-            
-            <div class="col-md-hasPopular ? 8 : 12 col-lg-hasPopular ? 9 : 12">
-                <div class="card shadow-sm h-100 latest-added-section"><div class="card-body">
-                    <Swiper :slides-per-view="1" :space-between="16"
-                        :autoplay="{ delay: 3500, disableOnInteraction: false }"
-                        :pagination="{ el: '.latest-pagination', clickable: true }" :modules="modules"
-                        @swiper="onSwiper" @slideChange="hasSlid = true" @reachEnd="onReachEnd"
-                        @reachBeginning="onReachBeginning">
-                        <SwiperSlide v-for="upload in currentItems" :key="upload.id" class="p-1">
-                            <UploadSingleItemCard2 :upload="upload" />
-                        </SwiperSlide>
-                    </Swiper>
-
-                    <div class="swiper-pagination latest-added-pagination mb-2"></div>
-
-                    <div class="d-flex justify-content-between align-items-center mt-2">
-                        <button @click="prevSet" class="btn btn-primary btn-sm" type="button">
-                            <FontAwesomeIcon icon="angle-left" />
-                        </button>
-
-                        <span>Set {{ setIndex + 1 }}</span>
-
-                        <button @click="nextSet" class="btn btn-primary btn-sm" type="button">
-                            <FontAwesomeIcon icon="angle-right" />
-                        </button>
-                    </div>
-                </div></div>
-            </div>
-
-            
-            <div v-if="hasPopular" class="col-md-4 col-lg-3">
-                <div title="Popular" class="card shadow-sm h-100 popular-section"><div class="card-body">
-                    <ul class="list-group popular-scroll">
-                        <li v-for="upload in popularItems" :key="upload.id" class="list-group-item p-1">
-                            <UploadSingleItemListItem :upload="upload" />
-                        </li>
-                    </ul>
-
-                    <div class="text-center mt-2">
-                        <button v-if="showPopularLoadMore" :disabled="popularLoading" @click="loadMorePopular" class="btn btn-primary btn-sm" type="button">
-                            <FontAwesomeIcon icon="angle-down" />
-                        </button>
-                    </div>
-                </div></div>
-            </div>
-        </div>
-    </div></div>
-</template>
-
 <script setup>
 import { ref, computed, onMounted, nextTick } from 'vue'
 import { fetchFromApi } from '@/composables/useSystemApi'
@@ -62,7 +10,7 @@ import { Autoplay, Pagination } from 'swiper/modules'
 
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
-import { faAngleDown, faAngleLeft, faAngleRight} from '@fortawesome/free-solid-svg-icons'
+import { faAngleDown, faAngleLeft, faAngleRight } from '@fortawesome/free-solid-svg-icons'
 FontAwesomeLibrary.add(faAngleLeft, faAngleRight, faAngleDown)
 
 import 'swiper/css'
@@ -70,8 +18,6 @@ import 'swiper/css/pagination'
 
 const SLIDE_WAIT_DELAY = 1500
 const modules = [Autoplay, Pagination]
-
-
 
 const sets = ref([])
 const cursor = ref(null)
@@ -90,8 +36,6 @@ const currentItems = computed(
     () => currentMeta.value.items || []
 )
 
-
-
 const popularItems = ref([])
 const popularCursor = ref(null)
 const popularLoading = ref(false)
@@ -104,8 +48,6 @@ const hasPopular = computed(
 const showPopularLoadMore = computed(
     () => popularLoadedOnce.value && !!popularCursor.value
 )
-
-
 
 const onSwiper = s => {
     swiper.value = s
@@ -182,8 +124,6 @@ const onReachBeginning = () => {
     clearTimeout(endTimer)
 }
 
-
-
 const loadMorePopular = async () => {
     if (popularLoading.value) return
     popularLoading.value = true
@@ -214,6 +154,68 @@ onMounted(async () => {
     emit('ready')
 })
 </script>
+
+<template>
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="row g-3">
+
+                <div :class="{
+                    'col-md-8 col-lg-9': hasPopular,
+                    'col-md-12 col-lg-12': !hasPopular
+                }">
+                    <div class="card shadow-sm h-100 latest-added-section">
+                        <div class="card-body">
+                            <Swiper :slides-per-view="1" :space-between="16"
+                                :autoplay="{ delay: 3500, disableOnInteraction: false }"
+                                :pagination="{ el: '.latest-pagination', clickable: true }" :modules="modules"
+                                @swiper="onSwiper" @slideChange="hasSlid = true" @reachEnd="onReachEnd"
+                                @reachBeginning="onReachBeginning">
+                                <SwiperSlide v-for="upload in currentItems" :key="upload.id" class="p-1">
+                                    <UploadSingleItemCard2 :upload="upload" />
+                                </SwiperSlide>
+                            </Swiper>
+
+                            <div class="swiper-pagination latest-added-pagination mb-2"></div>
+
+                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                <button @click="prevSet" class="btn btn-primary btn-sm" type="button">
+                                    <FontAwesomeIcon icon="angle-left" />
+                                </button>
+
+                                <span>Set {{ setIndex + 1 }}</span>
+
+                                <button @click="nextSet" class="btn btn-primary btn-sm" type="button">
+                                    <FontAwesomeIcon icon="angle-right" />
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div v-if="hasPopular" class="col-md-4 col-lg-3">
+                    <div title="Popular" class="card shadow-sm h-100 popular-section">
+                        <div class="card-body">
+                            <ul class="list-group popular-scroll">
+                                <li v-for="upload in popularItems" :key="upload.id" class="list-group-item p-1">
+                                    <UploadSingleItemListItem :upload="upload" />
+                                </li>
+                            </ul>
+
+                            <div class="text-center mt-2">
+                                <button v-if="showPopularLoadMore" :disabled="popularLoading" @click="loadMorePopular"
+                                    class="btn btn-primary btn-sm" type="button">
+                                    <FontAwesomeIcon icon="angle-down" />
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
 
 <style scoped>
 .latest-added-section .swiper-pagination.latest-added-pagination {

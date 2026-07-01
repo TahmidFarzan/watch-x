@@ -1,3 +1,14 @@
+<script setup>
+const { upload, showBadge } = defineProps({
+    upload: { type: Object, required: true },
+    showBadge: { type: Boolean, default: false },
+    showTrendingBadge: { type: Boolean, default: true },
+    showLatestReleaseBadge: { type: Boolean, default: true },
+    showPopulerBadge: { type: Boolean, default: true },
+    showLatestAddedBadge: { type: Boolean, default: true },
+})
+</script>
+
 <template>
     <div v-if="showBadge">
         <span v-if="upload?.is_trending == true && showTrendingBadge == true" class="badge text-white bg-danger m-1">
@@ -17,13 +28,4 @@
 </template>
 
 
-<script setup>
-const { upload, showBadge } = defineProps({
-    upload: { type: Object, required: true },
-    showBadge: { type: Boolean, default: false },
-    showTrendingBadge: { type: Boolean, default: true },
-    showLatestReleaseBadge: { type: Boolean, default: true },
-    showPopulerBadge: { type: Boolean, default: true },
-    showLatestAddedBadge: { type: Boolean, default: true },
-})
-</script>
+

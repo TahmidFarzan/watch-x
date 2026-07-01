@@ -1,13 +1,3 @@
-<template>
-    <div>
-        <Editor v-if="form"
-            v-model="form[inputField]"
-            :init="editorInit"
-            :license-key="tinymceLicenceKey"
-        />
-    </div>
-</template>
-
 <script setup>
 import { computed, inject } from 'vue'
 import Editor from '@tinymce/tinymce-vue'
@@ -87,3 +77,9 @@ const editorInit = computed(() => {
     return config
 })
 </script>
+
+<template>
+    <div>
+        <Editor v-if="form" v-model="form[inputField]" :init="editorInit" :license-key="tinymceLicenceKey" />
+    </div>
+</template>

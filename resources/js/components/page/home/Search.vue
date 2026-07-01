@@ -3,7 +3,8 @@
         <div class="input-group">
             <input type="search" v-model="form.search" placeholder="Search..." class="form-control">
             <button type="submit" :disabled="form.processing" class="btn btn-primary">
-                <span v-if="form.processing" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                <span v-if="form.processing" class="spinner-border spinner-border-sm me-2" role="status"
+                    aria-hidden="true"></span>
                 <FontAwesomeIcon icon="magnifying-glass" />
             </button>
         </div>

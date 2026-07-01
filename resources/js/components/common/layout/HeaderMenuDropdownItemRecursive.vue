@@ -1,11 +1,26 @@
+<script setup>
+import { ref } from 'vue'
+import LayoutHeaderMenuDropdownItemRecursive from './HeaderMenuDropdownItemRecursive.vue'
+
+import { library } from '@fortawesome/fontawesome-svg-core'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { faChevronRight, faChevronDown } from '@fortawesome/free-solid-svg-icons'
+library.add(faChevronRight, faChevronDown)
+
+const { menu } = defineProps({
+    menu: { type: Object, required: true }
+})
+
+const showSub = ref(false)
+</script>
+
 <template>
     <li class="dropdown-item" @mouseenter="showSub = true" @mouseleave="showSub = false">
-        
+
         <a v-if="!menu.has_descendants" :href="menu.menu_url" class="dropdown-link">
             {{ menu.name }}
         </a>
 
-        
         <template v-else>
             <a :href="menu.menu_url" class="dropdown-link d-flex justify-content-between align-items-center">
                 {{ menu.name }}
@@ -22,22 +37,6 @@
         </template>
     </li>
 </template>
-
-<script setup>
-import { ref } from 'vue'
-import LayoutHeaderMenuDropdownItemRecursive from './HeaderMenuDropdownItemRecursive.vue'
-
-import { library } from '@fortawesome/fontawesome-svg-core'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faChevronRight, faChevronDown } from '@fortawesome/free-solid-svg-icons'
-library.add(faChevronRight, faChevronDown)
-
-const { menu } = defineProps({
-    menu: { type: Object, required: true }
-})
-
-const showSub = ref(false)
-</script>
 
 <style scoped>
 .dropdown-item {

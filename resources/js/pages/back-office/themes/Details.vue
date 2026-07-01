@@ -98,58 +98,50 @@ onMounted(async () => {
 
     <Head title="Themes" />
     <div class="dynamic-page back-office-themes-details-page">
-        <div class="card shadow-sm"><div class="card-body">
-            <div class="row g-3">
+        <div class="border border-1 rounded-2 p-2">
 
-                <div class="col-md-12">
-                    <div class="card shadow-sm border border-light-subtle shadow-sm rounded-4"><div class="card-body">
-                        <h3 class="h6 fw-semibold border-bottom pb-2 mb-4">
-                            Basic Information
-                        </h3>
+            <div class="card mb-2">
+                <div class="card-header fw-semibold">
+                    Basic Information
+                </div>
 
-                        <div class="row g-4 small">
-                            <div cols="12" class="col-md-6">
-                                <div class="border rounded-3 p-3 d-flex flex-column gap-3 h-100">
-                                    <div class="d-flex justify-content-between align-items-start gap-3">
-                                        <span class="text-secondary">
-                                            Group
-                                        </span>
+                <div class="card-body">
 
-                                        <span class="fw-medium text-end">
-                                            {{ theme?.group || notAvailableLabel }}
-                                        </span>
-                                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="border border-1 rounded-2 p-2">
 
-                                    <div class="d-flex justify-content-between align-items-start gap-3">
-                                        <span class="text-secondary">
-                                            Label
-                                        </span>
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item">
+                                        <strong>Group</strong>:
+                                        {{ theme?.group || "N/A" }}
+                                    </li>
 
-                                        <span class="fw-medium text-end">
-                                            {{ theme?.label || notAvailableLabel }}
-                                        </span>
-                                    </div>
-                                </div>
+                                    <li class="list-group-item">
+                                        <strong>Label</strong>:
+                                        {{ theme?.label || "N/A" }}
+                                    </li>
+                                </ul>
+
                             </div>
+                        </div>
 
-                            <div cols="12" class="col-md-6">
-                                <div class="border rounded-3 p-3 d-flex flex-column gap-3 h-100">
-                                    <div class="d-flex justify-content-between align-items-start gap-3">
-                                        <span class="text-secondary">
-                                            Type
-                                        </span>
+                        <div class="col-md-6">
+                            <div class="border border-1 rounded-2 p-2">
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item">
+                                        <strong>Type</strong>:
+                                        {{ theme?.type ?? "N/A" }}
+                                    </li>
 
-                                        <span class="badge text-bg-secondary fw-medium">
-                                            {{ theme?.type ?? notAvailableLabel }}
-                                        </span>
-                                    </div>
-
-                                    <div class="d-flex justify-content-between align-items-start gap-3">
-                                        <span class="text-secondary">
+                                    <li class="list-group-item">
+                                        <strong>
                                             Value
-                                        </span>
+                                        </strong>
 
-                                        <span v-if="theme?.type === themeValueTypes.BOOLEAN" :variant="isTrueValue ? 'success' : 'danger'" class="badge text-bg-primary fw-medium">
+                                        <span v-if="theme?.type === themeValueTypes.BOOLEAN"
+                                            :variant="isTrueValue ? 'success' : 'danger'"
+                                            class="badge text-bg-primary fw-medium">
                                             {{ formattedValue }}
                                         </span>
 
@@ -159,7 +151,9 @@ onMounted(async () => {
                                             {{ formattedValue }}
                                         </a>
 
-                                        <img v-else-if="theme?.type === themeValueTypes.IMAGE && hasDisplayValue" :src="formattedValue" alt="Theme Image" class="img-fluid theme-image border rounded-3">
+                                        <img v-else-if="theme?.type === themeValueTypes.IMAGE && hasDisplayValue"
+                                            :src="formattedValue" alt="Theme Image"
+                                            class="img-fluid theme-image border rounded-3">
 
                                         <span v-else-if="theme?.type === themeValueTypes.COLOR && hasDisplayValue"
                                             class="fw-medium d-inline-flex align-items-center gap-2 text-end">
@@ -179,97 +173,86 @@ onMounted(async () => {
                                         <span v-else class="fw-medium text-break text-end">
                                             {{ formattedValue }}
                                         </span>
-                                    </div>
-                                </div>
+                                    </li>
+                                </ul>
                             </div>
                         </div>
-                    </div></div>
+                    </div>
                 </div>
-
-                <div class="col-md-12">
-
-                    <div class="card shadow-sm border border-light-subtle shadow-sm rounded-4"><div class="card-body">
-                        <h3 class="h6 fw-semibold border-bottom pb-2 mb-4">
-                            System Information
-                        </h3>
-
-                        <div class="row g-4 small">
-                            <div cols="12" class="col-md-6">
-                                <div class="border rounded-3 p-3 d-flex flex-column gap-3 h-100">
-                                    <div class="d-flex justify-content-between align-items-start gap-3">
-                                        <span class="text-secondary">
-                                            Created At
-                                        </span>
-
-                                        <span class="fw-medium text-end">
-                                            {{
-                                                theme?.created_at
-                                                    ? formatDateTime(theme.created_at)
-                                                    : notAvailableLabel
-                                            }}
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div cols="12" class="col-md-6">
-                                <div class="border rounded-3 p-3 d-flex flex-column gap-3 h-100">
-                                    <div class="d-flex justify-content-between align-items-start gap-3">
-                                        <span class="text-secondary">
-                                            Updated At
-                                        </span>
-
-                                        <span class="fw-medium text-end">
-                                            {{
-                                                theme?.updated_at
-                                                    ? formatDateTime(theme.updated_at)
-                                                    : notAvailableLabel
-                                            }}
-                                        </span>
-                                    </div>
-
-                                    <div class="d-flex justify-content-between align-items-start gap-3">
-                                        <span class="text-secondary">
-                                            Updated By
-                                        </span>
-
-                                        <span class="fw-medium text-end">
-                                            {{
-                                                theme?.latest_activity_log?.causer?.name ||
-                                                notAvailableLabel
-                                            }}
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div></div>
-                </div>
-
-                <div class="col-md-12">
-                    <div class="card shadow-sm border border-light-subtle shadow-sm rounded-4"><div class="card-body">
-                        <h3 class="h6 fw-semibold border-bottom pb-2 mb-4">
-                            Activity Logs
-                        </h3>
-
-                        <RecentActivities :model-type="'theme'" :model="theme" />
-                    </div></div>
-                </div>
-
-                <div class="col-md-12">
-                    <div class="card shadow-sm"><div class="card-body">
-                        <div class="btn-group">
-                            <a v-if="canUpdateTheme(authUser, theme)" :href="route('back-office.themes.edit', { slug: theme?.slug })" class="btn btn-outline-primary">
-                                <FontAwesomeIcon icon="pen" class="me-2" /> Edit
-                            </a>
-
-                        </div>
-                    </div></div>
-                </div>
-
             </div>
 
-        </div></div>
+            <div class="card mb-2">
+                <div class="card-header fw-semibold">
+                    System Information
+                </div>
+                <div class="card-body">
+
+
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <div class="border border-1 rounded-2 p-2">
+
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item">
+                                        <strong> Created At</strong>:
+                                        {{
+                                            theme?.created_at
+                                                ? formatDateTime(theme.created_at)
+                                                : notAvailableLabel
+                                        }}
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="border border-1 rounded-2 p-2">
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item">
+                                        <strong> Updated At</strong>:
+                                        {{
+                                            theme?.updated_at
+                                                ? formatDateTime(theme.updated_at)
+                                                : notAvailableLabel
+                                        }}
+                                    </li>
+                                    <li class="list-group-item">
+                                        <strong> Updated By</strong>:
+                                        {{
+                                            theme?.latest_activity_log?.causer?.name ||
+                                            notAvailableLabel
+                                        }}
+                                    </li>
+
+                                </ul>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-2">
+                <div class="card-header fw-semibold">
+                    Activity Logs
+                </div>
+                <div class="card-body">
+                    <RecentActivities :model-type="'theme'" :model="theme" />
+                </div>
+            </div>
+
+            <div class="border border-1 rounded-2 p-2">
+                <div class="btn-group">
+                    <a v-if="canUpdateTheme(authUser, theme)"
+                        :href="route('back-office.themes.edit', { slug: theme?.slug })" class="btn btn-outline-primary">
+                        <FontAwesomeIcon icon="pen" class="me-2" /> Edit
+                    </a>
+
+                </div>
+            </div>
+
+
+        </div>
     </div>
 </template>
 

@@ -1,31 +1,3 @@
-<template>
-    <div class="card shadow-sm upload-card h-100 shadow-sm" body-class="p-2" role="button" @click="goToUpload"><div class="card-body">
-        
-        <div class="image-box">
-            <MediaBlurImage :src="upload?.feature_image_url" :alt="upload?.name" />
-        </div>
-
-        <div class="mt-2">
-            
-            <div @click.stop>
-                <UploadBadge :upload="upload" :showBadge="true" :showTrendingBadge="showTrendingBadge" :showLatestReleaseBadge="showLatestReleaseBadge" :showPopulerBadge="showPopulerBadge" :showLatestAddedBadge="showLatestAddedBadge"/>
-            </div>
-
-            
-            <h5 class="card-title mt-1 mb-1">
-                <a :href="upload?.public_url" class="text-dark text-decoration-none card-title" @click.stop>
-                    {{ upload?.name }}
-                </a>
-            </h5>
-
-            
-            <div @click.stop>
-                <UploadMetaView :upload="upload" />
-            </div>
-        </div>
-    </div></div>
-</template>
-
 <script setup>
 import UploadMetaView from './MetaView.vue'
 import UploadBadge from './Badge.vue'
@@ -46,6 +18,38 @@ function goToUpload() {
     router.visit(upload.public_url)
 }
 </script>
+
+<template>
+    <div class="card shadow-sm upload-card h-100 shadow-sm" body-class="p-2" role="button" @click="goToUpload">
+        <div class="card-body">
+
+            <div class="image-box">
+                <MediaBlurImage :src="upload?.feature_image_url" :alt="upload?.name" />
+            </div>
+
+            <div class="mt-2">
+
+                <div @click.stop>
+                    <UploadBadge :upload="upload" :showBadge="true" :showTrendingBadge="showTrendingBadge"
+                        :showLatestReleaseBadge="showLatestReleaseBadge" :showPopulerBadge="showPopulerBadge"
+                        :showLatestAddedBadge="showLatestAddedBadge" />
+                </div>
+
+
+                <h5 class="card-title mt-1 mb-1">
+                    <a :href="upload?.public_url" class="text-dark text-decoration-none card-title" @click.stop>
+                        {{ upload?.name }}
+                    </a>
+                </h5>
+
+
+                <div @click.stop>
+                    <UploadMetaView :upload="upload" />
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
 
 <style scoped>
 .upload-card {

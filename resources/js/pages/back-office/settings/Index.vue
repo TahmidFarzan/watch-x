@@ -1,21 +1,86 @@
+<script setup>
+import Layout from '@/pages/layouts/AuthLayout.vue'
+
+import { ref, onMounted, nextTick } from 'vue'
+import { Head } from '@inertiajs/vue3'
+
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
+import {
+    faPen,
+    faStar,
+    faPlay,
+    faBroom,
+    faBolt,
+    faRotateLeft,
+    faCheck,
+    faXmark,
+} from '@fortawesome/free-solid-svg-icons'
+
+FontAwesomeLibrary.add(
+    faPen,
+    faStar,
+    faPlay,
+    faBroom,
+    faBolt,
+    faRotateLeft,
+    faCheck,
+    faXmark
+)
+
+defineOptions({ layout: Layout })
+
+const activeTab = ref('queue')
+
+onMounted(async () => {
+    await nextTick()
+
+    window.dispatchEvent(
+        new CustomEvent('set-breadcrumb', {
+            detail: [
+                { text: 'Settings', active: true },
+            ],
+        })
+    )
+})
+</script>
+
 <template>
 
     <Head title="Setting" />
 
     <div class="dynamic-page back-office-settings-index-page">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <ul class="nav nav-tabs nav-fill mb-3" role="tablist">
-                    <li class="nav-item" role="presentation"><button type="button" class="nav-link" :class="{ active: activeTab === 'queue' }" @click="activeTab = 'queue'">Queue</button></li>
-                    <li class="nav-item" role="presentation"><button type="button" class="nav-link" :class="{ active: activeTab === 'schedule' }" @click="activeTab = 'schedule'">Schedule</button></li>
-                    <li class="nav-item" role="presentation"><button type="button" class="nav-link" :class="{ active: activeTab === 'sitemaps' }" @click="activeTab = 'sitemaps'">Sitemaps</button></li>
-                    <li class="nav-item" role="presentation"><button type="button" class="nav-link" :class="{ active: activeTab === 'feeds' }" @click="activeTab = 'feeds'">Feeds</button></li>
-                    <li class="nav-item" role="presentation"><button type="button" class="nav-link" :class="{ active: activeTab === 'ads-txt' }" @click="activeTab = 'ads-txt'">Ads.txt</button></li>
-                    <li class="nav-item" role="presentation"><button type="button" class="nav-link" :class="{ active: activeTab === 'robots-txt' }" @click="activeTab = 'robots-txt'">Robots.txt</button></li>
-                </ul>
-                <div class="tab-content">
-                    <div v-show="activeTab === 'queue'" class="tab-pane fade show active">
-<p class="card-text p-2">
+        <div class="border border-1 rounded-2 p-2">
+            <ul class="nav nav-tabs nav-fill mb-3" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button type="button" class="nav-link" :class="{ active: activeTab === 'queue' }"
+                        @click="activeTab = 'queue'">Queue</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button type="button" class="nav-link" :class="{ active: activeTab === 'schedule' }"
+                        @click="activeTab = 'schedule'">Schedule</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button type="button" class="nav-link" :class="{ active: activeTab === 'sitemaps' }"
+                        @click="activeTab = 'sitemaps'">Sitemaps</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button type="button" class="nav-link" :class="{ active: activeTab === 'feeds' }"
+                        @click="activeTab = 'feeds'">Feeds</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button type="button" class="nav-link" :class="{ active: activeTab === 'ads-txt' }"
+                        @click="activeTab = 'ads-txt'">Ads.txt</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button type="button" class="nav-link" :class="{ active: activeTab === 'robots-txt' }"
+                        @click="activeTab = 'robots-txt'">Robots.txt</button>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <div v-show="activeTab === 'queue'" class="tab-pane fade show active">
+                    <p class="card-text p-2">
                         <a :href="route('back-office.settings.queue.start')" class="btn btn-primary m-1">
                             <FontAwesomeIcon icon="play" class="me-2" /> Start
                         </a>
@@ -40,10 +105,10 @@
                             <FontAwesomeIcon icon="broom" class="me-2" /> Purge
                         </a>
                     </p>
-                    </div>
+                </div>
 
-                    <div v-show="activeTab === 'schedule'" class="tab-pane fade show active">
-<p class="card-text p-2">
+                <div v-show="activeTab === 'schedule'" class="tab-pane fade show active">
+                    <p class="card-text p-2">
                         <a :href="route('back-office.settings.schedule.start')" class="btn btn-primary m-2">
                             <FontAwesomeIcon icon="check" class="me-2" /> Start
                         </a>
@@ -52,11 +117,11 @@
                             <FontAwesomeIcon icon="xmark" class="me-2" /> Stop
                         </a>
                     </p>
-                    </div>
+                </div>
 
-                    <div v-show="activeTab === 'sitemaps'" class="tab-pane fade show active">
-                        <div class="card-text p-2">
-                            <ul class="list-group">
+                <div v-show="activeTab === 'sitemaps'" class="tab-pane fade show active">
+                    <div class="card-text p-2">
+                        <ul class="list-group">
                             <li class="list-group-item">
                                 <b>All Sitemaps:</b>
                                 <div>
@@ -103,11 +168,11 @@
                             </li>
                         </ul>
                     </div>
-                    </div>
+                </div>
 
-                    <div v-show="activeTab === 'feeds'" class="tab-pane fade show active">
-                        <div class="card-text p-2">
-                            <ul class="list-group">
+                <div v-show="activeTab === 'feeds'" class="tab-pane fade show active">
+                    <div class="card-text p-2">
+                        <ul class="list-group">
                             <li class="list-group-item">
                                 <b>All Uploads Feeds (RSS):</b>
                                 <div>
@@ -160,73 +225,24 @@
                             </li>
                         </ul>
                     </div>
-                    </div>
+                </div>
 
-                    <div v-show="activeTab === 'ads-txt'" class="tab-pane fade show active">
-<p class="card-text p-2">
+                <div v-show="activeTab === 'ads-txt'" class="tab-pane fade show active">
+                    <p class="card-text p-2">
                         <a :href="route('back-office.settings.ads-txt.edit')" class="btn btn-primary m-1">
                             <FontAwesomeIcon icon="pen" class="me-2" /> Edit Ads.txt
                         </a>
                     </p>
-                    </div>
+                </div>
 
-                    <div v-show="activeTab === 'robots-txt'" class="tab-pane fade show active">
-<p class="card-text p-2">
+                <div v-show="activeTab === 'robots-txt'" class="tab-pane fade show active">
+                    <p class="card-text p-2">
                         <a :href="route('back-office.settings.robots-txt.edit')" class="btn btn-primary m-1">
                             <FontAwesomeIcon icon="pen" class="me-2" /> Edit Robots.txt
                         </a>
                     </p>
-                    </div>
                 </div>
             </div>
         </div>
     </div>
 </template>
-
-<script setup>
-import Layout from '@/pages/layouts/AuthLayout.vue'
-
-import { ref, onMounted, nextTick } from 'vue'
-import { Head } from '@inertiajs/vue3'
-
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
-import {
-    faPen,
-    faStar,
-    faPlay,
-    faBroom,
-    faBolt,
-    faRotateLeft,
-    faCheck,
-    faXmark,
-} from '@fortawesome/free-solid-svg-icons'
-
-FontAwesomeLibrary.add(
-    faPen,
-    faStar,
-    faPlay,
-    faBroom,
-    faBolt,
-    faRotateLeft,
-    faCheck,
-    faXmark
-)
-
-defineOptions({ layout: Layout })
-
-const activeTab = ref('queue')
-
-onMounted(async () => {
-    await nextTick()
-
-    window.dispatchEvent(
-        new CustomEvent('set-breadcrumb', {
-            detail: [
-                { text: 'Dashboard', href: route('auth-user.dashboard.index') },
-                { text: 'Settings', active: true },
-            ],
-        })
-    )
-})
-</script>

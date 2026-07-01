@@ -140,7 +140,7 @@
                     </div>
 
                     <div :class="offcanvasSidebarEnable ? 'col-md-12 col-lg-12' : 'col-md-9 col-lg-10'">
-                        <nav v-if="breadcrumbItems.length" class="border bg-white px-3 py-2 mb-3 shadow-sm"
+                        <nav v-if="breadcrumbItems.length" class="border border-1 bg-white px-3 py-2 mb-3 rounded-1"
                             aria-label="breadcrumb">
                             <ol class="breadcrumb mb-0">
                                 <li v-for="(item, i) in breadcrumbItems" :key="i" class="breadcrumb-item"

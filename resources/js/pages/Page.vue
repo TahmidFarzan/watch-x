@@ -1,22 +1,3 @@
-<template>
-
-    <Head :title="metaTitle">
-        <link v-if="page?.public_url" rel="canonical" :href="page.public_url" />
-
-        <meta v-if="metaTitle" name="title" :content="metaTitle" />
-        <meta v-if="metaDescription" name="description" :content="metaDescription" />
-        <meta v-if="metaKeywords" name="keywords" :content="metaKeywords" />
-    </Head>
-
-    <div class="dynamic-page page-page">
-        <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.TOP" />
-
-        <div v-if="page?.body" class="page-content my-4" v-html="page.body" />
-
-        <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BOTTOM" />
-    </div>
-</template>
-
 <script setup>
 import { computed } from 'vue'
 import { Head } from '@inertiajs/vue3'
@@ -53,3 +34,23 @@ const metaKeywords = computed(() => {
     return page?.seo_keywords
 })
 </script>
+
+<template>
+
+    <Head :title="metaTitle">
+        <link v-if="page?.public_url" rel="canonical" :href="page.public_url" />
+
+        <meta v-if="metaTitle" name="title" :content="metaTitle" />
+        <meta v-if="metaDescription" name="description" :content="metaDescription" />
+        <meta v-if="metaKeywords" name="keywords" :content="metaKeywords" />
+    </Head>
+
+    <div class="dynamic-page page-page">
+        <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.TOP" />
+
+        <div v-if="page?.body" class="page-content my-4" v-html="page.body" />
+
+        <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BOTTOM" />
+    </div>
+</template>
+

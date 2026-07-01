@@ -1,83 +1,3 @@
-<template>
-
-    <Head :title="isUpdate ? `${menu?.name}` + ' edit' : 'Menu create'" />
-    <div class="dynamic-page back-office-menus-create-page">
-        <div class="card shadow-sm"><div class="card-header fw-semibold">isUpdate ? `${menu?.name}` + ' edit' : 'Menu create'</div><div class="card-body">
-            <form @submit.prevent="handleSave" enctype="multipart/form-data" name="saveForm">
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label class="form-label">
-                                Name <span class="text-danger">*</span>
-                            </label>
-                            <input v-model="saveForm.name" placeholder="Enter name" size="sm" class="form-control" :class="{ 'is-invalid': saveForm.errors.name }">
-                            <div class="invalid-feedback d-block">
-                                {{ saveForm.errors.name }}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-12">
-                        <div class="row g-3">
-                            <div class="col-md-4">
-                                <div class="row">
-                                    <div class="col-md-4 d-flex align-items-center">
-                                        <label class="col-form-label col-form-label-sm">Topbar</label>
-                                    </div>
-                                    <div class="col-md-8">
-                                        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" v-model="saveForm.is_topbar"><label class="form-check-label"></label></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-md-4">
-                                <div class="row">
-                                    <div class="col-md-4 d-flex align-items-center">
-                                        <label class="col-form-label col-form-label-sm">Header</label>
-                                    </div>
-                                    <div class="col-md-8">
-                                        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" v-model="saveForm.is_header"><label class="form-check-label"></label></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-md-4">
-                                <div class="row">
-                                    <div class="col-md-4 d-flex align-items-center">
-                                        <label class="col-form-label col-form-label-sm">Footer</label>
-                                    </div>
-                                    <div class="col-md-8">
-                                        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" v-model="saveForm.is_footer"><label class="form-check-label"></label></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <div class="row">
-                            <div class="col-md-4 d-flex align-items-center">
-                                <label class="col-form-label col-form-label-sm">Active</label>
-                            </div>
-                            <div class="col-md-8">
-                                <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" v-model="saveForm.is_active"><label class="form-check-label"></label></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-12 text-center">
-                        <button type="submit" :disabled="saveForm.processing" class="btn btn-outline-success">
-                            <span v-if="saveForm.processing" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                            <FontAwesomeIcon icon="save" v-else class="me-1" />
-                            Save
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div></div>
-    </div>
-</template>
-
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
 
@@ -161,7 +81,6 @@ onMounted(async () => {
     window.dispatchEvent(
         new CustomEvent('set-breadcrumb', {
             detail: [
-                { text: 'Dashboard', href: route('auth-user.dashboard.index') },
                 { text: 'Menus', href: route('back-office.menus.index') },
 
                 { text: (isUpdate.value ? `${menu?.name}` + " edit" : 'Menu create'), active: true }
@@ -170,3 +89,95 @@ onMounted(async () => {
     )
 })
 </script>
+
+<template>
+
+    <Head :title="isUpdate ? `${menu?.name}` + ' edit' : 'Menu create'" />
+    <div class="dynamic-page back-office-menus-create-page">
+        <div class="border border-1 rounded-2 p-2">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">
+                        Name <span class="text-danger">*</span>
+                    </label>
+                    <input v-model="saveForm.name" placeholder="Enter name" class="form-control"
+                        :class="{ 'is-invalid': saveForm.errors.name }">
+                    <div class="invalid-feedback d-block">
+                        {{ saveForm.errors.name }}
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="row">
+                                <div class="col-md-4 d-flex align-items-center">
+                                    <label class="col-form-label col-form-label-sm">Topbar</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch"
+                                            v-model="saveForm.is_topbar">
+                                        <label class="form-check-label"></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="row">
+                                <div class="col-md-4 d-flex align-items-center">
+                                    <label class="col-form-label col-form-label-sm">Header</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <div class="form-check form-switch"><input class="form-check-input" type="checkbox"
+                                            role="switch" v-model="saveForm.is_header">
+                                        <label class="form-check-label"></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="row">
+                                <div class="col-md-4 d-flex align-items-center">
+                                    <label class="col-form-label col-form-label-sm">Footer</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <div class="form-check form-switch"><input class="form-check-input" type="checkbox"
+                                            role="switch" v-model="saveForm.is_footer">
+                                        <label class="form-check-label"></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="row">
+                        <div class="col-md-4 d-flex align-items-center">
+                            <label class="col-form-label col-form-label-sm">Active</label>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="form-check form-switch"><input class="form-check-input" type="checkbox"
+                                    role="switch" v-model="saveForm.is_active">
+                                <label class="form-check-label"></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12 text-center">
+                    <button type="button" @click="handleSave" :disabled="saveForm.processing"
+                        class="btn btn-outline-success">
+                        <span v-if="saveForm.processing" class="spinner-border spinner-border-sm" role="status"
+                            aria-hidden="true"></span>
+                        <FontAwesomeIcon icon="save" v-else class="me-1" />
+                        Save
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>

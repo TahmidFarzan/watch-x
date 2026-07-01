@@ -1,138 +1,3 @@
-<template>
-
-    <Head>
-
-        <title>{{ uploadCategory?.name }}</title>
-        <meta name="title" :content="uploadCategory?.seo_title" />
-        <meta name="description" :content="uploadCategory?.seo_brief" />
-        <meta name="keywords" :content="uploadCategory?.seo_keywords" />
-        <link rel="canonical" :href="currentUrl" />
-
-        <meta property="og:type" content="website" />
-        <meta property="og:title" :content="uploadCategory?.seo_title || uploadCategory?.name" />
-        <meta property="og:description" :content="uploadCategory?.seo_brief" />
-        <meta property="og:url" :content="currentUrl" />
-        <meta property="og:image" :content="uploadCategory?.thumbnail_url" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" :content="uploadCategory?.seo_title || uploadCategory?.name" />
-        <meta name="twitter:description" :content="uploadCategory?.seo_brief" />
-        <meta name="twitter:image" :content="uploadCategory?.thumbnail_url" />
-
-        <link v-if="uploadCategory?.feeds_rss_url && uploadCategory?.feeds_rss_url !== ''" rel="alternate"
-            type="application/rss+xml" :title="`${uploadCategory?.name} RSS Feed`"
-            :href="uploadCategory?.feeds_rss_url" />
-
-        <link v-if="uploadCategory?.feeds_atom_url && uploadCategory?.feeds_atom_url !== ''" rel="alternate"
-            type="application/atom+xml" :title="`${uploadCategory?.name} Atom Feed`"
-            :href="uploadCategory?.feeds_atom_url" />
-    </Head>
-
-    <div class="dynamic-page upload-category-uploads-page">
-        <div class="row g-3">
-
-            <div class="col-md-12">
-                <div class="card shadow-sm"><div class="card-body">
-                    <div class="row g-2">
-                        <div class="col-md-3">
-                            <MediaBlurImage v-if="uploadCategory?.thumbnail_url" :src="uploadCategory?.thumbnail_url"
-                                :alt="uploadCategory?.name" />
-                        </div>
-
-                        <div class="col-md-9">
-                            <h4>{{ uploadCategory?.name }}</h4>
-                            <h6 v-if="uploadCategory?.parent">
-                                <a :href="uploadCategory?.parent?.public_url" class="text-muted text-decoration-none fw-bold">
-                                    {{ uploadCategory?.parent?.name }}
-                                </a>
-                            </h6>
-                            <p v-if="uploadCategory?.brief">{{ uploadCategory?.brief }}</p>
-
-                            <span v-for="node in uploadCategory?.bloodline || []" :key="node.id" class="badge text-bg-primary p-2 m-2">
-
-                                <a :href="node?.public_url" class="text-decoration-none text-white fw-bold" v-if="node?.id != uploadCategory?.id">
-                                    {{ node?.name }}
-                                </a>
-
-                            </span>
-
-                        </div>
-                    </div>
-                </div></div>
-            </div>
-
-            <div class="col-md-12">
-                <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BETWEEN" />
-            </div>
-
-            <div class="col-md-12">
-                <div class="card shadow-sm"><div class="card-body">
-                    <div class="row row-cols-1 row-cols-md-1 g-3">
-
-                        <div class="col">
-                            <form @submit.prevent="applyFilter" class="filter-form">
-                                <div class="row g-3">
-
-                                    <div class="col-md-4 col-lg-4">
-                                        <SelectInfinityLoadingApi fieldName="upload_category_id" :form="filterForm"
-                                            :apiUrl="route('search.upload-category-tree') + '?parent_id=' + uploadCategory?.id"
-                                            :error="filterForm.errors.upload_category_id"
-                                            selectedLabelKey="indentation_name"
-                                            :selectedItem="filterForm?.upload_category_id" selectedValueKey="id"
-                                            apiLabelKey="indentation_name" apiValueKey="id" :multiple="false"
-                                            placeholder="Select category" />
-                                    </div>
-
-                                    <div class="col-md-4 col-lg-4">
-                                        <SelectInfinityLoadingApi fieldName="upload_tag_ids" :form="filterForm"
-                                            :apiUrl="route('search.upload-tags')"
-                                            :error="filterForm.errors.upload_tag_ids" selectedLabelKey="name"
-                                            selectedValueKey="id" apiLabelKey="name" apiValueKey="id" :multiple="true"
-                                            :selectedItem="filterForm?.upload_tag_ids" placeholder="Select tags" />
-                                    </div>
-
-                                    <div class="col-md-4 col-lg-4">
-                                        <div class="d-flex gap-3">
-                                            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" v-model="filterForm.is_trending"><label class="form-check-label">Trending</label></div>
-
-                                            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" v-model="filterForm.is_populer"><label class="form-check-label">Populer</label></div>
-
-                                            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" v-model="filterForm.is_latest_release"><label class="form-check-label">New released</label></div>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-8 col-lg-8">
-                                        <input type="search" v-model="filterForm.search" placeholder="Search ..." class="form-control">
-                                    </div>
-
-                                    <div class="col-md-4 col-lg-4">
-                                        <div class="d-flex justify-content-center">
-                                            <button type="submit" :disabled="filterForm.processing" class="btn btn-primary">
-                                                <span class="spinner-border spinner-border-sm me-2" v-if="filterForm.processing" role="status" aria-hidden="true"></span>
-                                                <FontAwesomeIcon icon="filter" class="me-2" />
-                                                Filter
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-
-                        <div class="col">
-                            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-2">
-                                <div v-for="(upload, index) in uploads.data" :key="index" class="col">
-                                    <UploadSingleItemCard :upload="upload" />
-                                </div>
-                            </div>
-
-                            <ModelPagination :pagination="paginationOnly" />
-                        </div>
-                    </div>
-                </div></div>
-            </div>
-        </div>
-    </div>
-</template>
-
 <script setup>
 import Layout from '@/pages/layouts/PublicLayout.vue'
 import GoogleAdsence from '@/components/common/util/GoogleAdsence.vue'
@@ -179,7 +44,7 @@ const { uploads, uploadCategory } = defineProps({
 const filterForm = useForm({
     search: '',
     upload_category_id: '',
-    upload_tag_ids: '',
+    upload_tag_id: '',
     is_trending: null,
     is_latest_release: null,
     is_populer: null
@@ -245,6 +110,7 @@ onMounted(async () => {
     const urlParams = new URLSearchParams(window.location.search)
 
     filterForm.upload_category_id = urlParams.get('upload_category_id') || ''
+    filterForm.upload_tag_id = urlParams.get('upload_tag_id') || ''
     filterForm.search = urlParams.get('search') || ''
 
     if (filterForm.upload_category_id) {
@@ -254,6 +120,13 @@ onMounted(async () => {
         filterForm.upload_category_id = rUploadCategory || null
     }
 
+    if (filterForm.upload_tag_id) {
+        const rUploadTag = await fetchFromApi(
+            route('search.upload-tag', { slugOrId: filterForm.upload_tag_id })
+        )
+        filterForm.upload_tag_id = rUploadTag || null
+    }
+
     filterForm.is_trending = urlParams.get('is_trending') === 'true' ? true : null
     filterForm.is_latest_release = urlParams.get('is_latest_release') === 'true' ? true : null
     filterForm.is_populer = urlParams.get('is_populer') === 'true' ? true : null
@@ -261,3 +134,167 @@ onMounted(async () => {
     await nextTick()
 })
 </script>
+
+<template>
+
+    <Head>
+
+        <title>{{ uploadCategory?.name }}</title>
+        <meta name="title" :content="uploadCategory?.seo_title" />
+        <meta name="description" :content="uploadCategory?.seo_brief" />
+        <meta name="keywords" :content="uploadCategory?.seo_keywords" />
+        <link rel="canonical" :href="currentUrl" />
+
+        <meta property="og:type" content="website" />
+        <meta property="og:title" :content="uploadCategory?.seo_title || uploadCategory?.name" />
+        <meta property="og:description" :content="uploadCategory?.seo_brief" />
+        <meta property="og:url" :content="currentUrl" />
+        <meta property="og:image" :content="uploadCategory?.thumbnail_url" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" :content="uploadCategory?.seo_title || uploadCategory?.name" />
+        <meta name="twitter:description" :content="uploadCategory?.seo_brief" />
+        <meta name="twitter:image" :content="uploadCategory?.thumbnail_url" />
+
+        <link v-if="uploadCategory?.feeds_rss_url && uploadCategory?.feeds_rss_url !== ''" rel="alternate"
+            type="application/rss+xml" :title="`${uploadCategory?.name} RSS Feed`"
+            :href="uploadCategory?.feeds_rss_url" />
+
+        <link v-if="uploadCategory?.feeds_atom_url && uploadCategory?.feeds_atom_url !== ''" rel="alternate"
+            type="application/atom+xml" :title="`${uploadCategory?.name} Atom Feed`"
+            :href="uploadCategory?.feeds_atom_url" />
+    </Head>
+
+    <div class="dynamic-page upload-category-uploads-page">
+        <div class="row g-3">
+
+            <div class="col-md-12">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="row g-2">
+                            <div class="col-md-3">
+                                <MediaBlurImage v-if="uploadCategory?.thumbnail_url"
+                                    :src="uploadCategory?.thumbnail_url" :alt="uploadCategory?.name" />
+                            </div>
+
+                            <div class="col-md-9">
+                                <h4>{{ uploadCategory?.name }}</h4>
+                                <h6 v-if="uploadCategory?.parent">
+                                    <a :href="uploadCategory?.parent?.public_url"
+                                        class="text-muted text-decoration-none fw-bold">
+                                        {{ uploadCategory?.parent?.name }}
+                                    </a>
+                                </h6>
+
+                                <p v-if="uploadCategory?.brief">{{ uploadCategory?.brief }}</p>
+
+                                <span v-for="node in uploadCategory?.bloodline || []" :key="node.id"
+                                    class="badge text-bg-primary p-2 m-2">
+
+                                    <a :href="node?.public_url" class="text-decoration-none text-white fw-bold"
+                                        v-if="node?.id != uploadCategory?.id">
+                                        {{ node?.name }}
+                                    </a>
+
+                                </span>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BETWEEN" />
+            </div>
+
+            <div class="col-md-12">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="row row-cols-1 row-cols-md-1 g-3">
+
+                            <div class="col">
+                                <form @submit.prevent="applyFilter" class="filter-form">
+                                    <div class="row g-3">
+
+                                        <div class="col-md-6 col-lg-4">
+                                            <SelectInfinityLoadingApi fieldName="upload_category_id" :form="filterForm"
+                                                :apiUrl="route('search.upload-category-tree') + '?parent_id=' + uploadCategory?.id"
+                                                :error="filterForm.errors.upload_category_id"
+                                                selectedLabelKey="indentation_name"
+                                                :selectedItem="filterForm?.upload_category_id" selectedValueKey="id"
+                                                apiLabelKey="indentation_name" apiValueKey="id" :multiple="false"
+                                                placeholder="Select category" />
+                                        </div>
+
+                                        <div class="col-md-6 col-lg-3">
+                                            <SelectInfinityLoadingApi fieldName="upload_tag_id" :form="filterForm"
+                                                :apiUrl="route('search.upload-tags')"
+                                                :error="filterForm.errors.upload_tag_id" selectedLabelKey="name"
+                                                selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
+                                                :multiple="false" :selectedItem="filterForm?.upload_tag_id"
+                                                placeholder="Select tag" />
+                                        </div>
+
+                                        <div class="col-md-12 col-lg-5">
+                                            <div class="row g-3">
+                                                <div class="col-sm-4 col-md-4 col-lg-4">
+                                                    <div class="form-check form-switch">
+                                                        <input class="form-check-input" type="checkbox" role="switch"
+                                                            v-model="filterForm.is_trending">
+                                                        <label class="form-check-label">Trending</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-4 col-md-4 col-lg-4">
+                                                    <div class="form-check form-switch">
+                                                        <input class="form-check-input" type="checkbox" role="switch"
+                                                            v-model="filterForm.is_populer">
+                                                        <label class="form-check-label">Populer</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-4 col-md-4 col-lg-4">
+                                                    <div class="form-check form-switch">
+                                                        <input class="form-check-input" type="checkbox" role="switch"
+                                                            v-model="filterForm.is_latest_release">
+                                                        <label class="form-check-label">New released</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-8 col-lg-8">
+                                            <input type="search" v-model="filterForm.search" placeholder="Search ..."
+                                                class="form-control">
+                                        </div>
+
+                                        <div class="col-md-4 col-lg-4">
+                                            <div class="d-flex justify-content-center">
+                                                <button type="submit" :disabled="filterForm.processing"
+                                                    class="btn btn-primary">
+                                                    <span class="spinner-border spinner-border-sm me-2"
+                                                        v-if="filterForm.processing" role="status"
+                                                        aria-hidden="true"></span>
+                                                    <FontAwesomeIcon icon="filter" class="me-2" />
+                                                    Filter
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <div class="col">
+                                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-2">
+                                    <div v-for="(upload, index) in uploads.data" :key="index" class="col">
+                                        <UploadSingleItemCard :upload="upload" />
+                                    </div>
+                                </div>
+
+                                <ModelPagination :pagination="paginationOnly" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>

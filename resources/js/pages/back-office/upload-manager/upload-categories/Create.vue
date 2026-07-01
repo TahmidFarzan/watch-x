@@ -1,168 +1,3 @@
-<template>
-
-    <Head :title="isUpdate ? `${uploadCategory?.name}` + ' edit' : 'Category create'" />
-
-    <div class="dynamic-page back-office-upload-manager-upload-categories-create-page">
-        <div class="card shadow-sm">
-            <div class="card-header fw-semibold">
-                {{ isUpdate ? `${uploadCategory?.name}` + ' edit' : 'Category create' }}
-            </div>
-            <div class="card-body">
-                <form @submit.prevent="handleSave" enctype="multipart/form-data" name="saveForm">
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label">
-                                Name <span class="text-danger">*</span>
-                            </label>
-                            <input v-model="saveForm.name" placeholder="Enter name" class="form-control form-control-sm"
-                                :class="{ 'is-invalid': saveForm.errors.name }">
-                            <div class="invalid-feedback d-block">
-                                {{ saveForm.errors.name }}
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label">Brief</label>
-                            <textarea v-model="saveForm.brief" class="form-control form-control-sm"
-                                placeholder="Enter brief" rows="4"
-                                :class="{ 'is-invalid': saveForm.errors.brief }"></textarea>
-                            <div class="invalid-feedback d-block">
-                                {{ saveForm.errors.brief }}
-                            </div>
-                        </div>
-
-                        <div class="col-md-12">
-                            <label class="form-label">Description</label>
-                            <textarea v-model="saveForm.description" placeholder="Enter description" rows="8"
-                                class="form-control form-control-sm"
-                                :class="{ 'is-invalid': saveForm.errors.description }"></textarea>
-                            <div class="invalid-feedback d-block">
-                                {{ saveForm.errors.description }}
-                            </div>
-                        </div>
-
-                        <div class="col-md-12">
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label class="form-label">Has Parent</label>
-                                    <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" role="switch"
-                                            v-model="saveForm.has_parent">
-                                        <label class="form-check-label"></label>
-                                    </div>
-                                </div>
-
-                                <div v-if="saveForm.has_parent" class="col-md-6">
-                                    <label class="form-label">
-                                        Parent <span class="text-danger">*</span>
-                                    </label>
-
-                                    <SelectInfinityLoadingApi :selectedItem="uploadCategory?.parent"
-                                        fieldName="parent_id" :form="saveForm"
-                                        :apiUrl="route('search.upload-category-tree')"
-                                        :error="saveForm.errors.parent_id" selectedLabelKey="indentation_name"
-                                        selectedValueKey="id" apiLabelKey="indentation_name" apiValueKey="id"
-                                        :multiple="false" />
-
-                                    <div class="invalid-feedback d-block">
-                                        {{ saveForm.errors.parent_id }}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-md-12">
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label class="form-label">Thumbnail Image Url</label>
-                                    <input v-model="saveForm.thumbnail_url" placeholder="Enter thumbnail image url"
-                                        class="form-control form-control-sm"
-                                        :class="{ 'is-invalid': saveForm.errors.thumbnail_url }">
-                                    <p>
-                                        Please upload image to a free image server like <b> <a
-                                                href="https://imgbb.com/">Imgbb</a> </b>
-                                        and add the direct link here.
-                                    </p>
-                                    <div class="invalid-feedback d-block">
-                                        {{ saveForm.errors.thumbnail_url }}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-md-6">
-                                <MediaBlurImage v-if="saveForm.thumbnail_url" :src="saveForm.thumbnail_url"
-                                    :alt="saveForm?.name" />
-                            </div>
-                        </div>
-
-                        <div class="col-md-12">
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <div class="mb-3"><label class="form-label">SEO Title</label>
-                                        <input v-model="saveForm.seo_title" type="text"
-                                            placeholder="Enter SEO title" class="form-control form-control-sm"
-                                            :class="{ 'is-invalid': saveForm.errors.seo_title }">
-                                        <div class="invalid-feedback d-block">
-                                            {{ saveForm.errors.seo_title }}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <div class="mb-3"><label class="form-label">SEO Brief</label>
-                                        <textarea v-model="saveForm.seo_brief" rows="3"
-                                            placeholder="Enter SEO brief" class="form-control form-control-sm"
-                                            :class="{ 'is-invalid': saveForm.errors.seo_brief }"></textarea>
-                                        <div class="invalid-feedback d-block">
-                                            {{ saveForm.errors.seo_brief }}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <div class="mb-3"><label class="form-label">SEO Keywords</label>
-                                        <input v-model="saveForm.seo_keywords" placeholder="Add keyword" separator=","
-                                            class="form-control form-control-sm"
-                                            :class="{ 'is-invalid': saveForm.errors.seo_keywords }">
-                                        <div class="invalid-feedback d-block">
-                                            {{ saveForm.errors.seo_keywords }}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <div class="row">
-                                <div class="col-md-4 d-flex align-items-center">
-                                    <label class="col-form-label col-form-label-sm">Active</label>
-                                </div>
-                                <div class="col-md-8">
-                                    <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" role="switch"
-                                            v-model="saveForm.is_active">
-                                        <label class="form-check-label"></label>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-md-12 text-center">
-                            <button type="submit" :disabled="saveForm.processing"
-                                class="btn btn-outline-success btn-sm">
-                                <span v-if="saveForm.processing" class="spinner-border spinner-border-sm" role="status"
-                                    aria-hidden="true"></span>
-                                <FontAwesomeIcon icon="save" v-else class="me-1" />
-                                Save
-                            </button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-</template>
-
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
 import MediaBlurImage from '@/components/common/media/BlurImage.vue'
@@ -254,17 +89,168 @@ function handleSave() {
 }
 
 onMounted(async () => {
+    await nextTick()
     window.dispatchEvent(
         new CustomEvent('set-breadcrumb', {
             detail: [
-                { text: 'Dashboard', href: route('auth-user.dashboard.index') },
                 { text: 'Upload manager', href: route('back-office.upload-manager.index') },
                 { text: 'Categories', href: route('back-office.upload-manager.categories.index') },
                 { text: (isUpdate.value ? `${uploadCategory?.name}` + " edit" : 'Category create'), active: true }
             ],
         })
     )
-
-    await nextTick()
 })
 </script>
+
+<template>
+
+    <Head :title="isUpdate ? `${uploadCategory?.name}` + ' edit' : 'Category create'" />
+
+    <div class="dynamic-page back-office-upload-manager-upload-categories-create-page">
+        <div class="border border-1 rounded-2 p-2">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">
+                        Name <span class="text-danger">*</span>
+                    </label>
+                    <input v-model="saveForm.name" placeholder="Enter name" class="form-control form-control-sm"
+                        :class="{ 'is-invalid': saveForm.errors.name }">
+                    <div class="invalid-feedback d-block">
+                        {{ saveForm.errors.name }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Brief</label>
+                    <textarea v-model="saveForm.brief" class="form-control form-control-sm" placeholder="Enter brief"
+                        rows="4" :class="{ 'is-invalid': saveForm.errors.brief }"></textarea>
+                    <div class="invalid-feedback d-block">
+                        {{ saveForm.errors.brief }}
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <label class="form-label">Description</label>
+                    <textarea v-model="saveForm.description" placeholder="Enter description" rows="8"
+                        class="form-control form-control-sm"
+                        :class="{ 'is-invalid': saveForm.errors.description }"></textarea>
+                    <div class="invalid-feedback d-block">
+                        {{ saveForm.errors.description }}
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Has Parent</label>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch"
+                                    v-model="saveForm.has_parent">
+                                <label class="form-check-label"></label>
+                            </div>
+                        </div>
+
+                        <div v-if="saveForm.has_parent" class="col-md-6">
+                            <label class="form-label">
+                                Parent <span class="text-danger">*</span>
+                            </label>
+
+                            <SelectInfinityLoadingApi :selectedItem="uploadCategory?.parent" fieldName="parent_id"
+                                :form="saveForm" :apiUrl="route('search.upload-category-tree')"
+                                :error="saveForm.errors.parent_id" selectedLabelKey="indentation_name"
+                                selectedValueKey="id" apiLabelKey="indentation_name" apiValueKey="id"
+                                :multiple="false" />
+
+                            <div class="invalid-feedback d-block">
+                                {{ saveForm.errors.parent_id }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Thumbnail Image Url</label>
+                            <input v-model="saveForm.thumbnail_url" placeholder="Enter thumbnail image url"
+                                class="form-control form-control-sm"
+                                :class="{ 'is-invalid': saveForm.errors.thumbnail_url }">
+                            <p>
+                                Please upload image to a free image server like <b> <a
+                                        href="https://imgbb.com/">Imgbb</a> </b>
+                                and add the direct link here.
+                            </p>
+                            <div class="invalid-feedback d-block">
+                                {{ saveForm.errors.thumbnail_url }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <MediaBlurImage v-if="saveForm.thumbnail_url" :src="saveForm.thumbnail_url"
+                            :alt="saveForm?.name" />
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">SEO Title</label>
+                            <input v-model="saveForm.seo_title" type="text" placeholder="Enter SEO title"
+                                class="form-control form-control-sm"
+                                :class="{ 'is-invalid': saveForm.errors.seo_title }">
+                            <div class="invalid-feedback d-block">
+                                {{ saveForm.errors.seo_title }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">SEO Brief</label>
+                            <textarea v-model="saveForm.seo_brief" rows="3" placeholder="Enter SEO brief"
+                                class="form-control form-control-sm"
+                                :class="{ 'is-invalid': saveForm.errors.seo_brief }"></textarea>
+                            <div class="invalid-feedback d-block">
+                                {{ saveForm.errors.seo_brief }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">SEO Keywords</label>
+                            <input v-model="saveForm.seo_keywords" placeholder="Add keyword" separator=","
+                                class="form-control form-control-sm"
+                                :class="{ 'is-invalid': saveForm.errors.seo_keywords }">
+                            <div class="invalid-feedback d-block">
+                                {{ saveForm.errors.seo_keywords }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="row">
+                        <div class="col-md-4 d-flex align-items-center">
+                            <label class="col-form-label col-form-label-sm">Active</label>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch"
+                                    v-model="saveForm.is_active">
+                                <label class="form-check-label"></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12 text-center">
+                    <button type="button" @click="handleSave" :disabled="saveForm.processing"
+                        class="btn btn-outline-success btn-sm">
+                        <span v-if="saveForm.processing" class="spinner-border spinner-border-sm" role="status"
+                            aria-hidden="true"></span>
+                        <FontAwesomeIcon icon="save" v-else class="me-1" />
+                        Save
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>

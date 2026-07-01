@@ -2,6 +2,104 @@
     scroll-behavior: smooth;
 }
 
+.guest-layout .topbar .overflow-x-auto {
+    cursor: grab;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.35) rgba(255, 255, 255, 0.05);
+}
+
+.guest-layout .topbar .overflow-x-auto:active {
+    cursor: grabbing;
+}
+
+.guest-layout .topbar .overflow-x-auto::-webkit-scrollbar {
+    height: 1px;
+}
+
+.guest-layout .topbar .overflow-x-auto::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.guest-layout .topbar .overflow-x-auto::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.35);
+    border-radius: 10px;
+}
+
+.guest-layout .header-navbar {
+    transition: box-shadow 0.3s ease;
+}
+
+.guest-layout .header-navbar .overflow-x-auto {
+    cursor: grab;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.35) rgba(255, 255, 255, 0.05);
+}
+
+.guest-layout .header-navbar .overflow-x-auto:active {
+    cursor: grabbing;
+}
+
+.guest-layout .header-navbar .overflow-x-auto::-webkit-scrollbar {
+    height: 1px;
+}
+
+.guest-layout .header-navbar .overflow-x-auto::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.guest-layout .header-navbar .overflow-x-auto::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.35);
+    border-radius: 10px;
+}
+
+.guest-layout .header-navbar .dropdown-portal {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    width: 100%;
+    height: 100%;
+    z-index: 3000;
+}
+
+.guest-layout .footer .overflow-x-auto {
+    cursor: grab;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.35) rgba(255, 255, 255, 0.05);
+}
+
+.guest-layout .footer .overflow-x-auto:active {
+    cursor: grabbing;
+}
+
+.guest-layout .footer .overflow-x-auto::-webkit-scrollbar {
+    height: 1px;
+}
+
+.guest-layout .footer .overflow-x-auto::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.guest-layout .footer .overflow-x-auto::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.35);
+    border-radius: 10px;
+}
+
+.guest-layout .main-container {
+    min-height: 100vh;
+}
 
 .auth-layout .header-navbar {
     transition: all 0.3s ease-in-out;
@@ -16,77 +114,12 @@
     transform: scale(1.05);
 }
 
-.auth-layout main.main-container {
+.auth-layout .main-container {
     min-height: 100vh;
 }
 
 @media (max-width: 270px) {
-    .auth-layout main.main-container {
+    .auth-layout .main-container {
         margin-top: 100px !important;
-    }
-}
-
-
-
-
-.guest-layout .main-container {
-    min-height: 100vh;
-}
-
-.dynamic-page .card-sign-in {
-    width: 100%;
-    max-width: 460px;
-}
-
-.dynamic-page .card-register {
-    width: 100%;
-    max-width: 460px;
-}
-
-.dynamic-page .card-forget-password {
-    width: 100%;
-    max-width: 460px;
-}
-
-.dynamic-page .card-reset-password {
-    width: 100%;
-    max-width: 460px;
-}
-
-.dynamic-page .textarea-auto-resize {
-    resize: none;
-    overflow: hidden;
-    transition: height 0.2s ease;
-}
-
-
-
-
-
-.main .page-loader,
-.main-container .page-loader {
-    position: absolute;
-    inset: 0;
-    background: rgba(255, 255, 255);
-    z-index: 1000;
-}
-
-.main .page-loader .spinner,
-.main-container .page-loader .spinner {
-    width: 80px;
-    height: 80px;
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-}
-
-
-
-@keyframes spin {
-    0% {
-        transform: rotate(0deg);
-    }
-
-    100% {
-        transform: rotate(360deg);
     }
 }

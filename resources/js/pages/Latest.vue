@@ -1,61 +1,3 @@
-<template>
-
-    <Head>
-        <title>{{ metaTitle }}</title>
-
-        <meta name="title" :content="metaTitle" />
-        <meta name="description" :content="metaDescription" />
-        <meta name="keywords" :content="metaKeywords" />
-        <link rel="canonical" :href="currentUrl" />
-
-        <meta property="og:type" content="website" />
-        <meta property="og:title" :content="metaTitle" />
-        <meta property="og:description" :content="metaDescription" />
-        <meta property="og:url" :href="currentUrl" />
-        <meta property="og:image" :content="appLogoUrl" />
-
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" :content="metaTitle" />
-        <meta name="twitter:description" :content="metaDescription" />
-        <meta name="twitter:image" :content="appLogoUrl" />
-
-        <link rel="alternate" type="application/rss+xml" :title="`${metaTitle} RSS Feed`"
-            :href="route('feeds.latest-uploads', { feedType: 'rss' })" />
-
-        <link rel="alternate" type="application/atom+xml" :title="`${metaTitle} Atom Feed`"
-            :href="route('feeds.latest-uploads', { feedType: 'atom' })" />
-    </Head>
-
-    <div class="dynamic-page latest-page">
-        <div class="row g-3">
-            <div class="col-md-12">
-                <div class="card shadow-sm"><div class="card-body">
-                    <div class="row row-cols-1 row-cols-md-1 g-3">
-
-                        <div class="col">
-                            <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.TOP" />
-                        </div>
-
-                        <div class="col">
-                            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-2">
-                                <div v-for="(upload, index) in uploads.data" :key="index" class="col">
-                                    <UploadSingleItemCard :upload="upload" />
-                                </div>
-                            </div>
-
-                            <ModelPagination :pagination="paginationOnly" />
-                        </div>
-
-                        <div class="col">
-                            <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BOTTOM" />
-                        </div>
-                    </div>
-                </div></div>
-            </div>
-        </div>
-    </div>
-</template>
-
 <script setup>
 import Layout from '@/pages/layouts/PublicLayout.vue'
 import GoogleAdsence from '@/components/common/util/GoogleAdsence.vue'
@@ -127,3 +69,65 @@ const paginationOnly = computed(() => {
 })
 
 </script>
+
+<template>
+
+    <Head>
+        <title>{{ metaTitle }}</title>
+
+        <meta name="title" :content="metaTitle" />
+        <meta name="description" :content="metaDescription" />
+        <meta name="keywords" :content="metaKeywords" />
+        <link rel="canonical" :href="currentUrl" />
+
+        <meta property="og:type" content="website" />
+        <meta property="og:title" :content="metaTitle" />
+        <meta property="og:description" :content="metaDescription" />
+        <meta property="og:url" :href="currentUrl" />
+        <meta property="og:image" :content="appLogoUrl" />
+
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" :content="metaTitle" />
+        <meta name="twitter:description" :content="metaDescription" />
+        <meta name="twitter:image" :content="appLogoUrl" />
+
+        <link rel="alternate" type="application/rss+xml" :title="`${metaTitle} RSS Feed`"
+            :href="route('feeds.latest-uploads', { feedType: 'rss' })" />
+
+        <link rel="alternate" type="application/atom+xml" :title="`${metaTitle} Atom Feed`"
+            :href="route('feeds.latest-uploads', { feedType: 'atom' })" />
+    </Head>
+
+    <div class="dynamic-page latest-page">
+        <div class="row g-3">
+            <div class="col-md-12">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="row row-cols-1 row-cols-md-1 g-3">
+
+                            <div class="col">
+                                <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION"
+                                    :position="adPositions.TOP" />
+                            </div>
+
+                            <div class="col">
+                                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-2">
+                                    <div v-for="(upload, index) in uploads.data" :key="index" class="col">
+                                        <UploadSingleItemCard :upload="upload" />
+                                    </div>
+                                </div>
+
+                                <ModelPagination :pagination="paginationOnly" />
+                            </div>
+
+                            <div class="col">
+                                <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION"
+                                    :position="adPositions.BOTTOM" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>

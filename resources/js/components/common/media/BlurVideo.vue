@@ -1,15 +1,3 @@
-<template>
-    <div class="video-blur-wrapper" :class="{ loaded: loaded }">
-
-        <img :src="poster + '?w=20&blur=30'" class="blur" aria-hidden="true" :width="width" />
-
-        <video ref="videoEl" :poster="poster" :width="width" class="real video-fluid" preload="metadata" controls
-            playsinline @loadeddata="loaded = true">
-            <source :src="src" />
-        </video>
-    </div>
-</template>
-
 <script setup>
 import { ref } from "vue";
 
@@ -21,6 +9,18 @@ const { src, poster, width } = defineProps({
 
 const loaded = ref(false);
 </script>
+
+<template>
+    <div class="video-blur-wrapper" :class="{ loaded: loaded }">
+
+        <img :src="poster + '?w=20&blur=30'" class="blur" aria-hidden="true" :width="width" />
+
+        <video ref="videoEl" :poster="poster" :width="width" class="real video-fluid" preload="metadata" controls
+            playsinline @loadeddata="loaded = true">
+            <source :src="src" />
+        </video>
+    </div>
+</template>
 
 <style scoped>
 .video-blur-wrapper {

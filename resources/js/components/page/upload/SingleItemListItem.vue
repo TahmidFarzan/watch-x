@@ -1,12 +1,3 @@
-<template>
-    <div class="list-item" role="button" @click="goToUpload">
-        <h6 class="title">
-            <a :href="upload?.public_url" class="text-decoration-none" @click.stop>
-                {{ upload?.name }}
-            </a>
-        </h6>
-    </div>
-</template>
 
 <script setup>
 import { router } from '@inertiajs/vue3'
@@ -20,6 +11,17 @@ function goToUpload() {
     router.visit(upload.public_url)
 }
 </script>
+
+<template>
+    <div class="list-item" role="button" @click="goToUpload">
+        <h6 class="title">
+            <a :href="upload?.public_url" class="text-decoration-none" @click.stop>
+                {{ upload?.name }}
+            </a>
+        </h6>
+    </div>
+</template>
+
 
 <style scoped>
 .list-item {

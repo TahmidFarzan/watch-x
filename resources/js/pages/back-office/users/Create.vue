@@ -1,254 +1,3 @@
-<template>
-
-    <Head :title="isUpdate ? `${user?.name}` + ' edit' : 'Client create'" />
-
-    <div class="dynamic-page back-office-users-create-page">
-        <div class="card shadow-sm"><div class="card-header fw-semibold">isUpdate ? `${user?.name}` + ' edit' : 'Client create'</div><div class="card-body">
-            <form @submit.prevent="handleSave" enctype="multipart/form-data" name="saveForm">
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label class="form-label">
-                                Name <span class="text-danger">*</span>
-                            </label>
-                            <input v-model="saveForm.name" type="text" class="form-control" :class="{ 'is-invalid': saveForm.errors.name }">
-                            <div class="invalid-feedback d-block">
-                                {{ saveForm.errors.name }}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label class="form-label">
-                                Email <span class="text-danger">*</span>
-                            </label>
-                            <input v-model="saveForm.email" type="email" class="form-control" :class="{ 'is-invalid': saveForm.errors.email }">
-                            <div class="invalid-feedback d-block">
-                                {{ saveForm.errors.email }}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <div class="mb-3"><label class="form-label">Birth Date</label>
-                            <input v-model="saveForm.birth_date" type="date" class="form-control" :class="{ 'is-invalid': saveForm.errors.birth_date }">
-                            <div class="invalid-feedback d-block">
-                                {{ saveForm.errors.birth_date }}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label class="form-label">
-                                Gender <span class="text-danger">*</span>
-                            </label>
-                            <SelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.genders')"
-                                :multiple="false" fieldName="gender" :selectedItem="saveForm.gender"
-                                selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
-                                placeholder="Select" error="" />
-                            <div v-if="saveForm.errors.gender" class="invalid-feedback d-block">
-                                {{ saveForm.errors.gender }}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <div class="mb-3"><label class="form-label">Religion</label>
-                            <label class="form-label">
-                                Religion <span class="text-danger">*</span>
-                            </label>
-
-                            <SelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.religions')"
-                                :multiple="false" fieldName="religion" :selectedItem="saveForm.religion"
-                                selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
-                                placeholder="Select" error="" />
-                            <div v-if="saveForm.errors.religion" class="invalid-feedback d-block">
-                                {{ saveForm.errors.religion }}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label class="form-label">
-                                Marital Status <span class="text-danger">*</span>
-                            </label>
-                            <SelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.marital-statuses')"
-                                :multiple="false" fieldName="marital_status" :selectedItem="saveForm.marital_status"
-                                selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
-                                placeholder="Select" error="" />
-                            <div v-if="saveForm.errors.marital_status" class="invalid-feedback d-block">
-                                {{ saveForm.errors.marital_status }}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <div class="mb-3"><label class="form-label">Mobile</label>
-                            <VueTelInput v-model="saveForm.mobile" :state="saveForm.errors.mobile ? false : null"
-                                :class="{ 'is-invalid': saveForm.errors.mobile }" placeholder="Enter mobile number"
-                                mode="international" :autoFormat="true" :disabledFetchingCountry="true"
-                                :dropdownOptions="{
-                                    showDialCodeInList: true,
-                                    showDialCodeInSelection: true,
-                                    showFlags: true,
-                                    showSearchBox: true,
-                                    searchBoxPlaceholder: 'Search country...'
-                                }" />
-                            <div class="invalid-feedback d-block">
-                                {{ saveForm.errors.mobile }}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <div class="mb-3"><label class="form-label">Profession</label>
-                            <input v-model="saveForm.profession" placeholder="Enter profession" class="form-control" :class="{ 'is-invalid': saveForm.errors.profession }">
-                            <div class="invalid-feedback d-block">
-                                {{ saveForm.errors.profession }}
-                            </div>
-                        </div>
-                    </div>
-
-
-                    <div class="col-md-6">
-                        <div v-if="authUser?.is_super_admin">
-
-                            <label class="form-label fw-medium">
-                                Super Admin
-                            </label>
-
-                            <div class="form-check form-switch">
-
-                                <input v-model="saveForm.is_super_admin" class="form-check-input" type="checkbox"
-                                    role="switch" >
-
-                                <label class="form-check-label">
-
-                                    {{
-                                        saveForm.is_super_admin
-                                            ? 'Yes'
-                                            : 'No'
-                                    }}
-
-                                </label>
-
-                            </div>
-
-                        </div>
-                    </div>
-
-                    <div class="col-md-12">
-                        <div v-if="!saveForm.is_super_admin">
-
-                            <SelectByGroupApi :selectedItem="saveForm.user_permission_ids"
-                                fieldName="user_permission_ids" :form="saveForm"
-                                :apiUrl="route('search.user-permissions-by-group')" apiLabelKey="access"
-                                apiValueKey="id" :isRequired="!saveForm.is_super_admin"
-                                defaultLabel="User Permission" />
-
-                            <div v-if="saveForm.errors.user_permission_ids" class="text-danger small mt-1">
-                                {{ saveForm.errors.user_permission_ids }}
-                            </div>
-
-                        </div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <div class="mb-3"><label class="form-label">Set as verify email</label>
-                            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" v-model="saveForm.set_as_verify_email"><label class="form-check-label"></label></div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <div class="mb-3"><label class="form-label">Send verify email</label>
-                            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" v-model="saveForm.send_verify_email"><label class="form-check-label"></label></div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <div class="mb-3"><label class="form-label">Change password</label>
-                            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" v-model="saveForm.change_password"><label class="form-check-label"></label></div>
-                        </div>
-                    </div>
-
-
-                    <div v-if="saveForm.change_password" class="col-md-12">
-                        <div class="row g-3">
-
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label class="form-label">
-                                        New password <span class="text-danger">*</span>
-                                    </label>
-                                    <div class="input-group">
-                                        
-                                            <button type="button" class="btn btn-sm btn-outline-secondary"
-                                                @click="togglePasswordVisibility">
-                                                <FontAwesomeIcon :icon="showPassword ? 'eye-slash' : 'eye'" />
-                                            </button>
-                                        
-                                        <input id="password" :type="showPassword ? 'text' : 'password'" v-model="saveForm.password" placeholder="Enter password" :required="saveForm.change_password" class="form-control" :class="{ 'is-invalid': saveForm.errors.password }">
-                                        <div class="invalid-feedback d-block">
-                                            {{ saveForm.errors.password }}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-md-6">
-                                <div class="mb-3"><label class="form-label">Confirm new password</label>
-                                    <label class="form-label">
-                                        Confirm new password <span class="text-danger">*</span>
-                                    </label>
-                                    <div class="input-group">
-                                        
-                                            <button type="button" class="btn btn-sm btn-outline-secondary"
-                                                @click="toggleConfirmPasswordVisibility">
-                                                <FontAwesomeIcon :icon="showConfirmPassword ? 'eye-slash' : 'eye'" />
-                                            </button>
-                                        
-                                        <input id="passwordConfirmation" :type="showConfirmPassword ? 'text' : 'password'" v-model="saveForm.password_confirmation" placeholder="Confirm password" :required="saveForm.change_password" class="form-control" :class="{ 'is-invalid': saveForm.errors.password_confirmation }">
-                                        <div class="invalid-feedback d-block">
-                                            {{ saveForm.errors.password_confirmation }}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-12">
-                        <div class="mb-3"><label class="form-label">Profile Image</label>
-                            <input v-model="saveForm.profile_image_url" type="url" class="form-control" :class="{ 'is-invalid': saveForm.errors.profile_image_url }">
-
-                            <p class=" text-sm text-muted">
-                                Please upload image to a free image server like <b>
-                                    <a href="https://imgbb.com/">Imgbb</a>
-                                </b>
-                                and add the direct link here.
-                            </p>
-
-                            <div class="invalid-feedback d-block">
-                                {{ saveForm.errors.profile_image_url }}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-12 text-center">
-                        <button type="submit" :disabled="saveForm.processing" class="btn btn-outline-success btn-sm">
-                            <span v-if="saveForm.processing" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                            <FontAwesomeIcon icon="save" v-else class="me-1" />
-                            Save
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div></div>
-    </div>
-</template>
 
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
@@ -404,3 +153,253 @@ onMounted(async () => {
     )
 })
 </script>
+
+<template>
+
+    <Head :title="isUpdate ? `${user?.name}` + ' edit' : 'Client create'" />
+
+    <div class="dynamic-page back-office-users-create-page">
+        <div class="border border-1 rounded-2 p-2">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">
+                        Name <span class="text-danger">*</span>
+                    </label>
+                    <input v-model="saveForm.name" type="text" class="form-control"
+                        :class="{ 'is-invalid': saveForm.errors.name }">
+                    <div class="invalid-feedback d-block">
+                        {{ saveForm.errors.name }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">
+                        Email <span class="text-danger">*</span>
+                    </label>
+                    <input v-model="saveForm.email" type="email" class="form-control"
+                        :class="{ 'is-invalid': saveForm.errors.email }">
+                    <div class="invalid-feedback d-block">
+                        {{ saveForm.errors.email }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Birth Date</label>
+                    <input v-model="saveForm.birth_date" type="date" class="form-control"
+                        :class="{ 'is-invalid': saveForm.errors.birth_date }">
+                    <div class="invalid-feedback d-block">
+                        {{ saveForm.errors.birth_date }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">
+                        Gender <span class="text-danger">*</span>
+                    </label>
+                    <SelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.genders')" :multiple="false"
+                        fieldName="gender" :selectedItem="saveForm.gender" selectedLabelKey="name" selectedValueKey="id"
+                        apiLabelKey="name" apiValueKey="id" placeholder="Select" error="" />
+                    <div v-if="saveForm.errors.gender" class="invalid-feedback d-block">
+                        {{ saveForm.errors.gender }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">
+                        Religion <span class="text-danger">*</span>
+                    </label>
+
+                    <SelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.religions')" :multiple="false"
+                        fieldName="religion" :selectedItem="saveForm.religion" selectedLabelKey="name"
+                        selectedValueKey="id" apiLabelKey="name" apiValueKey="id" placeholder="Select" error="" />
+                    <div v-if="saveForm.errors.religion" class="invalid-feedback d-block">
+                        {{ saveForm.errors.religion }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">
+                        Marital Status <span class="text-danger">*</span>
+                    </label>
+                    <SelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.marital-statuses')"
+                        :multiple="false" fieldName="marital_status" :selectedItem="saveForm.marital_status"
+                        selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
+                        placeholder="Select" error="" />
+                    <div v-if="saveForm.errors.marital_status" class="invalid-feedback d-block">
+                        {{ saveForm.errors.marital_status }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Mobile</label>
+                    <VueTelInput v-model="saveForm.mobile" :state="saveForm.errors.mobile ? false : null"
+                        :class="{ 'is-invalid': saveForm.errors.mobile }" placeholder="Enter mobile number"
+                        mode="international" :autoFormat="true" :disabledFetchingCountry="true" :dropdownOptions="{
+                            showDialCodeInList: true,
+                            showDialCodeInSelection: true,
+                            showFlags: true,
+                            showSearchBox: true,
+                            searchBoxPlaceholder: 'Search country...'
+                        }" />
+                    <div class="invalid-feedback d-block">
+                        {{ saveForm.errors.mobile }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Profession</label>
+                    <input v-model="saveForm.profession" placeholder="Enter profession" class="form-control"
+                        :class="{ 'is-invalid': saveForm.errors.profession }">
+                    <div class="invalid-feedback d-block">
+                        {{ saveForm.errors.profession }}
+                    </div>
+                </div>
+
+
+                <div class="col-md-6">
+                    <div v-if="authUser?.is_super_admin">
+
+                        <label class="form-label fw-medium">
+                            Super Admin
+                        </label>
+
+                        <div class="form-check form-switch">
+
+                            <input v-model="saveForm.is_super_admin" class="form-check-input" type="checkbox"
+                                role="switch">
+
+                            <label class="form-check-label">
+
+                                {{
+                                    saveForm.is_super_admin
+                                        ? 'Yes'
+                                        : 'No'
+                                }}
+
+                            </label>
+
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div v-if="!saveForm.is_super_admin">
+
+                        <SelectByGroupApi :selectedItem="saveForm.user_permission_ids" fieldName="user_permission_ids"
+                            :form="saveForm" :apiUrl="route('search.user-permissions-by-group')" apiLabelKey="access"
+                            apiValueKey="id" :isRequired="!saveForm.is_super_admin" defaultLabel="User Permission" />
+
+                        <div v-if="saveForm.errors.user_permission_ids" class="text-danger small mt-1">
+                            {{ saveForm.errors.user_permission_ids }}
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Set as verify email</label>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch"
+                            v-model="saveForm.set_as_verify_email">
+                        <label class="form-check-label"></label>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Send verify email</label>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch"
+                            v-model="saveForm.send_verify_email">
+                        <label class="form-check-label"></label>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Change password</label>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch"
+                            v-model="saveForm.change_password">
+                        <label class="form-check-label"></label>
+                    </div>
+                </div>
+
+
+                <div v-if="saveForm.change_password" class="col-md-12">
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label class="form-label">
+                                New password <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+
+                                <button type="button" class="btn btn-sm btn-outline-secondary"
+                                    @click="togglePasswordVisibility">
+                                    <FontAwesomeIcon :icon="showPassword ? 'eye-slash' : 'eye'" />
+                                </button>
+
+                                <input id="password" :type="showPassword ? 'text' : 'password'"
+                                    v-model="saveForm.password" placeholder="Enter password"
+                                    :required="saveForm.change_password" class="form-control"
+                                    :class="{ 'is-invalid': saveForm.errors.password }">
+                                <div class="invalid-feedback d-block">
+                                    {{ saveForm.errors.password }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">
+                                Confirm new password <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+
+                                <button type="button" class="btn btn-sm btn-outline-secondary"
+                                    @click="toggleConfirmPasswordVisibility">
+                                    <FontAwesomeIcon :icon="showConfirmPassword ? 'eye-slash' : 'eye'" />
+                                </button>
+
+                                <input id="passwordConfirmation" :type="showConfirmPassword ? 'text' : 'password'"
+                                    v-model="saveForm.password_confirmation" placeholder="Confirm password"
+                                    :required="saveForm.change_password" class="form-control"
+                                    :class="{ 'is-invalid': saveForm.errors.password_confirmation }">
+                                <div class="invalid-feedback d-block">
+                                    {{ saveForm.errors.password_confirmation }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <label class="form-label">Profile Image</label>
+                    <input v-model="saveForm.profile_image_url" type="url" class="form-control"
+                        :class="{ 'is-invalid': saveForm.errors.profile_image_url }">
+
+                    <p class=" text-sm text-muted">
+                        Please upload image to a free image server like <b>
+                            <a href="https://imgbb.com/">Imgbb</a>
+                        </b>
+                        and add the direct link here.
+                    </p>
+
+                    <div class="invalid-feedback d-block">
+                        {{ saveForm.errors.profile_image_url }}
+                    </div>
+                </div>
+
+                <div class="col-md-12 text-center">
+                    <button type="button" @click="handleSave" :disabled="saveForm.processing"
+                        class="btn btn-outline-success btn-sm">
+                        <span v-if="saveForm.processing" class="spinner-border spinner-border-sm" role="status"
+                            aria-hidden="true"></span>
+                        <FontAwesomeIcon icon="save" v-else class="me-1" />
+                        Save
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+

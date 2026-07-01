@@ -1,43 +1,3 @@
-<template>
-
-    <Head :title="isUpdate ? `${uploadDownloadResolution?.name}` + ' edit' : 'Upload Download Resolution create'" />
-    <div class="dynamic-page back-office-upload-manager-upload-download-resolutions-create-page">
-        <div class="card shadow-sm"><div class="card-header fw-semibold">isUpdate ? `${uploadDownloadResolution?.name}` + ' edit' : 'Upload Download Resolution create'</div><div class="card-body">
-            <form @submit.prevent="handleSave" enctype="multipart/form-data" name="saveForm">
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label class="form-label">
-                                Name <span class="text-danger">*</span>
-                            </label>
-                            <input v-model="saveForm.name" placeholder="Enter name" size="sm" class="form-control" :class="{ 'is-invalid': saveForm.errors.name }">
-                            <div class="invalid-feedback d-block">
-                                {{ saveForm.errors.name }}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="mb-3"><label class="form-label">Brief</label>
-                            <textarea v-model="saveForm.brief" size="sm" placeholder="Enter brief" rows="4" class="form-control" :class="{ 'is-invalid': saveForm.errors.brief }"></textarea>
-                            <div class="invalid-feedback d-block">
-                                {{ saveForm.errors.brief }}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-12 text-center">
-                        <button type="submit" :disabled="saveForm.processing" class="btn btn-outline-success">
-                            <span v-if="saveForm.processing" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                            <FontAwesomeIcon icon="save" v-else class="me-1" />
-                            Save
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div></div>
-    </div>
-</template>
-
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
 
@@ -119,8 +79,7 @@ onMounted(async () => {
     window.dispatchEvent(
         new CustomEvent('set-breadcrumb', {
             detail: [
-                { text: 'Dashboard', href: route('auth-user.dashboard.index') },
-                { text: 'Upload', href: route('back-office.upload-manager.index') },
+                { text: 'Upload manager', href: route('back-office.upload-manager.index') },
                 { text: 'Upload Download Resolutions', href: route('back-office.upload-manager.download-resolutions.index') },
 
                 { text: (isUpdate.value ? `${uploadDownloadResolution?.name}` + " edit" : 'Tag create'), active: true }
@@ -129,3 +88,42 @@ onMounted(async () => {
     )
 })
 </script>
+
+<template>
+
+    <Head :title="isUpdate ? `${uploadDownloadResolution?.name}` + ' edit' : 'Upload Download Resolution create'" />
+    <div class="dynamic-page back-office-upload-manager-upload-download-resolutions-create-page">
+        <div class="border border-1 rounded-1 p-2">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">
+                        Name <span class="text-danger">*</span>
+                    </label>
+                    <input v-model="saveForm.name" placeholder="Enter name" class="form-control"
+                        :class="{ 'is-invalid': saveForm.errors.name }">
+                    <div class="invalid-feedback d-block">
+                        {{ saveForm.errors.name }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Brief</label>
+                    <textarea v-model="saveForm.brief" placeholder="Enter brief" rows="4" class="form-control"
+                        :class="{ 'is-invalid': saveForm.errors.brief }"></textarea>
+                    <div class="invalid-feedback d-block">
+                        {{ saveForm.errors.brief }}
+                    </div>
+                </div>
+
+                <div class="col-md-12 text-center">
+                    <button type="button" @click="handleSave" :disabled="saveForm.processing"
+                        class="btn btn-outline-success">
+                        <span v-if="saveForm.processing" class="spinner-border spinner-border-sm" role="status"
+                            aria-hidden="true"></span>
+                        <FontAwesomeIcon icon="save" v-else class="me-1" />
+                        Save
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>

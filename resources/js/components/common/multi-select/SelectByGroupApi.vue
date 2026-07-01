@@ -1,88 +1,3 @@
-<template>
-    <div>
-
-        <label v-if="defaultLabel" class="form-label fw-medium mb-3">
-            {{ defaultLabel }}
-
-            <span v-if="isRequired" class="text-danger">
-                *
-            </span>
-        </label>
-
-        <div class="d-flex flex-column gap-3">
-
-            <div v-for="(items, module) in groupedItems" :key="module" class="card border">
-
-                <div class="card-header bg-light px-4 py-3 d-flex justify-content-between align-items-center">
-
-                    <div class="d-flex align-items-center gap-3">
-
-                        <input type="checkbox" class="form-check-input m-0" :checked="isGroupChecked(module)"
-                            @click.stop @change="toggleGroupSelection(module)">
-
-                        <span class="fw-semibold cursor-pointer" @click="toggleGroup(module)">
-                            {{ module }}
-                        </span>
-
-                    </div>
-
-                    <button type="button" class="btn btn-sm btn-link text-decoration-none" @click="toggleGroup(module)">
-                        {{
-                            expandedGroups.includes(module)
-                                ? "▲"
-                                : "▼"
-                        }}
-                    </button>
-
-                </div>
-
-                <div v-if="expandedGroups.includes(module)" class="card-body">
-
-                    <div class="row g-3">
-
-                        <div v-for="item in items" :key="item[apiValueKey]" class="col-12 col-md-4">
-
-                            <label class="w-100">
-
-                                <input type="checkbox" class="d-none" :checked="isChecked(item[apiValueKey])"
-                                    @change="toggleItem(item)">
-
-                                <div class="card cursor-pointer h-100 transition" :class="{
-                                    'border-primary bg-primary-subtle':
-                                        isChecked(item[apiValueKey])
-                                }">
-
-                                    <div class="card-body">
-
-                                        <div class="fw-medium">
-
-                                            {{
-                                                item[
-                                                apiLabelKey
-                                                ]
-                                            }}
-
-                                        </div>
-
-                                    </div>
-
-                                </div>
-
-                            </label>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-</template>
-
 <script setup>
 import {
     ref,
@@ -360,6 +275,92 @@ onMounted(
     loadData
 )
 </script>
+
+<template>
+    <div>
+
+        <label v-if="defaultLabel" class="form-label fw-medium mb-3">
+            {{ defaultLabel }}
+
+            <span v-if="isRequired" class="text-danger">
+                *
+            </span>
+        </label>
+
+        <div class="d-flex flex-column gap-3">
+
+            <div v-for="(items, module) in groupedItems" :key="module" class="card border">
+
+                <div class="card-header bg-light px-4 py-3 d-flex justify-content-between align-items-center">
+
+                    <div class="d-flex align-items-center gap-3">
+
+                        <input type="checkbox" class="form-check-input m-0" :checked="isGroupChecked(module)"
+                            @click.stop @change="toggleGroupSelection(module)">
+
+                        <span class="fw-semibold cursor-pointer" @click="toggleGroup(module)">
+                            {{ module }}
+                        </span>
+
+                    </div>
+
+                    <button type="button" class="btn btn-sm btn-link text-decoration-none" @click="toggleGroup(module)">
+                        {{
+                            expandedGroups.includes(module)
+                                ? "▲"
+                                : "▼"
+                        }}
+                    </button>
+
+                </div>
+
+                <div v-if="expandedGroups.includes(module)" class="card-body">
+
+                    <div class="row g-3">
+
+                        <div v-for="item in items" :key="item[apiValueKey]" class="col-12 col-md-4">
+
+                            <label class="w-100">
+
+                                <input type="checkbox" class="d-none" :checked="isChecked(item[apiValueKey])"
+                                    @change="toggleItem(item)">
+
+                                <div class="card cursor-pointer h-100 transition" :class="{
+                                    'border-primary bg-primary-subtle':
+                                        isChecked(item[apiValueKey])
+                                }">
+
+                                    <div class="card-body">
+
+                                        <div class="fw-medium">
+
+                                            {{
+                                                item[
+                                                apiLabelKey
+                                                ]
+                                            }}
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</template>
+
 
 <style scoped>
 .cursor-pointer {

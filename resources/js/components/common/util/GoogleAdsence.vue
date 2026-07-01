@@ -1,18 +1,3 @@
-<template>
-    <div ref="wrapperRef" class="ad-wrapper">
-        <div class="ad-label">
-            Ad
-        </div>
-
-        <div class="ad-inner">
-            <ins v-for="ad in ads" :key="ad.id ?? `${ad.client_id}-${ad.slot_id}`" class="adsbygoogle"
-                :style="getAdStyle(ad)" :data-ad-client="ad.client_id" :data-ad-slot="ad.slot_id"
-                :data-ad-format="isFullWidthResponsive(ad) ? 'auto' : null"
-                :data-full-width-responsive="isFullWidthResponsive(ad) ? 'true' : null"></ins>
-        </div>
-    </div>
-</template>
-
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
@@ -152,6 +137,21 @@ onBeforeUnmount(() => {
     }
 })
 </script>
+
+<template>
+    <div ref="wrapperRef" class="ad-wrapper">
+        <div class="ad-label">
+            Ad
+        </div>
+
+        <div class="ad-inner">
+            <ins v-for="ad in ads" :key="ad.id ?? `${ad.client_id}-${ad.slot_id}`" class="adsbygoogle"
+                :style="getAdStyle(ad)" :data-ad-client="ad.client_id" :data-ad-slot="ad.slot_id"
+                :data-ad-format="isFullWidthResponsive(ad) ? 'auto' : null"
+                :data-full-width-responsive="isFullWidthResponsive(ad) ? 'true' : null"></ins>
+        </div>
+    </div>
+</template>
 
 <style scoped>
 .ad-wrapper {

@@ -260,7 +260,7 @@ onMounted(async () => {
     <Head :title="pageTitle" />
 
     <div class="dynamic-page back-office-themes-create-page">
-        <div class="card shadow-sm"><div class="card-header fw-semibold">pageTitle</div><div class="card-body">
+        <div class="border border-1 rounded-2 p-2">
             <div v-if="!hasThemeIdentity" class="alert alert-danger" role="alert">
                 <h3 class="h6 fw-semibold mb-1">
                     Invalid Theme Data
@@ -281,71 +281,75 @@ onMounted(async () => {
                 </div>
             </div>
 
-            <form v-else @submit.prevent="handleSave">
-                <div class="card shadow-sm"><div class="card-body">
-                    <div class="row g-3">
-                        <div cols="12" class="col-md-6">
-                            <div class="mb-3">
-                                <label class="form-label">
-                                    {{ saveForm.label }}
-                                    <span class="text-danger">*</span>
-                                </label>
+            <div v-else class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">
+                        {{ saveForm.label }}
+                        <span class="text-danger">*</span>
+                    </label>
 
-                                <textarea v-if="saveForm.type === themeValueTypes.TEXT" v-model="saveForm.value"
-                                    rows="4" class="form-control"
-                                    :class="{ 'is-invalid': saveForm.errors.value }"></textarea>
+                    <textarea v-if="saveForm.type === themeValueTypes.TEXT" v-model="saveForm.value" rows="4"
+                        class="form-control" :class="{ 'is-invalid': saveForm.errors.value }"></textarea>
 
-                                <input v-else-if="saveForm.type === themeValueTypes.STRING" v-model="saveForm.value" type="text" class="form-control" :class="{ 'is-invalid': saveForm.errors.value }">
+                    <input v-else-if="saveForm.type === themeValueTypes.STRING" v-model="saveForm.value" type="text"
+                        class="form-control" :class="{ 'is-invalid': saveForm.errors.value }">
 
-                                <select v-else-if="saveForm.type === themeValueTypes.BOOLEAN" v-model="saveForm.value" class="form-select" :class="{ 'is-invalid': saveForm.errors.value }">
-                                    <option v-for="option in booleanOptions" :key="option.value" :value="option.value">
-                                        {{ option.text }}
-                                    </option>
-                                </select>
+                    <select v-else-if="saveForm.type === themeValueTypes.BOOLEAN" v-model="saveForm.value"
+                        class="form-select" :class="{ 'is-invalid': saveForm.errors.value }">
+                        <option v-for="option in booleanOptions" :key="option.value" :value="option.value">
+                            {{ option.text }}
+                        </option>
+                    </select>
 
-                                <input v-else-if="saveForm.type === themeValueTypes.INTEGER" v-model="saveForm.value" type="number" step="1" class="form-control" :class="{ 'is-invalid': saveForm.errors.value }">
+                    <input v-else-if="saveForm.type === themeValueTypes.INTEGER" v-model="saveForm.value" type="number"
+                        step="1" class="form-control" :class="{ 'is-invalid': saveForm.errors.value }">
 
-                                <input v-else-if="
-                                    saveForm.type === themeValueTypes.FLOAT ||
-                                    saveForm.type === themeValueTypes.DECIMAL
-                                " v-model="saveForm.value" type="number" step="any" class="form-control" :class="{ 'is-invalid': saveForm.errors.value }">
+                    <input v-else-if="
+                        saveForm.type === themeValueTypes.FLOAT ||
+                        saveForm.type === themeValueTypes.DECIMAL
+                    " v-model="saveForm.value" type="number" step="any" class="form-control"
+                        :class="{ 'is-invalid': saveForm.errors.value }">
 
-                                <textarea v-else-if="
-                                    saveForm.type === themeValueTypes.JSON ||
-                                    saveForm.type === themeValueTypes.ARRAY
-                                " v-model="saveForm.value" rows="6" placeholder="{&quot;key&quot;: &quot;value&quot;}" class="form-control font-monospace" :class="{ 'is-invalid': saveForm.errors.value }"></textarea>
+                    <textarea v-else-if="
+                        saveForm.type === themeValueTypes.JSON ||
+                        saveForm.type === themeValueTypes.ARRAY
+                    " v-model="saveForm.value" rows="6" placeholder="{&quot;key&quot;: &quot;value&quot;}"
+                        class="form-control font-monospace" :class="{ 'is-invalid': saveForm.errors.value }"></textarea>
 
-                                <input v-else-if="saveForm.type === themeValueTypes.URL" v-model="saveForm.value" type="url" placeholder="https://example.com" class="form-control" :class="{ 'is-invalid': saveForm.errors.value }">
+                    <input v-else-if="saveForm.type === themeValueTypes.URL" v-model="saveForm.value" type="url"
+                        placeholder="https://example.com" class="form-control"
+                        :class="{ 'is-invalid': saveForm.errors.value }">
 
-                                <input v-else-if="saveForm.type === themeValueTypes.IMAGE" type="file" accept="image/*" @change="handleImageChange" class="form-control" :class="{ 'is-invalid': saveForm.errors.value }">
+                    <input v-else-if="saveForm.type === themeValueTypes.IMAGE" type="file" accept="image/*"
+                        @change="handleImageChange" class="form-control"
+                        :class="{ 'is-invalid': saveForm.errors.value }">
 
-                                <div v-else-if="saveForm.type === themeValueTypes.COLOR">
-                                    <input v-model="saveForm.value" type="color" class="form-control theme-color-input">
+                    <div v-else-if="saveForm.type === themeValueTypes.COLOR">
+                        <input v-model="saveForm.value" type="color" class="form-control theme-color-input">
 
-                                    <input v-model="saveForm.value" type="text" placeholder="#000000" class="form-control" :class="{ 'is-invalid': saveForm.errors.value }">
-                                </div>
-
-                                <input v-else v-model="saveForm.value" type="text" class="form-control" :class="{ 'is-invalid': saveForm.errors.value }">
-
-                                <div class="invalid-feedback d-block">
-                                    {{ saveForm.errors.value }}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-md-12 text-center">
-                            <button type="submit" :disabled="!canSubmit" class="btn btn-success">
-                                <span v-if="saveForm.processing" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                                <FontAwesomeIcon icon="save" v-else class="me-1" />
-
-                                {{ saveForm.processing ? 'Saving...' : 'Save' }}
-                            </button>
-                        </div>
+                        <input v-model="saveForm.value" type="text" placeholder="#000000" class="form-control"
+                            :class="{ 'is-invalid': saveForm.errors.value }">
                     </div>
-                </div></div>
 
-            </form>
-        </div></div>
+                    <input v-else v-model="saveForm.value" type="text" class="form-control"
+                        :class="{ 'is-invalid': saveForm.errors.value }">
+
+                    <div class="invalid-feedback d-block">
+                        {{ saveForm.errors.value }}
+                    </div>
+                </div>
+
+                <div class="col-md-12 text-center">
+                    <button type="button" @click="handleSave" :disabled="!canSubmit" class="btn btn-success">
+                        <span v-if="saveForm.processing" class="spinner-border spinner-border-sm" role="status"
+                            aria-hidden="true"></span>
+                        <FontAwesomeIcon icon="save" v-else class="me-1" />
+
+                        {{ saveForm.processing ? 'Saving...' : 'Save' }}
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 

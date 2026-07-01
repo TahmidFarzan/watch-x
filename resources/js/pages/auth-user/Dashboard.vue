@@ -1,18 +1,3 @@
-<template>
-
-    <Head title="Dashboard" />
-    <div class="dynamic-page auth-user-dashboard-page">
-        <div class="row g-3">
-            <div class="col-md-12">
-                <div class="card shadow-sm"><div class="card-body">
-
-                </div></div>
-            </div>
-        </div>
-    </div>
-</template>
-
-
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
 
@@ -33,3 +18,19 @@ onMounted(async () => {
     )
 })
 </script>
+
+<template>
+
+    <Head title="Dashboard" />
+    <div class="dynamic-page auth-user-dashboard-page">
+        <div class="row g-3">
+            <div class="col-md-12">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>

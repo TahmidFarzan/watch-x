@@ -1,13 +1,3 @@
-<template>
-    <div class="multi-select-container" :class="{
-        'is-invalid': error
-    }">
-
-        <Multiselect v-model="proxyModel" :options="options" :multiple="true" :taggable="true" :close-on-select="false"
-            :searchable="true" :placeholder="placeholder" @tag="addTag" />
-
-    </div>
-</template>
 
 <script setup>
 import { ref, watch, onMounted } from "vue"
@@ -109,6 +99,17 @@ watch(
     }
 )
 </script>
+
+<template>
+    <div class="multi-select-container" :class="{
+        'is-invalid': error
+    }">
+
+        <Multiselect v-model="proxyModel" :options="options" :multiple="true" :taggable="true" :close-on-select="false"
+            :searchable="true" :placeholder="placeholder" @tag="addTag" />
+
+    </div>
+</template>
 
 <style scoped>
 .multi-select-container.is-invalid {

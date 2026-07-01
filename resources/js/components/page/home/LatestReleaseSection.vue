@@ -1,14 +1,3 @@
-<template>
-    <div title="Latest" class="card shadow-sm"><div class="card-body">
-        <Swiper :modules="modules" :slides-per-view="3" :space-between="16" :loop="true" :autoplay="{ delay: 4000 }"
-            navigation :breakpoints="breakpoints" @reachEnd="loadMore">
-            <SwiperSlide v-for="upload in items" :key="upload.id">
-                <UploadSingleItemCard :upload="upload" :showLatestReleaseBadge="false" />
-            </SwiperSlide>
-        </Swiper>
-    </div></div>
-</template>
-
 <script setup>
 import { ref, onMounted } from 'vue'
 import { fetchFromApi } from '@/composables/useSystemApi'
@@ -54,3 +43,16 @@ onMounted(async () => {
     await loadMore()
 })
 </script>
+
+<template>
+    <div title="Latest" class="card shadow-sm">
+        <div class="card-body">
+            <Swiper :modules="modules" :slides-per-view="3" :space-between="16" :loop="true" :autoplay="{ delay: 4000 }"
+                navigation :breakpoints="breakpoints" @reachEnd="loadMore">
+                <SwiperSlide v-for="upload in items" :key="upload.id">
+                    <UploadSingleItemCard :upload="upload" :showLatestReleaseBadge="false" />
+                </SwiperSlide>
+            </Swiper>
+        </div>
+    </div>
+</template>

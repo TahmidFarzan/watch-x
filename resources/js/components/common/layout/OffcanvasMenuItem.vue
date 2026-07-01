@@ -1,36 +1,3 @@
-<template>
-    <li class="offcanvas-menu-item">
-        
-        <div v-if="!menu.has_descendants" class="menu-split border-bottom">
-            <a :href="menu.menu_url" class="menu-link flex-grow-1 text-decoration-none d-block py-2 px-3">
-                {{ menu.name }}
-            </a>
-        </div>
-
-        
-        <div v-else class="menu-split border-bottom d-flex align-items-center">
-            
-            <a :href="menu.menu_url" class="menu-link flex-grow-1 text-decoration-none py-2 px-3">
-                {{ menu.name }}
-            </a>
-
-            
-            <button class="submenu-toggle btn btn-link rounded-0 p-2" @click.stop="toggle">
-                <FontAwesomeIcon :icon="open ? 'chevron-down' : 'chevron-right'" />
-            </button>
-        </div>
-
-        
-        <transition name="slide">
-            <ul v-show="open" class="offcanvas-submenu list-unstyled ps-3">
-                <template v-for="child in menu.children" :key="child.id">
-                    <OffcanvasMenuItem :menu="child" />
-                </template>
-            </ul>
-        </transition>
-    </li>
-</template>
-
 <script setup>
 import { ref } from 'vue'
 import { library } from '@fortawesome/fontawesome-svg-core'
@@ -46,6 +13,39 @@ const { menu } = defineProps({
 const open = ref(false)
 const toggle = () => (open.value = !open.value)
 </script>
+
+<template>
+    <li class="offcanvas-menu-item">
+
+        <div v-if="!menu.has_descendants" class="menu-split border-bottom">
+            <a :href="menu.menu_url" class="menu-link flex-grow-1 text-decoration-none d-block py-2 px-3">
+                {{ menu.name }}
+            </a>
+        </div>
+
+
+        <div v-else class="menu-split border-bottom d-flex align-items-center">
+
+            <a :href="menu.menu_url" class="menu-link flex-grow-1 text-decoration-none py-2 px-3">
+                {{ menu.name }}
+            </a>
+
+
+            <button class="submenu-toggle btn btn-link rounded-0 p-2" @click.stop="toggle">
+                <FontAwesomeIcon :icon="open ? 'chevron-down' : 'chevron-right'" />
+            </button>
+        </div>
+
+
+        <transition name="slide">
+            <ul v-show="open" class="offcanvas-submenu list-unstyled ps-3">
+                <template v-for="child in menu.children" :key="child.id">
+                    <OffcanvasMenuItem :menu="child" />
+                </template>
+            </ul>
+        </transition>
+    </li>
+</template>
 
 <style scoped>
 .offcanvas-menu-item .menu-split {

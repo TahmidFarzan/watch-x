@@ -1,37 +1,11 @@
-<template>
-    <li ref="rootEl" class="menu-item" @mouseenter="open" @mouseleave="close">
-        <a v-if="!menu.has_descendants" :href="menu.menu_url" class="menu-link">
-            {{ menu.name }}
-        </a>
-
-        <template v-else>
-            <a :href="menu.menu_url" class="menu-link">
-                {{ menu.name }}
-                <FontAwesomeIcon :icon="visible ? 'chevron-up' : 'chevron-down'" class="ms-1" />
-            </a>
-
-            <Teleport v-if="dropdownPortalEl" :to="portalSelector">
-                <div v-show="visible" class="tele-dropdown" :style="dropdownStyle" @mouseenter="keepOpen"
-                    @mouseleave="close">
-                    <ul class="dropdown-list list-unstyled mb-0">
-                        <template v-for="child in menu.children" :key="child.id">
-                            <LayoutHeaderMenuDropdownItemRecursive :menu="child" :parentRect="computedParentRect" />
-                        </template>
-                    </ul>
-                </div>
-            </Teleport>
-        </template>
-    </li>
-</template>
-
 <script setup>
 import { ref, computed, onBeforeUnmount } from 'vue'
 import LayoutHeaderMenuDropdownItemRecursive from './HeaderMenuDropdownItemRecursive.vue'
 
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faChevronDown, faChevronUp} from '@fortawesome/free-solid-svg-icons'
-library.add(faChevronDown,faChevronUp,)
+import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons'
+library.add(faChevronDown, faChevronUp,)
 
 const { menu, dropdownPortalEl } = defineProps({
     menu: { type: Object, required: true },
@@ -93,6 +67,32 @@ onBeforeUnmount(() => {
     clearTimeout(hideTimer)
 })
 </script>
+
+<template>
+    <li ref="rootEl" class="menu-item" @mouseenter="open" @mouseleave="close">
+        <a v-if="!menu.has_descendants" :href="menu.menu_url" class="menu-link">
+            {{ menu.name }}
+        </a>
+
+        <template v-else>
+            <a :href="menu.menu_url" class="menu-link">
+                {{ menu.name }}
+                <FontAwesomeIcon :icon="visible ? 'chevron-up' : 'chevron-down'" class="ms-1" />
+            </a>
+
+            <Teleport v-if="dropdownPortalEl" :to="portalSelector">
+                <div v-show="visible" class="tele-dropdown" :style="dropdownStyle" @mouseenter="keepOpen"
+                    @mouseleave="close">
+                    <ul class="dropdown-list list-unstyled mb-0">
+                        <template v-for="child in menu.children" :key="child.id">
+                            <LayoutHeaderMenuDropdownItemRecursive :menu="child" :parentRect="computedParentRect" />
+                        </template>
+                    </ul>
+                </div>
+            </Teleport>
+        </template>
+    </li>
+</template>
 
 <style scoped>
 .menu-item {

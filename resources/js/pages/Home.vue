@@ -1,45 +1,3 @@
-<template>
-
-    <Head :title="metaTitle">
-        <link v-if="page?.public_url" rel="canonical" :href="page.public_url" />
-        <meta v-if="metaTitle" name="title" :content="metaTitle" />
-        <meta v-if="metaDescription" name="description" :content="metaDescription" />
-        <meta v-if="metaKeywords" name="keywords" :content="metaKeywords" />
-    </Head>
-
-    <Head title="Home" />
-
-    <div class="dynamic-page home-page">
-        <div class="row g-3">
-
-            <div class="col-md-12">
-                <HomeSearch />
-            </div>
-
-            <div class="col-md-12">
-                <HomeTopSection />
-            </div>
-
-            <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BETWEEN" />
-
-            <div class="col-md-12">
-                <HomeTrendingSection />
-            </div>
-
-            <div class="col-md-12">
-                <HomeLatestReleaseSection />
-            </div>
-
-            <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BETWEEN" />
-
-            <div class="col-md-12">
-                <HomeAllReleaseSection />
-            </div>
-
-        </div>
-    </div>
-</template>
-
 <script setup>
 import Layout from '@/pages/layouts/PublicLayout.vue'
 import GoogleAdsence from '@/components/common/util/GoogleAdsence.vue'
@@ -83,3 +41,45 @@ const metaKeywords = computed(() => {
 })
 
 </script>
+
+<template>
+
+    <Head :title="metaTitle">
+        <link v-if="page?.public_url" rel="canonical" :href="page.public_url" />
+        <meta v-if="metaTitle" name="title" :content="metaTitle" />
+        <meta v-if="metaDescription" name="description" :content="metaDescription" />
+        <meta v-if="metaKeywords" name="keywords" :content="metaKeywords" />
+    </Head>
+
+    <Head title="Home" />
+
+    <div class="dynamic-page home-page">
+        <div class="row g-3">
+
+            <div class="col-md-12">
+                <HomeSearch />
+            </div>
+
+            <div class="col-md-12">
+                <HomeTopSection />
+            </div>
+
+            <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BETWEEN" />
+
+            <div class="col-md-12">
+                <HomeTrendingSection />
+            </div>
+
+            <div class="col-md-12">
+                <HomeLatestReleaseSection />
+            </div>
+
+            <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BETWEEN" />
+
+            <div class="col-md-12">
+                <HomeAllReleaseSection />
+            </div>
+
+        </div>
+    </div>
+</template>

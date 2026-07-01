@@ -1,11 +1,3 @@
-<template>
-    <div class="image-blur-wrapper" :class="{ loaded }">
-        <img :src="src + '?w=40&blur=30'" class="blur" aria-hidden="true" alt="alt"/>
-
-        <img :src="src" class="img-fluid real" loading="lazy" @load="loaded = true" alt="alt">
-    </div>
-</template>
-
 <script setup>
 import { ref } from "vue";
 
@@ -16,6 +8,14 @@ const { src } = defineProps({
 
 const loaded = ref(false);
 </script>
+
+<template>
+    <div class="image-blur-wrapper" :class="{ loaded }">
+        <img :src="src + '?w=40&blur=30'" class="blur" aria-hidden="true" alt="alt" />
+
+        <img :src="src" class="img-fluid real" loading="lazy" @load="loaded = true" alt="alt">
+    </div>
+</template>
 
 <style scoped>
 .image-blur-wrapper {

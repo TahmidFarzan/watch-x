@@ -1,29 +1,3 @@
-<template>
-    <div title="Trending" class="card shadow-sm trending-section"><div class="card-body">
-        <Swiper :slides-per-view="1" :space-between="20" :autoplay="{ delay: 4000, disableOnInteraction: false }"
-            :pagination="{ el: '.trending-pagination', clickable: true }" :breakpoints="breakpoints" :modules="modules"
-            @swiper="onSwiper" @slideChange="hasSlid = true" @reachEnd="onReachEnd" @reachBeginning="onReachBeginning">
-            <SwiperSlide v-for="upload in currentItems" :key="upload.id" class="p-1">
-                <UploadSingleItemCard :upload="upload" :showTrendingBadge="false" />
-            </SwiperSlide>
-        </Swiper>
-
-        <div class="swiper-pagination trending-pagination mb-2"></div>
-
-        <div class="d-flex justify-content-between align-items-center mt-2">
-            <button @click="prevSet" class="btn btn-primary btn-sm" type="button">
-                <FontAwesomeIcon icon="angle-left" />
-            </button>
-
-            <span>Set {{ setIndex + 1 }}</span>
-
-            <button @click="nextSet" class="btn btn-primary btn-sm" type="button">
-                <FontAwesomeIcon icon="angle-right" />
-            </button>
-        </div>
-    </div></div>
-</template>
-
 <script setup>
 import { ref, computed, onMounted, nextTick } from 'vue'
 import { fetchFromApi } from '@/composables/useSystemApi'
@@ -34,7 +8,7 @@ import { Autoplay, Pagination } from 'swiper/modules'
 
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
-import { faAngleDown, faAngleLeft, faAngleRight,} from '@fortawesome/free-solid-svg-icons'
+import { faAngleDown, faAngleLeft, faAngleRight, } from '@fortawesome/free-solid-svg-icons'
 FontAwesomeLibrary.add(faAngleLeft, faAngleRight)
 
 import 'swiper/css'
@@ -48,7 +22,6 @@ const breakpoints = {
     768: { slidesPerView: 2 },
     1200: { slidesPerView: 3 }
 }
-
 
 const sets = ref([])
 const cursor = ref(null)
@@ -174,6 +147,35 @@ onMounted(async () => {
     emit('ready')
 })
 </script>
+
+<template>
+    <div title="Trending" class="card shadow-sm trending-section">
+        <div class="card-body">
+            <Swiper :slides-per-view="1" :space-between="20" :autoplay="{ delay: 4000, disableOnInteraction: false }"
+                :pagination="{ el: '.trending-pagination', clickable: true }" :breakpoints="breakpoints"
+                :modules="modules" @swiper="onSwiper" @slideChange="hasSlid = true" @reachEnd="onReachEnd"
+                @reachBeginning="onReachBeginning">
+                <SwiperSlide v-for="upload in currentItems" :key="upload.id" class="p-1">
+                    <UploadSingleItemCard :upload="upload" :showTrendingBadge="false" />
+                </SwiperSlide>
+            </Swiper>
+
+            <div class="swiper-pagination trending-pagination mb-2"></div>
+
+            <div class="d-flex justify-content-between align-items-center mt-2">
+                <button @click="prevSet" class="btn btn-primary btn-sm" type="button">
+                    <FontAwesomeIcon icon="angle-left" />
+                </button>
+
+                <span>Set {{ setIndex + 1 }}</span>
+
+                <button @click="nextSet" class="btn btn-primary btn-sm" type="button">
+                    <FontAwesomeIcon icon="angle-right" />
+                </button>
+            </div>
+        </div>
+    </div>
+</template>
 
 <style scoped>
 .trending-section .swiper-pagination.trending-pagination {

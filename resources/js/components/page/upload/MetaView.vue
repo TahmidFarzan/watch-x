@@ -1,3 +1,10 @@
+<script setup>
+const { upload, showUploadTag } = defineProps({
+    upload: { type: Object, required: true },
+    showUploadTag: { type: Boolean, default: false }
+})
+</script>
+
 <template>
 
     <div class="text-muted small mb-1" v-if="upload?.upload_category">
@@ -19,11 +26,3 @@
     </div>
 
 </template>
-
-
-<script setup>
-const { upload, showUploadTag } = defineProps({
-    upload: { type: Object, required: true },
-    showUploadTag: { type: Boolean, default: false }
-})
-</script>

@@ -2,7 +2,6 @@
 import { computed, ref, watch } from 'vue'
 import axios from 'axios'
 
-import { BButton, BSpinner } 
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
 import {
@@ -10,11 +9,7 @@ import {
     faAngleUp,
 } from '@fortawesome/free-solid-svg-icons'
 
-
-
 FontAwesomeLibrary.add(faAngleDown, faAngleUp)
-
-
 
 const {
     pagination,
@@ -205,24 +200,28 @@ const loadLess = () => {
 <template>
     <div v-if="canLoadMore || canLoadLess"
         class="d-flex flex-column flex-sm-row align-items-center justify-content-center gap-3 pt-4">
-        <button v-if="canLoadLess" type="button" :disabled="Boolean(loadingDirection)" class="btn btn-outline-secondary cursor-pagination-btn d-inline-flex align-items-center justify-content-center gap-2 fw-semibold px-4 py-2 rounded-3 shadow-sm" @click="loadLess">
-            <span v-if="isLoadingLess" class="spinner-border spinner-border-sm cursor-pagination-spinner" role="status" aria-hidden="true"></span>
+        <button v-if="canLoadLess" type="button" :disabled="Boolean(loadingDirection)"
+            class="btn btn-outline-secondary cursor-pagination-btn d-inline-flex align-items-center justify-content-center gap-2 fw-semibold px-4 py-2 rounded-3 shadow-sm"
+            @click="loadLess">
+            <span v-if="isLoadingLess" class="spinner-border spinner-border-sm cursor-pagination-spinner" role="status"
+                aria-hidden="true"></span>
 
             <FontAwesomeIcon v-else :icon="faAngleUp" class="cursor-pagination-icon cursor-pagination-icon-up" />
 
             <span>
-                {{ isLoadingLess ? t("components.common.model.cursor_pagination.actions.loading") :
-                    t("components.common.model.cursor_pagination.actions.load_less") }}
+                {{ isLoadingLess ? "Loading" : "Less" }}
             </span>
         </button>
 
-        <button v-if="canLoadMore" type="button" :disabled="Boolean(loadingDirection)" class="btn btn-primary cursor-pagination-btn cursor-pagination-btn-primary d-inline-flex align-items-center justify-content-center gap-2 fw-semibold px-4 py-2 rounded-3" @click="loadMore">
+        <button v-if="canLoadMore" type="button" :disabled="Boolean(loadingDirection)"
+            class="btn btn-primary cursor-pagination-btn cursor-pagination-btn-primary d-inline-flex align-items-center justify-content-center gap-2 fw-semibold px-4 py-2 rounded-3"
+            @click="loadMore">
             <span>
-                {{ isLoadingMore ? t("components.common.model.cursor_pagination.actions.loading") :
-                    t("components.common.model.cursor_pagination.actions.load_more") }}
+                {{ isLoadingMore ? "Loading" : "More" }}
             </span>
 
-            <span v-if="isLoadingMore" class="spinner-border spinner-border-sm cursor-pagination-spinner" role="status" aria-hidden="true"></span>
+            <span v-if="isLoadingMore" class="spinner-border spinner-border-sm cursor-pagination-spinner" role="status"
+                aria-hidden="true"></span>
 
             <FontAwesomeIcon v-else :icon="faAngleDown" class="cursor-pagination-icon cursor-pagination-icon-down" />
         </button>

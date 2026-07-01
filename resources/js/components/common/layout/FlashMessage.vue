@@ -1,17 +1,3 @@
-<template>
-    <div class="toast-container position-fixed top-0 end-0 p-3">
-        <div v-for="message in messages" :key="message.id" class="toast show border-0 shadow" role="alert" aria-live="assertive" aria-atomic="true">
-            <div class="toast-header" :class="`text-bg-${message.variant}`">
-                <strong class="me-auto">{{ message.title }}</strong>
-                <button type="button" class="btn-close btn-close-white" aria-label="Close" @click="dismiss(message.id)"></button>
-            </div>
-            <div class="toast-body bg-white">
-                {{ message.body }}
-            </div>
-        </div>
-    </div>
-</template>
-
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { usePage } from '@inertiajs/vue3'
@@ -81,3 +67,19 @@ watch(
     { immediate: true }
 )
 </script>
+
+<template>
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+        <div v-for="message in messages" :key="message.id" class="toast show border-0 shadow" role="alert"
+            aria-live="assertive" aria-atomic="true">
+            <div class="toast-header" :class="`text-bg-${message.variant}`">
+                <strong class="me-auto">{{ message.title }}</strong>
+                <button type="button" class="btn-close btn-close-white" aria-label="Close"
+                    @click="dismiss(message.id)"></button>
+            </div>
+            <div class="toast-body bg-white">
+                {{ message.body }}
+            </div>
+        </div>
+    </div>
+</template>
