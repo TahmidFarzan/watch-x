@@ -33,8 +33,8 @@ const saveForm = useForm({
     is_custom: menuItem?.is_custom || false,
     position: menuItem?.position || false,
 
-    menu_model_type: extractModelName(menuItem?.menu_model_type) || null,
-    menu_model_id: menuItem?.menu_model_id || null,
+    model_type: extractModelName(menuItem?.model_type) || null,
+    model_id: menuItem?.model_id || null,
 
     has_parent: menuItem?.has_parent || false,
     parent_id: menuItem?.parent_id || null,
@@ -64,13 +64,13 @@ function validateForm() {
     }
 
     if (!saveForm.is_custom) {
-        if (!saveForm.menu_model_type) {
-            saveForm.setError('menu_model_type', 'Model is required.')
+        if (!saveForm.model_type) {
+            saveForm.setError('model_type', 'Model is required.')
             valid = false
         }
 
-        if (!saveForm.menu_model_id) {
-            saveForm.setError('menu_model_id', 'Model record is required.')
+        if (!saveForm.model_id) {
+            saveForm.setError('model_id', 'Model record is required.')
             valid = false
         }
     }
@@ -257,16 +257,16 @@ onMounted(async () => {
 
                         <div v-if="!saveForm.is_custom" class="col-md-6">
                             <label class="form-label">
-                                Menu model <span class="text-danger">*</span>
+                                Model <span class="text-danger">*</span>
                             </label>
 
-                            <SelectInfinityLoadingApi :selectedItem="saveForm?.menu_model_type"
-                                fieldName="menu_model_type" :form="saveForm" :apiUrl="route('search.menu-item-models')"
-                                :error="saveForm.errors.menu_model_type" selectedLabelKey="name" selectedValueKey="id"
+                            <SelectInfinityLoadingApi :selectedItem="saveForm?.model_type"
+                                fieldName="model_type" :form="saveForm" :apiUrl="route('search.menu-item-models')"
+                                :error="saveForm.errors.model_type" selectedLabelKey="name" selectedValueKey="id"
                                 apiLabelKey="name" apiValueKey="id" :multiple="false" />
 
                             <div class="invalid-feedback d-block">
-                                {{ saveForm.errors.menu_model_type }}
+                                {{ saveForm.errors.model_type }}
                             </div>
                         </div>
 
@@ -275,21 +275,21 @@ onMounted(async () => {
                                 Model Record <span class="text-danger">*</span>
                             </label>
 
-                            <SelectInfinityLoadingApi v-if="saveForm.menu_model_type == menuItemModels.UPLOAD_CATEGORY"
-                                :selectedItem="menuItem?.menu_model" fieldName="menu_model_id" :form="saveForm"
-                                :apiUrl="route('search.upload-category-tree')" :error="saveForm.errors.menu_model_id"
+                            <SelectInfinityLoadingApi v-if="saveForm.model_type == menuItemModels.UPLOAD_CATEGORY"
+                                :selectedItem="menuItem?.model" fieldName="model_id" :form="saveForm"
+                                :apiUrl="route('search.upload-category-tree')" :error="saveForm.errors.model_id"
                                 selectedLabelKey="indentation_name" selectedValueKey="id" apiLabelKey="indentation_name"
                                 apiValueKey="id" :multiple="false" />
 
-                            <SelectInfinityLoadingApi v-if="saveForm.menu_model_type == menuItemModels.PAGE"
-                                :form="saveForm" fieldName="menu_model_id" :selectedItem="menuItem?.menu_model"
-                                :apiUrl="route('search.page-tree')" :error="saveForm.errors.menu_model_id"
+                            <SelectInfinityLoadingApi v-if="saveForm.model_type == menuItemModels.PAGE"
+                                :form="saveForm" fieldName="model_id" :selectedItem="menuItem?.model"
+                                :apiUrl="route('search.page-tree')" :error="saveForm.errors.model_id"
                                 selectedLabelKey="indentation_title" selectedValueKey="id"
                                 apiLabelKey="indentation_title" apiValueKey="id" :multiple="false"
                                 :placeholder="'Select record'" />
 
                             <div class="invalid-feedback d-block">
-                                {{ saveForm.errors.menu_model_id }}
+                                {{ saveForm.errors.model_id }}
                             </div>
                         </div>
 

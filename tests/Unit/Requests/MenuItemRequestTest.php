@@ -49,7 +49,7 @@ class MenuItemRequestTest extends TestCase
             'parent_id'          => null,
             'is_custom'          => true,
             'url'                => 'https://www.google.com/',
-            'menu_model'         => null,
+            'model'         => null,
             'upload_category_id' => null,
             'position'           => null,
         ], $override);
@@ -59,7 +59,7 @@ class MenuItemRequestTest extends TestCase
     {
         return $this->requestData(array_merge([
             'is_custom'          => false,
-            'menu_model'         => 'UploadCategory',
+            'model'         => 'UploadCategory',
             'upload_category_id' => $category->id,
         ], $override));
     }
@@ -180,7 +180,7 @@ class MenuItemRequestTest extends TestCase
     }
 
     /* -------------------------------------------------
-    | MENU MODEL
+    | MENMODEL
     |-------------------------------------------------*/
 
     public function test_validation_fails_when_upload_category_missing(): void
@@ -190,7 +190,7 @@ class MenuItemRequestTest extends TestCase
         $this->validateCreate(
             $this->requestData([
                 'is_custom'  => false,
-                'menu_model' => 'UploadCategory',
+                'model' => 'UploadCategory',
             ])
         );
     }

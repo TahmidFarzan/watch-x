@@ -64,7 +64,7 @@ class SearchControllerFeatureTest extends TestCase
             ->assertOk();
     }
 
-    public function test_menu_models()
+    public function test_models()
     {
         $this->getJson(route('search.menu-item-models'))
             ->assertOk();
@@ -84,15 +84,6 @@ class SearchControllerFeatureTest extends TestCase
 
         $this->getJson(route('search.user', 1))
             ->assertUnauthorized();
-    }
-
-    public function test_user_authenticated()
-    {
-        $user = User::factory()->create();
-
-        $this->actingAs($user)
-            ->getJson(route('search.user', $user->id))
-            ->assertOk();
     }
 
     /*

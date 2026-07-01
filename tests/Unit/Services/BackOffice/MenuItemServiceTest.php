@@ -58,7 +58,7 @@ class MenuItemServiceTest extends TestCase
 
         $this->assertTrue($loaded->relationLoaded('menu'));
         $this->assertTrue($loaded->relationLoaded('parent'));
-        $this->assertTrue($loaded->relationLoaded('menuModel'));
+        $this->assertTrue($loaded->relationLoaded('model'));
         $this->assertTrue($loaded->relationLoaded('createdBy'));
         $this->assertTrue($loaded->relationLoaded('activities'));
     }

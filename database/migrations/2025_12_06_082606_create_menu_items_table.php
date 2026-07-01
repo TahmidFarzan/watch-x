@@ -17,7 +17,7 @@ return new class extends Migration
 			$table->string('slug', 255)->unique();
 			$table->integer('position')->nullable()->default(null);
             $table->boolean('is_custom')->default(true);
-            $table->nullableMorphs('menu_model', 'menu_items_model_index');
+            $table->nullableMorphs('model', 'menu_items_model_index');
 			$table->string('url', 200)->nullable()->default(null);
             $table->foreignId('parent_id')->nullable()->constrained('menu_items')->cascadeOnDelete();
 

@@ -30,8 +30,8 @@ class MenuItem extends Model
         'menu_id',
         'slug_tree',
         'name_tree',
-        'menu_model_id',
-        'menu_model_type',
+        'model_id',
+        'model_type',
         'parent_id',
         'is_custom',
         'position',
@@ -79,8 +79,8 @@ class MenuItem extends Model
                 'menu_id',
                 'slug_tree',
                 'name_tree',
-                'menu_model_type',
-                'menu_model_id',
+                'model_type',
+                'model_id',
                 'is_custom',
                 'position',
                 'parent_id',
@@ -134,7 +134,7 @@ class MenuItem extends Model
         if ($this->is_custom) {
             $menuUrl = $this->url;
         } else {
-            $model = $this->menuModel;
+            $model = $this->model;
             if ($model) {
                 $menuUrl = $model->public_url;
             }
@@ -158,7 +158,7 @@ class MenuItem extends Model
         return $this->belongsTo(MenuItem::class);
     }
 
-    public function menuModel(): MorphTo
+    public function model(): MorphTo
     {
         return $this->morphTo();
     }

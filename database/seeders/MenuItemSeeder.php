@@ -74,8 +74,8 @@ class MenuItemSeeder extends Seeder
             'is_custom'       => false,
             'url'             => null,
             'parent_id'       => $parentMenuItem?->id ?? null,
-            "menu_model_type" => $uploadCategory->getMorphClass(),
-            "menu_model_id"   => $uploadCategory->id,
+            "model_type" => $uploadCategory->getMorphClass(),
+            "model_id"   => $uploadCategory->id,
 
             "created_by_id"   => $user?->id ?? "1",
         ])->create();
@@ -97,8 +97,8 @@ class MenuItemSeeder extends Seeder
             'is_custom'       => false,
             'url'             => null,
             'parent_id'       => $parentMenuItem?->id ?? null,
-            "menu_model_type" => $page->getMorphClass(),
-            "menu_model_id"   => $page->id,
+            "model_type" => $page->getMorphClass(),
+            "model_id"   => $page->id,
 
             "created_by_id"   => $user?->id ?? "1",
         ])->create();
@@ -120,8 +120,8 @@ class MenuItemSeeder extends Seeder
             'is_custom'       => $menuItem["is_custom"],
             'url'             => $menuItem["url"],
             'parent_id'       => $menuItem["parent_id"],
-            "menu_model_type" => $menuItem["menu_model_type"],
-            "menu_model_id"   => $menuItem["menu_model_id"],
+            "model_type" => $menuItem["model_type"],
+            "model_id"   => $menuItem["model_id"],
 
             "created_by_id"   => $user?->id ?? "1",
 

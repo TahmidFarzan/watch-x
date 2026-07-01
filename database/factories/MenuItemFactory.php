@@ -20,30 +20,30 @@ class MenuItemFactory extends Factory
         $isCustom = $this->faker->boolean(30);
         $url      = ($isCustom == true) ? ($this->faker->url() ?? "") : null;
 
-        $parentId      = null;
-        $menuModelType = null;
-        $menuModelId   = null;
+        $parentId  = null;
+        $modelType = null;
+        $modelId   = null;
 
         if (! $isCustom) {
             $uploadCategory = UploadCategory::where("is_active", true)->whereNull("parent_id")->inRandomOrder()->first() ?? null;
             if ($uploadCategory) {
-                $name          = $uploadCategory->name;
-                $menuModelId   = $uploadCategory->id ?? null;
-                $menuModelType = $uploadCategory->getMorphClass() ?? null;
+                $name      = $uploadCategory->name;
+                $modelId   = $uploadCategory->id ?? null;
+                $modelType = $uploadCategory->getMorphClass() ?? null;
             }
         }
 
         return [
-            "menu_id"         => $menu?->id ?? "2",
-            'name'            => $name,
-            'position'        => $position,
-            'is_custom'       => $isCustom,
-            'url'             => $url,
-            'parent_id'       => $parentId,
-            "menu_model_type" => $menuModelType,
-            "menu_model_id"   => $menuModelId,
+            "menu_id"       => $menu?->id ?? "2",
+            'name'          => $name,
+            'position'      => $position,
+            'is_custom'     => $isCustom,
+            'url'           => $url,
+            'parent_id'     => $parentId,
+            "model_type"    => $modelType,
+            "model_id"      => $modelId,
 
-            "created_by_id"   => $user?->id ?? "1",
+            "created_by_id" => $user?->id ?? "1",
         ];
     }
 }

@@ -30,7 +30,7 @@ class MenuItemService
         $item->load([
             'menu',
             'parent',
-            'menuModel',
+            'model',
             'createdBy',
             'activities' => fn($query) => $query->latest()->take(5),
             'activities.causer',
@@ -84,24 +84,24 @@ class MenuItemService
                 $item->parent_id = $request->boolean('has_parent') ? $request->input('parent_id') : null;
 
                 if ($request->boolean('is_custom')) {
-                    $item->menu_model_type = null;
-                    $item->menu_model_id   = null;
+                    $item->model_type = null;
+                    $item->model_id   = null;
                     $item->url             = $request->input('url', '#');
                 }
 
-                if (! $request->boolean('is_custom') && $request->filled('menu_model_type')) {
+                if (! $request->boolean('is_custom') && $request->filled('model_type')) {
 
-                    $modelType    = $request->input('menu_model_type');
-                    $modelIdField = $request->input('menu_model_id');
+                    $modelType    = $request->input('model_type');
+                    $modelIdField = $request->input('model_id');
 
 
                     if ($modelIdField && $modelType) {
 
-                        $model = $this->resolveMenuModel($modelType, $modelIdField);
+                        $model = $this->resolveModel($modelType, $modelIdField);
 
                         if ($model) {
-                            $item->menu_model_type = $model->getMorphClass();
-                            $item->menu_model_id   = $model->id;
+                            $item->model_type = $model->getMorphClass();
+                            $item->model_id   = $model->id;
                         }
                     }
                     $item->url = null;
@@ -158,7 +158,7 @@ class MenuItemService
         }
     }
 
-    private function resolveMenuModel(string $model, int $modelId)
+    private function resolveModel(string $model, int $modelId)
     {
         return match ($model) {
             MenuHelper::MENU_ITEM_MODEL_UPLOAD_CATEGORY => UploadCategory::find($modelId),

@@ -23,10 +23,10 @@ class MenuItemRequest extends FormRequest
             "position"           => ["nullable", "numeric"],
 
             "url"                => ["nullable", "required_if_accepted:is_custom", "url"],
-            "menu_model"         => ["nullable", "required_without:is_custom", "in:UploadCategory"],
+            "model"         => ["nullable", "required_without:is_custom", "in:UploadCategory"],
             "parent_id"          => ["nullable", "required_if_accepted:has_parent", "integer"],
 
-            "upload_category_id" => ["nullable", "required_if:menu_model,UploadCategory"],
+            "upload_category_id" => ["nullable", "required_if:model,UploadCategory"],
         ];
     }
 
@@ -42,8 +42,8 @@ class MenuItemRequest extends FormRequest
             "url.required_if_accepted"       => __('form-requests.menu_item.url.required_if_accepted'),
             "url.url"                        => __('form-requests.menu_item.url.url'),
 
-            "menu_model.required_without"    => __('form-requests.menu_item.menu_model.required_without'),
-            "menu_model.in"                  => __('form-requests.menu_item.menu_model.in'),
+            "model.required_without"    => __('form-requests.menu_item.model.required_without'),
+            "model.in"                  => __('form-requests.menu_item.model.in'),
 
             "parent_id.required_if_accepted" => __('form-requests.menu_item.parent_id.required_if_accepted'),
         ];
@@ -86,16 +86,16 @@ class MenuItemRequest extends FormRequest
                 }
             }
 
-            if (! isset($aVData["is_custom"]) && isset($aVData["menu_model"]) && ! ($aVData["menu_model"] == null)) {
-                $menuModelIdInputPrifix = Str::lower(Str::snake($aVData["menu_model"]));
-                $menuModelIdInput       = "{$menuModelIdInputPrifix}_id";
+            if (! isset($aVData["is_custom"]) && isset($aVData["model"]) && ! ($aVData["model"] == null)) {
+                $modelIdInputPrifix = Str::lower(Str::snake($aVData["model"]));
+                $modelIdInput       = "{$modelIdInputPrifix}_id";
 
-                if ($aVData[$menuModelIdInput] && ! ($aVData[$menuModelIdInput] == null)) {
+                if ($aVData[$modelIdInput] && ! ($aVData[$modelIdInput] == null)) {
 
-                    $menuModel = $this->menuModel($aVData["menu_model"], $aVData[$menuModelIdInput]) ?? null;
-                    if (! $menuModel) {
+                    $model = $this->menuItemModel($aVData["model"], $aVData[$modelIdInput]) ?? null;
+                    if (! $model) {
                         $validator->errors()->add(
-                            $menuModelIdInput, __("form-requests.menu_item.{$menuModelIdInput}.not_found")
+                            $modelIdInput, __("form-requests.menu_item.{$modelIdInput}.not_found")
                         );
                     }
                 }
@@ -123,21 +123,21 @@ class MenuItemRequest extends FormRequest
         });
     }
 
-    private function menuModel($menuModel, $menuModelId)
+    private function menuItemModel($modelName, $modelId)
     {
         $model = null;
 
-        switch ($menuModel) {
+        switch ($modelName) {
             case MenuHelper::MENU_ITEM_MODEL_UPLOAD_CATEGORY:
-                $model = UploadCategory::where("id", $menuModelId)->first() ?? null;
+                $model = UploadCategory::where("id", $modelId)->first() ?? null;
                 break;
 
             case MenuHelper::MENU_ITEM_MODEL_PAGE:
-                $model = Page::where("id", $menuModelId)->first() ?? null;
+                $model = Page::where("id", $modelId)->first() ?? null;
                 break;
 
             default:
-                $model = UploadCategory::where("id", $menuModelId)->first() ?? null;
+                $model = UploadCategory::where("id", $modelId)->first() ?? null;
                 break;
         }
 

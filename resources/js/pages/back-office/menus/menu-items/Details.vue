@@ -90,9 +90,9 @@ onMounted(async () => {
                         <div class="col-md-6">
                             <div class="border border-1 rounded-1 p-2">
                                 <ul class="list-group list-group-flush">
-                                    <li v-if="!menuItem?.is_custom && menuItem?.menu_model" class="list-group-item">
+                                    <li v-if="!menuItem?.is_custom && menuItem?.model" class="list-group-item">
                                         <strong>Model</strong>:
-                                        {{ menuItem?.menu_model?.name || menuItem?.menu_model?.title || 'N/A' }}
+                                        {{ menuItem?.model?.name || menuItem?.model?.title || 'N/A' }}
                                     </li>
                                     <li v-if="menuItem?.is_custom" class="list-group-item">
                                         <strong>Is Custom</strong>:

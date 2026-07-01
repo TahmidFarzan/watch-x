@@ -299,9 +299,9 @@ return [
             "not_found"            => 'Parent is not exit.',
         ],
 
-        'menu_model'         => [
-            'required_without' => 'Menu model is required.',
-            "not_found"        => 'Menu model is not exit.',
+        'model'         => [
+            'required_without' => 'Model is required.',
+            "not_found"        => 'Model is not exit.',
             'in'               => 'Model must be one out of two [ProuctCategory, ProuctTag,ProuctBrand]',
         ],
 

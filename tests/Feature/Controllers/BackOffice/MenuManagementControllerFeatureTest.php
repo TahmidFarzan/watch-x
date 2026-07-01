@@ -155,7 +155,7 @@ class MenuManagementControllerFeatureTest extends TestCase
             'position'           => null,
 
             'is_custom'          => false,
-            'menu_model'         => 'UploadCategory',
+            'model'         => 'UploadCategory',
             'upload_category_id' => $updateCategory->id,
 
             'has_parent'         => false,
