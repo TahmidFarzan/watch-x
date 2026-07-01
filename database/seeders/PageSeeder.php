@@ -103,9 +103,9 @@ class PageSeeder extends Seeder
             ],
 
             [
-                'title'        => 'Public Policy',
-                'brief'        => 'Read our public policy information, community standards, content guidelines, and platform responsibilities.',
-                'seo_keywords' => 'public policy, content policy, community guidelines, platform policy, user safety',
+                'title'        => 'Privacy Policy',
+                'brief'        => 'Read our privacy policy information, community standards, content guidelines, and platform responsibilities.',
+                'seo_keywords' => 'privacy policy, content policy, community guidelines, platform policy, user safety',
                 'body'         => $this->privacyPolicyPageBody(),
             ],
 

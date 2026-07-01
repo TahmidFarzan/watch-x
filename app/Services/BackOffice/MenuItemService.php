@@ -12,7 +12,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 
 class MenuItemService
 {
@@ -38,7 +37,6 @@ class MenuItemService
         ]);
 
         $item->updated_by = $item->updatedBy() ?? null;
-
 
         return $item;
     }
@@ -75,30 +73,38 @@ class MenuItemService
         try {
             $isCreate = empty($item->id);
 
+
+
             DB::transaction(function () use ($request, $menu, $item, $isCreate) {
-                $item->menu_id       = $menu->id;
-                $item->name          = $request->input('name');
-                $item->position      = $this->setPosition($menu, $item, $request->input('position'));
-                $item->is_custom     = $request->boolean('is_custom');
+                $item->menu_id   = $menu->id;
+                $item->name      = $request->input('name');
+                $item->position  = $this->setPosition($menu, $item, $request->input('position'));
+                $item->is_custom = $request->boolean('is_custom') ? true : false;
 
-                $item->url           = $request->boolean('is_custom') ? $request->input('url', '#') : null;
-                $item->parent_id     = $request->boolean('has_parent') ? $request->input('parent_id') : null;
+                $item->parent_id = $request->boolean('has_parent') ? $request->input('parent_id') : null;
 
-                $item->menu_model_type = null;
-                $item->menu_model_id   = null;
+                if ($request->boolean('is_custom')) {
+                    $item->menu_model_type = null;
+                    $item->menu_model_id   = null;
+                    $item->url             = $request->input('url', '#');
+                }
 
                 if (! $request->boolean('is_custom') && $request->filled('menu_model_type')) {
+
                     $modelType    = $request->input('menu_model_type');
                     $modelIdField = $request->input('menu_model_id');
 
-                    if ($request->filled($modelIdField)) {
-                        $model = $this->resolveMenuModel($modelType, $request->input($modelIdField));
+
+                    if ($modelIdField && $modelType) {
+
+                        $model = $this->resolveMenuModel($modelType, $modelIdField);
 
                         if ($model) {
                             $item->menu_model_type = $model->getMorphClass();
                             $item->menu_model_id   = $model->id;
                         }
                     }
+                    $item->url = null;
                 }
 
                 if ($isCreate) {
