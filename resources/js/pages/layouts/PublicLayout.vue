@@ -26,6 +26,33 @@ const headerNavbar = ref(null)
 const dropdownPortalEl = ref(null)
 const showOffcanvasMenu = ref(false)
 const showLogoutModal = ref(false)
+const publicModeStorageKey = 'watchx_public_visual_mode'
+const publicModeTtlMs = 7 * 24 * 60 * 60 * 1000
+const publicModes = [
+    {
+        value: 'cinematic',
+        label: 'Cinematic',
+        shortLabel: 'Browse',
+        bestFor: 'General browsing',
+        hint: 'Balanced cinematic browsing experience',
+    },
+    {
+        value: 'spotlight',
+        label: 'Spotlight',
+        shortLabel: 'Focus',
+        bestFor: 'Featured content',
+        hint: 'Enhanced focus on posters and featured content',
+    },
+    {
+        value: 'compact',
+        label: 'Compact',
+        shortLabel: 'Fast',
+        bestFor: 'Large catalogs',
+        hint: 'Denser layout for faster browsing',
+    },
+]
+const publicModeValues = publicModes.map((mode) => mode.value)
+const selectedPublicMode = ref('cinematic')
 
 const page = usePage()
 const year = new Date().getFullYear()
@@ -33,9 +60,92 @@ const year = new Date().getFullYear()
 const appName = import.meta.env.VITE_APP_NAME
 
 const authUser = computed(() => page.props.auth?.user ?? null)
+const publicModeClass = computed(() => `mode-${selectedPublicMode.value}`)
+const selectedPublicModeMeta = computed(() => {
+    return publicModes.find((mode) => mode.value === selectedPublicMode.value) ?? publicModes[0]
+})
+const selectedPublicModeLabel = computed(() => {
+    return selectedPublicModeMeta.value.label
+})
+const recommendedPublicMode = computed(() => {
+    const currentPath = String(page.url ?? '').toLowerCase()
+
+    if (
+        currentPath.includes('category') ||
+        currentPath.includes('tag') ||
+        currentPath.includes('search')
+    ) {
+        return 'compact'
+    }
+
+    if (
+        currentPath.includes('latest') ||
+        currentPath.includes('trending') ||
+        currentPath.includes('upload')
+    ) {
+        return 'spotlight'
+    }
+
+    return 'cinematic'
+})
 
 const toggleOffcanvasMenu = () => showOffcanvasMenu.value = !showOffcanvasMenu.value
 const logoutHandler = () => { showLogoutModal.value = false; intertiaJsRoute.post(route('logout')) }
+
+const isValidPublicMode = (value) => publicModeValues.includes(value)
+
+const resetStoredPublicMode = () => {
+    if (typeof window === 'undefined') return
+
+    window.localStorage.removeItem(publicModeStorageKey)
+}
+
+const readStoredPublicMode = () => {
+    if (typeof window === 'undefined') return 'cinematic'
+
+    const fallbackMode = 'cinematic'
+    const storedValue = window.localStorage.getItem(publicModeStorageKey)
+
+    if (!storedValue) return fallbackMode
+
+    try {
+        const parsedValue = JSON.parse(storedValue)
+        const expired = !parsedValue?.expiresAt || Date.now() > parsedValue.expiresAt
+
+        if (expired || !isValidPublicMode(parsedValue?.value)) {
+            resetStoredPublicMode()
+            return fallbackMode
+        }
+
+        return parsedValue.value
+    } catch {
+        resetStoredPublicMode()
+        return fallbackMode
+    }
+}
+
+const persistPublicMode = (mode) => {
+    if (typeof window === 'undefined') return
+
+    window.localStorage.setItem(
+        publicModeStorageKey,
+        JSON.stringify({
+            value: mode,
+            expiresAt: Date.now() + publicModeTtlMs,
+        })
+    )
+}
+
+const selectPublicMode = (mode) => {
+    if (!isValidPublicMode(mode)) {
+        selectedPublicMode.value = 'cinematic'
+        resetStoredPublicMode()
+        return
+    }
+
+    selectedPublicMode.value = mode
+    persistPublicMode(mode)
+}
 
 const {
     themeGroups,
@@ -109,6 +219,8 @@ const showGoogleAd = computed(() => {
 
 provide('showGoogleAd', showGoogleAd)
 
+selectedPublicMode.value = readStoredPublicMode()
+
 onMounted(async () => {
     await nextTick()
     fetchTheme()
@@ -144,7 +256,7 @@ onMounted(async () => {
             if (!isDown) return
             e.preventDefault()
             const x = e.pageX - scrollContainer.offsetLeft
-            const walk = (x - startX) * 1.5 // scroll speed
+            const walk = (x - startX) * 1.5
             scrollContainer.scrollLeft = scrollLeft - walk
         })
 
@@ -182,13 +294,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="guest-layout cinematic-public-layout">
+    <div class="guest-layout cinematic-public-layout" :class="publicModeClass">
 
         <div class="topbar text-white">
             <div class="container">
                 <div class="row g-2 align-items-center">
-                    <div class="col-md-6">
-                        <div class="d-flex">
+                    <div class="col-lg-4">
+                        <div class="topbar-socials d-flex align-items-center">
                             <a v-if="facebookTheme?.value" :href="facebookTheme.value"
                                 class="btn btn-link text-white text-decoration-none" target="_blank">
                                 <FontAwesomeIcon :icon="['fab', 'facebook']" />
@@ -201,66 +313,87 @@ onBeforeUnmount(() => {
                         </div>
                     </div>
 
-                    <div class="col-md-6">
-                        <div class="row g-2 align-items-center">
-                            <div class="col-sm-11">
-                                <div class="overflow-y-hidden overflow-x-auto float-md-end">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <template v-if="isTruthyValue(showTopbarMenu?.value)"
-                                            v-for="item in topbarMenus" :key="item.id">
-                                            <a :href="item.menu_url"
-                                                class="btn btn-link text-secondary text-decoration-none">
-                                                {{ item.name }}
-                                            </a>
-                                        </template>
-                                    </div>
+                    <div class="col-lg-8">
+                        <div class="topbar-utilities d-flex align-items-center justify-content-lg-end gap-2 flex-wrap">
+                            <div class="dropdown visual-mode-dropdown">
+                                <button type="button" class="btn visual-mode-toggle dropdown-toggle"
+                                    data-bs-toggle="dropdown" data-bs-boundary="viewport" aria-expanded="false">
+                                    <span class="visual-mode-label">Mode</span>
+                                    <span class="visual-mode-current">{{ selectedPublicModeLabel }}</span>
+                                </button>
+                                <ul class="dropdown-menu visual-mode-menu">
+                                    <li v-for="mode in publicModes" :key="mode.value">
+                                        <button type="button" class="dropdown-item visual-mode-option"
+                                            :class="{
+                                                active: selectedPublicMode === mode.value,
+                                                recommended: recommendedPublicMode === mode.value
+                                            }"
+                                            @click="selectPublicMode(mode.value)">
+                                            <span class="visual-mode-option-main">
+                                                <span class="visual-mode-option-name">{{ mode.label }}</span>
+                                                <span v-if="recommendedPublicMode === mode.value"
+                                                    class="visual-mode-recommendation">Suggested</span>
+                                            </span>
+                                            <span class="visual-mode-option-meta">{{ mode.shortLabel }} / {{
+                                                mode.bestFor }}</span>
+                                            <span class="visual-mode-option-hint">{{ mode.hint }}</span>
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div class="overflow-y-hidden overflow-x-auto">
+                                <div class="d-flex align-items-center gap-2">
+                                    <template v-if="isTruthyValue(showTopbarMenu?.value)" v-for="item in topbarMenus"
+                                        :key="item.id">
+                                        <a :href="item.menu_url"
+                                            class="btn btn-link text-secondary text-decoration-none text-nowrap">
+                                            {{ item.name }}
+                                        </a>
+                                    </template>
                                 </div>
                             </div>
 
-                            <div v-if="authUser" class="col-sm-1">
-                                <div class="d-flex">
-                                    <div class="dropdown d-inline-block">
-                                        <button type="button" class="btn btn-white btn-sm dropdown-toggle"
-                                            data-bs-toggle="dropdown" aria-expanded="false">
-                                            <FontAwesomeIcon icon="user" class="text-white" />
+                            <div v-if="authUser" class="dropdown d-inline-block">
+                                <button type="button" class="btn btn-white btn-sm dropdown-toggle"
+                                    data-bs-toggle="dropdown" aria-expanded="false">
+                                    <FontAwesomeIcon icon="user" class="text-white" />
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li>
+                                        <p class="dropdown-header mb-0 text-black">
+                                            {{ authUser.name }}
+                                        </p>
+                                    </li>
+                                    <li>
+                                        <hr class="dropdown-divider">
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" :href="route('auth-user.dashboard.index')">
+                                            <FontAwesomeIcon icon="gauge" class="me-1" /> Dashboard
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" :href="route('auth-user.profile.index')">
+                                            <FontAwesomeIcon icon="user" class="me-2" /> Profile
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" :href="route('auth-user.account.index')">
+                                            <FontAwesomeIcon icon="user-gear" class="me-2" /> Account
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <hr class="dropdown-divider">
+                                    </li>
+                                    <li>
+                                        <button type="button" class="dropdown-item"
+                                            @click.prevent="showLogoutModal = true">
+                                            <FontAwesomeIcon icon="right-from-bracket" class="me-2" />
+                                            Logout
                                         </button>
-                                        <ul class="dropdown-menu">
-                                            <li>
-                                                <p class="dropdown-header mb-0 text-black">
-                                                    {{ authUser.name }}
-                                                </p>
-                                            </li>
-                                            <li>
-                                                <hr class="dropdown-divider">
-                                            </li>
-                                            <li>
-                                                <a class="dropdown-item" :href="route('auth-user.dashboard.index')">
-                                                    <FontAwesomeIcon icon="gauge" class="me-1" /> Dashboard
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a class="dropdown-item" :href="route('auth-user.profile.index')">
-                                                    <FontAwesomeIcon icon="user" class="me-2" /> Profile
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a class="dropdown-item" :href="route('auth-user.account.index')">
-                                                    <FontAwesomeIcon icon="user-gear" class="me-2" /> Account
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <hr class="dropdown-divider">
-                                            </li>
-                                            <li>
-                                                <button type="button" class="dropdown-item"
-                                                    @click.prevent="showLogoutModal = true">
-                                                    <FontAwesomeIcon icon="right-from-bracket" class="me-2" />
-                                                    Logout
-                                                </button>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </div>
+                                    </li>
+                                </ul>
                             </div>
 
                         </div>
@@ -294,8 +427,8 @@ onBeforeUnmount(() => {
                         </a>
                     </div>
 
-                    <div class="col d-md-none">
-                        <button class="btn btn-dark btn-sm float-end" @click="toggleOffcanvasMenu" type="button">
+                    <div class="col-auto d-md-none">
+                        <button class="btn btn-dark btn-sm" @click="toggleOffcanvasMenu" type="button">
                             <FontAwesomeIcon icon="bars" />
                         </button>
                     </div>
@@ -392,6 +525,7 @@ onBeforeUnmount(() => {
     color: var(--cinema-text);
     background: var(--cinema-body-gradient);
     font-family: var(--cinema-font-family);
+    transition: background var(--cinema-mode-transition), color var(--cinema-mode-transition);
     --bs-body-color: var(--cinema-text);
     --bs-body-bg: var(--cinema-bg);
     --bs-border-color: var(--cinema-border);
@@ -406,7 +540,25 @@ onBeforeUnmount(() => {
 }
 
 .topbar {
+    position: relative;
+    z-index: 1060;
+    overflow: visible;
     border-bottom: 1px solid var(--cinema-border-soft);
+}
+
+.topbar-socials,
+.topbar-utilities {
+    min-width: 0;
+}
+
+.topbar-utilities {
+    position: relative;
+    overflow: visible;
+}
+
+.topbar-utilities > .overflow-x-auto {
+    max-width: 100%;
+    min-width: 0;
 }
 
 .guest-layout .header-navbar {
@@ -435,11 +587,132 @@ onBeforeUnmount(() => {
     box-shadow: 0 0 18px var(--cinema-accent-glow);
 }
 
+.visual-mode-dropdown {
+    flex: 0 0 auto;
+    position: relative;
+    z-index: 1070;
+}
+
+.visual-mode-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 31px;
+    padding: 0 0.7rem;
+    color: var(--cinema-text);
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+    border: 1px solid var(--cinema-border-strong);
+    border-radius: 999px;
+    background: var(--cinema-surface-faint);
+    box-shadow: inset 0 1px 0 var(--cinema-border-soft);
+    transition: color var(--cinema-mode-transition), background var(--cinema-mode-transition), border-color var(--cinema-mode-transition), box-shadow var(--cinema-mode-transition);
+}
+
+.visual-mode-toggle:hover,
+.visual-mode-toggle:focus-visible,
+.visual-mode-toggle.show {
+    color: var(--cinema-text-strong);
+    background: var(--cinema-surface-hover);
+    border-color: var(--cinema-accent-border);
+    box-shadow: 0 10px 24px var(--cinema-accent-glow);
+}
+
+.visual-mode-toggle:focus-visible {
+    outline: 0;
+}
+
+.visual-mode-label {
+    color: var(--cinema-text-muted);
+    font-weight: 600;
+}
+
+.visual-mode-current {
+    color: var(--cinema-text-strong);
+}
+
+.visual-mode-menu {
+    z-index: 4000;
+    min-width: 292px;
+    max-width: min(340px, calc(100vw - 28px));
+    padding: 0.45rem;
+    border-color: var(--cinema-border-strong);
+    box-shadow: var(--cinema-shadow-panel);
+}
+
+.visual-mode-option {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.55rem 0.65rem;
+    border-radius: var(--cinema-radius-sm);
+    font-size: 0.86rem;
+    white-space: normal;
+}
+
+.visual-mode-option-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+}
+
+.visual-mode-option-name {
+    color: var(--cinema-text-strong);
+    font-weight: 800;
+}
+
+.visual-mode-option-meta,
+.visual-mode-option-hint {
+    display: block;
+    color: var(--cinema-text-muted);
+    font-size: 0.74rem;
+    line-height: 1.35;
+}
+
+.visual-mode-option-hint {
+    color: var(--cinema-text-subtle);
+}
+
+.visual-mode-recommendation {
+    flex: 0 0 auto;
+    padding: 0.12rem 0.42rem;
+    color: var(--cinema-blue-text);
+    font-size: 0.66rem;
+    font-weight: 800;
+    border: 1px solid var(--cinema-blue-border);
+    border-radius: 999px;
+    background: var(--cinema-blue-soft);
+}
+
+.visual-mode-option.active {
+    color: var(--cinema-text-strong) !important;
+    background: var(--cinema-accent) !important;
+}
+
+.visual-mode-option.active .visual-mode-option-name,
+.visual-mode-option.active .visual-mode-option-meta,
+.visual-mode-option.active .visual-mode-option-hint {
+    color: var(--cinema-text-strong);
+}
+
+.visual-mode-option.active .visual-mode-recommendation {
+    color: var(--cinema-text-strong);
+    border-color: var(--cinema-border-strong);
+    background: var(--cinema-surface-faint);
+}
+
+.visual-mode-option.recommended:not(.active) {
+    box-shadow: inset 0 0 0 1px var(--cinema-blue-border);
+}
+
 .guest-layout .main-container {
     width: 100%;
     padding-top: var(--cinema-space-page-y);
     padding-bottom: var(--cinema-space-page-bottom);
     min-height: 100vh;
+    transition: padding var(--cinema-mode-transition);
 }
 
 .guest-layout :deep(.dynamic-page > .row) {
@@ -569,6 +842,83 @@ onBeforeUnmount(() => {
     filter: invert(1);
 }
 
+.mode-spotlight {
+    background: var(--cinema-spotlight-bg);
+    --cinema-navbar-bg: rgba(2, 3, 7, 0.92);
+    --cinema-footer-bg: rgba(2, 3, 7, 0.92);
+    --cinema-surface: var(--cinema-spotlight-panel);
+    --cinema-border: var(--cinema-spotlight-border);
+    --cinema-body-gradient: var(--cinema-spotlight-bg);
+}
+
+.mode-spotlight .header-navbar {
+    box-shadow: 0 18px 52px rgba(0, 0, 0, 0.42);
+}
+
+.mode-spotlight .brand-link::before {
+    height: 28px;
+    box-shadow: 0 0 28px var(--cinema-accent-glow);
+}
+
+.mode-spotlight .visual-mode-toggle {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: var(--cinema-spotlight-border);
+}
+
+.mode-spotlight :deep(.home-hero),
+.mode-spotlight :deep(.listing-hero),
+.mode-spotlight :deep(.taxonomy-hero),
+.mode-spotlight :deep(.upload-detail-hero),
+.mode-spotlight :deep(.article-shell) {
+    border-color: var(--cinema-spotlight-border);
+    box-shadow: var(--cinema-spotlight-shadow);
+}
+
+.mode-spotlight :deep(.home-section-card),
+.mode-spotlight :deep(.listing-card),
+.mode-spotlight :deep(.filter-listing-card) {
+    background: var(--cinema-spotlight-panel);
+    border-color: var(--cinema-spotlight-border);
+    box-shadow: var(--cinema-spotlight-shadow);
+}
+
+.mode-spotlight :deep(.upload-card),
+.mode-spotlight :deep(.upload-card-2) {
+    border-color: var(--cinema-spotlight-border);
+    box-shadow: var(--cinema-shadow-card);
+}
+
+.mode-spotlight :deep(.upload-card:hover),
+.mode-spotlight :deep(.upload-card-2:hover) {
+    box-shadow: var(--cinema-spotlight-shadow);
+}
+
+.mode-compact .main-container {
+    padding-top: var(--cinema-compact-space-y);
+    padding-bottom: clamp(22px, 3vw, 38px);
+}
+
+.mode-compact :deep(.dynamic-page > .row) {
+    --bs-gutter-y: 0.85rem;
+}
+
+.mode-compact :deep(.home-hero),
+.mode-compact :deep(.listing-hero),
+.mode-compact :deep(.taxonomy-hero),
+.mode-compact :deep(.upload-detail-hero),
+.mode-compact :deep(.article-shell),
+.mode-compact :deep(.home-section-card),
+.mode-compact :deep(.listing-card),
+.mode-compact :deep(.filter-listing-card) {
+    padding-top: clamp(18px, 3vw, 30px);
+    padding-bottom: clamp(18px, 3vw, 30px);
+}
+
+.mode-compact :deep(.upload-card .content-stack),
+.mode-compact :deep(.upload-card-2 .content-stack) {
+    gap: 0.35rem;
+}
+
 .guest-layout .header-navbar .dropdown-portal {
     position: absolute;
     top: 0;
@@ -583,6 +933,37 @@ onBeforeUnmount(() => {
     .guest-layout .container {
         padding-left: 14px;
         padding-right: 14px;
+    }
+
+    .topbar-socials,
+    .topbar-utilities {
+        justify-content: center;
+    }
+
+    .topbar-utilities {
+        row-gap: 0.35rem;
+    }
+
+    .visual-mode-menu {
+        min-width: 210px;
+    }
+
+    .visual-mode-option-meta,
+    .visual-mode-option-hint,
+    .visual-mode-recommendation {
+        display: none;
+    }
+}
+
+@media (min-width: 576px) and (max-width: 991px) {
+    .visual-mode-menu {
+        min-width: 250px;
+    }
+
+    .visual-mode-option-hint {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 }
 </style>

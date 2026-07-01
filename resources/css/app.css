@@ -41,6 +41,8 @@
     --cinema-space-page-y: clamp(18px, 3vw, 34px);
     --cinema-space-page-bottom: clamp(28px, 4vw, 54px);
     --cinema-ad-space-y: 24px;
+    --cinema-mode-transition: 180ms ease;
+    --cinema-compact-space-y: clamp(12px, 2vw, 22px);
     --cinema-shadow-card: 0 18px 50px rgba(0, 0, 0, 0.28);
     --cinema-shadow-card-hover: 0 20px 48px rgba(0, 0, 0, 0.36);
     --cinema-shadow-panel: 0 24px 70px rgba(0, 0, 0, 0.34);
@@ -82,4 +84,11 @@
         radial-gradient(circle at 18% 0%, rgba(229, 9, 20, 0.2), transparent 28%),
         radial-gradient(circle at 86% 18%, rgba(247, 201, 72, 0.12), transparent 24%),
         linear-gradient(180deg, var(--cinema-bg-soft) 0%, var(--cinema-bg) 44%, var(--cinema-bg-deep) 100%);
+    --cinema-spotlight-bg:
+        radial-gradient(circle at 50% -8%, rgba(229, 9, 20, 0.22), transparent 24%),
+        radial-gradient(circle at 86% 20%, rgba(37, 99, 235, 0.14), transparent 26%),
+        linear-gradient(180deg, #030407 0%, #07080d 42%, #020306 100%);
+    --cinema-spotlight-panel: rgba(9, 12, 20, 0.88);
+    --cinema-spotlight-border: rgba(255, 255, 255, 0.14);
+    --cinema-spotlight-shadow: 0 30px 90px rgba(0, 0, 0, 0.52);
 }
