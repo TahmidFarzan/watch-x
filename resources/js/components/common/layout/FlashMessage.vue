@@ -77,9 +77,22 @@ watch(
                 <button type="button" class="btn-close btn-close-white" aria-label="Close"
                     @click="dismiss(message.id)"></button>
             </div>
-            <div class="toast-body bg-white">
+            <div class="toast-body">
                 {{ message.body }}
             </div>
         </div>
     </div>
 </template>
+
+<style scoped>
+.toast {
+    color: var(--cinema-text);
+    background: var(--cinema-surface);
+    border: 1px solid var(--cinema-border);
+}
+
+.toast-body {
+    color: var(--cinema-text-soft);
+    background: var(--cinema-surface);
+}
+</style>

@@ -126,7 +126,7 @@ onMounted(async () => {
     <div class="dynamic-page upload-page">
         <div class="row g-3">
             <div class="col-md-12">
-                <div class="card shadow-sm">
+                <div class="card upload-detail-hero">
                     <div class="card-body">
                         <div class="row g-4 align-items-start">
                             <div class="col-md-4 text-center">
@@ -140,27 +140,27 @@ onMounted(async () => {
                                 <div class="d-flex flex-column h-100">
                                     <UploadBadge :upload="upload" :showBadge="true" />
 
-                                    <h3 class="mb-1">{{ upload?.name }}</h3>
+                                    <h1 class="upload-title">{{ upload?.name }}</h1>
 
-                                    <p v-if="upload?.brief" class="text-muted mb-1">
+                                    <p v-if="upload?.brief" class="upload-brief">
                                         {{ upload.brief }}
                                     </p>
 
-                                    <p v-if="upload?.released_date" class="text-muted mb-2">
+                                    <p v-if="upload?.released_date" class="text-muted mb-2 release-date">
                                         <b>Released:</b>
                                         {{ formatDate(upload.released_date) }}
                                     </p>
 
                                     <UploadMetaView :upload="upload" :showUploadTag="true" />
 
-                                    <p v-if="upload?.show_hit_count" class="text-muted mb-t">
+                                    <p v-if="upload?.show_hit_count" class="text-muted mb-0 mt-2">
                                         <b>Views:</b>
                                         {{ upload?.hit_count }}
                                     </p>
 
                                     <div v-if="showSocialShare"
                                         class="share-box mt-3 d-flex align-items-center flex-wrap gap-2">
-                                        <span class="fw-semibold me-2">Share:</span>
+                                        <span class="fw-semibold me-2">Share</span>
 
                                         <ShareNetwork v-for="network in shareNetworks" :key="network" :network="network"
                                             :url="upload?.public_url" :title="upload?.name"
@@ -186,9 +186,9 @@ onMounted(async () => {
             </div>
 
             <div v-if="upload?.description" class="col-md-12">
-                <div class="card shadow-sm">
+                <div class="card content-panel">
                     <div class="card-body">
-                        <h5>Description</h5>
+                        <h2 class="panel-title">Description</h2>
                         <div class="upload-description" v-html="upload.description"></div>
                     </div>
                 </div>
@@ -199,14 +199,14 @@ onMounted(async () => {
             </div>
 
             <div v-if="upload?.upload_download_links?.length" class="col-md-12">
-                <div class="card shadow-sm">
+                <div class="card content-panel">
                     <div class="card-body">
-                        <h5 class="mb-3">Download Links</h5>
+                        <h2 class="panel-title">Download links</h2>
 
                         <div class="d-flex flex-wrap gap-2">
                             <a v-for="(link, i) in upload.upload_download_links" :key="link.id"
                                 :variant="buttonVariants[i % buttonVariants.length]" :href="link.url"
-                                class="btn btn-primary btn-sm">
+                                class="btn btn-primary download-btn">
                                 Download {{ i + 1 }}
                                 <span v-if="link.upload_download_resolution">
                                     ({{ link.upload_download_resolution.name }})
@@ -230,8 +230,60 @@ onMounted(async () => {
     cursor: zoom-in;
 }
 
+.upload-detail-hero {
+    overflow: hidden;
+    color: var(--cinema-text);
+    border: 1px solid var(--cinema-border);
+    border-radius: var(--cinema-radius);
+    background: var(--cinema-hero-detail-bg);
+    box-shadow: var(--cinema-shadow-panel);
+}
+
+.content-panel {
+    color: var(--cinema-text);
+    background: var(--cinema-surface);
+    border: 1px solid var(--cinema-border);
+    border-radius: var(--cinema-radius);
+    box-shadow: var(--cinema-shadow-card);
+}
+
 .dynamic-page.upload-page .upload-thumb-small .image-blur-wrapper {
     aspect-ratio: 2 / 3;
+    overflow: hidden;
+    border-radius: 8px;
+    box-shadow: 0 24px 60px var(--cinema-shadow-strong);
+}
+
+.dynamic-page.upload-page .upload-thumb-small :deep(img),
+.dynamic-page.upload-page .upload-thumb-small :deep(.real) {
+    object-fit: cover;
+}
+
+.upload-title {
+    color: var(--cinema-text-strong);
+    font-size: clamp(1.8rem, 4vw, 3.4rem);
+    font-weight: 850;
+    line-height: 1.08;
+    margin: 0.75rem 0;
+}
+
+.upload-brief {
+    color: var(--cinema-text-soft);
+    font-size: 1.02rem;
+    line-height: 1.7;
+    margin-bottom: 1rem;
+}
+
+.release-date b,
+.upload-page b {
+    color: var(--cinema-text-soft);
+}
+
+.panel-title {
+    color: var(--cinema-text-strong);
+    font-size: 1.25rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
 }
 
 .dynamic-page.upload-page .upload-description img {
@@ -242,7 +294,26 @@ onMounted(async () => {
     margin: 12px auto;
     object-fit: contain;
     border-radius: 8px;
-    background: #f4f4f4;
+    background: var(--cinema-poster-bg);
+    border: 1px solid var(--cinema-border);
+}
+
+.dynamic-page.upload-page .upload-description {
+    color: var(--cinema-text-soft);
+    line-height: 1.8;
+}
+
+.dynamic-page.upload-page .upload-description :deep(a) {
+    color: var(--cinema-sky);
+}
+
+.download-btn {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 8px;
+    font-weight: 750;
 }
 
 .dynamic-page.upload-page .share-box .share-btn {
@@ -255,31 +326,31 @@ onMounted(async () => {
 }
 
 .dynamic-page.upload-page .share-btn .fa-facebook-f {
-    color: #1877f2;
+    color: var(--cinema-social-facebook);
 }
 
 .dynamic-page.upload-page .share-btn .fa-twitter {
-    color: #1da1f2;
+    color: var(--cinema-social-twitter);
 }
 
 .dynamic-page.upload-page .share-btn .fa-whatsapp {
-    color: #25d366;
+    color: var(--cinema-social-whatsapp);
 }
 
 .dynamic-page.upload-page .share-btn .fa-telegram {
-    color: #0088cc;
+    color: var(--cinema-social-telegram);
 }
 
 .dynamic-page.upload-page .share-btn .fa-linkedin-in {
-    color: #0a66c2;
+    color: var(--cinema-social-linkedin);
 }
 
 .dynamic-page.upload-page .share-btn .fa-reddit-alien {
-    color: #ff4500;
+    color: var(--cinema-social-reddit);
 }
 
 .dynamic-page.upload-page .share-btn .fa-envelope {
-    color: #6c757d;
+    color: var(--cinema-social-email);
 }
 
 </style>

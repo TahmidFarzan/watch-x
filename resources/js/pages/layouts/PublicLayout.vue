@@ -182,9 +182,9 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="guest-layout">
+    <div class="guest-layout cinematic-public-layout">
 
-        <div class="topbar bg-dark text-white">
+        <div class="topbar text-white">
             <div class="container">
                 <div class="row g-2 align-items-center">
                     <div class="col-md-6">
@@ -269,11 +269,11 @@ onBeforeUnmount(() => {
             </div>
         </div>
 
-        <div class="header-navbar bg-dark text-white shadow-sm pt-1 pb-1" ref="headerNavbar">
+        <div class="header-navbar text-white shadow-sm pt-1 pb-1" ref="headerNavbar">
             <div class="container">
                 <div class="row g-2 align-items-center">
                     <div class="col-md-3 d-none d-md-block">
-                        <a :href="route('home')" class="btn btn-link text-white text-decoration-none">
+                        <a :href="route('home')" class="brand-link text-white text-decoration-none">
                             {{ appName }}
                         </a>
                     </div>
@@ -289,7 +289,7 @@ onBeforeUnmount(() => {
                     </div>
 
                     <div class="col d-md-none">
-                        <a :href="route('home')" class="btn btn-link text-white text-decoration-none float-start">
+                        <a :href="route('home')" class="brand-link text-white text-decoration-none float-start">
                             {{ appName }}
                         </a>
                     </div>
@@ -326,16 +326,16 @@ onBeforeUnmount(() => {
 
         <FlashMessage />
 
-        <div class="container my-3 flex-grow-1 main-container">
+        <main class="container flex-grow-1 main-container">
             <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.TOP" />
 
             <slot />
 
             <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BOTTOM" />
-        </div>
+        </main>
 
 
-        <footer class="footer bg-light py-2 mt-1">
+        <footer class="footer py-3 mt-4">
             <div class="container">
                 <div class="row g-3 align-items-center">
                     <div class="col-md-8">
@@ -384,3 +384,205 @@ onBeforeUnmount(() => {
     </div>
 </template>
 
+<style scoped>
+.guest-layout {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    color: var(--cinema-text);
+    background: var(--cinema-body-gradient);
+    font-family: var(--cinema-font-family);
+    --bs-body-color: var(--cinema-text);
+    --bs-body-bg: var(--cinema-bg);
+    --bs-border-color: var(--cinema-border);
+    --bs-secondary-color: var(--cinema-text-muted);
+}
+
+.topbar,
+.header-navbar {
+    background: var(--cinema-navbar-bg);
+    border-color: var(--cinema-border);
+    backdrop-filter: var(--cinema-glass-blur);
+}
+
+.topbar {
+    border-bottom: 1px solid var(--cinema-border-soft);
+}
+
+.guest-layout .header-navbar {
+    z-index: 1040;
+    border-bottom: 1px solid var(--cinema-border);
+    transition: box-shadow 0.3s ease;
+}
+
+.guest-layout .brand-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0;
+    text-transform: uppercase;
+}
+
+.guest-layout .brand-link::before {
+    content: "";
+    width: 10px;
+    height: 24px;
+    margin-right: 10px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, var(--cinema-accent), var(--cinema-orange));
+    box-shadow: 0 0 18px var(--cinema-accent-glow);
+}
+
+.guest-layout .main-container {
+    width: 100%;
+    padding-top: var(--cinema-space-page-y);
+    padding-bottom: var(--cinema-space-page-bottom);
+    min-height: 100vh;
+}
+
+.guest-layout :deep(.dynamic-page > .row) {
+    --bs-gutter-y: 1.25rem;
+}
+
+.guest-layout :deep(.btn-primary) {
+    --bs-btn-bg: var(--cinema-accent);
+    --bs-btn-border-color: var(--cinema-accent);
+    --bs-btn-hover-bg: var(--cinema-accent-hover);
+    --bs-btn-hover-border-color: var(--cinema-accent-hover);
+    --bs-btn-active-bg: var(--cinema-accent-active);
+    --bs-btn-active-border-color: var(--cinema-accent-active);
+    box-shadow: 0 10px 24px var(--cinema-accent-glow);
+}
+
+.guest-layout :deep(.btn-outline-primary) {
+    --bs-btn-color: var(--cinema-text);
+    --bs-btn-border-color: var(--cinema-border-strong);
+    --bs-btn-hover-bg: var(--cinema-accent);
+    --bs-btn-hover-border-color: var(--cinema-accent);
+}
+
+.guest-layout :deep(.form-control),
+.guest-layout :deep(.form-select) {
+    color: var(--cinema-text);
+    background: var(--cinema-input-bg);
+    border-color: var(--cinema-input-border);
+}
+
+.guest-layout :deep(.form-control:focus),
+.guest-layout :deep(.form-select:focus) {
+    color: var(--cinema-text-strong);
+    background: var(--cinema-input-bg-focus);
+    border-color: var(--cinema-focus-ring);
+    box-shadow: var(--cinema-shadow-focus);
+}
+
+.guest-layout :deep(.form-control::placeholder) {
+    color: var(--cinema-input-placeholder);
+}
+
+.guest-layout :deep(.text-muted),
+.guest-layout :deep(.form-check-label) {
+    color: var(--cinema-text-muted) !important;
+}
+
+.topbar a,
+.footer a {
+    color: var(--cinema-link-muted) !important;
+}
+
+.topbar a:hover,
+.footer a:hover {
+    color: var(--cinema-text-strong) !important;
+}
+
+.topbar .overflow-x-auto,
+.header-navbar .overflow-x-auto,
+.footer .overflow-x-auto {
+    cursor: grab;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: var(--cinema-swiper-bullet) transparent;
+}
+
+.topbar .overflow-x-auto:active,
+.header-navbar .overflow-x-auto:active,
+.footer .overflow-x-auto:active {
+    cursor: grabbing;
+}
+
+.topbar .overflow-x-auto::-webkit-scrollbar,
+.header-navbar .overflow-x-auto::-webkit-scrollbar,
+.footer .overflow-x-auto::-webkit-scrollbar {
+    height: 1px;
+}
+
+.topbar .overflow-x-auto::-webkit-scrollbar-track,
+.header-navbar .overflow-x-auto::-webkit-scrollbar-track,
+.footer .overflow-x-auto::-webkit-scrollbar-track {
+    background: var(--cinema-surface-faint);
+}
+
+.topbar .overflow-x-auto::-webkit-scrollbar-thumb,
+.header-navbar .overflow-x-auto::-webkit-scrollbar-thumb,
+.footer .overflow-x-auto::-webkit-scrollbar-thumb {
+    background-color: var(--cinema-swiper-bullet);
+    border-radius: 10px;
+}
+
+.footer {
+    color: var(--cinema-text-muted);
+    background: var(--cinema-footer-bg);
+    border-top: 1px solid var(--cinema-border);
+    backdrop-filter: var(--cinema-glass-blur);
+}
+
+.dropdown-menu,
+.modal-content,
+.offcanvas {
+    color: var(--cinema-text);
+    background: var(--cinema-surface);
+    border-color: var(--cinema-border);
+}
+
+.dropdown-item,
+.dropdown-header {
+    color: var(--cinema-text-soft) !important;
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+    color: var(--cinema-text-strong) !important;
+    background: var(--cinema-surface-hover);
+}
+
+.modal-header,
+.modal-footer {
+    border-color: var(--cinema-border);
+}
+
+.offcanvas .btn-close {
+    filter: invert(1);
+}
+
+.guest-layout .header-navbar .dropdown-portal {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    width: 100%;
+    height: 100%;
+    z-index: 3000;
+}
+
+@media (max-width: 575px) {
+    .guest-layout .container {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+}
+</style>

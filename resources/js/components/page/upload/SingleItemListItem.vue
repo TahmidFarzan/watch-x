@@ -27,15 +27,17 @@ function goToUpload() {
 .list-item {
     display: flex;
     gap: 14px;
-    padding: 10px;
-    border-radius: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
     cursor: pointer;
-    background: #fff;
-    transition: background-color 0.15s ease;
+    background: var(--cinema-surface-faint);
+    border: 1px solid var(--cinema-border-soft);
+    transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .list-item:hover {
-    background-color: #f8f9fa;
+    background-color: var(--cinema-accent-hover-bg);
+    border-color: var(--cinema-accent-soft);
 }
 
 .list-item .image-box {
@@ -43,7 +45,7 @@ function goToUpload() {
     aspect-ratio: 16 / 9;
     border-radius: 8px;
     overflow: hidden;
-    background: #f2f2f2;
+    background: var(--cinema-poster-bg);
     flex-shrink: 0;
 }
 
@@ -64,7 +66,7 @@ function goToUpload() {
 }
 
 .list-item .title a {
-    color: #212529;
+    color: var(--cinema-text-soft);
     background-image: linear-gradient(currentColor, currentColor);
     background-size: 0% 1px;
     background-position: 0 100%;
@@ -73,7 +75,7 @@ function goToUpload() {
 }
 
 .list-item:hover .title a {
-    color: #0d6efd;
+    color: var(--cinema-text-strong);
     background-size: 100% 1px;
 }
 </style>

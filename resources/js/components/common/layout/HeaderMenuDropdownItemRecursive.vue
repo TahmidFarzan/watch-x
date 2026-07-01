@@ -46,23 +46,25 @@ const showSub = ref(false)
 .dropdown-item .dropdown-link {
     display: block;
     padding: 0.5rem 1rem;
-    color: #fff;
+    color: var(--cinema-text-soft);
     text-decoration: none;
     white-space: nowrap;
     transition: background 0.2s ease;
 }
 
 .dropdown-item .dropdown-link:hover {
-    background: #495057;
+    color: var(--cinema-text-strong);
+    background: var(--cinema-accent-soft);
 }
 
 .dropdown-item .sub-dropdown {
     position: absolute;
     top: 0;
     left: 100%;
-    background: #343a40;
-    border-radius: 4px;
-    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .2);
+    background: var(--cinema-submenu-bg);
+    border: 1px solid var(--cinema-border);
+    border-radius: 8px;
+    box-shadow: 0 18px 48px var(--cinema-hero-shadow);
     z-index: 4100;
 }
 

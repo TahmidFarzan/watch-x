@@ -11,9 +11,9 @@ const loaded = ref(false);
 
 <template>
     <div class="image-blur-wrapper" :class="{ loaded }">
-        <img :src="src + '?w=40&blur=30'" class="blur" aria-hidden="true" alt="alt" />
+        <img :src="src + '?w=40&blur=30'" class="blur" aria-hidden="true" :alt="alt" />
 
-        <img :src="src" class="img-fluid real" loading="lazy" @load="loaded = true" alt="alt">
+        <img :src="src" class="img-fluid real" loading="lazy" @load="loaded = true" :alt="alt">
     </div>
 </template>
 

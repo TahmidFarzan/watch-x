@@ -53,12 +53,21 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div title="All" class="card shadow-sm">
+    <section title="All" class="card home-section-card all-release-section">
         <div class="card-body">
+            <div class="section-heading">
+                <p class="section-kicker">Library</p>
+                <h2>All releases</h2>
+            </div>
             <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
                 <div v-for="upload in items" :key="upload.id" class="col">
                     <UploadSingleItemCard :upload="upload" :showLatestReleaseBadge="false" />
                 </div>
+            </div>
+
+            <div v-if="loadedOnce && !items.length" class="empty-state">
+                <h3>No releases found</h3>
+                <p>The catalog is empty for now.</p>
             </div>
 
             <div class="text-center mt-3">
@@ -68,5 +77,45 @@ onMounted(async () => {
                 </button>
             </div>
         </div>
-    </div>
+    </section>
 </template>
+
+<style scoped>
+.all-release-section {
+    color: var(--cinema-text);
+    background: var(--cinema-surface);
+    border: 1px solid var(--cinema-border);
+    border-radius: var(--cinema-radius);
+    box-shadow: var(--cinema-shadow-card);
+}
+
+.section-heading {
+    margin-bottom: 1rem;
+}
+
+.section-kicker {
+    margin-bottom: 0.2rem;
+    color: var(--cinema-gold);
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.section-heading h2 {
+    color: var(--cinema-text-strong);
+    font-size: clamp(1.35rem, 3vw, 2rem);
+    font-weight: 800;
+    margin: 0;
+}
+
+.empty-state {
+    color: var(--cinema-text-muted);
+    text-align: center;
+    padding: 42px 16px;
+}
+
+.empty-state h3 {
+    color: var(--cinema-text);
+    font-size: 1.1rem;
+}
+</style>

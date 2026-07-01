@@ -55,34 +55,34 @@ const toggle = () => (open.value = !open.value)
 }
 
 .offcanvas-menu-item .menu-split .menu-link {
-    color: #212529;
+    color: var(--cinema-text-soft);
     font-weight: 500;
     transition: background 0.2s, color 0.2s;
 }
 
 .offcanvas-menu-item .menu-split .menu-link:hover {
-    background: rgba(0, 0, 0, 0.05);
-    color: #0d6efd;
+    background: var(--cinema-surface-hover);
+    color: var(--cinema-text-strong);
 }
 
 .offcanvas-menu-item .menu-split .submenu-toggle {
     border: none;
     background: none;
     cursor: pointer;
-    color: #212529;
+    color: var(--cinema-text-soft);
     transition: color 0.2s, background 0.2s;
 }
 
 .offcanvas-menu-item .menu-split .submenu-toggle:hover {
-    color: #0d6efd;
-    background: rgba(0, 0, 0, 0.05);
+    color: var(--cinema-text-strong);
+    background: var(--cinema-surface-hover);
     border-radius: 4px;
 }
 
 .offcanvas-menu-item .slide .offcanvas-submenu {
     margin: 0;
     padding-left: 0.5rem;
-    border-left: 2px solid rgba(0, 0, 0, 0.1);
+    border-left: 2px solid var(--cinema-border);
 }
 
 .offcanvas-menu-item .slide .offcanvas-submenu .menu-link,

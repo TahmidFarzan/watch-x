@@ -156,8 +156,15 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div class="card shadow-sm">
+    <section class="card home-section-card top-section-card">
         <div class="card-body">
+            <div class="section-heading">
+                <div>
+                    <p class="section-kicker">Fresh queue</p>
+                    <h2>Latest added</h2>
+                </div>
+                <span v-if="hasPopular" class="section-meta">Popular picks</span>
+            </div>
             <div class="row g-3">
 
                 <div :class="{
@@ -175,6 +182,11 @@ onMounted(async () => {
                                     <UploadSingleItemCard2 :upload="upload" />
                                 </SwiperSlide>
                             </Swiper>
+
+                            <div v-if="!currentItems.length" class="empty-state">
+                                <h3>Nothing added yet</h3>
+                                <p>New titles will appear here as soon as they are published.</p>
+                            </div>
 
                             <div class="swiper-pagination latest-added-pagination mb-2"></div>
 
@@ -214,20 +226,67 @@ onMounted(async () => {
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 </template>
 
 <style scoped>
+.home-section-card,
+.latest-added-section,
+.popular-section {
+    color: var(--cinema-text);
+    background: var(--cinema-surface);
+    border: 1px solid var(--cinema-border);
+    border-radius: var(--cinema-radius);
+    box-shadow: var(--cinema-shadow-card);
+}
+
+.section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.section-kicker {
+    margin-bottom: 0.2rem;
+    color: var(--cinema-gold);
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.section-heading h2 {
+    color: var(--cinema-text-strong);
+    font-size: clamp(1.35rem, 3vw, 2rem);
+    font-weight: 800;
+    margin: 0;
+}
+
+.section-meta {
+    color: var(--cinema-text-muted);
+    font-size: 0.85rem;
+}
+
 .latest-added-section .swiper-pagination.latest-added-pagination {
     position: static !important;
     text-align: center;
+}
+
+.latest-added-section :deep(.swiper-pagination-bullet) {
+    background: var(--cinema-swiper-bullet);
+    opacity: 1;
+}
+
+.latest-added-section :deep(.swiper-pagination-bullet-active) {
+    background: var(--cinema-swiper-bullet-active);
 }
 
 .popular-section .popular-scroll {
     max-height: calc(3 * 72px);
     overflow-y: auto;
     scrollbar-width: thin;
-    scrollbar-color: #cfd4da transparent;
+    scrollbar-color: var(--cinema-scroll-thumb) transparent;
 }
 
 .popular-section .popular-scroll::-webkit-scrollbar {
@@ -239,11 +298,27 @@ onMounted(async () => {
 }
 
 .popular-section .popular-scroll::-webkit-scrollbar-thumb {
-    background-color: #cfd4da;
+    background-color: var(--cinema-scroll-thumb);
     border-radius: 6px;
 }
 
 .popular-section .popular-scroll::-webkit-scrollbar-thumb:hover {
-    background-color: #adb5bd;
+    background-color: var(--cinema-scroll-thumb-hover);
+}
+
+.popular-section .list-group-item {
+    background: transparent;
+    border-color: var(--cinema-border);
+}
+
+.empty-state {
+    color: var(--cinema-text-muted);
+    text-align: center;
+    padding: 42px 16px;
+}
+
+.empty-state h3 {
+    color: var(--cinema-text);
+    font-size: 1.1rem;
 }
 </style>

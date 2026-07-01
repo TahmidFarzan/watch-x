@@ -98,10 +98,16 @@ const paginationOnly = computed(() => {
             :href="route('feeds.latest-uploads', { feedType: 'atom' })" />
     </Head>
 
-    <div class="dynamic-page latest-page">
+    <div class="dynamic-page latest-page listing-page">
+        <section class="listing-hero">
+            <p class="eyebrow">Latest feed</p>
+            <h1>{{ page?.title || 'Latest uploads' }}</h1>
+            <p v-if="page?.brief" class="hero-copy">{{ page.brief }}</p>
+        </section>
+
         <div class="row g-3">
             <div class="col-md-12">
-                <div class="card shadow-sm">
+                <div class="card listing-card">
                     <div class="card-body">
                         <div class="row row-cols-1 row-cols-md-1 g-3">
 
@@ -111,10 +117,14 @@ const paginationOnly = computed(() => {
                             </div>
 
                             <div class="col">
-                                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-2">
+                                <div v-if="uploads?.data?.length" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-2">
                                     <div v-for="(upload, index) in uploads.data" :key="index" class="col">
                                         <UploadSingleItemCard :upload="upload" />
                                     </div>
+                                </div>
+                                <div v-else class="empty-state">
+                                    <h2>No uploads found</h2>
+                                    <p>New titles will appear here once they are published.</p>
                                 </div>
 
                                 <ModelPagination :pagination="paginationOnly" />
@@ -131,3 +141,53 @@ const paginationOnly = computed(() => {
         </div>
     </div>
 </template>
+
+<style scoped>
+.listing-card {
+    color: var(--cinema-text);
+    background: var(--cinema-surface);
+    border: 1px solid var(--cinema-border);
+    border-radius: var(--cinema-radius);
+    box-shadow: var(--cinema-shadow-card);
+}
+
+.listing-hero {
+    margin-bottom: 1.25rem;
+    padding: clamp(24px, 4vw, 42px);
+    border: 1px solid var(--cinema-border);
+    border-radius: 8px;
+    background: var(--cinema-hero-listing-bg);
+}
+
+.eyebrow {
+    margin-bottom: 0.55rem;
+    color: var(--cinema-gold);
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.listing-hero h1 {
+    color: var(--cinema-text-strong);
+    font-size: clamp(1.9rem, 4vw, 3.5rem);
+    font-weight: 850;
+    margin: 0;
+}
+
+.hero-copy {
+    max-width: 760px;
+    color: var(--cinema-text-soft);
+    margin: 0.85rem 0 0;
+}
+
+.empty-state {
+    color: var(--cinema-text-muted);
+    text-align: center;
+    padding: 46px 16px;
+}
+
+.empty-state h2 {
+    color: var(--cinema-text);
+    font-size: 1.2rem;
+}
+</style>

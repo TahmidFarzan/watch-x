@@ -46,10 +46,6 @@ class PageController extends Controller
     {
         $page = $this->pageService->latestPage();
 
-        if ($request->query()) {
-            return $this->pageService->uploads($request, true, true);
-        }
-
         $uploads = $this->pageService->uploads($request, false, false);
 
         return Inertia::render('Latest', [

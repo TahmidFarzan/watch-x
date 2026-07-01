@@ -54,32 +54,96 @@ const metaKeywords = computed(() => {
     <Head title="Home" />
 
     <div class="dynamic-page home-page">
-        <div class="row g-3">
-
-            <div class="col-md-12">
+        <section class="home-hero">
+            <p class="eyebrow">Stream, discover, download</p>
+            <h1>{{ page?.title || 'Watch the latest releases' }}</h1>
+            <p v-if="page?.brief" class="hero-copy">{{ page.brief }}</p>
+            <div class="hero-search">
                 <HomeSearch />
             </div>
+        </section>
 
-            <div class="col-md-12">
+        <div class="row g-3">
+
+            <div class="col-md-12 section-panel">
                 <HomeTopSection />
             </div>
 
             <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BETWEEN" />
 
-            <div class="col-md-12">
+            <div class="col-md-12 section-panel">
                 <HomeTrendingSection />
             </div>
 
-            <div class="col-md-12">
+            <div class="col-md-12 section-panel">
                 <HomeLatestReleaseSection />
             </div>
 
             <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BETWEEN" />
 
-            <div class="col-md-12">
+            <div class="col-md-12 section-panel">
                 <HomeAllReleaseSection />
             </div>
 
         </div>
     </div>
 </template>
+
+<style scoped>
+.home-hero {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+    padding: clamp(28px, 5vw, 58px);
+    border: 1px solid var(--cinema-border);
+    border-radius: 8px;
+    background: var(--cinema-hero-home-bg);
+    box-shadow: 0 28px 80px var(--cinema-hero-shadow);
+}
+
+.home-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(var(--cinema-grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--cinema-grid-line) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: linear-gradient(90deg, black, transparent 78%);
+    pointer-events: none;
+}
+
+.home-hero > * {
+    position: relative;
+    z-index: 1;
+}
+
+.eyebrow {
+    margin-bottom: 0.65rem;
+    color: var(--cinema-gold);
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.home-hero h1 {
+    max-width: 760px;
+    color: var(--cinema-text-strong);
+    font-size: clamp(2rem, 5vw, 4.5rem);
+    font-weight: 850;
+    line-height: 1.04;
+    margin-bottom: 1rem;
+}
+
+.hero-copy {
+    max-width: 680px;
+    color: var(--cinema-text-soft);
+    font-size: 1.05rem;
+    line-height: 1.7;
+}
+
+.hero-search {
+    max-width: 680px;
+    margin-top: 1.5rem;
+}
+</style>

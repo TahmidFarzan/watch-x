@@ -155,12 +155,12 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .ad-wrapper {
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--cinema-border);
     padding: 14px;
-    border-radius: 8px;
-    background: #fafafa;
+    border-radius: var(--cinema-radius);
+    background: var(--cinema-surface-faint);
     text-align: center;
-    margin: 24px auto;
+    margin: var(--cinema-ad-space-y) auto;
     position: relative;
 }
 
@@ -169,9 +169,9 @@ onBeforeUnmount(() => {
     top: -8px;
     left: 12px;
     font-size: 11px;
-    background: #fafafa;
+    background: var(--cinema-bg);
     padding: 0 6px;
-    color: #6b7280;
+    color: var(--cinema-text-muted);
     text-transform: uppercase;
     letter-spacing: 0.05em;
 }

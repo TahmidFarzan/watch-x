@@ -26,7 +26,7 @@ function goToUpload() {
 </script>
 
 <template>
-    <div class="card shadow-sm upload-card-2 h-100 shadow-sm" body-class="p-2" role="button" @click="goToUpload">
+    <div class="card upload-card-2 h-100" body-class="p-2" role="button" @click="goToUpload">
         <div class="card-body">
             <div class="row g-3">
                 <div class="col-md-4 col-lg-3">
@@ -44,7 +44,7 @@ function goToUpload() {
                         </div>
 
                         <h5 class="card-title mt-1 mb-1">
-                            <a :href="upload?.public_url" class="text-dark text-decoration-none card-title" @click.stop>
+                            <a :href="upload?.public_url" class="text-decoration-none card-title-link" @click.stop>
                                 {{ upload?.name }}
                             </a>
                         </h5>
@@ -66,27 +66,38 @@ function goToUpload() {
 
 <style scoped>
 .upload-card-2 {
-    border-radius: 12px;
+    overflow: hidden;
+    border-radius: 8px;
+    color: var(--cinema-text);
+    background: var(--cinema-surface);
+    border: 1px solid var(--cinema-border);
+    box-shadow: var(--cinema-shadow-card);
     cursor: pointer;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .upload-card-2:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    transform: translateY(-4px);
+    border-color: var(--cinema-accent-border);
+    box-shadow: var(--cinema-shadow-card-hover);
 }
 
 .upload-card-2 .image-box {
     width: 100%;
-    aspect-ratio: 16 / 9;
-    background: #f4f4f4;
+    aspect-ratio: 2 / 3;
+    background: var(--cinema-poster-bg);
     overflow: hidden;
-    border-radius: 10px;
+    border-radius: 6px;
+}
+
+.upload-card-2 .image-box :deep(img),
+.upload-card-2 .image-box :deep(.real) {
+    object-fit: cover;
 }
 
 .upload-card-2 .card-title {
-    font-size: 0.95rem;
-    font-weight: 600;
+    font-size: clamp(1.05rem, 2vw, 1.35rem);
+    font-weight: 800;
     line-height: 1.3;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -95,14 +106,10 @@ function goToUpload() {
 }
 
 
-.upload-card-2 .card-title {
-    background: none;
-}
-
-.upload-card-2 .card-title a {
+.upload-card-2 .card-title-link {
     display: inline-block;
     position: relative;
-    color: inherit;
+    color: var(--cinema-text);
     text-decoration: none;
     background-image: linear-gradient(currentColor, currentColor);
     background-size: 0% 1px;
@@ -111,12 +118,13 @@ function goToUpload() {
     transition: color 0.2s ease, background-size 0.25s ease;
 }
 
-.upload-card-2:hover .card-title a {
-    color: #0d6efd;
+.upload-card-2:hover .card-title-link {
+    color: var(--cinema-text-strong);
     background-size: 100% 1px;
 }
 
 .upload-card-2 .brief {
+    color: var(--cinema-text-subtle) !important;
     font-size: 0.9rem;
     line-height: 1.5;
     display: -webkit-box;
@@ -129,5 +137,12 @@ function goToUpload() {
 .upload-card-2 .brief.expanded {
     -webkit-line-clamp: unset;
     overflow: visible;
+}
+
+@media (max-width: 767px) {
+    .upload-card-2 .image-box {
+        max-width: 230px;
+        margin: 0 auto;
+    }
 }
 </style>

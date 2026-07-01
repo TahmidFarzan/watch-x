@@ -81,6 +81,27 @@ const isNext = (label) => label.includes('&raquo;') || label.toLowerCase().inclu
 </template>
 
 <style scoped>
+.pagination {
+    --bs-pagination-color: var(--cinema-text-soft);
+    --bs-pagination-bg: var(--cinema-pagination-bg);
+    --bs-pagination-border-color: var(--cinema-pagination-border);
+    --bs-pagination-hover-color: var(--cinema-text-strong);
+    --bs-pagination-hover-bg: var(--cinema-surface-hover);
+    --bs-pagination-hover-border-color: var(--cinema-border-strong);
+    --bs-pagination-focus-color: var(--cinema-text-strong);
+    --bs-pagination-focus-bg: var(--cinema-surface-hover);
+    --bs-pagination-focus-box-shadow: var(--cinema-shadow-focus);
+    --bs-pagination-active-bg: var(--cinema-pagination-active-bg);
+    --bs-pagination-active-border-color: var(--cinema-pagination-active-bg);
+    --bs-pagination-disabled-color: var(--cinema-text-muted);
+    --bs-pagination-disabled-bg: var(--cinema-surface-faint);
+    --bs-pagination-disabled-border-color: var(--cinema-border-soft);
+}
+
+nav {
+    color: var(--cinema-text-muted);
+}
+
 .pagination .page-item.disabled .page-link {
     pointer-events: none;
     opacity: 0.6;

@@ -101,24 +101,27 @@ onBeforeUnmount(() => {
 }
 
 .menu-item .menu-link {
-    color: #fff;
+    color: var(--cinema-text-soft);
     text-decoration: none;
     padding: 0.5rem 1rem;
     display: inline-block;
     white-space: nowrap;
-    transition: color 0.2s;
+    border-radius: 8px;
+    transition: color 0.2s, background-color 0.2s;
 }
 
 .menu-item .menu-link:hover {
-    color: #f8f9fa;
+    color: var(--cinema-text-strong);
+    background: var(--cinema-surface-hover);
 }
 
 .tele-dropdown {
     position: absolute;
-    background: #343a40;
-    color: #fff;
-    border-radius: 4px;
-    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.2);
+    background: var(--cinema-submenu-bg);
+    color: var(--cinema-text-strong);
+    border: 1px solid var(--cinema-border);
+    border-radius: 8px;
+    box-shadow: 0 18px 48px var(--cinema-hero-shadow);
     z-index: 4000;
     pointer-events: auto;
 }

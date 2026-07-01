@@ -149,21 +149,22 @@ onMounted(async () => {
     </Head>
 
 
-    <div class="dynamic-page upload-tag-uploads-page">
+    <div class="dynamic-page upload-tag-uploads-page listing-page">
         <div class="row g-3">
 
             <div class="col-md-12">
-                <div class="card shadow-sm">
+                <div class="card taxonomy-hero">
                     <div class="card-body">
                         <div class="col-md-12">
                             <div class="row g-2">
                                 <div class="col-md-3">
-                                    <img :src="'/uploads/icons/upload/upload-tags.png'" class="img-fluid img-thumbnail"
+                                    <img :src="'/uploads/icons/upload/upload-tags.png'" class="img-fluid tag-icon"
                                         :alt="uploadTag?.name" />
                                 </div>
                                 <div class="col-md-9">
-                                    <h4>{{ uploadTag?.name }}</h4>
-                                    <p v-if="uploadTag?.brief">{{ uploadTag?.brief }}</p>
+                                    <p class="eyebrow">Tag</p>
+                                    <h1>{{ uploadTag?.name }}</h1>
+                                    <p v-if="uploadTag?.brief" class="hero-copy">{{ uploadTag?.brief }}</p>
                                 </div>
                             </div>
                         </div>
@@ -176,21 +177,21 @@ onMounted(async () => {
             </div>
 
             <div class="col-md-12">
-                <div class="card shadow-sm">
+                <div class="card filter-listing-card">
                     <div class="card-body">
                         <div class="row row-cols-1 row-cols-md-1 g-3">
 
                             <div class="col">
-                                <form @submit.prevent="applyFilter" class="filter-form">
+                                <form @submit.prevent="applyFilter" class="filter-form cinematic-filter">
                                     <div class="row g-3">
                                         <div class="col-md-6 col-lg-4">
                                             <SelectInfinityLoadingApi fieldName="upload_category_id" :form="filterForm"
-                                                :apiUrl="route('search.upload-category-tree') + '?parent_id=' + uploadCategory?.id"
+                                                :apiUrl="route('search.upload-category-tree')"
                                                 :error="filterForm.errors.upload_category_id"
                                                 selectedLabelKey="indentation_name"
                                                 :selectedItem="filterForm?.upload_category_id" selectedValueKey="id"
                                                 apiLabelKey="indentation_name" apiValueKey="id" :multiple="false"
-                                                placeholder="Select category" />
+                                                :useDarkTheme="true" placeholder="Select category" />
                                         </div>
 
                                         <div class="col-md-6 col-lg-3">
@@ -199,7 +200,7 @@ onMounted(async () => {
                                                 :error="filterForm.errors.upload_tag_id" selectedLabelKey="name"
                                                 selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
                                                 :multiple="false" :selectedItem="filterForm?.upload_tag_id"
-                                                placeholder="Select tag" />
+                                                :useDarkTheme="true" placeholder="Select tag" />
                                         </div>
 
                                         <div class="col-md-12 col-lg-5">
@@ -229,7 +230,7 @@ onMounted(async () => {
                                         </div>
 
                                         <div class="col-md-8 col-lg-8">
-                                            <input type="search" v-model="filterForm.search" placeholder="Search ..."
+                                            <input type="search" v-model="filterForm.search" placeholder="Search this tag..."
                                                 class="form-control">
                                         </div>
 
@@ -250,10 +251,14 @@ onMounted(async () => {
                             </div>
 
                             <div class="col">
-                                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-2">
+                                <div v-if="uploads?.data?.length" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-2">
                                     <div v-for="(upload, index) in uploads.data" :key="index" class="col">
                                         <UploadSingleItemCard :upload="upload" />
                                     </div>
+                                </div>
+                                <div v-else class="empty-state">
+                                    <h2>No uploads found</h2>
+                                    <p>Try adjusting the filters or check this tag again later.</p>
                                 </div>
 
                                 <ModelPagination :pagination="paginationOnly" />
@@ -265,3 +270,70 @@ onMounted(async () => {
         </div>
     </div>
 </template>
+
+<style scoped>
+.taxonomy-hero {
+    overflow: hidden;
+    color: var(--cinema-text);
+    background: var(--cinema-surface);
+    border: 1px solid var(--cinema-border);
+    border-radius: var(--cinema-radius);
+    box-shadow: var(--cinema-shadow-card);
+}
+
+.filter-listing-card {
+    color: var(--cinema-text);
+    background: var(--cinema-surface);
+    border: 1px solid var(--cinema-border);
+    border-radius: var(--cinema-radius);
+    box-shadow: var(--cinema-shadow-card);
+}
+
+.tag-icon {
+    width: 100%;
+    max-height: 190px;
+    object-fit: contain;
+    padding: 18px;
+    border: 1px solid var(--cinema-border);
+    border-radius: 8px;
+    background: var(--cinema-surface-faint);
+}
+
+.eyebrow {
+    margin-bottom: 0.45rem;
+    color: var(--cinema-gold);
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.taxonomy-hero h1 {
+    color: var(--cinema-text-strong);
+    font-size: clamp(1.8rem, 4vw, 3.2rem);
+    font-weight: 850;
+    margin-bottom: 0.5rem;
+}
+
+.hero-copy {
+    color: var(--cinema-text-soft);
+    line-height: 1.7;
+}
+
+.cinematic-filter {
+    padding: 16px;
+    border: 1px solid var(--cinema-border);
+    border-radius: 8px;
+    background: var(--cinema-surface-faint);
+}
+
+.empty-state {
+    color: var(--cinema-text-muted);
+    text-align: center;
+    padding: 46px 16px;
+}
+
+.empty-state h2 {
+    color: var(--cinema-text);
+    font-size: 1.2rem;
+}
+</style>

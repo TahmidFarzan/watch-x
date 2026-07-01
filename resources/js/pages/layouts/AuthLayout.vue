@@ -1,6 +1,6 @@
 <template>
     <div class="auth-layout">
-        <div class="header-navbar fixed-top d-flex align-items-center pt-2 pb-2 bg-light">
+        <div class="header-navbar admin-header-navbar fixed-top d-flex align-items-center pt-2 pb-2">
             <div class="container-fluid">
                 <div class="row g-2 align-items-center">
                     <div class="col">
@@ -24,7 +24,7 @@
                             <div class="col">
                                 <ul class="navbar-nav align-items-end">
                                     <div class="dropdown">
-                                        <button type="button" class="btn btn-light dropdown-toggle"
+                                        <button type="button" class="btn admin-profile-toggle dropdown-toggle"
                                             data-bs-toggle="dropdown" aria-expanded="false">
                                             <img :src="authUser?.profile_image_url || '/uploads/icons/auth/user.png'"
                                                 alt="profile" class="rounded-circle me-2" width="25" />
@@ -42,8 +42,7 @@
 
                                             <li>
                                                 <a class="dropdown-item" :class="{
-                                                    active: isCurrentPage('/auth-user/profile/*'),
-                                                    'dropdown-item text-dark': true
+                                                    active: isCurrentPage('/auth-user/profile/*')
                                                 }" :href="route('auth-user.profile.index')">
                                                     <FontAwesomeIcon icon="user" class="me-2" />
                                                     Profile
@@ -52,8 +51,7 @@
 
                                             <li>
                                                 <a class="dropdown-item" :class="{
-                                                    active: isCurrentPage('/auth-user/account/*'),
-                                                    'dropdown-item text-dark': true
+                                                    active: isCurrentPage('/auth-user/account/*')
                                                 }" :href="route('auth-user.account.index')">
                                                     <FontAwesomeIcon icon="user-gear" class="me-2" />
                                                     Account
@@ -134,13 +132,13 @@
             <div class="container-fluid">
                 <div class="row">
                     <div v-if="!offcanvasSidebarEnable" class="col-md-3 col-lg-2">
-                        <div class="border-end h-100 p-2">
+                        <div class="admin-sidebar h-100 p-2">
                             <LayoutAuthMenuItems :authUser="authUser" />
                         </div>
                     </div>
 
                     <div :class="offcanvasSidebarEnable ? 'col-md-12 col-lg-12' : 'col-md-9 col-lg-10'">
-                        <nav v-if="breadcrumbItems.length" class="border border-1 bg-white px-3 py-2 mb-3 rounded-1"
+                        <nav v-if="breadcrumbItems.length" class="admin-breadcrumb px-3 py-2 mb-3 rounded-1"
                             aria-label="breadcrumb">
                             <ol class="breadcrumb mb-0">
                                 <li v-for="(item, i) in breadcrumbItems" :key="i" class="breadcrumb-item"
@@ -161,8 +159,8 @@
             </div>
         </main>
 
-        <footer class="footer py-3 border-top mt-4">
-            <div class="text-center text-muted">
+        <footer class="footer admin-footer py-3 mt-4">
+            <div class="text-center">
                 © {{ currentYear }} {{ appName }}
             </div>
         </footer>
@@ -352,3 +350,202 @@ onBeforeUnmount(() => {
     )
 })
 </script>
+
+<style scoped>
+.auth-layout {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    color: var(--cinema-text-soft);
+    background:
+        radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.22), transparent 30%),
+        radial-gradient(circle at 88% 12%, rgba(8, 145, 178, 0.16), transparent 28%),
+        linear-gradient(180deg, #08111f 0%, #0a0f1a 48%, #060914 100%);
+    font-family: var(--cinema-font-family);
+    --bs-body-color: var(--cinema-text-soft);
+    --bs-body-bg: #08111f;
+    --bs-border-color: var(--cinema-border);
+    --bs-secondary-color: var(--cinema-text-muted);
+}
+
+.admin-header-navbar {
+    z-index: 1040;
+    color: var(--cinema-text);
+    background: rgba(8, 13, 24, 0.94);
+    border-bottom: 1px solid var(--cinema-border);
+    box-shadow: var(--cinema-shadow-search);
+    backdrop-filter: var(--cinema-glass-blur);
+}
+
+.logo {
+    color: var(--cinema-text-strong);
+    font-weight: 800;
+    letter-spacing: 0;
+}
+
+.logo:hover {
+    color: var(--cinema-sky);
+}
+
+.logo img {
+    max-height: 34px;
+}
+
+.main-container {
+    flex: 1 0 auto;
+    color: var(--cinema-text-soft);
+}
+
+.admin-sidebar {
+    background: var(--cinema-surface);
+    border: 1px solid var(--cinema-border);
+    border-radius: var(--cinema-radius);
+    box-shadow: var(--cinema-shadow-card);
+}
+
+.admin-breadcrumb {
+    color: var(--cinema-text-muted);
+    background: var(--cinema-surface);
+    border: 1px solid var(--cinema-border);
+    box-shadow: var(--cinema-shadow-card);
+}
+
+.admin-breadcrumb a {
+    color: var(--cinema-sky);
+    text-decoration: none;
+}
+
+.admin-breadcrumb a:hover {
+    color: var(--cinema-text-strong);
+}
+
+.breadcrumb-item.active,
+.breadcrumb-item + .breadcrumb-item::before {
+    color: var(--cinema-text-muted);
+}
+
+.admin-footer {
+    color: var(--cinema-text-muted);
+    background: rgba(8, 13, 24, 0.9);
+    border-top: 1px solid var(--cinema-border);
+    backdrop-filter: var(--cinema-glass-blur);
+}
+
+.admin-profile-toggle,
+.btn-offcanvas {
+    color: var(--cinema-text);
+    background: var(--cinema-surface-faint);
+    border: 1px solid var(--cinema-border-strong);
+}
+
+.admin-profile-toggle:hover,
+.admin-profile-toggle:focus,
+.btn-offcanvas:hover,
+.btn-offcanvas:focus {
+    color: var(--cinema-text-strong);
+    background: var(--cinema-surface-hover);
+    border-color: var(--cinema-blue-border);
+    box-shadow: 0 0 0 0.2rem var(--cinema-blue-soft);
+}
+
+.dropdown-menu,
+.modal-content,
+.offcanvas {
+    color: var(--cinema-text);
+    background: var(--cinema-surface);
+    border-color: var(--cinema-border);
+    box-shadow: var(--cinema-shadow-panel);
+}
+
+.dropdown-header {
+    color: var(--cinema-text-muted);
+}
+
+.dropdown-divider,
+.modal-header,
+.modal-footer {
+    border-color: var(--cinema-border);
+}
+
+.dropdown-item {
+    color: var(--cinema-text-soft);
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus,
+.dropdown-item.active {
+    color: var(--cinema-text-strong);
+    background: var(--cinema-surface-hover);
+}
+
+.offcanvas .btn-close,
+.modal .btn-close {
+    filter: invert(1);
+}
+
+.auth-layout :deep(.card) {
+    color: var(--cinema-text-soft);
+    background: var(--cinema-surface);
+    border-color: var(--cinema-border);
+    box-shadow: var(--cinema-shadow-card);
+}
+
+.auth-layout :deep(.card-header),
+.auth-layout :deep(.card-footer) {
+    color: var(--cinema-text);
+    background: var(--cinema-surface-faint);
+    border-color: var(--cinema-border);
+}
+
+.auth-layout :deep(.table) {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--cinema-text-soft);
+    --bs-table-border-color: var(--cinema-border);
+    --bs-table-striped-bg: var(--cinema-surface-faint);
+    --bs-table-striped-color: var(--cinema-text);
+    --bs-table-hover-bg: var(--cinema-surface-hover);
+    --bs-table-hover-color: var(--cinema-text-strong);
+}
+
+.auth-layout :deep(.form-control),
+.auth-layout :deep(.form-select) {
+    color: var(--cinema-text);
+    background-color: var(--cinema-input-bg);
+    border-color: var(--cinema-input-border);
+}
+
+.auth-layout :deep(.form-control:focus),
+.auth-layout :deep(.form-select:focus) {
+    color: var(--cinema-text-strong);
+    background-color: var(--cinema-input-bg-focus);
+    border-color: var(--cinema-blue-border);
+    box-shadow: 0 0 0 0.2rem var(--cinema-blue-soft);
+}
+
+.auth-layout :deep(.form-control::placeholder) {
+    color: var(--cinema-input-placeholder);
+}
+
+.auth-layout :deep(.list-group-item) {
+    color: var(--cinema-text-soft);
+    background: var(--cinema-surface);
+    border-color: var(--cinema-border);
+}
+
+.auth-layout :deep(.btn-primary) {
+    --bs-btn-bg: var(--cinema-blue);
+    --bs-btn-border-color: var(--cinema-blue);
+    --bs-btn-hover-bg: var(--cinema-cyan);
+    --bs-btn-hover-border-color: var(--cinema-cyan);
+    --bs-btn-active-bg: var(--cinema-blue);
+    --bs-btn-active-border-color: var(--cinema-blue);
+}
+
+.auth-layout :deep(.btn-outline-secondary) {
+    --bs-btn-color: var(--cinema-text-soft);
+    --bs-btn-border-color: var(--cinema-border-strong);
+    --bs-btn-hover-color: var(--cinema-text-strong);
+    --bs-btn-hover-bg: var(--cinema-surface-hover);
+    --bs-btn-hover-border-color: var(--cinema-border-strong);
+}
+</style>
