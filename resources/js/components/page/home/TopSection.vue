@@ -9,148 +9,85 @@ import { Swiper, SwiperSlide } from 'swiper/vue'
 import { Autoplay, Pagination } from 'swiper/modules'
 
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
-import { faAngleDown, faAngleLeft, faAngleRight } from '@fortawesome/free-solid-svg-icons'
-FontAwesomeLibrary.add(faAngleLeft, faAngleRight, faAngleDown)
+import { library } from '@fortawesome/fontawesome-svg-core'
+import { faAngleLeft, faAngleRight } from '@fortawesome/free-solid-svg-icons'
+
+library.add(faAngleLeft, faAngleRight)
 
 import 'swiper/css'
 import 'swiper/css/pagination'
 
-const SLIDE_WAIT_DELAY = 1500
 const modules = [Autoplay, Pagination]
 
-const sets = ref([])
-const cursor = ref(null)
-const setIndex = ref(0)
-const swiper = ref(null)
-const switching = ref(false)
-const hasSlid = ref(false)
-let endTimer = null
 const emit = defineEmits(['ready'])
 
-const currentMeta = computed(
-    () => sets.value[setIndex.value] || {}
-)
-
-const currentItems = computed(
-    () => currentMeta.value.items || []
-)
-
+const latestItems = ref([])
 const popularItems = ref([])
-const popularCursor = ref(null)
+const latestSwiper = ref(null)
+const latestLoading = ref(false)
 const popularLoading = ref(false)
-const popularLoadedOnce = ref(false)
 
-const hasPopular = computed(
-    () => popularItems.value.length > 0
-)
+const hasPopular = computed(() => popularItems.value.length > 0)
+const canSlideLatest = computed(() => latestItems.value.length > 1)
 
-const showPopularLoadMore = computed(
-    () => popularLoadedOnce.value && !!popularCursor.value
-)
-
-const onSwiper = s => {
-    swiper.value = s
+const onLatestSwiper = (swiper) => {
+    latestSwiper.value = swiper
 }
 
-const loadSet = async () => {
-    const res = await fetchFromApi(route('home'), {
-        is_latest_added: true,
-        per_page: 10,
-        cursor: cursor.value
-    })
-
-    if (res?.data?.length) {
-        sets.value.push({ items: res.data })
-        cursor.value = res.next_cursor ?? null
-        return true
-    }
-
-    cursor.value = null
-    return false
-}
-
-const goSet = async (index, startAtEnd = false) => {
-    if (switching.value) return
-
-    hasSlid.value = false
-    switching.value = true
-    setIndex.value = index
-
+const restartLatestSlider = async () => {
     await nextTick()
 
-    if (swiper.value) {
-        const lastIndex = Math.max(currentItems.value.length - 1, 0)
-        swiper.value.slideTo(startAtEnd ? lastIndex : 0, 0)
-        swiper.value.autoplay?.stop()
-        swiper.value.autoplay?.start()
+    if (!latestSwiper.value) return
+
+    latestSwiper.value.update()
+
+    if (canSlideLatest.value) {
+        latestSwiper.value.autoplay?.stop()
+        latestSwiper.value.autoplay?.start()
     }
-
-    switching.value = false
 }
 
-const nextSet = async () => {
-    if (setIndex.value === sets.value.length - 1) {
-        if (cursor.value && await loadSet()) {
-            await goSet(setIndex.value + 1)
-            return
-        }
-        await goSet(0)
-        return
+const loadLatest = async () => {
+    if (latestLoading.value) return
+
+    latestLoading.value = true
+
+    try {
+        const res = await fetchFromApi(route('home.latest-added-uploads'), {})
+        latestItems.value = Array.isArray(res) ? res : []
+        await restartLatestSlider()
+    } finally {
+        latestLoading.value = false
     }
-
-    await goSet(setIndex.value + 1)
 }
 
-const prevSet = async () => {
-    clearTimeout(endTimer)
-
-    await goSet(
-        setIndex.value === 0
-            ? sets.value.length - 1
-            : setIndex.value - 1,
-        true
-    )
-}
-
-const onReachEnd = () => {
-    if (!hasSlid.value) return
-
-    clearTimeout(endTimer)
-    endTimer = setTimeout(nextSet, SLIDE_WAIT_DELAY)
-}
-
-const onReachBeginning = () => {
-    clearTimeout(endTimer)
-}
-
-const loadMorePopular = async () => {
+const loadPopular = async () => {
     if (popularLoading.value) return
+
     popularLoading.value = true
 
-    const res = await fetchFromApi(route('home'), {
-        is_populer: true,
-        per_page: 10,
-        cursor: popularCursor.value
-    })
-
-    if (!popularLoadedOnce.value) {
-        popularLoadedOnce.value = true
+    try {
+        const res = await fetchFromApi(route('home.popular-uploads'), {})
+        popularItems.value = Array.isArray(res) ? res : []
+    } finally {
+        popularLoading.value = false
     }
+}
 
-    if (res?.data?.length) {
-        popularItems.value.push(...res.data)
-        popularCursor.value = res.next_cursor ?? null
-    } else {
-        popularCursor.value = null
-    }
+const slidePrev = () => {
+    latestSwiper.value?.slidePrev()
+}
 
-    popularLoading.value = false
+const slideNext = () => {
+    latestSwiper.value?.slideNext()
 }
 
 onMounted(async () => {
-    await loadSet()
-    await loadMorePopular()
+    await Promise.all([
+        loadLatest(),
+        loadPopular()
+    ])
+
     emit('ready')
 })
 </script>
@@ -158,13 +95,16 @@ onMounted(async () => {
 <template>
     <section class="card home-section-card top-section-card">
         <div class="card-body">
+
             <div class="section-heading">
                 <div>
                     <p class="section-kicker">Fresh queue</p>
                     <h2>Latest added</h2>
                 </div>
+
                 <span v-if="hasPopular" class="section-meta">Popular picks</span>
             </div>
+
             <div class="row g-3">
 
                 <div :class="{
@@ -173,58 +113,75 @@ onMounted(async () => {
                 }">
                     <div class="card shadow-sm h-100 latest-added-section">
                         <div class="card-body">
-                            <Swiper :slides-per-view="1" :space-between="16"
-                                :autoplay="{ delay: 3500, disableOnInteraction: false }"
-                                :pagination="{ el: '.latest-pagination', clickable: true }" :modules="modules"
-                                @swiper="onSwiper" @slideChange="hasSlid = true" @reachEnd="onReachEnd"
-                                @reachBeginning="onReachBeginning">
-                                <SwiperSlide v-for="upload in currentItems" :key="upload.id" class="p-1">
-                                    <UploadSingleItemCard2 :upload="upload" />
-                                </SwiperSlide>
-                            </Swiper>
 
-                            <div v-if="!currentItems.length" class="empty-state">
+                            <div class="latest-slider-shell">
+                                <Swiper :slides-per-view="1" :slides-per-group="1" :space-between="16"
+                                    :rewind="canSlideLatest" :loop="false" :autoplay="canSlideLatest ? {
+                                        delay: 3500,
+                                        disableOnInteraction: false,
+                                        pauseOnMouseEnter: true
+                                    } : false" :pagination="{
+                                        el: '.latest-added-pagination',
+                                        clickable: true
+                                    }" :breakpoints="{
+                                        0: {
+                                            slidesPerView: 1,
+                                            slidesPerGroup: 1,
+                                            spaceBetween: 14
+                                        },
+                                        992: {
+                                            slidesPerView: 2,
+                                            slidesPerGroup: 2,
+                                            spaceBetween: 18
+                                        }
+                                    }" :modules="modules" @swiper="onLatestSwiper">
+                                    <SwiperSlide v-for="upload in latestItems" :key="upload.id" class="latest-slide">
+                                        <div class="latest-slide-card">
+                                            <UploadSingleItemCard2 :upload="upload" />
+                                        </div>
+                                    </SwiperSlide>
+                                </Swiper>
+                            </div>
+
+                            <div v-if="!latestLoading && !latestItems.length" class="empty-state">
                                 <h3>Nothing added yet</h3>
                                 <p>New titles will appear here as soon as they are published.</p>
                             </div>
 
-                            <div class="swiper-pagination latest-added-pagination mb-2"></div>
-
-                            <div class="d-flex justify-content-between align-items-center mt-2">
-                                <button @click="prevSet" class="btn btn-primary btn-sm" type="button">
+                            <div class="latest-slider-control">
+                                <button @click="slidePrev" :disabled="!canSlideLatest"
+                                    class="btn btn-primary btn-sm slider-arrow-btn" type="button">
                                     <FontAwesomeIcon icon="angle-left" />
                                 </button>
 
-                                <span>Set {{ setIndex + 1 }}</span>
+                                <div class="swiper-pagination latest-added-pagination"></div>
 
-                                <button @click="nextSet" class="btn btn-primary btn-sm" type="button">
+                                <button @click="slideNext" :disabled="!canSlideLatest"
+                                    class="btn btn-primary btn-sm slider-arrow-btn" type="button">
                                     <FontAwesomeIcon icon="angle-right" />
                                 </button>
                             </div>
+
                         </div>
                     </div>
                 </div>
 
-
                 <div v-if="hasPopular" class="col-md-4 col-lg-3">
-                    <div title="Popular" class="card shadow-sm h-100 popular-section">
+                    <div class="card shadow-sm h-100 popular-section">
                         <div class="card-body">
+
                             <ul class="list-group popular-scroll">
                                 <li v-for="upload in popularItems" :key="upload.id" class="list-group-item p-1">
                                     <UploadSingleItemListItem :upload="upload" />
                                 </li>
                             </ul>
 
-                            <div class="text-center mt-2">
-                                <button v-if="showPopularLoadMore" :disabled="popularLoading" @click="loadMorePopular"
-                                    class="btn btn-primary btn-sm" type="button">
-                                    <FontAwesomeIcon icon="angle-down" />
-                                </button>
-                            </div>
                         </div>
                     </div>
                 </div>
+
             </div>
+
         </div>
     </section>
 </template>
@@ -268,9 +225,69 @@ onMounted(async () => {
     font-size: 0.85rem;
 }
 
-.latest-added-section .swiper-pagination.latest-added-pagination {
+.latest-slider-shell {
+    position: relative;
+    overflow: hidden;
+    border-radius: calc(var(--cinema-radius) - 2px);
+}
+
+.latest-slider-shell :deep(.swiper) {
+    width: 100%;
+    padding: 2px 2px 10px;
+}
+
+.latest-slider-shell :deep(.swiper-wrapper) {
+    align-items: stretch;
+}
+
+.latest-slide {
+    height: auto;
+    display: flex;
+}
+
+.latest-slide-card {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    transform: translateY(0);
+    transition: transform 0.28s ease, filter 0.28s ease;
+}
+
+.latest-slide-card>* {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.latest-slide-card:hover {
+    transform: translateY(-4px);
+    filter: brightness(1.04);
+}
+
+.latest-slider-control {
+    display: grid;
+    grid-template-columns: 36px 1fr 36px;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.85rem;
+}
+
+.slider-arrow-btn {
+    width: 36px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.latest-slider-control .latest-added-pagination {
     position: static !important;
-    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 18px;
+    line-height: 1;
 }
 
 .latest-added-section :deep(.swiper-pagination-bullet) {
@@ -320,5 +337,16 @@ onMounted(async () => {
 .empty-state h3 {
     color: var(--cinema-text);
     font-size: 1.1rem;
+}
+
+@media (max-width: 991.98px) {
+    .latest-slider-control {
+        grid-template-columns: 34px 1fr 34px;
+    }
+
+    .slider-arrow-btn {
+        width: 34px;
+        height: 31px;
+    }
 }
 </style>

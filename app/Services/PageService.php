@@ -174,6 +174,199 @@ class PageService
         return $uploadCategory;
     }
 
+    public function uploadTag(string $slug): UploadTag
+    {
+        $cacheKey  = "page:upload-tag:{$slug}";
+        $cacheTags = [
+            "page",
+            "page:upload-tag:{$slug}",
+        ];
+        $cacheData = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
+
+        if ($cacheData !== null) {
+            return $cacheData;
+        }
+
+        $uploadTag = UploadTag::select(["id", "slug", 'name', "brief", "description", "seo_title", "seo_brief", "seo_keywords"])
+            ->where('slug', $slug)->where('is_active', true)->firstOrFail();
+
+        CacheServerHelper::cachedData(
+            $cacheKey,
+            $uploadTag,
+            CacheServerHelper::threeMinInSecond,
+            $cacheTags
+        );
+
+        return $uploadTag;
+    }
+
+    public function upload(string $slug): Upload
+    {
+        $cacheKey = "page:upload:{$slug}";
+
+        $cacheTags = [
+            "page",
+            "page:upload:{$slug}",
+        ];
+        $cacheData = CacheServerHelper::getCachedData($cacheKey);
+
+        if ($cacheData !== null) {
+            return $cacheData;
+        }
+
+        $upload = Upload::with([
+            'uploadCategory:id,name,slug,slug_tree,name_tree',
+            'uploadTags:id,name,slug',
+            "uploadDownloadLinks:id,name,url,slug,is_direct_url,upload_id,upload_download_resolution_id",
+            "uploadDownloadLinks.uploadDownloadResolution:id,name,brief,slug",
+        ])
+            ->select([
+                'id',
+                'name',
+                'slug',
+                'hit_count',
+                'released_date',
+                'is_trending',
+                'upload_category_id',
+                'brief',
+                'description',
+                'seo_title',
+                'seo_brief',
+                'seo_keywords',
+                'feature_image_url',
+                'social_thumbnail_url',
+            ])
+            ->where('slug', $slug)
+            ->where('is_active', true)
+            ->firstOrFail();
+
+        CacheServerHelper::cachedData(
+            $cacheKey,
+            $upload,
+            CacheServerHelper::threeMinInSecond,
+            $cacheTags
+        );
+
+        return $upload;
+    }
+
+    public function uploads(Request $request, $useCursurPagination = false)
+    {
+        $requestData = $request->all();
+
+        $sortRecursive = function (&$array) use (&$sortRecursive) {
+            if (! is_array($array)) {
+                return;
+            }
+
+            ksort($array);
+            foreach ($array as &$value) {
+                if (is_array($value)) {
+                    $sortRecursive($value);
+                }
+            }
+        };
+
+        $sortRecursive($requestData);
+
+        $cacheKey = "page:uploads:" . hash('sha256', serialize([
+            'request'             => $requestData,
+            'useCursurPagination' => (bool) $useCursurPagination,
+        ]));
+
+        $cacheTags = ["page", "page:uploads"];
+
+        $cacheData = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
+
+        if ($cacheData !== null) {
+            return $cacheData;
+        }
+
+        $perPage = (int) $request->input('per_page', 15);
+
+        $query = Upload::select([
+            'id',
+            'upload_category_id',
+            'name',
+            'slug',
+            'is_trending',
+            'feature_image_url',
+            'social_thumbnail_url',
+            'created_at',
+            'released_date',
+            'seo_title',
+            'seo_brief',
+            'seo_keywords',
+        ])->with([
+            'uploadCategory:id,name,name_tree,slug,slug_tree',
+            'uploadTags:id,name,slug',
+        ]);
+
+        if ($request->filled('upload_category_id')) {
+            $uploadCategory = self::uploadCategoryById($request->input('upload_category_id'));
+            if ($uploadCategory) {
+                $uploadCategoryIds = self::uploadCategoryDescendantIds($uploadCategory);
+                $query->whereIn('upload_category_id', $uploadCategoryIds);
+            }
+        }
+
+        if ($request->filled('upload_tag_id')) {
+            $uploadTagId = $request->input('upload_tag_id');
+            $query->whereHas('uploadTags', function ($q) use ($uploadTagId) {
+                $q->where('upload_tag_id', $uploadTagId);
+            });
+        }
+
+        if ($request->filled('upload_tag_ids')) {
+            $uploadTagIds = (array) $request->input('upload_tag_ids');
+            $query->whereHas('uploadTags', function ($q) use ($uploadTagIds) {
+                $q->whereIn('upload_tag_id', $uploadTagIds);
+            });
+        }
+
+        if ($request->filled('search')) {
+            $search = trim($request->input('search'));
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('brief', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('is_trending')) {
+            $query->where('is_trending', $request->boolean('is_trending'));
+        }
+
+        if ($request->filled('is_populer') && $request->boolean('is_populer')) {
+            $query->popular();
+        }
+
+        if ($request->filled('is_latest_release') && $request->boolean('is_latest_release')) {
+            $query->latestRelease();
+        }
+
+        if ($request->filled('is_latest_added') && $request->boolean('is_latest_added')) {
+            $query->latestAdded();
+        }
+
+        $query->where('is_active', true);
+
+        if ($useCursurPagination) {
+            $result = $query->orderBy('id')->cursorPaginate($perPage)->withQueryString();
+        } else {
+            $result = $query->orderBy('id', 'desc')->paginate($perPage)->appends($request->all());
+        }
+
+        CacheServerHelper::cachedData(
+            $cacheKey,
+            $result,
+            CacheServerHelper::threeMinInSecond,
+            $cacheTags
+        );
+
+        return $result;
+    }
+
     public function uploadCategoryUploads(Request $request, UploadCategory $uploadCategory)
     {
         $safeSlugTreeForCache = str_replace('/', '_', trim($uploadCategory->slug_tree, '/'));
@@ -262,32 +455,6 @@ class PageService
         );
 
         return $query;
-    }
-
-    public function uploadTag(string $slug): UploadTag
-    {
-        $cacheKey  = "page:upload-tag:{$slug}";
-        $cacheTags = [
-            "page",
-            "page:upload-tag:{$slug}",
-        ];
-        $cacheData = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
-
-        if ($cacheData !== null) {
-            return $cacheData;
-        }
-
-        $uploadTag = UploadTag::select(["id", "slug", 'name', "brief", "description", "seo_title", "seo_brief", "seo_keywords"])
-            ->where('slug', $slug)->where('is_active', true)->firstOrFail();
-
-        CacheServerHelper::cachedData(
-            $cacheKey,
-            $uploadTag,
-            CacheServerHelper::threeMinInSecond,
-            $cacheTags
-        );
-
-        return $uploadTag;
     }
 
     public function uploadTagUploads(Request $request, UploadTag $uploadTag)
@@ -382,26 +549,221 @@ class PageService
         return $query;
     }
 
-    public function uploads(Request $request, $useCursurPagination = false, $sendJsonResponce = false)
+    public function homePopularUploads()
     {
-        $cacheKey = "page:uploads:" . hash('sha256', serialize([
-            'request'             => $request->all(),
-            'useCursurPagination' => $useCursurPagination,
-            'sendJsonResponce'    => $sendJsonResponce,
-        ]));
+        $perPage=15;
+        $cacheKey  = "page:home:popular";
+        $cacheTags = ["page", "page:home", "page:home:popular"];
 
-        $cacheTags = [
-            "page",
-            "page:uploads",
-        ];
+        $cached = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
 
-        $cacheData = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
-
-        if ($cacheData !== null) {
-            return $cacheData;
+        if ($cached !== null) {
+            return $cached;
         }
 
-        $perPage = $request->input('per_page', 15);
+        $result = Upload::select([
+            'id',
+            'upload_category_id',
+            'name',
+            'slug',
+            'is_trending',
+            'feature_image_url',
+            'social_thumbnail_url',
+            'created_at',
+            'released_date',
+            'seo_title',
+            'seo_brief',
+            'seo_keywords',
+        ])->with([
+            'uploadCategory:id,name,name_tree,slug,slug_tree',
+            'uploadTags:id,name,slug',
+        ])->where('is_active', true)
+            ->popular()
+            ->orderBy('id', 'desc')
+            ->limit($perPage)
+            ->get();
+
+        if ($result->isEmpty()) {
+            $result = $this->homeFallbackUploads($perPage);
+        }
+
+        CacheServerHelper::cachedData(
+            $cacheKey,
+            $result,
+            CacheServerHelper::threeMinInSecond,
+            $cacheTags
+        );
+
+        return $result;
+    }
+
+    public function homeLatestAddedUploads()
+    {
+        $perPage=14;
+        $cacheKey  = "page:home:latest-added";
+        $cacheTags = ["page", "page:home", "page:home:latest-added"];
+
+        $cached = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
+
+        if ($cached !== null) {
+            return $cached;
+        }
+
+        $result = Upload::select([
+            'id',
+            'upload_category_id',
+            'name',
+            'slug',
+            'is_trending',
+            'feature_image_url',
+            'social_thumbnail_url',
+            'created_at',
+            'released_date',
+            'seo_title',
+            'seo_brief',
+            'seo_keywords',
+        ])->with([
+            'uploadCategory:id,name,name_tree,slug,slug_tree',
+            'uploadTags:id,name,slug',
+        ])->where('is_active', true)
+            ->latestAdded()
+            ->orderBy('id', 'desc')
+            ->limit($perPage)
+            ->get();
+
+        if ($result->isEmpty()) {
+            if ($result->isEmpty()) {
+                $result = $this->homeFallbackUploads($perPage);
+            }
+        }
+
+        CacheServerHelper::cachedData(
+            $cacheKey,
+            $result,
+            CacheServerHelper::threeMinInSecond,
+            $cacheTags
+        );
+
+        return $result;
+    }
+
+    public function homeTrendingUploads()
+    {
+        $perPage = 15;
+        $cacheKey  = "page:home:trending";
+        $cacheTags = ["page", "page:home", "page:home:trending"];
+
+        $cached = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
+
+        if ($cached !== null) {
+            return $cached;
+        }
+
+        $result = Upload::select([
+            'id',
+            'upload_category_id',
+            'name',
+            'slug',
+            'is_trending',
+            'feature_image_url',
+            'social_thumbnail_url',
+            'created_at',
+            'released_date',
+            'seo_title',
+            'seo_brief',
+            'seo_keywords',
+        ])->with([
+            'uploadCategory:id,name,name_tree,slug,slug_tree',
+            'uploadTags:id,name,slug',
+        ])->where('is_active', true)
+            ->where('is_trending', true)
+            ->orderBy('id', 'desc')
+            ->limit($perPage)
+            ->get();
+
+        if ($result->isEmpty()) {
+            $result = $this->homeFallbackUploads($perPage);
+        }
+
+        CacheServerHelper::cachedData(
+            $cacheKey,
+            $result,
+            CacheServerHelper::threeMinInSecond,
+            $cacheTags
+        );
+
+        return $result;
+    }
+
+    public function homeLatestReleaseUploads()
+    {
+        $perPage=15;
+        $cacheKey  = "page:home:latest-release";
+        $cacheTags = ["page", "page:home", "page:home:latest-release"];
+
+        $cached = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
+
+        if ($cached !== null) {
+            return $cached;
+        }
+
+        $result = Upload::select([
+            'id',
+            'upload_category_id',
+            'name',
+            'slug',
+            'is_trending',
+            'feature_image_url',
+            'social_thumbnail_url',
+            'created_at',
+            'released_date',
+            'seo_title',
+            'seo_brief',
+            'seo_keywords',
+        ])->with([
+            'uploadCategory:id,name,name_tree,slug,slug_tree',
+            'uploadTags:id,name,slug',
+        ])->where('is_active', true)
+            ->latestRelease()
+            ->orderBy('id', 'desc')
+            ->limit($perPage)
+            ->get();
+
+        if ($result->isEmpty()) {
+            $result = $this->homeFallbackUploads($perPage);
+        }
+
+        CacheServerHelper::cachedData(
+            $cacheKey,
+            $result,
+            CacheServerHelper::threeMinInSecond,
+            $cacheTags
+        );
+
+        return $result;
+    }
+
+    public function homeAllUploads(Request $request)
+    {
+        $requestData = $request->only(['page', 'per_page', 'cursor', 'cursor_pagination']);
+        ksort($requestData);
+
+        $useCursurPagination = $request->boolean('cursor_pagination') || $request->filled('cursor');
+
+        $cacheKey = "page:home:all:" . hash('sha256', serialize([
+            'request' => $requestData,
+            'cursor'  => $useCursurPagination,
+        ]));
+
+        $cacheTags = ["page", "page:home", "page:home:all"];
+
+        $cached = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
+
+        if ($cached !== null) {
+            return $cached;
+        }
+
+        $perPage = (int) $request->input('per_page', 15);
 
         $query = Upload::select([
             'id',
@@ -413,158 +775,26 @@ class PageService
             'social_thumbnail_url',
             'created_at',
             'released_date',
-            "seo_title",
-            "seo_brief",
-            "seo_keywords",
+            'seo_title',
+            'seo_brief',
+            'seo_keywords',
         ])->with([
             'uploadCategory:id,name,name_tree,slug,slug_tree',
             'uploadTags:id,name,slug',
-        ]);
+        ])->where('is_active', true);
 
-        if ($request->filled('upload_category_id')) {
-            $uploadCategory    = self::uploadCategoryById($request->input('upload_category_id'));
-            $uploadCategoryIds = self::uploadCategoryDescendantIds($uploadCategory);
-
-            $query = $query->whereIn('upload_category_id', $uploadCategoryIds);
-        }
-
-        if ($request->filled('upload_tag_id')) {
-            $uploadTagId = $request->input('upload_tag_id');
-
-            $query = $query->whereHas('uploadTags', function ($query) use ($uploadTagId) {
-                $query->where('upload_tag_id', $uploadTagId);
-            });
-        }
-
-        if ($request->filled('upload_tag_ids')) {
-            $uploadTagIds = (array) $request->input('upload_tag_ids');
-
-            $query = $query->whereHas('uploadTags', function ($query) use ($uploadTagIds) {
-                $query->whereIn('upload_tag_id', $uploadTagIds);
-            });
-        }
-
-        if ($request->filled('search')) {
-            $search = $request->input('search');
-
-            $query->where(function ($query) use ($search) {
-                $query->where('name', 'like', "%$search%")
-                    ->orWhere('brief', 'like', "%$search%")
-                    ->orWhere('description', 'like', "%$search%");
-            });
-        }
-
-        if ($request->filled('is_trending')) {
-            $query->where('is_trending', $request->boolean('is_trending'));
-        }
-
-        if ($request->filled('is_populer') && $request->boolean('is_populer')) {
-            $query->popular();
-        }
-
-        if ($request->filled('is_latest_release') && $request->boolean('is_latest_release')) {
-            $query->latestRelease();
-        }
-
-        if ($request->filled('is_latest_added') && $request->boolean('is_latest_added')) {
-            $query->latestAdded();
-        }
-
-        if ($useCursurPagination == true) {
-            if ($sendJsonResponce == true) {
-                $query = response()->json(
-                    $query
-                        ->where('is_active', true)
-                        ->orderBy('id')
-                        ->cursorPaginate($perPage)
-                        ->withQueryString()
-                );
-            } else {
-                $query
-                    ->where('is_active', true)
-                    ->orderBy('id')
-                    ->cursorPaginate($perPage)
-                    ->withQueryString();
-            }
-
-        } else {
-
-            if ($sendJsonResponce == true) {
-                return response()->json(
-                    $query = $query
-                        ->where('is_active', true)
-                        ->orderBy('id', 'desc')
-                        ->paginate($perPage)
-                        ->appends($request->all())
-                );
-            } else {
-                $query = $query
-                    ->where('is_active', true)
-                    ->orderBy('id', 'desc')
-                    ->paginate($perPage)
-                    ->appends($request->all());
-            }
-
-        }
+        $result = $useCursurPagination
+            ? $query->orderBy('id')->cursorPaginate($perPage)->withQueryString()
+            : $query->orderBy('id', 'desc')->paginate($perPage)->appends($request->all());
 
         CacheServerHelper::cachedData(
             $cacheKey,
-            $query,
+            $result,
             CacheServerHelper::threeMinInSecond,
             $cacheTags
         );
 
-        return $query;
-    }
-
-    public function upload(string $slug): Upload
-    {
-        $cacheKey = "page:upload:{$slug}";
-
-        $cacheTags = [
-            "page",
-            "page:upload:{$slug}",
-        ];
-        $cacheData = CacheServerHelper::getCachedData($cacheKey);
-
-        if ($cacheData !== null) {
-            return $cacheData;
-        }
-
-        $upload = Upload::with([
-            'uploadCategory:id,name,slug,slug_tree,name_tree',
-            'uploadTags:id,name,slug',
-            "uploadDownloadLinks:id,name,url,slug,is_direct_url,upload_id,upload_download_resolution_id",
-            "uploadDownloadLinks.uploadDownloadResolution:id,name,brief,slug",
-        ])
-            ->select([
-                'id',
-                'name',
-                'slug',
-                'hit_count',
-                'released_date',
-                'is_trending',
-                'upload_category_id',
-                'brief',
-                'description',
-                'seo_title',
-                'seo_brief',
-                'seo_keywords',
-                'feature_image_url',
-                'social_thumbnail_url',
-            ])
-            ->where('slug', $slug)
-            ->where('is_active', true)
-            ->firstOrFail();
-
-        CacheServerHelper::cachedData(
-            $cacheKey,
-            $upload,
-            CacheServerHelper::threeMinInSecond,
-            $cacheTags
-        );
-
-        return $upload;
+        return $result;
     }
 
     public function uploadHitCounterCalculate(Upload $upload): void
@@ -592,5 +822,57 @@ class PageService
     private static function uploadCategoryDescendantIds(UploadCategory $uploadCategory): array
     {
         return $uploadCategory->descendantsAndSelf()->where('is_active', true)->pluck('id')->toArray();
+    }
+
+    private function homeFallbackUploads($limit = 15, $poolLimit = 35)
+    {
+        $cacheKey = "page:home:fallback:uploads:limit:{$limit}:pool-limit:{$poolLimit}";
+
+        $cacheTags = ["page", "page:home", "page:home:fallback"];
+
+        $cached = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
+
+        if ($cached !== null) {
+            return $cached;
+        }
+
+        $latestIds = Upload::query()
+            ->where('is_active', true)
+            ->orderByDesc('id')
+            ->limit($poolLimit)
+            ->pluck('id');
+
+        $result = Upload::query()
+            ->select([
+                'id',
+                'upload_category_id',
+                'name',
+                'slug',
+                'is_trending',
+                'feature_image_url',
+                'social_thumbnail_url',
+                'created_at',
+                'released_date',
+                'seo_title',
+                'seo_brief',
+                'seo_keywords',
+            ])
+            ->with([
+                'uploadCategory:id,name,name_tree,slug,slug_tree',
+                'uploadTags:id,name,slug',
+            ])
+            ->whereIn('id', $latestIds)
+            ->inRandomOrder()
+            ->limit($limit)
+            ->get();
+
+        CacheServerHelper::cachedData(
+            $cacheKey,
+            $result,
+            CacheServerHelper::threeMinInSecond,
+            $cacheTags
+        );
+
+        return $result;
     }
 }

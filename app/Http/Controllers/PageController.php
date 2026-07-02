@@ -17,24 +17,42 @@ class PageController extends Controller
 
     public function home(Request $request)
     {
-        if ($request->query()) {
-            return $this->pageService->uploads($request, true, true);
-        }
         $page = $this->pageService->homePage();
         return Inertia::render('Home', [
             "page" => $page,
         ]);
     }
 
+    public function homePopularUploads()
+    {
+        return response()->json($this->pageService->homePopularUploads());
+    }
+
+    public function homeLatestAddedUploads()
+    {
+        return response()->json($this->pageService->homeLatestAddedUploads());
+    }
+
+    public function homeTrendingUploads()
+    {
+        return response()->json($this->pageService->homeTrendingUploads());
+    }
+
+    public function homeLatestReleaseUploads()
+    {
+        return response()->json($this->pageService->homeLatestReleaseUploads());
+    }
+
+    public function homeAllUploads(Request $request)
+    {
+        return response()->json($this->pageService->homeAllUploads($request));
+    }
+
     public function search(Request $request)
     {
         $page = $this->pageService->searchPage();
 
-        if ($request->query()) {
-            return $this->pageService->uploads($request, true, true);
-        }
-
-        $uploads = $this->pageService->uploads($request, false, false);
+        $uploads = $this->pageService->uploads($request, false);
 
         return Inertia::render('Search', [
             'page'    => $page,
@@ -46,7 +64,7 @@ class PageController extends Controller
     {
         $page = $this->pageService->latestPage();
 
-        $uploads = $this->pageService->uploads($request, false, false);
+        $uploads = $this->pageService->uploads($request, false);
 
         return Inertia::render('Latest', [
             'page'    => $page,
@@ -67,7 +85,7 @@ class PageController extends Controller
     {
         $uploadCategory = $this->pageService->uploadCategory($slugTree);
 
-        $uploads        = $this->pageService->uploadCategoryUploads($request, $uploadCategory);
+        $uploads = $this->pageService->uploadCategoryUploads($request, $uploadCategory);
 
         return Inertia::render('UploadCategoryUploads', [
             'uploadCategory' => $uploadCategory,

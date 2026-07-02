@@ -1,190 +1,65 @@
 <script setup>
-import { ref, computed, onMounted, nextTick } from 'vue'
+import { ref, onMounted } from 'vue'
 import { fetchFromApi } from '@/composables/useSystemApi'
 
 import UploadSingleItemCard from '@/components/page/upload/SingleItemCard.vue'
 import { Swiper, SwiperSlide } from 'swiper/vue'
-import { Autoplay, Pagination } from 'swiper/modules'
 
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
-import { faAngleDown, faAngleLeft, faAngleRight, } from '@fortawesome/free-solid-svg-icons'
-FontAwesomeLibrary.add(faAngleLeft, faAngleRight)
+import {
+    Autoplay,
+    Pagination,
+    Navigation,
+    EffectCoverflow
+} from 'swiper/modules'
 
 import 'swiper/css'
 import 'swiper/css/pagination'
+import 'swiper/css/navigation'
+import 'swiper/css/effect-coverflow'
 
-const SLIDE_WAIT_DELAY = 1500
-const modules = [Autoplay, Pagination]
-const emit = defineEmits(['ready'])
+const modules = [Autoplay, Pagination, Navigation, EffectCoverflow]
 
-const breakpoints = {
-    768: { slidesPerView: 2 },
-    1200: { slidesPerView: 3 }
+const items = ref([])
+
+const loadData = async () => {
+    const res = await fetchFromApi(route('home.trending-uploads'), {})
+    items.value = Array.isArray(res) ? res : []
 }
 
-const sets = ref([])
-const cursor = ref(null)
-const setIndex = ref(0)
-const swiper = ref(null)
-const switching = ref(false)
-const hasSlid = ref(false)
-
-let endTimer = null
-
-const currentMeta = computed(
-    () => sets.value[setIndex.value] || {}
-)
-
-const currentItems = computed(
-    () => currentMeta.value.items || []
-)
-
-
-const onSwiper = s => {
-    swiper.value = s
-}
-
-const loadSet = async () => {
-    const res = await fetchFromApi(route('home'), {
-        is_trending: true,
-        per_page: 10,
-        cursor: cursor.value
-    })
-
-    if (res?.data?.length) {
-        sets.value.push({ items: res.data })
-        cursor.value = res.next_cursor ?? null
-        return true
-    }
-
-    cursor.value = null
-    return false
-}
-
-const goSet = async (index, startAtEnd = false) => {
-    if (switching.value) return
-
-    hasSlid.value = false
-    switching.value = true
-    setIndex.value = index
-
-    await nextTick()
-
-    if (swiper.value) {
-        const lastIndex = Math.max(currentItems.value.length - 1, 0)
-        swiper.value.slideTo(startAtEnd ? lastIndex : 0, 0)
-        swiper.value.autoplay?.stop()
-        swiper.value.autoplay?.start()
-    }
-
-    scheduleNextIfCannotSlide()
-    switching.value = false
-}
-
-const nextSet = async () => {
-    if (switching.value) return
-
-    const lastSetIndex = sets.value.length - 1
-
-    if (setIndex.value >= lastSetIndex) {
-
-        if (cursor.value) {
-            const loaded = await loadSet()
-
-            if (loaded) {
-                await goSet(lastSetIndex + 1)
-                return
-            }
-        }
-
-        await goSet(0)
-        return
-    }
-
-    await goSet(setIndex.value + 1)
-}
-
-const prevSet = async () => {
-    clearTimeout(endTimer)
-
-    await goSet(
-        setIndex.value === 0
-            ? sets.value.length - 1
-            : setIndex.value - 1,
-        true
-    )
-}
-
-const scheduleNextIfCannotSlide = () => {
-    clearTimeout(endTimer)
-
-    if (!swiper.value) return
-
-    const spv = Number(swiper.value.params?.slidesPerView) || 1
-    const total = currentItems.value.length
-
-    if (total <= spv) {
-        endTimer = setTimeout(() => {
-            nextSet()
-        }, SLIDE_WAIT_DELAY)
-    }
-}
-
-const onReachEnd = () => {
-    if (!hasSlid.value) return
-
-    clearTimeout(endTimer)
-    endTimer = setTimeout(nextSet, SLIDE_WAIT_DELAY)
-}
-
-const onReachBeginning = () => {
-    clearTimeout(endTimer)
-}
-
-onMounted(async () => {
-    await loadSet()
-    emit('ready')
-})
+onMounted(loadData)
 </script>
 
 <template>
-    <section title="Trending" class="card trending-section home-section-card">
+    <section class="card trending-section home-section-card">
         <div class="card-body">
+
             <div class="section-heading">
                 <div>
                     <p class="section-kicker">Audience heat</p>
                     <h2>Trending now</h2>
                 </div>
-                <span>Set {{ setIndex + 1 }}</span>
             </div>
-            <Swiper :slides-per-view="1" :space-between="20" :autoplay="{ delay: 4000, disableOnInteraction: false }"
-                :pagination="{ el: '.trending-pagination', clickable: true }" :breakpoints="breakpoints"
-                :modules="modules" @swiper="onSwiper" @slideChange="hasSlid = true" @reachEnd="onReachEnd"
-                @reachBeginning="onReachBeginning">
-                <SwiperSlide v-for="upload in currentItems" :key="upload.id" class="p-1">
+
+            <Swiper :slides-per-view="3" :space-between="20" :loop="true" :autoplay="{
+                delay: 1800,
+                disableOnInteraction: false,
+                pauseOnMouseEnter: true
+            }" :navigation="true" :pagination="{ clickable: true }" :breakpoints="{
+                    0: { slidesPerView: 1 },
+                    768: { slidesPerView: 2 },
+                    1200: { slidesPerView: 3 }
+                }" :effect="'coverflow'" :coverflowEffect="{
+                    rotate: 25,
+                    stretch: 0,
+                    depth: 180,
+                    modifier: 1,
+                    slideShadows: true
+                }" :modules="modules">
+                <SwiperSlide v-for="upload in items" :key="upload.id" class="slide-item">
                     <UploadSingleItemCard :upload="upload" :showTrendingBadge="false" />
                 </SwiperSlide>
             </Swiper>
 
-            <div v-if="!currentItems.length" class="empty-state">
-                <h3>No trending titles yet</h3>
-                <p>Check back when the audience starts moving.</p>
-            </div>
-
-            <div class="swiper-pagination trending-pagination mb-2"></div>
-
-            <div class="d-flex justify-content-between align-items-center mt-2">
-                <button @click="prevSet" class="btn btn-primary btn-sm" type="button">
-                    <FontAwesomeIcon icon="angle-left" />
-                </button>
-
-                <span class="d-none d-sm-inline">Browse sets</span>
-
-                <button @click="nextSet" class="btn btn-primary btn-sm" type="button">
-                    <FontAwesomeIcon icon="angle-right" />
-                </button>
-            </div>
         </div>
     </section>
 </template>
@@ -202,7 +77,6 @@ onMounted(async () => {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 1rem;
     margin-bottom: 1rem;
 }
 
@@ -221,33 +95,19 @@ onMounted(async () => {
     margin: 0;
 }
 
-.section-heading span {
-    color: var(--cinema-text-muted);
-    font-size: 0.85rem;
+/* 3D EFFECT */
+:deep(.swiper-slide) {
+    transition: transform 0.4s ease;
 }
 
-.trending-section .swiper-pagination.trending-pagination {
-    position: static !important;
-    text-align: center;
+:deep(.swiper-slide-active) {
+    transform: scale(1.08);
+    z-index: 3;
 }
 
-.trending-section :deep(.swiper-pagination-bullet) {
-    background: var(--cinema-swiper-bullet);
-    opacity: 1;
-}
-
-.trending-section :deep(.swiper-pagination-bullet-active) {
-    background: var(--cinema-swiper-bullet-active);
-}
-
-.empty-state {
-    color: var(--cinema-text-muted);
-    text-align: center;
-    padding: 42px 16px;
-}
-
-.empty-state h3 {
-    color: var(--cinema-text);
-    font-size: 1.1rem;
+:deep(.swiper-slide-prev),
+:deep(.swiper-slide-next) {
+    transform: scale(0.92);
+    opacity: 0.8;
 }
 </style>

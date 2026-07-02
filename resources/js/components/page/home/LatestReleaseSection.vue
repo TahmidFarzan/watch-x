@@ -12,47 +12,45 @@ import 'swiper/css/navigation'
 const modules = [Navigation, Autoplay]
 
 const items = ref([])
-const cursor = ref(null)
+const loading = ref(false)
 
 const breakpoints = {
-    0: {
-        slidesPerView: 1
-    },
-    768: {
-        slidesPerView: 2
-    },
-    1200: {
-        slidesPerView: 3
-    }
+    0: { slidesPerView: 1 },
+    768: { slidesPerView: 2 },
+    1200: { slidesPerView: 3 }
 }
 
-const loadMore = async () => {
-    const res = await fetchFromApi(route('home'), {
-        is_latest_release: true,
-        per_page: 6,
-        cursor: cursor.value
-    })
+const loadData = async () => {
+    if (loading.value) return
 
-    if (res?.data?.length) {
-        items.value.push(...res.data)
-        cursor.value = res.next_cursor ?? null
+    loading.value = true
+
+    try {
+        const res = await fetchFromApi(route('home.latest-release-uploads'), {})
+
+        items.value = Array.isArray(res) ? res : []
+
+    } finally {
+        loading.value = false
     }
 }
 
 onMounted(async () => {
-    await loadMore()
+    await loadData()
 })
 </script>
 
 <template>
     <section title="Latest" class="card home-section-card latest-release-section">
         <div class="card-body">
+
             <div class="section-heading">
                 <p class="section-kicker">Recently released</p>
                 <h2>Latest releases</h2>
             </div>
+
             <Swiper :modules="modules" :slides-per-view="3" :space-between="16" :loop="true" :autoplay="{ delay: 4000 }"
-                navigation :breakpoints="breakpoints" @reachEnd="loadMore">
+                navigation :breakpoints="breakpoints">
                 <SwiperSlide v-for="upload in items" :key="upload.id">
                     <UploadSingleItemCard :upload="upload" :showLatestReleaseBadge="false" />
                 </SwiperSlide>
@@ -62,6 +60,7 @@ onMounted(async () => {
                 <h3>No latest releases yet</h3>
                 <p>Release cards will show up here shortly.</p>
             </div>
+
         </div>
     </section>
 </template>
