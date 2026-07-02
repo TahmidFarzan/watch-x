@@ -4,13 +4,13 @@ namespace App\Services;
 use App\Helpers\CacheServerHelper;
 use App\Helpers\GoogleAdsenceHelper;
 use App\Helpers\ThemeHelper;
+use App\Models\GoogleAdsence;
 use App\Models\Menu;
 use App\Models\MenuItem;
 use App\Models\Theme;
-use App\Models\GoogleAdsence;
 use Illuminate\Http\Request;
-use Staudenmeir\LaravelAdjacencyList\Eloquent\Builder as TreeQueryBuilder;
 use Illuminate\Support\Str;
+use Staudenmeir\LaravelAdjacencyList\Eloquent\Builder as TreeQueryBuilder;
 
 class SiteService
 {
@@ -29,8 +29,13 @@ class SiteService
             return $cachedData;
         }
 
-        $data = Theme::query()
-            ->orderBy('id', 'asc')
+        $data = Theme::select([
+            'group',
+            'label',
+            'type',
+            'value',
+            'slug',
+        ])->orderBy('id', 'asc')
             ->get();
 
         CacheServerHelper::cachedData(
@@ -64,7 +69,13 @@ class SiteService
             ThemeHelper::OPTION_GOOGLE_TAG_MANAGER_HEADER,
         ];
 
-        $data = Theme::query()->where('group', ThemeHelper::GROUP_APP)->whereIn('label', $labels)->get();
+        $data = Theme::select([
+            'group',
+            'label',
+            'type',
+            'value',
+            'slug',
+        ])->where('group', ThemeHelper::GROUP_APP)->whereIn('label', $labels)->get();
 
         CacheServerHelper::cachedData(
             $cacheKey,
@@ -96,7 +107,13 @@ class SiteService
             ThemeHelper::OPTION_GOOGLE_TAG_MANAGER_BODY,
         ];
 
-        $data = Theme::query()->where('group', ThemeHelper::GROUP_APP)->whereIn('label', $labels)->get();
+        $data = Theme::select([
+            'group',
+            'label',
+            'type',
+            'value',
+            'slug',
+        ])->where('group', ThemeHelper::GROUP_APP)->whereIn('label', $labels)->get();
 
         CacheServerHelper::cachedData(
             $cacheKey,
@@ -124,7 +141,13 @@ class SiteService
             return $cachedData;
         }
 
-        $data = Theme::query()->where('group', ThemeHelper::GROUP_APP)->where('label', ThemeHelper::OPTION_GOOGLE_ADSENCE_CLIENT_ID)->firstOrFail();
+        $data = Theme::select([
+            'group',
+            'label',
+            'type',
+            'value',
+            'slug',
+        ])->where('group', ThemeHelper::GROUP_APP)->where('label', ThemeHelper::OPTION_GOOGLE_ADSENCE_CLIENT_ID)->firstOrFail();
 
         CacheServerHelper::cachedData(
             $cacheKey,
@@ -141,7 +164,7 @@ class SiteService
         $type     = $request->input("type", GoogleAdsenceHelper::TYPE_SECTION);
         $position = $request->input("position", GoogleAdsenceHelper::POSITION_TOP);
 
-        $typeCacheKey = Str::lower($type);
+        $typeCacheKey     = Str::lower($type);
         $positionCacheKey = Str::lower($position);
 
         $cacheKey = "site:google-adsence:type:{$typeCacheKey}:position:{$positionCacheKey}";
@@ -157,7 +180,14 @@ class SiteService
             return $cachedData;
         }
 
-        $data = GoogleAdsence::query()->where('type', $type)->where('position', $position)->get();
+        $data = GoogleAdsence::select([
+            'name',
+            'slug',
+            "slot_id",
+            "client_id",
+            "type",
+            "position",
+        ])->where('type', $type)->where('position', $position)->get();
 
         CacheServerHelper::cachedData(
             $cacheKey,
@@ -186,20 +216,34 @@ class SiteService
             return $cachedData;
         }
 
-        $menu = Menu::where('is_topbar', true)->where('is_active', true)->firstOrFail();
+        $menu = Menu::select([
+            'name',
+            'slug',
+            "is_active",
+            "is_topbar",
+            "is_header",
+            "is_footer",
+        ])->where('is_topbar', true)->where('is_active', true)->firstOrFail();
 
         $table = (new MenuItem())->getTable();
 
-                $tree = MenuItem::withQueryConstraint(
+        $tree = MenuItem::withQueryConstraint(
             function (TreeQueryBuilder $query) use ($table, $menu) {
-                if ($menu) {
-                    $query->where("{$table}.menu_id", $menu->id);
-                }
+                $query->where("{$table}.menu_id", $menu->id);
             },
             function () {
                 return MenuItem::tree()
-                    ->orderBy('position', 'asc')
-                    ->orderBy('id', 'asc')
+                    ->select([
+                        'id',
+                        'url',
+                        'name',
+                        'slug_tree',
+                        'name_tree',
+                        'is_custom',
+                        'position',
+                    ])
+                    ->orderBy('position')
+                    ->orderBy('id')
                     ->get();
             }
         )->toTree();
@@ -242,14 +286,21 @@ class SiteService
 
         $tree = MenuItem::withQueryConstraint(
             function (TreeQueryBuilder $query) use ($table, $menu) {
-                if ($menu) {
-                    $query->where("{$table}.menu_id", $menu->id);
-                }
+                $query->where("{$table}.menu_id", $menu->id);
             },
             function () {
                 return MenuItem::tree()
-                    ->orderBy('position', 'asc')
-                    ->orderBy('id', 'asc')
+                    ->select([
+                        'id',
+                        'url',
+                        'name',
+                        'slug_tree',
+                        'name_tree',
+                        'is_custom',
+                        'position',
+                    ])
+                    ->orderBy('position')
+                    ->orderBy('id')
                     ->get();
             }
         )->toTree();
@@ -293,14 +344,21 @@ class SiteService
 
         $tree = MenuItem::withQueryConstraint(
             function (TreeQueryBuilder $query) use ($table, $menu) {
-                if ($menu) {
-                    $query->where("{$table}.menu_id", $menu->id);
-                }
+                $query->where("{$table}.menu_id", $menu->id);
             },
             function () {
                 return MenuItem::tree()
-                    ->orderBy('position', 'asc')
-                    ->orderBy('id', 'asc')
+                    ->select([
+                        'id',
+                        'url',
+                        'name',
+                        'slug_tree',
+                        'name_tree',
+                        'is_custom',
+                        'position',
+                    ])
+                    ->orderBy('position')
+                    ->orderBy('id')
                     ->get();
             }
         )->toTree();
