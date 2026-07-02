@@ -216,14 +216,7 @@ class SiteService
             return $cachedData;
         }
 
-        $menu = Menu::select([
-            'name',
-            'slug',
-            "is_active",
-            "is_topbar",
-            "is_header",
-            "is_footer",
-        ])->where('is_topbar', true)->where('is_active', true)->firstOrFail();
+        $menu = Menu::where('is_topbar', true)->where('is_active', true)->firstOrFail();
 
         $table = (new MenuItem())->getTable();
 
@@ -233,20 +226,21 @@ class SiteService
             },
             function () {
                 return MenuItem::tree()
-                    ->select([
-                        'id',
-                        'url',
-                        'name',
-                        'slug_tree',
-                        'name_tree',
-                        'is_custom',
-                        'position',
-                    ])
+                    // ->select([
+                    //     'id',
+                    //     'url',
+                    //     'name',
+                    //     'slug_tree',
+                    //     'name_tree',
+                    //     'is_custom',
+                    //     'position',
+                    // ])
                     ->orderBy('position')
                     ->orderBy('id')
                     ->get();
             }
         )->toTree();
+
         $data = [
             'items'        => $tree,
             'total'        => $tree->count(),
