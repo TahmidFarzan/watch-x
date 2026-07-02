@@ -226,15 +226,15 @@ class SiteService
             },
             function () {
                 return MenuItem::tree()
-                    // ->select([
-                    //     'id',
-                    //     'url',
-                    //     'name',
-                    //     'slug_tree',
-                    //     'name_tree',
-                    //     'is_custom',
-                    //     'position',
-                    // ])
+                    ->select([
+                        'id',
+                        'url',
+                        'name',
+                        'slug_tree',
+                        'name_tree',
+                        'is_custom',
+                        'position',
+                    ])
                     ->orderBy('position')
                     ->orderBy('id')
                     ->get();
