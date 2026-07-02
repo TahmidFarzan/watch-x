@@ -86,7 +86,7 @@ class PageController extends Controller
         ]);
     }
 
-    public function upload(string $slug)
+    public function upload(string $uploadCategorySlugTree, string $slug)
     {
         $upload = $this->pageService->upload($slug);
 

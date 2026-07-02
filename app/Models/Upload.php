@@ -132,8 +132,12 @@ class Upload extends Model
     {
         $publicUrl = null;
 
+        // if ($this->slug) {
+        //     $publicUrl = route("upload", ['slug' => $this->slug]);
+        // }
+
         if ($this->slug) {
-            $publicUrl = route("upload", ['slug' => $this->slug]);
+            $publicUrl = route("upload", ['uploadCategorySlugTree' => $this->uploadCategory->slug_tree,'slug' => $this->slug,]);
         }
 
         return $publicUrl;
