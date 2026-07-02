@@ -46,7 +46,7 @@ class PageServiceTest extends TestCase
     {
         $category = $this->createUploadCategory();
 
-        $loaded = $this->pageService->uploadCategoryLoadRelations($category);
+
 
         $this->assertTrue($loaded->relationLoaded('parent'));
         $this->assertTrue($loaded->relationLoaded('bloodline'));
@@ -82,7 +82,7 @@ class PageServiceTest extends TestCase
     {
         $tag = $this->createUploadTag();
 
-        $loaded = $this->pageService->uploadTagLoadRelations($tag);
+
 
         $this->assertNotNull($loaded->nav_breadcrumbs);
     }

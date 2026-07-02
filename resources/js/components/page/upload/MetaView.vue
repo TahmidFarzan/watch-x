@@ -11,7 +11,7 @@ const { upload, showUploadTag } = defineProps({
         <p class="m-0" v-if="upload?.upload_category">
             <strong>Category:</strong>
             <a :href="upload?.upload_category?.public_url" variant="info" class="text-decoration-none">
-                {{ upload?.upload_category?.name_tree }}
+                {{ upload?.upload_category?.name }}
             </a>
         </p>
     </div>

@@ -113,6 +113,7 @@ onMounted(async () => {
         })
     })
 })
+
 </script>
 
 <template>

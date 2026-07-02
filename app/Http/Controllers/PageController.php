@@ -66,7 +66,7 @@ class PageController extends Controller
     public function uploadCategoryUploadsIndex(Request $request, $slugTree)
     {
         $uploadCategory = $this->pageService->uploadCategory($slugTree);
-        $uploadCategory = $this->pageService->uploadCategoryLoadRelations($uploadCategory);
+
         $uploads        = $this->pageService->uploadCategoryUploads($request, $uploadCategory);
 
         return Inertia::render('UploadCategoryUploads', [
@@ -78,7 +78,6 @@ class PageController extends Controller
     public function uploadTagUploadsIndex(Request $request, string $slug)
     {
         $uploadTag = $this->pageService->uploadTag($slug);
-        $uploadTag = $this->pageService->uploadTagLoadRelations($uploadTag);
         $uploads   = $this->pageService->uploadTagUploads($request, $uploadTag);
 
         return Inertia::render('UploadTagUploads', [
@@ -90,7 +89,6 @@ class PageController extends Controller
     public function upload(string $slug)
     {
         $upload = $this->pageService->upload($slug);
-        $upload = $this->pageService->uploadLoadRelations($upload);
 
         $this->pageService->uploadHitCounterCalculate($upload);
 

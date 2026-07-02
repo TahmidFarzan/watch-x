@@ -158,7 +158,9 @@ class PageService
             return $cacheData;
         }
 
-        $uploadCategory = UploadCategory::where('slug_tree', $slugTree)
+        $uploadCategory = UploadCategory::select(["id", "slug", 'name', "brief", "description", "seo_title", "seo_keywords", "seo_brief", "thumbnail_url"])
+            ->with(['parent:id,name,slug', 'bloodline:id,parent_id,name,slug,depth,path,level'])
+            ->where('slug_tree', $slugTree)
             ->where('is_active', true)
             ->firstOrFail();
 
@@ -168,18 +170,6 @@ class PageService
             CacheServerHelper::threeMinInSecond,
             $cacheTags
         );
-
-        return $uploadCategory;
-    }
-
-    public function uploadCategoryLoadRelations(UploadCategory $uploadCategory): UploadCategory
-    {
-        $uploadCategory->load([
-            'parent',
-            'bloodline',
-        ]);
-
-        $uploadCategory->nav_breadcrumbs = $uploadCategory->navBreadcrumbs();
 
         return $uploadCategory;
     }
@@ -204,7 +194,23 @@ class PageService
         $perPage           = $request->input('per_page', 15);
         $uploadCategoryIds = self::uploadCategoryDescendantIds($uploadCategory);
 
-        $query = Upload::with(['uploadCategory', 'uploadTags']);
+        $query = Upload::select([
+            'id',
+            'upload_category_id',
+            'name',
+            'slug',
+            'is_trending',
+            'feature_image_url',
+            'social_thumbnail_url',
+            'created_at',
+            'released_date',
+            "seo_title",
+            "seo_brief",
+            "seo_keywords",
+        ])->with([
+            'uploadCategory:id,name,name_tree,slug,slug_tree',
+            'uploadTags:id,name,slug',
+        ]);
 
         $query = $query->whereIn('upload_category_id', $uploadCategoryIds);
 
@@ -271,7 +277,8 @@ class PageService
             return $cacheData;
         }
 
-        $uploadTag = UploadTag::where('slug', $slug)->where('is_active', true)->firstOrFail();
+        $uploadTag = UploadTag::select(["id", "slug", 'name', "brief", "description", "seo_title", "seo_brief", "seo_keywords"])
+            ->where('slug', $slug)->where('is_active', true)->firstOrFail();
 
         CacheServerHelper::cachedData(
             $cacheKey,
@@ -280,12 +287,6 @@ class PageService
             $cacheTags
         );
 
-        return $uploadTag;
-    }
-
-    public function uploadTagLoadRelations(UploadTag $uploadTag): UploadTag
-    {
-        $uploadTag->nav_breadcrumbs = $uploadTag->navBreadcrumbs();
         return $uploadTag;
     }
 
@@ -306,7 +307,23 @@ class PageService
 
         $perPage = $request->input('per_page', 15);
 
-        $query = Upload::with(['uploadCategory', 'uploadTags']);
+        $query = Upload::select([
+            'id',
+            'upload_category_id',
+            'name',
+            'slug',
+            'is_trending',
+            'feature_image_url',
+            'social_thumbnail_url',
+            'created_at',
+            'released_date',
+            "seo_title",
+            "seo_brief",
+            "seo_keywords",
+        ])->with([
+            'uploadCategory:id,name,name_tree,slug,slug_tree',
+            'uploadTags:id,name,slug',
+        ]);
 
         $query = $query->whereHas('uploadTags', function ($query) use ($uploadTag) {
             $query->where('upload_tag_id', $uploadTag->id);
@@ -386,7 +403,23 @@ class PageService
 
         $perPage = $request->input('per_page', 15);
 
-        $query = Upload::with(['uploadCategory', 'uploadTags']);
+        $query = Upload::select([
+            'id',
+            'upload_category_id',
+            'name',
+            'slug',
+            'is_trending',
+            'feature_image_url',
+            'social_thumbnail_url',
+            'created_at',
+            'released_date',
+            "seo_title",
+            "seo_brief",
+            "seo_keywords",
+        ])->with([
+            'uploadCategory:id,name,name_tree,slug,slug_tree',
+            'uploadTags:id,name,slug',
+        ]);
 
         if ($request->filled('upload_category_id')) {
             $uploadCategory    = self::uploadCategoryById($request->input('upload_category_id'));
@@ -498,7 +531,31 @@ class PageService
             return $cacheData;
         }
 
-        $upload = Upload::where('slug', $slug)->where('is_active', true)->firstOrFail();
+        $upload = Upload::with([
+            'uploadCategory:id,name,slug,slug_tree,name_tree',
+            'uploadTags:id,name,slug',
+            "uploadDownloadLinks:id,name,url,slug,is_direct_url,upload_id,upload_download_resolution_id",
+            "uploadDownloadLinks.uploadDownloadResolution:id,name,brief,slug",
+        ])
+            ->select([
+                'id',
+                'name',
+                'slug',
+                'hit_count',
+                'released_date',
+                'is_trending',
+                'upload_category_id',
+                'brief',
+                'description',
+                'seo_title',
+                'seo_brief',
+                'seo_keywords',
+                'feature_image_url',
+                'social_thumbnail_url',
+            ])
+            ->where('slug', $slug)
+            ->where('is_active', true)
+            ->firstOrFail();
 
         CacheServerHelper::cachedData(
             $cacheKey,
@@ -506,19 +563,6 @@ class PageService
             CacheServerHelper::threeMinInSecond,
             $cacheTags
         );
-
-        return $upload;
-    }
-
-    public function uploadLoadRelations(Upload $upload): Upload
-    {
-        $upload->load([
-            'uploadCategory',
-            'uploadTags',
-            "uploadDownloadLinks",
-            "uploadDownloadLinks.uploadDownloadResolution",
-        ]);
-        $upload->nav_breadcrumbs = $upload->navBreadcrumbs();
 
         return $upload;
     }
