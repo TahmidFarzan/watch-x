@@ -69,22 +69,22 @@ class PageSeeder extends Seeder
 
             [
                 'title'        => 'Home',
-                'brief'        => 'Welcome to our news portal with the latest updates, featured stories, and important headlines.',
-                'seo_keywords' => 'home, news portal, latest news, breaking news, top headlines',
+                'brief'        => 'Discover the latest movies, TV series, dramas, anime, and web series. Browse trending titles, new releases, and popular entertainment with fast streaming and download options.',
+                'seo_keywords' => 'movies, tv series, dramas, anime, web series, latest movies, trending movies, movie downloads, online streaming',
                 'body'         => null,
             ],
 
             [
                 'title'        => 'Latest',
-                'brief'        => 'Read the most recent news updates, breaking stories, and current events from trusted sources.',
-                'seo_keywords' => 'latest news, recent updates, breaking news, current news, live news',
+                'brief'        => 'Explore the newest movie releases, recently added TV series, dramas, anime, and web series. Stay updated with the latest entertainment content available for streaming and download.',
+                'seo_keywords' => 'latest movies, new releases, latest tv series, latest dramas, latest anime, recently added, movie updates, entertainment',
                 'body'         => null,
             ],
 
             [
                 'title'        => 'Search',
-                'brief'        => 'Search and find news, articles, topics, categories, locations, and events quickly.',
-                'seo_keywords' => 'search news, find news, news search, article search, topic search',
+                'brief'        => 'Search movies, TV series, dramas, anime, web series, actors, genres, and collections to quickly find your favorite entertainment.',
+                'seo_keywords' => 'search movies, search tv series, search dramas, movie finder, tv show search, anime search, entertainment search',
                 'body'         => null,
             ],
 
