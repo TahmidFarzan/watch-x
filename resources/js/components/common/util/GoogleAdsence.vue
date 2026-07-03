@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { fetchFromApi } from '@/composables/useSystemApi'
-import { clientCacheTTL } from '@/composables/useClientCache'
+import { smartCacheTTL } from '@/composables/useSmartCache'
 import { adTypes, adPositions } from '@/composables/useGoogleAdsence'
 
 const {
@@ -61,7 +61,7 @@ const fetchAds = async () => {
         {},
         {
             key: `layout:google-adsence:${type}:${position}`,
-            ttl: clientCacheTTL.GOOGLE_ADSENCE,
+            ttl: smartCacheTTL.GOOGLE_ADSENCE,
         }
     )
 

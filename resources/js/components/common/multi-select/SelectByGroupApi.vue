@@ -8,7 +8,7 @@ import {
 import {
     fetchFromApi
 } from "@/composables/useSystemApi"
-import { clientCacheTTL } from "@/composables/useClientCache"
+import { smartCacheTTL } from "@/composables/useSmartCache"
 
 const {
     selectedItem,
@@ -116,7 +116,7 @@ async function loadData() {
                 {},
                 {
                     key: `multi-select:${apiUrl}`,
-                    ttl: clientCacheTTL.MULTI_SELECT,
+                    ttl: smartCacheTTL.MULTI_SELECT,
                 }
             )
 

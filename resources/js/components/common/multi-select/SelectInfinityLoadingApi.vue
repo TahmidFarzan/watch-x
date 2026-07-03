@@ -3,7 +3,7 @@ import { ref, computed, onMounted, nextTick, watch } from "vue"
 import axios from "axios"
 import Multiselect from "vue-multiselect"
 import "vue-multiselect/dist/vue-multiselect.css"
-import { clientCacheTTL, useClientCache } from "@/composables/useClientCache"
+import { smartCacheTTL, useSmartCache } from "@/composables/useSmartCache"
 
 const {
     selectedItem,
@@ -50,7 +50,7 @@ const proxyModel = ref(multiple ? [] : null)
 
 let searchTimeout = null
 
-const { remember } = useClientCache()
+const { rememberProps } = useSmartCache()
 
 const getLabel = item => item?.[apiLabelKey] ?? defaultLabel
 const getValue = item => item?.[apiValueKey] ?? null
@@ -72,8 +72,11 @@ const fetchCachedPage = (params = {}) => {
         return sorted
     }, {})
 
-    return remember(
-        `multi-select:${apiUrl}:${JSON.stringify(normalizedParams)}`,
+    return rememberProps(
+        {
+            apiUrl,
+            params: normalizedParams,
+        },
         async () => {
             const res = await axios.get(apiUrl, {
                 params,
@@ -82,7 +85,8 @@ const fetchCachedPage = (params = {}) => {
             return res.data || {}
         },
         {
-            ttl: clientCacheTTL.MULTI_SELECT,
+            key: 'multi-select',
+            ttl: smartCacheTTL.MULTI_SELECT,
         }
     )
 }

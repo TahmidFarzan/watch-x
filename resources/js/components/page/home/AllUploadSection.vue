@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { fetchFromApi } from '@/composables/useSystemApi'
+import { smartCacheTTL, useSmartCache } from '@/composables/useSmartCache'
 
 import UploadSingleItemCard from '@/components/page/upload/SingleItemCard.vue'
 
@@ -11,6 +12,7 @@ import { faAngleDown } from '@fortawesome/free-solid-svg-icons'
 library.add(faAngleDown)
 
 const emit = defineEmits(['ready'])
+const { get, set, rememberProps } = useSmartCache()
 
 const { allUploads } = defineProps({
     allUploads: {
@@ -42,10 +44,13 @@ const getNextPage = (result) => {
 }
 
 const initialResult = normalizeResponse(allUploads)
+const initialSegmentKey = 'home:all-uploads:segment:initial'
+const stateKey = 'home:all-uploads:state'
 
-const items = ref([...initialResult.data])
-const cursor = ref(initialResult.nextCursor)
-const page = ref(getNextPage(initialResult))
+const cachedState = get(stateKey)
+const items = ref(cachedState?.items?.length ? [...cachedState.items] : [...initialResult.data])
+const cursor = ref(cachedState?.cursor ?? initialResult.nextCursor)
+const page = ref(cachedState?.page ?? getNextPage(initialResult))
 
 const loading = ref(false)
 const loadedOnce = ref(true)
@@ -53,6 +58,32 @@ const loadedOnce = ref(true)
 const showLoadMore = computed(() => {
     return loadedOnce.value && (cursor.value !== null || page.value !== null)
 })
+
+const getUploadKey = (upload) => upload?.id ?? upload?.slug ?? upload?.public_url ?? upload?.name
+
+const appendUniqueUploads = (newItems) => {
+    const existingKeys = new Set(items.value.map(getUploadKey))
+    const uniqueItems = newItems.filter((upload) => {
+        const key = getUploadKey(upload)
+
+        if (existingKeys.has(key)) return false
+
+        existingKeys.add(key)
+        return true
+    })
+
+    items.value.push(...uniqueItems)
+}
+
+const rememberState = () => {
+    set(stateKey, {
+        items: items.value,
+        cursor: cursor.value,
+        page: page.value,
+    }, {
+        ttl: smartCacheTTL.SEARCH_FAST_CHANGING,
+    })
+}
 
 const loadMore = async () => {
     if (loading.value) return
@@ -73,12 +104,25 @@ const loadMore = async () => {
             payload.page = page.value
         }
 
-        const res = await fetchFromApi(route('home.all-uploads'), payload)
+        const res = await rememberProps(
+            {
+                endpoint: route('home.all-uploads'),
+                payload,
+            },
+            () => fetchFromApi(route('home.all-uploads'), payload, {
+                key: 'home:all-uploads:segment',
+                ttl: smartCacheTTL.SEARCH_FAST_CHANGING,
+            }),
+            {
+                key: 'home:all-uploads:segment',
+                ttl: smartCacheTTL.SEARCH_FAST_CHANGING,
+            }
+        )
 
         const result = normalizeResponse(res)
 
         if (result.data.length > 0) {
-            items.value.push(...result.data)
+            appendUniqueUploads(result.data)
         }
 
         cursor.value = result.nextCursor
@@ -91,6 +135,8 @@ const loadMore = async () => {
             page.value = result.nextPageUrl ? page.value + 1 : null
         }
 
+        rememberState()
+
     } catch (err) {
         console.error(err)
     } finally {
@@ -99,6 +145,10 @@ const loadMore = async () => {
 }
 
 onMounted(() => {
+    set(initialSegmentKey, allUploads, {
+        ttl: smartCacheTTL.SEARCH_FAST_CHANGING,
+    })
+    rememberState()
     emit('ready')
 })
 </script>

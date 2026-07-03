@@ -1,10 +1,12 @@
+import { toRaw, unref } from 'vue'
+
 const memoryCache = new Map()
 const pendingRequests = new Map()
 
-export const clientCacheVersion = 'v1'
-export const clientCachePrifix = 'watchx_client_cache'
+export const smartCacheVersion = 'v2'
+export const smartCachePrefix = 'watchx_smart_cache'
 
-export const clientCacheTTL = Object.freeze({
+export const smartCacheTTL = Object.freeze({
     DEFAULT: 90,
     SYSTEM_SHORT: 90,
     SYSTEM_MEDIUM: 300,
@@ -26,25 +28,13 @@ export const clientCacheTTL = Object.freeze({
 
 const cacheEnabled = import.meta.env.VITE_APP_CACHE_ENABLED !== 'false'
 
-const getDefaultTtl = () => {
-    const envTimeout = Number(import.meta.env.VITE_APP_CACHE_TIMEOUT)
-
-    if (Number.isFinite(envTimeout) && envTimeout > 0) {
-        return envTimeout > 1000
-            ? Math.max(1, Math.floor(envTimeout / 1000))
-            : Math.max(1, Math.floor(envTimeout))
-    }
-
-    return clientCacheTTL.DEFAULT
-}
-
 const hasWindow = () => typeof window !== 'undefined'
 
 const canUseLocalStorage = () => {
     if (!hasWindow()) return false
 
     try {
-        const testKey = `${clientCachePrifix}:storage_test`
+        const testKey = `${smartCachePrefix}:storage_test`
         window.localStorage.setItem(testKey, '1')
         window.localStorage.removeItem(testKey)
         return true
@@ -73,11 +63,76 @@ const safeStringify = (value) => {
     }
 }
 
+const getDefaultTtl = () => {
+    const envTimeout = Number(import.meta.env.VITE_APP_CACHE_TIMEOUT)
+
+    if (Number.isFinite(envTimeout) && envTimeout > 0) {
+        return envTimeout > 1000
+            ? Math.max(1, Math.floor(envTimeout / 1000))
+            : Math.max(1, Math.floor(envTimeout))
+    }
+
+    return smartCacheTTL.DEFAULT
+}
+
+const resolveTtl = (ttl) => {
+    const seconds = Number(ttl ?? getDefaultTtl())
+    return Number.isFinite(seconds) && seconds > 0 ? seconds : getDefaultTtl()
+}
+
+const normalizeNamespace = (namespace = smartCachePrefix) => {
+    return String(namespace || smartCachePrefix).replace(/:+$/g, '')
+}
+
+const resolveReactiveValue = (value) => {
+    const unwrapped = typeof value === 'function' ? value() : unref(value)
+    const rawValue = toRaw(unwrapped)
+
+    if (Array.isArray(rawValue)) {
+        return rawValue.map(resolveReactiveValue)
+    }
+
+    if (rawValue && typeof rawValue === 'object') {
+        return Object.keys(rawValue).sort().reduce((sorted, key) => {
+            const childValue = rawValue[key]
+
+            if (typeof childValue !== 'function') {
+                sorted[key] = resolveReactiveValue(childValue)
+            }
+
+            return sorted
+        }, {})
+    }
+
+    return rawValue
+}
+
+const normalizeKey = (key) => {
+    if (typeof key === 'string') return key
+
+    const serialized = safeStringify(resolveReactiveValue(key))
+    return serialized || String(key)
+}
+
+const makeKey = (key, namespace = smartCachePrefix) => {
+    const cacheNamespace = normalizeNamespace(namespace)
+    const rawKey = normalizeKey(key).replace(/^:+/g, '')
+
+    return `${cacheNamespace}:${rawKey}`
+}
+
+const makePropsKey = (key, props, namespace = smartCachePrefix) => {
+    const propsSnapshot = resolveReactiveValue(props)
+    const serializedProps = safeStringify(propsSnapshot) || ''
+
+    return makeKey(`${normalizeKey(key)}:${serializedProps}`, namespace)
+}
+
 const isValidEntry = (entry) => {
     return Boolean(
         entry &&
         Object.prototype.hasOwnProperty.call(entry, 'value') &&
-        entry.version === clientCacheVersion &&
+        entry.version === smartCacheVersion &&
         Number.isFinite(entry.expiresAt) &&
         Number.isFinite(entry.createdAt)
     )
@@ -85,24 +140,6 @@ const isValidEntry = (entry) => {
 
 const isExpired = (entry) => {
     return !isValidEntry(entry) || Date.now() > entry.expiresAt
-}
-
-const normalizeNamespace = (namespace = clientCachePrifix) => {
-    return String(namespace || clientCachePrifix).replace(/:+$/g, '')
-}
-
-const normalizeKey = (key) => {
-    if (typeof key === 'string') return key
-
-    const serialized = safeStringify(key)
-    return serialized || String(key)
-}
-
-const makeKey = (key, namespace = clientCachePrifix) => {
-    const cacheNamespace = normalizeNamespace(namespace)
-    const rawKey = normalizeKey(key).replace(/^:+/g, '')
-
-    return `${cacheNamespace}:${rawKey}`
 }
 
 const readFromStorage = (storageKey) => {
@@ -137,19 +174,6 @@ const removeFromStorage = (storageKey) => {
     window.localStorage.removeItem(storageKey)
 }
 
-const resolveTtl = (ttl) => {
-    const seconds = Number(ttl ?? getDefaultTtl())
-    return Number.isFinite(seconds) && seconds > 0 ? seconds : getDefaultTtl()
-}
-
-const normalizeOptions = (options = {}) => {
-    return {
-        namespace: options.namespace || clientCachePrifix,
-        ttl: resolveTtl(options.ttl),
-        force: Boolean(options.force),
-    }
-}
-
 const buildEntry = (value, ttlSeconds) => {
     const now = Date.now()
 
@@ -157,11 +181,20 @@ const buildEntry = (value, ttlSeconds) => {
         value,
         expiresAt: now + (ttlSeconds * 1000),
         createdAt: now,
-        version: clientCacheVersion,
+        version: smartCacheVersion,
     }
 }
 
-export function useClientCache(defaultOptions = {}) {
+const normalizeOptions = (options = {}) => {
+    return {
+        namespace: options.namespace || smartCachePrefix,
+        ttl: resolveTtl(options.ttl),
+        force: Boolean(options.force),
+        persist: options.persist !== false,
+    }
+}
+
+export function useSmartCache(defaultOptions = {}) {
     const getStorageKey = (key, options = {}) => {
         const mergedOptions = {
             ...defaultOptions,
@@ -192,7 +225,11 @@ export function useClientCache(defaultOptions = {}) {
             return null
         }
 
-        const storedEntry = readFromStorage(storageKey)
+        const resolvedOptions = normalizeOptions({
+            ...defaultOptions,
+            ...options,
+        })
+        const storedEntry = resolvedOptions.persist ? readFromStorage(storageKey) : null
 
         if (!storedEntry) return null
 
@@ -217,7 +254,10 @@ export function useClientCache(defaultOptions = {}) {
         const entry = buildEntry(value, resolvedOptions.ttl)
 
         memoryCache.set(storageKey, entry)
-        writeToStorage(storageKey, entry)
+
+        if (resolvedOptions.persist) {
+            writeToStorage(storageKey, entry)
+        }
 
         return value
     }
@@ -256,14 +296,29 @@ export function useClientCache(defaultOptions = {}) {
         return request
     }
 
+    const rememberProps = async (props, fetcher, options = {}) => {
+        const propsSnapshot = resolveReactiveValue(props)
+        const serializedProps = safeStringify(propsSnapshot) || ''
+        const cacheKey = `${normalizeKey(options.key || 'props')}:${serializedProps}`
+
+        return remember(cacheKey, fetcher, options)
+    }
+
     const clear = () => {
-        memoryCache.clear()
-        pendingRequests.clear()
+        const namespacePrefix = `${normalizeNamespace(defaultOptions.namespace)}:`
+
+        Array.from(memoryCache.keys())
+            .filter((key) => key.startsWith(namespacePrefix))
+            .forEach((key) => memoryCache.delete(key))
+
+        Array.from(pendingRequests.keys())
+            .filter((key) => key.startsWith(namespacePrefix))
+            .forEach((key) => pendingRequests.delete(key))
 
         if (!storageAvailable) return
 
         Object.keys(window.localStorage)
-            .filter((key) => key.startsWith(`${normalizeNamespace(defaultOptions.namespace)}:`))
+            .filter((key) => key.startsWith(namespacePrefix))
             .forEach((key) => window.localStorage.removeItem(key))
     }
 
@@ -289,9 +344,11 @@ export function useClientCache(defaultOptions = {}) {
         get,
         set,
         remember,
+        rememberProps,
         remove,
         clear,
         clearByPrefix,
         makeKey,
+        makePropsKey,
     }
 }

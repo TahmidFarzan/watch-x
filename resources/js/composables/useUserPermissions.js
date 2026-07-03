@@ -1,9 +1,12 @@
 
 import { fetchFromApi } from '@/composables/useSystemApi'
+import { smartCacheTTL, useSmartCache } from '@/composables/useSmartCache'
 
-const CACHE_DURATION = 5 * 60 * 1000
-
-const permissionCache = new Map()
+const { get, set, remove, clearByPrefix } = useSmartCache()
+const permissionCacheOptions = {
+    ttl: smartCacheTTL.SYSTEM_MEDIUM,
+    persist: false,
+}
 
 export const groups = {
     GoogleAdsence: 'Google adsence',
@@ -38,10 +41,11 @@ export const getPermissions = async (authUser) => {
         return []
     }
 
-    const cached = permissionCache.get(authUser.id)
+    const cacheKey = `permissions:${authUser.id}`
+    const cached = get(cacheKey, permissionCacheOptions)
 
-    if (cached && ((Date.now() - cached.timestamp) < CACHE_DURATION)) {
-        return cached.permissions
+    if (cached) {
+        return cached
     }
 
     let permissions = authUser.user_permissions
@@ -52,18 +56,18 @@ export const getPermissions = async (authUser) => {
         permissions = user?.user_permissions || []
     }
 
-    permissionCache.set(authUser.id, { permissions, timestamp: Date.now(), })
+    set(cacheKey, permissions, permissionCacheOptions)
 
     return permissions
 }
 
 export const clearPermissionCache = (userId) => {
     if (userId) {
-        permissionCache.delete(userId)
+        remove(`permissions:${userId}`, permissionCacheOptions)
         return
     }
 
-    permissionCache.clear()
+    clearByPrefix('permissions', permissionCacheOptions)
 }
 
 export const hasPermission = async (authUser, module, permissionAccess) => {

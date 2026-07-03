@@ -4,10 +4,11 @@ import GoogleAdsence from '@/components/common/util/GoogleAdsence.vue'
 
 import ModelPagination from '@/components/common/model/Pagination.vue'
 import UploadSingleItemCard from '@/components/page/upload/SingleItemCard.vue'
-import { inject, computed } from 'vue'
+import { inject, computed, onMounted } from 'vue'
 import { Head } from '@inertiajs/vue3'
 
 import { adTypes, adPositions } from '@/composables/useGoogleAdsence'
+import { smartCacheTTL, useSmartCache } from '@/composables/useSmartCache'
 
 defineOptions({ layout: Layout })
 
@@ -34,6 +35,7 @@ const metaKeywords = computed(() => {
 
 const showGoogleAd = inject('showGoogleAd', computed(() => false))
 const publicThemeReady = inject('publicThemeReady', computed(() => true))
+const { rememberProps } = useSmartCache()
 
 const { uploads, page } = defineProps({
     uploads: Object,
@@ -51,6 +53,26 @@ const paginationOnly = computed(() => {
 
 const pageAdSlotVisible = computed(() => !publicThemeReady.value || showGoogleAd.value)
 const uploadKey = (upload) => upload?.id ?? upload?.slug ?? upload?.public_url ?? upload?.name
+
+onMounted(() => {
+    const query = Object.fromEntries(new URLSearchParams(window.location.search).entries())
+
+    rememberProps(
+        {
+            route: 'latest',
+            query,
+            page: uploads?.current_page ?? query.page ?? 1,
+        },
+        () => ({
+            uploads,
+            page,
+        }),
+        {
+            key: 'page-props:latest',
+            ttl: smartCacheTTL.SEARCH_FAST_CHANGING,
+        }
+    )
+})
 
 </script>
 

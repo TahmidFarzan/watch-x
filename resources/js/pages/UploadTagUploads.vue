@@ -22,6 +22,7 @@ import {
     fetchFromApi,
 } from '@/composables/useSystemApi'
 import { adTypes, adPositions } from '@/composables/useGoogleAdsence'
+import { smartCacheTTL, useSmartCache } from '@/composables/useSmartCache'
 
 
 FontAwesomeLibrary.add(
@@ -40,6 +41,7 @@ const { uploads, uploadTag } = defineProps({
 const currentUrl = computed(() => window.location.href)
 const showGoogleAd = inject('showGoogleAd', computed(() => false))
 const publicThemeReady = inject('publicThemeReady', computed(() => true))
+const { rememberProps } = useSmartCache()
 
 const filterForm = useForm({
     search: '',
@@ -58,6 +60,29 @@ const paginationOnly = computed(() => {
 
 const pageAdSlotVisible = computed(() => !publicThemeReady.value || showGoogleAd.value)
 const uploadKey = (upload) => upload?.id ?? upload?.slug ?? upload?.public_url ?? upload?.name
+
+const rememberTagPageProps = () => {
+    const query = Object.fromEntries(new URLSearchParams(window.location.search).entries())
+
+    return rememberProps(
+        {
+            route: 'upload-tag-uploads',
+            slug: uploadTag?.slug,
+            tagId: uploadTag?.id,
+            query,
+            page: uploads?.current_page ?? query.page ?? 1,
+            filters: query,
+        },
+        () => ({
+            uploads,
+            uploadTag,
+        }),
+        {
+            key: 'page-props:upload-tag',
+            ttl: smartCacheTTL.SEARCH_FAST_CHANGING,
+        }
+    )
+}
 
 const applyFilter = () => {
     if (filterForm.processing) return
@@ -109,6 +134,8 @@ watch([breadcrumbSchema], ([b]) => {
 
 onMounted(async () => {
     const urlParams = new URLSearchParams(window.location.search)
+
+    await rememberTagPageProps()
 
     filterForm.upload_category_id = urlParams.get('upload_category_id') || ''
     filterForm.upload_tag_id = urlParams.get('upload_tag_id') || ''

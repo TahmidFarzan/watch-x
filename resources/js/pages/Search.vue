@@ -22,6 +22,7 @@ import {
     fetchFromApi,
 } from '@/composables/useSystemApi'
 import { adTypes, adPositions } from '@/composables/useGoogleAdsence'
+import { smartCacheTTL, useSmartCache } from '@/composables/useSmartCache'
 
 FontAwesomeLibrary.add(
     faTrash, faMagnifyingGlass, faInfo, faPlus, faPen,
@@ -53,6 +54,7 @@ const metaKeywords = computed(() => {
 })
 
 const showGoogleAd = inject('showGoogleAd', computed(() => false))
+const { rememberProps } = useSmartCache()
 
 const { uploads, page } = defineProps({
     uploads: Object,
@@ -76,6 +78,27 @@ const paginationOnly = computed(() => {
     return rest
 })
 
+const rememberSearchPageProps = () => {
+    const query = Object.fromEntries(new URLSearchParams(window.location.search).entries())
+
+    return rememberProps(
+        {
+            route: 'search',
+            query,
+            page: uploads?.current_page ?? query.page ?? 1,
+            filters: query,
+        },
+        () => ({
+            uploads,
+            page,
+        }),
+        {
+            key: 'page-props:search',
+            ttl: smartCacheTTL.SEARCH_FAST_CHANGING,
+        }
+    )
+}
+
 const applyFilter = () => {
     if (searchForm.processing) return
     const cleanParams = itemListFilterParameters(searchForm.data())
@@ -92,6 +115,8 @@ const applyFilter = () => {
 
 onMounted(async () => {
     const urlParams = new URLSearchParams(window.location.search)
+
+    await rememberSearchPageProps()
 
     searchForm.upload_category_id = urlParams.get('upload_category_id') || ''
     searchForm.upload_tag_id = urlParams.get('upload_tag_id') || ''
