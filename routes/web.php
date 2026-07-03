@@ -338,10 +338,6 @@ Route::middleware(['response.cache:300,public,180,etag'])->group(function () {
     Route::get('home', [PageController::class, 'home'])->name('home');
 
     Route::prefix('home')->name('home.')->group(function () {
-        Route::get('popular-uploads', [PageController::class, 'homePopularUploads'])->name('popular-uploads');
-        Route::get('latest-added-uploads', [PageController::class, 'homeLatestAddedUploads'])->name('latest-added-uploads');
-        Route::get('trending-uploads', [PageController::class, 'homeTrendingUploads'])->name('trending-uploads');
-        Route::get('latest-release-uploads', [PageController::class, 'homeLatestReleaseUploads'])->name('latest-release-uploads');
         Route::get('all-uploads', [PageController::class, 'homeAllUploads'])->name('all-uploads');
     });
 

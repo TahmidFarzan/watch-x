@@ -551,7 +551,7 @@ class PageService
 
     public function homePopularUploads()
     {
-        $perPage=15;
+        $perPage   = 15;
         $cacheKey  = "page:home:popular";
         $cacheTags = ["page", "page:home", "page:home:popular"];
 
@@ -599,7 +599,7 @@ class PageService
 
     public function homeLatestAddedUploads()
     {
-        $perPage=14;
+        $perPage   = 14;
         $cacheKey  = "page:home:latest-added";
         $cacheTags = ["page", "page:home", "page:home:latest-added"];
 
@@ -649,7 +649,7 @@ class PageService
 
     public function homeTrendingUploads()
     {
-        $perPage = 15;
+        $perPage   = 16;
         $cacheKey  = "page:home:trending";
         $cacheTags = ["page", "page:home", "page:home:trending"];
 
@@ -697,7 +697,7 @@ class PageService
 
     public function homeLatestReleaseUploads()
     {
-        $perPage=15;
+        $perPage   = 16;
         $cacheKey  = "page:home:latest-release";
         $cacheTags = ["page", "page:home", "page:home:latest-release"];
 
@@ -763,7 +763,7 @@ class PageService
             return $cached;
         }
 
-        $perPage = (int) $request->input('per_page', 15);
+        $perPage = (int) $request->input('per_page', 16);
 
         $query = Upload::select([
             'id',

@@ -1,6 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, nextTick } from 'vue'
-import { fetchFromApi } from '@/composables/useSystemApi'
+import { ref, computed, watch, nextTick, onMounted } from 'vue'
 
 import UploadSingleItemCard2 from '@/components/page/upload/SingleItemCard2.vue'
 import UploadSingleItemListItem from '@/components/page/upload/SingleItemListItem.vue'
@@ -21,11 +20,36 @@ const modules = [Autoplay, Pagination]
 
 const emit = defineEmits(['ready'])
 
+const { latestAddedUploads, popularUploads } = defineProps({
+    popularUploads: {
+        type: Object,
+        required: true,
+    },
+    latestAddedUploads: {
+        type: Object,
+        required: true,
+    },
+})
+
 const latestItems = ref([])
 const popularItems = ref([])
 const latestSwiper = ref(null)
-const latestLoading = ref(false)
-const popularLoading = ref(false)
+
+watch(
+    () => latestAddedUploads,
+    (val) => {
+        latestItems.value = Array.isArray(val) ? val : []
+    },
+    { immediate: true, deep: true }
+)
+
+watch(
+    () => popularUploads,
+    (val) => {
+        popularItems.value = Array.isArray(val) ? val : []
+    },
+    { immediate: true, deep: true }
+)
 
 const hasPopular = computed(() => popularItems.value.length > 0)
 const canSlideLatest = computed(() => latestItems.value.length > 1)
@@ -36,41 +60,12 @@ const onLatestSwiper = (swiper) => {
 
 const restartLatestSlider = async () => {
     await nextTick()
-
     if (!latestSwiper.value) return
-
     latestSwiper.value.update()
 
     if (canSlideLatest.value) {
         latestSwiper.value.autoplay?.stop()
         latestSwiper.value.autoplay?.start()
-    }
-}
-
-const loadLatest = async () => {
-    if (latestLoading.value) return
-
-    latestLoading.value = true
-
-    try {
-        const res = await fetchFromApi(route('home.latest-added-uploads'), {})
-        latestItems.value = Array.isArray(res) ? res : []
-        await restartLatestSlider()
-    } finally {
-        latestLoading.value = false
-    }
-}
-
-const loadPopular = async () => {
-    if (popularLoading.value) return
-
-    popularLoading.value = true
-
-    try {
-        const res = await fetchFromApi(route('home.popular-uploads'), {})
-        popularItems.value = Array.isArray(res) ? res : []
-    } finally {
-        popularLoading.value = false
     }
 }
 
@@ -83,11 +78,7 @@ const slideNext = () => {
 }
 
 onMounted(async () => {
-    await Promise.all([
-        loadLatest(),
-        loadPopular()
-    ])
-
+    await restartLatestSlider()
     emit('ready')
 })
 </script>

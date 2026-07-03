@@ -1,6 +1,6 @@
 <script setup>
-import { ref, onMounted } from 'vue'
-import { fetchFromApi } from '@/composables/useSystemApi'
+import { ref, computed, watch, onMounted } from 'vue'
+
 import UploadSingleItemCard from '@/components/page/upload/SingleItemCard.vue'
 
 import { Swiper, SwiperSlide } from 'swiper/vue'
@@ -11,35 +11,38 @@ import 'swiper/css/navigation'
 
 const modules = [Navigation, Autoplay]
 
+const emit = defineEmits(['ready'])
+
+const { latestReleaseUploads } = defineProps({
+    latestReleaseUploads: {
+        type: Object,
+        required: true,
+    }
+})
+
 const items = ref([])
 const loading = ref(false)
 
+watch(
+    () => latestReleaseUploads,
+    (val) => {
+        items.value = Array.isArray(val) ? val : []
+    },
+    { immediate: true, deep: true }
+)
 const breakpoints = {
     0: { slidesPerView: 1 },
     768: { slidesPerView: 2 },
-    1200: { slidesPerView: 3 }
+    992: { slidesPerView: 3 },
+    1200: { slidesPerView: 4 }
 }
 
-const loadData = async () => {
-    if (loading.value) return
+const hasItems = computed(() => items.value.length > 0)
 
-    loading.value = true
-
-    try {
-        const res = await fetchFromApi(route('home.latest-release-uploads'), {})
-
-        items.value = Array.isArray(res) ? res : []
-
-    } finally {
-        loading.value = false
-    }
-}
-
-onMounted(async () => {
-    await loadData()
+onMounted(() => {
+    emit('ready')
 })
 </script>
-
 <template>
     <section title="Latest" class="card home-section-card latest-release-section">
         <div class="card-body">
@@ -49,7 +52,7 @@ onMounted(async () => {
                 <h2>Latest releases</h2>
             </div>
 
-            <Swiper :modules="modules" :slides-per-view="3" :space-between="16" :loop="true" :autoplay="{ delay: 4000 }"
+            <Swiper :modules="modules" :slides-per-view="4" :space-between="16" :loop="true" :autoplay="{ delay: 4000 }"
                 navigation :breakpoints="breakpoints">
                 <SwiperSlide v-for="upload in items" :key="upload.id">
                     <UploadSingleItemCard :upload="upload" :showLatestReleaseBadge="false" />

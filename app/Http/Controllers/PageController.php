@@ -18,29 +18,21 @@ class PageController extends Controller
     public function home(Request $request)
     {
         $page = $this->pageService->homePage();
+
+        $latestAddedUploads = $this->pageService->homeLatestAddedUploads();
+        $popularUploads = $this->pageService->homePopularUploads();
+        $trendingUploads = $this->pageService->homeLatestAddedUploads();
+        $latestReleaseUploads = $this->pageService->homeLatestReleaseUploads();
+        $allUploads = $this->pageService->homeAllUploads($request);
+        
         return Inertia::render('Home', [
             "page" => $page,
+            "popularUploads" => $popularUploads,
+            "latestAddedUploads" => $latestAddedUploads,
+            "trendingUploads" => $trendingUploads,
+            "latestReleaseUploads" => $latestReleaseUploads,
+            "allUploads" => $allUploads,
         ]);
-    }
-
-    public function homePopularUploads()
-    {
-        return response()->json($this->pageService->homePopularUploads());
-    }
-
-    public function homeLatestAddedUploads()
-    {
-        return response()->json($this->pageService->homeLatestAddedUploads());
-    }
-
-    public function homeTrendingUploads()
-    {
-        return response()->json($this->pageService->homeTrendingUploads());
-    }
-
-    public function homeLatestReleaseUploads()
-    {
-        return response()->json($this->pageService->homeLatestReleaseUploads());
     }
 
     public function homeAllUploads(Request $request)

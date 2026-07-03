@@ -10,28 +10,49 @@ import { faAngleDown } from '@fortawesome/free-solid-svg-icons'
 
 library.add(faAngleDown)
 
-const items = ref([])
-const cursor = ref(null)
-const page = ref(1)
+const emit = defineEmits(['ready'])
+
+const { allUploads } = defineProps({
+    allUploads: {
+        type: Object,
+        required: true,
+    }
+})
+
+const normalizeResponse = (res) => {
+    const isArrayResponse = Array.isArray(res)
+
+    return {
+        data: isArrayResponse ? res : res?.data ?? [],
+        nextCursor: isArrayResponse ? null : res?.next_cursor ?? null,
+        nextPageUrl: isArrayResponse ? null : res?.next_page_url ?? null,
+        currentPage: isArrayResponse ? null : res?.current_page ?? null,
+        lastPage: isArrayResponse ? null : res?.last_page ?? null
+    }
+}
+
+const getNextPage = (result) => {
+    if (result.currentPage && result.lastPage) {
+        return result.currentPage < result.lastPage
+            ? result.currentPage + 1
+            : null
+    }
+
+    return result.nextPageUrl ? 2 : null
+}
+
+const initialResult = normalizeResponse(allUploads)
+
+const items = ref([...initialResult.data])
+const cursor = ref(initialResult.nextCursor)
+const page = ref(getNextPage(initialResult))
 
 const loading = ref(false)
-const loadedOnce = ref(false)
-
-const emit = defineEmits(['ready'])
+const loadedOnce = ref(true)
 
 const showLoadMore = computed(() => {
     return loadedOnce.value && (cursor.value !== null || page.value !== null)
 })
-
-const normalizeResponse = (res) => {
-    return {
-        data: res?.data ?? [],
-        nextCursor: res?.next_cursor ?? null,
-        nextPageUrl: res?.next_page_url ?? null,
-        currentPage: res?.current_page ?? null,
-        lastPage: res?.last_page ?? null
-    }
-}
 
 const loadMore = async () => {
     if (loading.value) return
@@ -39,33 +60,35 @@ const loadMore = async () => {
     loading.value = true
 
     try {
-        const res = await fetchFromApi(route('home.all-uploads'), {
-            per_page: 12,
-            cursor: cursor.value,
+        const payload = {
+            per_page: 12
+        }
 
-            cursor_pagination: true
-        })
+        if (cursor.value !== null) {
+            payload.cursor = cursor.value
+            payload.cursor_pagination = true
+        }
+
+        if (cursor.value === null && page.value !== null) {
+            payload.page = page.value
+        }
+
+        const res = await fetchFromApi(route('home.all-uploads'), payload)
 
         const result = normalizeResponse(res)
-
-        if (!loadedOnce.value) {
-            loadedOnce.value = true
-        }
 
         if (result.data.length > 0) {
             items.value.push(...result.data)
         }
 
-        if (result.nextCursor !== undefined) {
-            cursor.value = result.nextCursor
-        } else {
-            cursor.value = null
-        }
+        cursor.value = result.nextCursor
 
         if (result.currentPage && result.lastPage) {
             page.value = result.currentPage < result.lastPage
                 ? result.currentPage + 1
                 : null
+        } else {
+            page.value = result.nextPageUrl ? page.value + 1 : null
         }
 
     } catch (err) {
@@ -77,7 +100,6 @@ const loadMore = async () => {
 
 onMounted(() => {
     emit('ready')
-    loadMore()
 })
 </script>
 
@@ -87,10 +109,10 @@ onMounted(() => {
 
             <div class="section-heading">
                 <p class="section-kicker">Library</p>
-                <h2>All releases</h2>
+                <h2>All</h2>
             </div>
 
-            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
                 <div v-for="upload in items" :key="upload.id" class="col">
                     <UploadSingleItemCard :upload="upload" :showLatestReleaseBadge="false" />
                 </div>

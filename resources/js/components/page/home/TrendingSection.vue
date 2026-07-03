@@ -1,6 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue'
-import { fetchFromApi } from '@/composables/useSystemApi'
+import { ref, computed, watch, nextTick, onMounted } from 'vue'
 
 import UploadSingleItemCard from '@/components/page/upload/SingleItemCard.vue'
 import { Swiper, SwiperSlide } from 'swiper/vue'
@@ -19,14 +18,30 @@ import 'swiper/css/effect-coverflow'
 
 const modules = [Autoplay, Pagination, Navigation, EffectCoverflow]
 
+const emit = defineEmits(['ready'])
+
+const { trendingUploads } = defineProps({
+    trendingUploads: {
+        type: Object,
+        required: true,
+    }
+})
+
 const items = ref([])
 
-const loadData = async () => {
-    const res = await fetchFromApi(route('home.trending-uploads'), {})
-    items.value = Array.isArray(res) ? res : []
-}
+watch(
+    () => trendingUploads,
+    (val) => {
+        items.value = Array.isArray(val) ? val : []
+    },
+    { immediate: true, deep: true }
+)
 
-onMounted(loadData)
+const hasItems = computed(() => items.value.length > 0)
+
+onMounted(() => {
+    emit('ready')
+})
 </script>
 
 <template>
@@ -40,15 +55,16 @@ onMounted(loadData)
                 </div>
             </div>
 
-            <Swiper :slides-per-view="3" :space-between="20" :loop="true" :autoplay="{
+            <Swiper :slides-per-view="4" :space-between="20" :loop="true" :autoplay="{
                 delay: 1800,
                 disableOnInteraction: false,
                 pauseOnMouseEnter: true
             }" :navigation="true" :pagination="{ clickable: true }" :breakpoints="{
-                    0: { slidesPerView: 1 },
-                    768: { slidesPerView: 2 },
-                    1200: { slidesPerView: 3 }
-                }" :effect="'coverflow'" :coverflowEffect="{
+                0: { slidesPerView: 1 },
+                768: { slidesPerView: 2 },
+                992: { slidesPerView: 3 },
+                1200: { slidesPerView: 4 }
+            }" :effect="'coverflow'" :coverflowEffect="{
                     rotate: 25,
                     stretch: 0,
                     depth: 180,

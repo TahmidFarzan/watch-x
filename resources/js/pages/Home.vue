@@ -5,11 +5,11 @@ import GoogleAdsence from '@/components/common/util/GoogleAdsence.vue'
 import { Head } from '@inertiajs/vue3'
 import { inject, ref, computed } from 'vue'
 
-import HomeSearch from '@/components/page/home/Search.vue'
-import HomeTopSection from '@/components/page/home/TopSection.vue'
-import HomeTrendingSection from '@/components/page/home/TrendingSection.vue'
-import HomeLatestReleaseSection from '@/components/page/home/LatestReleaseSection.vue'
-import HomeAllReleaseSection from '@/components/page/home/AllReleaseSection.vue'
+import Search from '@/components/page/home/Search.vue'
+import TopSection from '@/components/page/home/TopSection.vue'
+import TrendingSection from '@/components/page/home/TrendingSection.vue'
+import LatestReleaseSection from '@/components/page/home/LatestReleaseSection.vue'
+import AllUploadSection from '@/components/page/home/AllUploadSection.vue'
 
 import { adTypes, adPositions } from '@/composables/useGoogleAdsence'
 
@@ -17,13 +17,34 @@ defineOptions({ layout: Layout })
 
 const showGoogleAd = inject('showGoogleAd', computed(() => false))
 
-const { page } = defineProps({
+
+const { page, latestAddedUploads, popularUploads, trendingUploads, allUploads } = defineProps({
     page: {
         type: Object,
         required: true,
     },
-})
+    popularUploads: {
+        type: Object,
+        required: true,
+    },
+    latestAddedUploads: {
+        type: Object,
+        required: true,
+    },
 
+    trendingUploads: {
+        type: Object,
+        required: true,
+    },
+    latestReleaseUploads: {
+        type: Object,
+        required: true,
+    },
+    allUploads: {
+        type: Object,
+        required: true,
+    },
+})
 const metaTitle = computed(() => {
     return page?.seo_title ?? page?.title
 })
@@ -53,36 +74,36 @@ const metaKeywords = computed(() => {
 
     <Head title="Home" />
 
-    <div class="dynamic-page home-page">
+    <div class="dynamic-page">
         <section class="home-hero">
             <p class="eyebrow">Stream, discover, download</p>
             <h1>{{ page?.title || 'Watch the latest releases' }}</h1>
             <p v-if="page?.brief" class="hero-copy">{{ page.brief }}</p>
             <div class="hero-search">
-                <HomeSearch />
+                <Search />
             </div>
         </section>
 
         <div class="row g-3">
 
             <div class="col-md-12 section-panel">
-                <HomeTopSection />
+                <TopSection :popularUploads="popularUploads" :latestAddedUploads="latestAddedUploads"/>
             </div>
 
             <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BETWEEN" />
 
             <div class="col-md-12 section-panel">
-                <HomeTrendingSection />
+                <TrendingSection :trendingUploads="trendingUploads" />
             </div>
 
             <div class="col-md-12 section-panel">
-                <HomeLatestReleaseSection />
+                <LatestReleaseSection :latestReleaseUploads="latestReleaseUploads"/>
             </div>
 
             <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BETWEEN" />
 
             <div class="col-md-12 section-panel">
-                <HomeAllReleaseSection />
+                <AllUploadSection :allUploads="allUploads"/>
             </div>
 
         </div>
@@ -90,7 +111,7 @@ const metaKeywords = computed(() => {
 </template>
 
 <style scoped>
-.home-hero {
+.dynamic-page .home-hero {
     position: relative;
     overflow: hidden;
     margin-bottom: 1.25rem;
@@ -101,7 +122,7 @@ const metaKeywords = computed(() => {
     box-shadow: 0 28px 80px var(--cinema-hero-shadow);
 }
 
-.home-hero::after {
+.dynamic-page .home-hero::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -113,12 +134,12 @@ const metaKeywords = computed(() => {
     pointer-events: none;
 }
 
-.home-hero > * {
+.dynamic-page .home-hero>* {
     position: relative;
     z-index: 1;
 }
 
-.eyebrow {
+.dynamic-page .home-hero .eyebrow {
     margin-bottom: 0.65rem;
     color: var(--cinema-gold);
     font-size: 0.75rem;
@@ -126,7 +147,7 @@ const metaKeywords = computed(() => {
     text-transform: uppercase;
 }
 
-.home-hero h1 {
+.dynamic-page .home-hero h1 {
     max-width: 760px;
     color: var(--cinema-text-strong);
     font-size: clamp(2rem, 5vw, 4.5rem);
@@ -135,14 +156,14 @@ const metaKeywords = computed(() => {
     margin-bottom: 1rem;
 }
 
-.hero-copy {
+.dynamic-page .home-hero .hero-copy {
     max-width: 680px;
     color: var(--cinema-text-soft);
     font-size: 1.05rem;
     line-height: 1.7;
 }
 
-.hero-search {
+.dynamic-page .home-hero .hero-search {
     max-width: 680px;
     margin-top: 1.5rem;
 }
