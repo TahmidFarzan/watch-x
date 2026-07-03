@@ -1,9 +1,13 @@
 <script setup>
 import { ref } from "vue";
 
-const { src } = defineProps({
+const { src, alt, loading, fetchPriority, width, height } = defineProps({
     src: { type: String, required: true },
-    alt: { type: String, }
+    alt: { type: String, },
+    loading: { type: String, default: 'lazy' },
+    fetchPriority: { type: String, default: 'auto' },
+    width: { type: [String, Number], default: null },
+    height: { type: [String, Number], default: null },
 });
 
 const loaded = ref(false);
@@ -11,9 +15,11 @@ const loaded = ref(false);
 
 <template>
     <div class="image-blur-wrapper" :class="{ loaded }">
-        <img :src="src + '?w=40&blur=30'" class="blur" aria-hidden="true" :alt="alt" />
+        <img :src="src + '?w=40&blur=30'" class="blur" aria-hidden="true" :alt="alt" :width="width"
+            :height="height" decoding="async" />
 
-        <img :src="src" class="img-fluid real" loading="lazy" @load="loaded = true" :alt="alt">
+        <img :src="src" class="img-fluid real" :loading="loading" :fetchpriority="fetchPriority" decoding="async"
+            :width="width" :height="height" @load="loaded = true" :alt="alt">
     </div>
 </template>
 
@@ -22,6 +28,7 @@ const loaded = ref(false);
     width: 100%;
     height: 100%;
     position: relative;
+    overflow: hidden;
 }
 
 .image-blur-wrapper img,

@@ -11,6 +11,9 @@ const { upload } = defineProps({
     showLatestReleaseBadge: { type: Boolean, default: true },
     showPopulerBadge: { type: Boolean, default: true },
     showLatestAddedBadge: { type: Boolean, default: true },
+    stableLayout: { type: Boolean, default: false },
+    imageLoading: { type: String, default: 'lazy' },
+    imageFetchPriority: { type: String, default: 'auto' },
 })
 
 function goToUpload() {
@@ -20,11 +23,13 @@ function goToUpload() {
 </script>
 
 <template>
-    <div class="card upload-card h-100" body-class="p-2" role="button" @click="goToUpload">
+    <div class="card upload-card h-100" :class="{ 'stable-layout': stableLayout }" body-class="p-2" role="button"
+        @click="goToUpload">
         <div class="card-body">
 
             <div class="image-box">
-                <MediaBlurImage :src="upload?.feature_image_url" :alt="upload?.name" />
+                <MediaBlurImage :src="upload?.feature_image_url" :alt="upload?.name" :loading="imageLoading"
+                    :fetchPriority="imageFetchPriority" width="320" height="480" />
             </div>
 
             <div class="content-stack mt-3">
@@ -122,5 +127,23 @@ function goToUpload() {
 
 .upload-card .content-stack {
     min-height: 112px;
+}
+
+.upload-card.stable-layout .card-body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+}
+
+.upload-card.stable-layout .content-stack {
+    min-height: 118px;
+}
+
+.upload-card.stable-layout .content-stack > div:first-child {
+    min-height: 30px;
+}
+
+.upload-card.stable-layout .content-stack > div:last-child {
+    min-height: 26px;
 }
 </style>

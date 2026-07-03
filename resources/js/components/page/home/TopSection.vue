@@ -128,13 +128,14 @@ onMounted(async () => {
                                     }" :modules="modules" @swiper="onLatestSwiper">
                                     <SwiperSlide v-for="upload in latestItems" :key="upload.id" class="latest-slide">
                                         <div class="latest-slide-card">
-                                            <UploadSingleItemCard2 :upload="upload" />
+                                            <UploadSingleItemCard2 :upload="upload" stableLayout imageLoading="eager"
+                                                imageFetchPriority="high" />
                                         </div>
                                     </SwiperSlide>
                                 </Swiper>
                             </div>
 
-                            <div v-if="!latestLoading && !latestItems.length" class="empty-state">
+                            <div v-if="!latestItems.length" class="empty-state">
                                 <h3>Nothing added yet</h3>
                                 <p>New titles will appear here as soon as they are published.</p>
                             </div>
@@ -188,6 +189,14 @@ onMounted(async () => {
     box-shadow: var(--cinema-shadow-card);
 }
 
+.top-section-card {
+    min-height: 430px;
+}
+
+.top-section-card > .card-body {
+    min-height: 428px;
+}
+
 .section-heading {
     display: flex;
     align-items: flex-end;
@@ -220,10 +229,12 @@ onMounted(async () => {
     position: relative;
     overflow: hidden;
     border-radius: calc(var(--cinema-radius) - 2px);
+    min-height: 278px;
 }
 
 .latest-slider-shell :deep(.swiper) {
     width: 100%;
+    min-height: 278px;
     padding: 2px 2px 10px;
 }
 
@@ -291,6 +302,7 @@ onMounted(async () => {
 }
 
 .popular-section .popular-scroll {
+    min-height: calc(3 * 72px);
     max-height: calc(3 * 72px);
     overflow-y: auto;
     scrollbar-width: thin;
@@ -331,6 +343,11 @@ onMounted(async () => {
 }
 
 @media (max-width: 991.98px) {
+    .top-section-card,
+    .top-section-card > .card-body {
+        min-height: 0;
+    }
+
     .latest-slider-control {
         grid-template-columns: 34px 1fr 34px;
     }
@@ -338,6 +355,13 @@ onMounted(async () => {
     .slider-arrow-btn {
         width: 34px;
         height: 31px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .latest-slider-shell,
+    .latest-slider-shell :deep(.swiper) {
+        min-height: 610px;
     }
 }
 </style>

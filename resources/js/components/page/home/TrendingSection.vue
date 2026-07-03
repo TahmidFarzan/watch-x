@@ -72,7 +72,7 @@ onMounted(() => {
                     slideShadows: true
                 }" :modules="modules">
                 <SwiperSlide v-for="upload in items" :key="upload.id" class="slide-item">
-                    <UploadSingleItemCard :upload="upload" :showTrendingBadge="false" />
+                    <UploadSingleItemCard :upload="upload" :showTrendingBadge="false" stableLayout />
                 </SwiperSlide>
             </Swiper>
 
@@ -87,6 +87,25 @@ onMounted(() => {
     border: 1px solid var(--cinema-border);
     border-radius: var(--cinema-radius);
     box-shadow: var(--cinema-shadow-card);
+    min-height: 548px;
+}
+
+.trending-section :deep(.swiper) {
+    min-height: 446px;
+    padding-bottom: 34px;
+}
+
+.trending-section :deep(.swiper-wrapper) {
+    align-items: stretch;
+}
+
+.trending-section :deep(.swiper-slide) {
+    height: auto;
+    display: flex;
+}
+
+.trending-section :deep(.swiper-slide > *) {
+    width: 100%;
 }
 
 .section-heading {
@@ -125,5 +144,25 @@ onMounted(() => {
 :deep(.swiper-slide-next) {
     transform: scale(0.92);
     opacity: 0.8;
+}
+
+@media (max-width: 767.98px) {
+    .trending-section {
+        min-height: 658px;
+    }
+
+    .trending-section :deep(.swiper) {
+        min-height: 556px;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .trending-section {
+        min-height: 600px;
+    }
+
+    .trending-section :deep(.swiper) {
+        min-height: 498px;
+    }
 }
 </style>

@@ -12,6 +12,9 @@ const { upload } = defineProps({
     showLatestReleaseBadge: { type: Boolean, default: true },
     showPopulerBadge: { type: Boolean, default: true },
     showLatestAddedBadge: { type: Boolean, default: true },
+    stableLayout: { type: Boolean, default: false },
+    imageLoading: { type: String, default: 'lazy' },
+    imageFetchPriority: { type: String, default: 'auto' },
 })
 const isBriefExpanded = ref(false)
 
@@ -26,12 +29,14 @@ function goToUpload() {
 </script>
 
 <template>
-    <div class="card upload-card-2 h-100" body-class="p-2" role="button" @click="goToUpload">
+    <div class="card upload-card-2 h-100" :class="{ 'stable-layout': stableLayout }" body-class="p-2" role="button"
+        @click="goToUpload">
         <div class="card-body">
             <div class="row g-3">
                 <div class="col-md-4 col-lg-3">
                     <div class="image-box">
-                        <MediaBlurImage :src="upload?.feature_image_url" :alt="upload?.name" />
+                        <MediaBlurImage :src="upload?.feature_image_url" :alt="upload?.name" :loading="imageLoading"
+                            :fetchPriority="imageFetchPriority" width="240" height="360" />
                     </div>
                 </div>
 
@@ -137,6 +142,26 @@ function goToUpload() {
 .upload-card-2 .brief.expanded {
     -webkit-line-clamp: unset;
     overflow: visible;
+}
+
+.upload-card-2.stable-layout .card-body {
+    min-height: 100%;
+}
+
+.upload-card-2.stable-layout .brief {
+    min-height: calc(0.9rem * 1.5 * 2);
+}
+
+.upload-card-2.stable-layout .card-title {
+    min-height: calc(1.05rem * 1.3 * 2);
+}
+
+.upload-card-2.stable-layout .col-md-8 > div > div:first-child {
+    min-height: 30px;
+}
+
+.upload-card-2.stable-layout .col-md-8 > div > div:last-child {
+    min-height: 26px;
 }
 
 @media (max-width: 767px) {

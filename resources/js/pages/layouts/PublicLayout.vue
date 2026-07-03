@@ -24,6 +24,7 @@ const headerMenus = ref([])
 const footerMenus = ref([])
 const headerNavbar = ref(null)
 const dropdownPortalEl = ref(null)
+const themeReady = ref(false)
 const showOffcanvasMenu = ref(false)
 const showLogoutModal = ref(false)
 const publicModeStorageKey = 'watchx_public_visual_mode'
@@ -154,28 +155,32 @@ const {
 } = useTheme()
 
 const fetchTheme = async () => {
-    const siteThemeResponse = await fetchFromApi(route('site.themes'))
+    try {
+        const siteThemeResponse = await fetchFromApi(route('site.themes'))
 
-    siteThemes.value = Array.isArray(siteThemeResponse)
-        ? siteThemeResponse
-        : siteThemeResponse?.data ?? []
+        siteThemes.value = Array.isArray(siteThemeResponse)
+            ? siteThemeResponse
+            : siteThemeResponse?.data ?? []
 
-    const topbarMenusRes = await fetchFromApi(route('site.topbar-tree'))
-    const headerMenusRes = await fetchFromApi(route('site.header-tree'))
-    const footerMenusRes = await fetchFromApi(route('site.footer-tree'))
+        const topbarMenusRes = await fetchFromApi(route('site.topbar-tree'))
+        const headerMenusRes = await fetchFromApi(route('site.header-tree'))
+        const footerMenusRes = await fetchFromApi(route('site.footer-tree'))
 
-    topbarMenus.value = topbarMenusRes?.items ?? []
-    headerMenus.value = headerMenusRes.items ?? []
-    footerMenus.value = footerMenusRes?.items ?? []
+        topbarMenus.value = topbarMenusRes?.items ?? []
+        headerMenus.value = headerMenusRes.items ?? []
+        footerMenus.value = footerMenusRes?.items ?? []
+    } finally {
+        themeReady.value = true
+    }
 }
 
 const handlePageScroll = () => {
     if (!headerNavbar.value) return
 
     if (window.scrollY > 0) {
-        headerNavbar.value.classList.add('sticky-top')
+        headerNavbar.value.classList.add('is-scrolled')
     } else {
-        headerNavbar.value.classList.remove('sticky-top')
+        headerNavbar.value.classList.remove('is-scrolled')
     }
 }
 
@@ -402,7 +407,7 @@ onBeforeUnmount(() => {
             </div>
         </div>
 
-        <div class="header-navbar text-white shadow-sm pt-1 pb-1" ref="headerNavbar">
+        <div class="header-navbar text-white shadow-sm pt-1 pb-1 sticky-top" ref="headerNavbar">
             <div class="container">
                 <div class="row g-2 align-items-center">
                     <div class="col-md-3 d-none d-md-block">
@@ -460,11 +465,16 @@ onBeforeUnmount(() => {
         <FlashMessage />
 
         <main class="container flex-grow-1 main-container">
-            <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.TOP" />
+            <div v-if="!themeReady || showGoogleAd" class="layout-ad-slot top-ad-slot"
+                :class="{ 'is-pending': !themeReady }">
+                <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.TOP" />
+            </div>
 
             <slot />
 
-            <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BOTTOM" />
+            <div v-if="showGoogleAd" class="layout-ad-slot bottom-ad-slot">
+                <GoogleAdsence :type="adTypes.SECTION" :position="adPositions.BOTTOM" />
+            </div>
         </main>
 
 
@@ -530,6 +540,9 @@ onBeforeUnmount(() => {
     --bs-body-bg: var(--cinema-bg);
     --bs-border-color: var(--cinema-border);
     --bs-secondary-color: var(--cinema-text-muted);
+    --header-navbar-height: 53px;
+    --topbar-min-height: 48px;
+    --public-ad-slot-height: 156px;
 }
 
 .topbar,
@@ -544,6 +557,7 @@ onBeforeUnmount(() => {
     z-index: 1060;
     overflow: visible;
     border-bottom: 1px solid var(--cinema-border-soft);
+    min-height: var(--topbar-min-height);
 }
 
 .topbar-socials,
@@ -564,7 +578,20 @@ onBeforeUnmount(() => {
 .guest-layout .header-navbar {
     z-index: 1040;
     border-bottom: 1px solid var(--cinema-border);
+    min-height: var(--header-navbar-height);
     transition: box-shadow 0.3s ease;
+}
+
+.guest-layout .header-navbar .row {
+    min-height: 43px;
+}
+
+.guest-layout .header-navbar .btn-sm {
+    min-width: 32px;
+    min-height: 31px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .guest-layout .brand-link {
@@ -713,6 +740,15 @@ onBeforeUnmount(() => {
     padding-bottom: var(--cinema-space-page-bottom);
     min-height: 100vh;
     transition: padding var(--cinema-mode-transition);
+}
+
+.guest-layout .layout-ad-slot {
+    min-height: var(--public-ad-slot-height);
+    display: flow-root;
+}
+
+.guest-layout .layout-ad-slot.is-pending {
+    visibility: hidden;
 }
 
 .guest-layout :deep(.dynamic-page > .row) {

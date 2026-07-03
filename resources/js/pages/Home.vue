@@ -3,7 +3,7 @@ import Layout from '@/pages/layouts/PublicLayout.vue'
 import GoogleAdsence from '@/components/common/util/GoogleAdsence.vue'
 
 import { Head } from '@inertiajs/vue3'
-import { inject, ref, computed } from 'vue'
+import { inject, computed, onMounted } from 'vue'
 
 import Search from '@/components/page/home/Search.vue'
 import TopSection from '@/components/page/home/TopSection.vue'
@@ -61,6 +61,47 @@ const metaKeywords = computed(() => {
     return page?.seo_keywords
 })
 
+onMounted(() => {
+    if (!import.meta.env.DEV || typeof window === 'undefined' || !('PerformanceObserver' in window)) {
+        return
+    }
+
+    let cls = 0
+    const getSelector = (node) => {
+        if (!node || node.nodeType !== Node.ELEMENT_NODE) return null
+
+        const element = node
+        const id = element.id ? `#${element.id}` : ''
+        const classes = String(element.className || '')
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean)
+            .slice(0, 6)
+            .map((className) => `.${className}`)
+            .join('')
+
+        return `${element.tagName.toLowerCase()}${id}${classes}`
+    }
+
+    const observer = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+            if (entry.hadRecentInput) continue
+
+            cls += entry.value
+            console.log('[CLS]', {
+                value: entry.value,
+                total: cls,
+                sources: entry.sources?.map((source) => ({
+                    selector: getSelector(source.node),
+                    node: source.node,
+                })) ?? [],
+            })
+        }
+    })
+
+    observer.observe({ type: 'layout-shift', buffered: true })
+})
+
 </script>
 
 <template>
@@ -74,7 +115,7 @@ const metaKeywords = computed(() => {
 
     <Head title="Home" />
 
-    <div class="dynamic-page">
+    <div class="dynamic-page home-page">
         <section class="home-hero">
             <p class="eyebrow">Stream, discover, download</p>
             <h1>{{ page?.title || 'Watch the latest releases' }}</h1>

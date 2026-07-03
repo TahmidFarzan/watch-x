@@ -55,7 +55,7 @@ onMounted(() => {
             <Swiper :modules="modules" :slides-per-view="4" :space-between="16" :loop="true" :autoplay="{ delay: 4000 }"
                 navigation :breakpoints="breakpoints">
                 <SwiperSlide v-for="upload in items" :key="upload.id">
-                    <UploadSingleItemCard :upload="upload" :showLatestReleaseBadge="false" />
+                    <UploadSingleItemCard :upload="upload" :showLatestReleaseBadge="false" stableLayout />
                 </SwiperSlide>
             </Swiper>
 
@@ -75,6 +75,24 @@ onMounted(() => {
     border: 1px solid var(--cinema-border);
     border-radius: var(--cinema-radius);
     box-shadow: var(--cinema-shadow-card);
+    min-height: 548px;
+}
+
+.latest-release-section :deep(.swiper) {
+    min-height: 446px;
+}
+
+.latest-release-section :deep(.swiper-wrapper) {
+    align-items: stretch;
+}
+
+.latest-release-section :deep(.swiper-slide) {
+    height: auto;
+    display: flex;
+}
+
+.latest-release-section :deep(.swiper-slide > *) {
+    width: 100%;
 }
 
 .latest-release-section :deep(.swiper-button-prev),
@@ -110,5 +128,25 @@ onMounted(() => {
 .empty-state h3 {
     color: var(--cinema-text);
     font-size: 1.1rem;
+}
+
+@media (max-width: 767.98px) {
+    .latest-release-section {
+        min-height: 658px;
+    }
+
+    .latest-release-section :deep(.swiper) {
+        min-height: 556px;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .latest-release-section {
+        min-height: 600px;
+    }
+
+    .latest-release-section :deep(.swiper) {
+        min-height: 498px;
+    }
 }
 </style>

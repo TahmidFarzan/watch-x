@@ -114,7 +114,7 @@ onMounted(() => {
 
             <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
                 <div v-for="upload in items" :key="upload.id" class="col">
-                    <UploadSingleItemCard :upload="upload" :showLatestReleaseBadge="false" />
+                    <UploadSingleItemCard :upload="upload" :showLatestReleaseBadge="false" stableLayout />
                 </div>
             </div>
 
@@ -141,6 +141,8 @@ onMounted(() => {
     border: 1px solid var(--cinema-border);
     border-radius: var(--cinema-radius);
     box-shadow: var(--cinema-shadow-card);
+    content-visibility: auto;
+    contain-intrinsic-size: 1200px;
 }
 
 .section-heading {
