@@ -3,6 +3,7 @@ import { ref, computed, onMounted, nextTick, watch } from "vue"
 import axios from "axios"
 import Multiselect from "vue-multiselect"
 import "vue-multiselect/dist/vue-multiselect.css"
+import { clientCacheTTL, useClientCache } from "@/composables/useClientCache"
 
 const {
     selectedItem,
@@ -49,6 +50,8 @@ const proxyModel = ref(multiple ? [] : null)
 
 let searchTimeout = null
 
+const { remember } = useClientCache()
+
 const getLabel = item => item?.[apiLabelKey] ?? defaultLabel
 const getValue = item => item?.[apiValueKey] ?? null
 
@@ -62,6 +65,27 @@ const formattedOptions = computed(() =>
 
 const normalizeItems = raw =>
     !raw ? [] : Array.isArray(raw) ? raw : Object.values(raw)
+
+const fetchCachedPage = (params = {}) => {
+    const normalizedParams = Object.keys(params).sort().reduce((sorted, key) => {
+        sorted[key] = params[key]
+        return sorted
+    }, {})
+
+    return remember(
+        `multi-select:${apiUrl}:${JSON.stringify(normalizedParams)}`,
+        async () => {
+            const res = await axios.get(apiUrl, {
+                params,
+            })
+
+            return res.data || {}
+        },
+        {
+            ttl: clientCacheTTL.MULTI_SELECT,
+        }
+    )
+}
 
 const updateForm = val => {
     if (!form || !fieldName) return
@@ -105,13 +129,11 @@ const fetchItemByValue = async value => {
     let totalPages = 1
 
     do {
-        const res = await axios.get(apiUrl, {
-            params: { search: value, page: p },
-        })
+        const data = await fetchCachedPage({ search: value, page: p })
 
-        const items = normalizeItems(res.data?.items)
+        const items = normalizeItems(data?.items)
 
-        totalPages = res.data?.last_page || 1
+        totalPages = data?.last_page || 1
         found = items.find(i => i?.[apiValueKey] == value)
 
         if (found) break
@@ -140,16 +162,14 @@ const fetchPage = async (pageNumber = 1, reset = false) => {
     reset ? loading.value = true : loadingMore.value = true
 
     try {
-        const res = await axios.get(apiUrl, {
-            params: {
-                search: searchQuery.value,
-                page: pageNumber,
-            },
+        const response = await fetchCachedPage({
+            search: searchQuery.value,
+            page: pageNumber,
         })
 
-        const data = normalizeItems(res.data?.items)
+        const data = normalizeItems(response?.items)
 
-        lastPage.value = res.data?.last_page || 1
+        lastPage.value = response?.last_page || 1
 
         options.value = reset ? data : [...options.value, ...data]
     } finally {

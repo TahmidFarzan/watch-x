@@ -10,6 +10,7 @@ import { library } from '@fortawesome/fontawesome-svg-core'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
 import { fetchFromApi } from '@/composables/useSystemApi'
+import { clientCacheTTL, useClientCache } from '@/composables/useClientCache'
 import { useTheme } from '@/composables/useTheme'
 import { adTypes, adPositions } from '@/composables/useGoogleAdsence'
 
@@ -54,6 +55,7 @@ const publicModes = [
 ]
 const publicModeValues = publicModes.map((mode) => mode.value)
 const selectedPublicMode = ref('cinematic')
+const { set: setClientCache } = useClientCache()
 
 const page = usePage()
 const year = new Date().getFullYear()
@@ -156,19 +158,37 @@ const {
 
 const fetchTheme = async () => {
     try {
-        const siteThemeResponse = await fetchFromApi(route('site.themes'))
+        const siteThemeResponse = await fetchFromApi(route('site.themes'), {}, {
+            key: 'layout:themes',
+            ttl: clientCacheTTL.SYSTEM_MEDIUM,
+        })
 
         siteThemes.value = Array.isArray(siteThemeResponse)
             ? siteThemeResponse
             : siteThemeResponse?.data ?? []
 
-        const topbarMenusRes = await fetchFromApi(route('site.topbar-tree'))
-        const headerMenusRes = await fetchFromApi(route('site.header-tree'))
-        const footerMenusRes = await fetchFromApi(route('site.footer-tree'))
+        const [topbarMenusRes, headerMenusRes, footerMenusRes] = await Promise.all([
+            fetchFromApi(route('site.topbar-tree'), {}, {
+                key: 'layout:topbar-menu',
+                ttl: clientCacheTTL.LAYOUT_TOPBAR,
+            }),
+            fetchFromApi(route('site.header-tree'), {}, {
+                key: 'layout:main-menu',
+                ttl: clientCacheTTL.LAYOUT_MENU,
+            }),
+            fetchFromApi(route('site.footer-tree'), {}, {
+                key: 'layout:footer-menu',
+                ttl: clientCacheTTL.LAYOUT_FOOTER_MENU,
+            }),
+        ])
 
         topbarMenus.value = topbarMenusRes?.items ?? []
         headerMenus.value = headerMenusRes.items ?? []
         footerMenus.value = footerMenusRes?.items ?? []
+
+        setClientCache('layout:canvas-menu', headerMenusRes, {
+            ttl: clientCacheTTL.LAYOUT_CANVAS_MENU,
+        })
     } finally {
         themeReady.value = true
     }

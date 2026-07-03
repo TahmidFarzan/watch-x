@@ -8,6 +8,7 @@ import {
 import {
     fetchFromApi
 } from "@/composables/useSystemApi"
+import { clientCacheTTL } from "@/composables/useClientCache"
 
 const {
     selectedItem,
@@ -111,7 +112,12 @@ async function loadData() {
 
         const response =
             await fetchFromApi(
-                apiUrl
+                apiUrl,
+                {},
+                {
+                    key: `multi-select:${apiUrl}`,
+                    ttl: clientCacheTTL.MULTI_SELECT,
+                }
             )
 
         groupedItems.value =
