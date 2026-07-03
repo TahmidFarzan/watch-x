@@ -35,6 +35,9 @@ const metaKeywords = computed(() => {
 })
 
 const showGoogleAd = inject('showGoogleAd', computed(() => false))
+const publicThemeReady = inject('publicThemeReady', computed(() => true))
+const pageAdSlotVisible = computed(() => !publicThemeReady.value || showGoogleAd.value)
+
 </script>
 
 <template>
@@ -47,8 +50,10 @@ const showGoogleAd = inject('showGoogleAd', computed(() => false))
         <meta v-if="metaKeywords" name="keywords" :content="metaKeywords" />
     </Head>
 
-    <div class="dynamic-page page-page cinematic-article">
-        <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.TOP" />
+    <div class="dynamic-page page-page content-page cinematic-article">
+        <div v-if="pageAdSlotVisible" class="page-ad-slot" :class="{ 'is-pending': !publicThemeReady }">
+            <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.TOP" />
+        </div>
 
         <section class="article-shell">
             <h1 v-if="page?.title" class="article-title">{{ page.title }}</h1>
@@ -60,11 +65,22 @@ const showGoogleAd = inject('showGoogleAd', computed(() => false))
             </div>
         </section>
 
-        <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BOTTOM" />
+        <div v-if="showGoogleAd" class="page-ad-slot">
+            <GoogleAdsence :type="adTypes.SECTION" :position="adPositions.BOTTOM" />
+        </div>
     </div>
 </template>
 
 <style scoped>
+.content-page .page-ad-slot {
+    min-height: 156px;
+    display: flow-root;
+}
+
+.content-page .page-ad-slot.is-pending {
+    visibility: hidden;
+}
+
 .cinematic-article .article-shell {
     max-width: 920px;
     margin: 0 auto;
@@ -73,18 +89,21 @@ const showGoogleAd = inject('showGoogleAd', computed(() => false))
     border-radius: 8px;
     background: var(--cinema-surface-soft);
     box-shadow: 0 24px 70px var(--cinema-hero-shadow);
+    min-height: 360px;
 }
 
 .article-title {
     color: var(--cinema-text);
     font-size: clamp(1.85rem, 4vw, 3rem);
     font-weight: 800;
+    line-height: 1.12;
     margin-bottom: 0.75rem;
 }
 
 .article-brief {
     color: var(--cinema-text-subtle);
     font-size: 1.05rem;
+    line-height: 1.7;
     margin-bottom: 1.5rem;
 }
 
@@ -109,14 +128,41 @@ const showGoogleAd = inject('showGoogleAd', computed(() => false))
 }
 
 .page-content :deep(img) {
+    display: block;
     max-width: 100%;
     height: auto;
     border-radius: 8px;
     margin: 1rem auto;
+    background: var(--cinema-poster-bg);
+    border: 1px solid var(--cinema-border);
+}
+
+.page-content :deep(img:not([width]):not([height])) {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+}
+
+.page-content :deep(iframe),
+.page-content :deep(video),
+.page-content :deep(embed),
+.page-content :deep(object) {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-height: 240px;
+    aspect-ratio: 16 / 9;
+    margin: 1rem auto;
+    border: 1px solid var(--cinema-border);
+    border-radius: 8px;
+    background: var(--cinema-surface-faint);
 }
 
 .page-content :deep(table) {
+    display: block;
     width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
     color: var(--cinema-text-soft);
 }
 

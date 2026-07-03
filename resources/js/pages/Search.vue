@@ -246,3 +246,37 @@ onMounted(async () => {
         </div>
     </div>
 </template>
+
+<style scoped>
+.search-page :deep(.stars-viewport),
+.search-page :deep(.rating-stars),
+.search-page :deep(.star-rating),
+.search-page :deep(.stars) {
+    width: 112px;
+    height: 24px;
+    min-width: 112px;
+    min-height: 24px;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    line-height: 1;
+    overflow: hidden;
+    vertical-align: middle;
+}
+
+.search-page :deep(.stars-viewport svg),
+.search-page :deep(.rating-stars svg),
+.search-page :deep(.star-rating svg),
+.search-page :deep(.stars svg),
+.search-page :deep(.stars-viewport i),
+.search-page :deep(.rating-stars i),
+.search-page :deep(.star-rating i),
+.search-page :deep(.stars i) {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    min-height: 20px;
+    flex: 0 0 20px;
+    line-height: 1;
+}
+</style>

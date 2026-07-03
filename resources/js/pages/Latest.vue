@@ -4,30 +4,10 @@ import GoogleAdsence from '@/components/common/util/GoogleAdsence.vue'
 
 import ModelPagination from '@/components/common/model/Pagination.vue'
 import UploadSingleItemCard from '@/components/page/upload/SingleItemCard.vue'
-import SelectInfinityLoadingApi from '@/components/common/multi-select/SelectInfinityLoadingApi.vue'
+import { inject, computed } from 'vue'
+import { Head } from '@inertiajs/vue3'
 
-import { inject, onMounted, computed, nextTick, watch } from 'vue'
-import { Head, useForm, router as intertiaJsRoute } from '@inertiajs/vue3'
-
-import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
-import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
-import {
-    faTrash, faMagnifyingGlass, faInfo, faPlus,
-    faPen, faEye, faEyeSlash, faImages,
-    faList
-} from '@fortawesome/free-solid-svg-icons'
-
-import { itemListFilterParameters } from '@/composables/useUtil'
-import {
-    fetchFromApi,
-} from '@/composables/useSystemApi'
 import { adTypes, adPositions } from '@/composables/useGoogleAdsence'
-
-FontAwesomeLibrary.add(
-    faTrash, faMagnifyingGlass, faInfo, faPlus, faPen,
-    faEye, faEyeSlash, faImages,
-    faList
-)
 
 defineOptions({ layout: Layout })
 
@@ -53,6 +33,7 @@ const metaKeywords = computed(() => {
 })
 
 const showGoogleAd = inject('showGoogleAd', computed(() => false))
+const publicThemeReady = inject('publicThemeReady', computed(() => true))
 
 const { uploads, page } = defineProps({
     uploads: Object,
@@ -67,6 +48,9 @@ const paginationOnly = computed(() => {
     const { data, ...rest } = uploads
     return rest
 })
+
+const pageAdSlotVisible = computed(() => !publicThemeReady.value || showGoogleAd.value)
+const uploadKey = (upload) => upload?.id ?? upload?.slug ?? upload?.public_url ?? upload?.name
 
 </script>
 
@@ -111,15 +95,19 @@ const paginationOnly = computed(() => {
                     <div class="card-body">
                         <div class="row row-cols-1 row-cols-md-1 g-3">
 
-                            <div class="col">
+                            <div v-if="pageAdSlotVisible" class="col page-ad-slot"
+                                :class="{ 'is-pending': !publicThemeReady }">
                                 <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION"
                                     :position="adPositions.TOP" />
                             </div>
 
                             <div class="col">
-                                <div v-if="uploads?.data?.length" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-2">
-                                    <div v-for="(upload, index) in uploads.data" :key="index" class="col">
-                                        <UploadSingleItemCard :upload="upload" />
+                                <div v-if="uploads?.data?.length"
+                                    class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-2 upload-grid">
+                                    <div v-for="(upload, index) in uploads.data" :key="uploadKey(upload)" class="col">
+                                        <UploadSingleItemCard :upload="upload" stableLayout
+                                            :imageLoading="index < 3 ? 'eager' : 'lazy'"
+                                            :imageFetchPriority="index < 3 ? 'high' : 'auto'" />
                                     </div>
                                 </div>
                                 <div v-else class="empty-state">
@@ -127,10 +115,12 @@ const paginationOnly = computed(() => {
                                     <p>New titles will appear here once they are published.</p>
                                 </div>
 
-                                <ModelPagination :pagination="paginationOnly" />
+                                <div class="pagination-reserve">
+                                    <ModelPagination :pagination="paginationOnly" />
+                                </div>
                             </div>
 
-                            <div class="col">
+                            <div v-if="showGoogleAd" class="col page-ad-slot">
                                 <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION"
                                     :position="adPositions.BOTTOM" />
                             </div>
@@ -151,12 +141,34 @@ const paginationOnly = computed(() => {
     box-shadow: var(--cinema-shadow-card);
 }
 
+.latest-page .page-ad-slot {
+    min-height: 156px;
+    display: flow-root;
+}
+
+.latest-page .page-ad-slot.is-pending {
+    visibility: hidden;
+}
+
+.latest-page .upload-grid > .col {
+    display: flex;
+}
+
+.latest-page .upload-grid > .col > * {
+    width: 100%;
+}
+
+.latest-page .pagination-reserve {
+    min-height: 54px;
+}
+
 .listing-hero {
     margin-bottom: 1.25rem;
     padding: clamp(24px, 4vw, 42px);
     border: 1px solid var(--cinema-border);
     border-radius: 8px;
     background: var(--cinema-hero-listing-bg);
+    min-height: 172px;
 }
 
 .eyebrow {
@@ -171,12 +183,14 @@ const paginationOnly = computed(() => {
     color: var(--cinema-text-strong);
     font-size: clamp(1.9rem, 4vw, 3.5rem);
     font-weight: 850;
+    line-height: 1.08;
     margin: 0;
 }
 
 .hero-copy {
     max-width: 760px;
     color: var(--cinema-text-soft);
+    line-height: 1.7;
     margin: 0.85rem 0 0;
 }
 

@@ -36,6 +36,7 @@ const goTo = (url) => {
 const sanitizeLabel = (label) => label.replace(/&laquo;|&raquo;/g, '').trim()
 const isPrevious = (label) => label.includes('&laquo;') || label.toLowerCase().includes('previous')
 const isNext = (label) => label.includes('&raquo;') || label.toLowerCase().includes('next')
+const linkKey = (link, index) => `${link.url ?? 'disabled'}-${link.label ?? index}`
 </script>
 
 <template>
@@ -50,7 +51,7 @@ const isNext = (label) => label.includes('&raquo;') || label.toLowerCase().inclu
 
             <div class="table-responsive">
                 <ul class="pagination mb-0">
-                    <li v-for="(link, index) in links" :key="index" class="page-item"
+                    <li v-for="(link, index) in links" :key="linkKey(link, index)" class="page-item"
                         :class="{ active: link.active, disabled: !link.url }">
 
                         <a v-if="link.url" href="#" class="page-link" @click.prevent="goTo(link.url)">
@@ -100,6 +101,11 @@ const isNext = (label) => label.includes('&raquo;') || label.toLowerCase().inclu
 
 nav {
     color: var(--cinema-text-muted);
+    min-height: 48px;
+}
+
+nav > .d-flex {
+    min-height: 42px;
 }
 
 .pagination .page-item.disabled .page-link {

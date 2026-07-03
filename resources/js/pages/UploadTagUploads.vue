@@ -39,6 +39,7 @@ const { uploads, uploadTag } = defineProps({
 
 const currentUrl = computed(() => window.location.href)
 const showGoogleAd = inject('showGoogleAd', computed(() => false))
+const publicThemeReady = inject('publicThemeReady', computed(() => true))
 
 const filterForm = useForm({
     search: '',
@@ -54,6 +55,9 @@ const paginationOnly = computed(() => {
     const { data, ...rest } = uploads
     return rest
 })
+
+const pageAdSlotVisible = computed(() => !publicThemeReady.value || showGoogleAd.value)
+const uploadKey = (upload) => upload?.id ?? upload?.slug ?? upload?.public_url ?? upload?.name
 
 const applyFilter = () => {
     if (filterForm.processing) return
@@ -159,7 +163,8 @@ onMounted(async () => {
                             <div class="row g-2">
                                 <div class="col-md-3">
                                     <img :src="'/uploads/icons/upload/upload-tags.png'" class="img-fluid tag-icon"
-                                        :alt="uploadTag?.name" />
+                                        :alt="uploadTag?.name" width="320" height="190" loading="eager"
+                                        fetchpriority="high" decoding="async" />
                                 </div>
                                 <div class="col-md-9">
                                     <p class="eyebrow">Tag</p>
@@ -172,7 +177,8 @@ onMounted(async () => {
                 </div>
             </div>
 
-            <div class="col-md-12">
+            <div v-if="pageAdSlotVisible" class="col-md-12 page-ad-slot"
+                :class="{ 'is-pending': !publicThemeReady }">
                 <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BETWEEN" />
             </div>
 
@@ -251,9 +257,12 @@ onMounted(async () => {
                             </div>
 
                             <div class="col">
-                                <div v-if="uploads?.data?.length" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-2">
-                                    <div v-for="(upload, index) in uploads.data" :key="index" class="col">
-                                        <UploadSingleItemCard :upload="upload" />
+                                <div v-if="uploads?.data?.length"
+                                    class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-2 upload-grid">
+                                    <div v-for="(upload, index) in uploads.data" :key="uploadKey(upload)" class="col">
+                                        <UploadSingleItemCard :upload="upload" stableLayout
+                                            :imageLoading="index < 3 ? 'eager' : 'lazy'"
+                                            :imageFetchPriority="index < 3 ? 'high' : 'auto'" />
                                     </div>
                                 </div>
                                 <div v-else class="empty-state">
@@ -261,7 +270,9 @@ onMounted(async () => {
                                     <p>Try adjusting the filters or check this tag again later.</p>
                                 </div>
 
-                                <ModelPagination :pagination="paginationOnly" />
+                                <div class="pagination-reserve">
+                                    <ModelPagination :pagination="paginationOnly" />
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -279,6 +290,11 @@ onMounted(async () => {
     border: 1px solid var(--cinema-border);
     border-radius: var(--cinema-radius);
     box-shadow: var(--cinema-shadow-card);
+    min-height: 236px;
+}
+
+.taxonomy-hero .card-body {
+    min-height: 234px;
 }
 
 .filter-listing-card {
@@ -289,8 +305,30 @@ onMounted(async () => {
     box-shadow: var(--cinema-shadow-card);
 }
 
+.upload-tag-uploads-page .page-ad-slot {
+    min-height: 156px;
+    display: flow-root;
+}
+
+.upload-tag-uploads-page .page-ad-slot.is-pending {
+    visibility: hidden;
+}
+
+.upload-tag-uploads-page .upload-grid > .col {
+    display: flex;
+}
+
+.upload-tag-uploads-page .upload-grid > .col > * {
+    width: 100%;
+}
+
+.upload-tag-uploads-page .pagination-reserve {
+    min-height: 54px;
+}
+
 .tag-icon {
     width: 100%;
+    aspect-ratio: 16 / 10;
     max-height: 190px;
     object-fit: contain;
     padding: 18px;
@@ -311,12 +349,14 @@ onMounted(async () => {
     color: var(--cinema-text-strong);
     font-size: clamp(1.8rem, 4vw, 3.2rem);
     font-weight: 850;
+    line-height: 1.08;
     margin-bottom: 0.5rem;
 }
 
 .hero-copy {
     color: var(--cinema-text-soft);
     line-height: 1.7;
+    min-height: 28px;
 }
 
 .cinematic-filter {
@@ -324,6 +364,19 @@ onMounted(async () => {
     border: 1px solid var(--cinema-border);
     border-radius: 8px;
     background: var(--cinema-surface-faint);
+    min-height: 146px;
+}
+
+.cinematic-filter :deep(.multiselect),
+.cinematic-filter .form-control,
+.cinematic-filter .btn {
+    min-height: 42px;
+}
+
+.cinematic-filter .form-check {
+    min-height: 42px;
+    display: flex;
+    align-items: center;
 }
 
 .empty-state {
@@ -335,5 +388,13 @@ onMounted(async () => {
 .empty-state h2 {
     color: var(--cinema-text);
     font-size: 1.2rem;
+}
+
+@media (max-width: 767.98px) {
+    .taxonomy-hero,
+    .taxonomy-hero .card-body,
+    .cinematic-filter {
+        min-height: 0;
+    }
 }
 </style>

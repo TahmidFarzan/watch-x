@@ -41,6 +41,7 @@ const { upload } = defineProps({
 })
 
 const showGoogleAd = inject('showGoogleAd', computed(() => false))
+const publicThemeReady = inject('publicThemeReady', computed(() => true))
 
 const lightboxVisible = ref(false)
 const lightboxIndex = ref(0)
@@ -67,6 +68,7 @@ const shareIcons = {
 }
 
 const showSocialShare = import.meta.env.VITE_UPLOAD_SHOW_SOCIAL_SHARE === 'true'
+const pageAdSlotVisible = computed(() => !publicThemeReady.value || showGoogleAd.value)
 
 const allLightboxImages = computed(() => {
     const images = []
@@ -133,7 +135,8 @@ onMounted(async () => {
                             <div class="col-md-4 text-center">
                                 <div v-if="upload?.feature_image_url" class="upload-thumb-small"
                                     @click="openLightboxAt(0)">
-                                    <MediaBlurImage :src="upload.feature_image_url" :alt="upload?.name" />
+                                    <MediaBlurImage :src="upload.feature_image_url" :alt="upload?.name"
+                                        loading="eager" fetchPriority="high" width="320" height="480" />
                                 </div>
                             </div>
 
@@ -182,7 +185,8 @@ onMounted(async () => {
                 </div>
             </div>
 
-            <div class="col-md-12">
+            <div v-if="pageAdSlotVisible" class="col-md-12 page-ad-slot"
+                :class="{ 'is-pending': !publicThemeReady }">
                 <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BETWEEN" />
             </div>
 
@@ -195,8 +199,8 @@ onMounted(async () => {
                 </div>
             </div>
 
-            <div class="col-md-12">
-                <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.BETWEEN" />
+            <div v-if="showGoogleAd" class="col-md-12 page-ad-slot">
+                <GoogleAdsence :type="adTypes.SECTION" :position="adPositions.BETWEEN" />
             </div>
 
             <div v-if="upload?.upload_download_links?.length" class="col-md-12">
@@ -226,9 +230,13 @@ onMounted(async () => {
 
 <style scoped>
 .dynamic-page.upload-page .upload-thumb-small {
+    width: 100%;
     max-width: 260px;
+    aspect-ratio: 2 / 3;
     margin: 0 auto;
     cursor: zoom-in;
+    background: var(--cinema-poster-bg);
+    border-radius: 8px;
 }
 
 .upload-detail-hero {
@@ -238,6 +246,20 @@ onMounted(async () => {
     border-radius: var(--cinema-radius);
     background: var(--cinema-hero-detail-bg);
     box-shadow: var(--cinema-shadow-panel);
+    min-height: 430px;
+}
+
+.upload-detail-hero .card-body {
+    min-height: 428px;
+}
+
+.upload-page .page-ad-slot {
+    min-height: 156px;
+    display: flow-root;
+}
+
+.upload-page .page-ad-slot.is-pending {
+    visibility: hidden;
 }
 
 .content-panel {
@@ -250,6 +272,8 @@ onMounted(async () => {
 
 .dynamic-page.upload-page .upload-thumb-small .image-blur-wrapper {
     aspect-ratio: 2 / 3;
+    width: 100%;
+    height: 100%;
     overflow: hidden;
     border-radius: 8px;
     box-shadow: 0 24px 60px var(--cinema-shadow-strong);
@@ -266,6 +290,7 @@ onMounted(async () => {
     font-weight: 850;
     line-height: 1.08;
     margin: 0.75rem 0;
+    min-height: calc(1.8rem * 1.08 * 2);
 }
 
 .upload-brief {
@@ -273,6 +298,20 @@ onMounted(async () => {
     font-size: 1.02rem;
     line-height: 1.7;
     margin-bottom: 1rem;
+    min-height: calc(1.02rem * 1.7 * 2);
+}
+
+.release-date {
+    min-height: 26px;
+    line-height: 1.6;
+}
+
+.dynamic-page.upload-page :deep(.upload-badge-list) {
+    min-height: 32px;
+}
+
+.dynamic-page.upload-page :deep(.upload-meta) {
+    min-height: 28px;
 }
 
 .release-date b,
@@ -299,6 +338,32 @@ onMounted(async () => {
     border: 1px solid var(--cinema-border);
 }
 
+.dynamic-page.upload-page .upload-description img:not([width]):not([height]) {
+    aspect-ratio: 2 / 3;
+}
+
+.dynamic-page.upload-page .upload-description iframe,
+.dynamic-page.upload-page .upload-description video,
+.dynamic-page.upload-page .upload-description embed,
+.dynamic-page.upload-page .upload-description object {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-height: 240px;
+    aspect-ratio: 16 / 9;
+    margin: 12px auto;
+    border: 1px solid var(--cinema-border);
+    border-radius: 8px;
+    background: var(--cinema-surface-faint);
+}
+
+.dynamic-page.upload-page .upload-description table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
 .dynamic-page.upload-page .upload-description {
     color: var(--cinema-text-soft);
     line-height: 1.8;
@@ -318,8 +383,17 @@ onMounted(async () => {
 }
 
 .dynamic-page.upload-page .share-box .share-btn {
+    min-width: 34px;
+    min-height: 31px;
     text-transform: capitalize;
     transition: all 0.2s ease;
+}
+
+@media (max-width: 767.98px) {
+    .upload-detail-hero,
+    .upload-detail-hero .card-body {
+        min-height: 0;
+    }
 }
 
 .dynamic-page.upload-page .share-box .share-btn:hover {

@@ -223,6 +223,7 @@ const showGoogleAd = computed(() => {
 })
 
 provide('showGoogleAd', showGoogleAd)
+provide('publicThemeReady', computed(() => themeReady.value))
 
 selectedPublicMode.value = readStoredPublicMode()
 
@@ -465,11 +466,6 @@ onBeforeUnmount(() => {
         <FlashMessage />
 
         <main class="container flex-grow-1 main-container">
-            <div v-if="!themeReady || showGoogleAd" class="layout-ad-slot top-ad-slot"
-                :class="{ 'is-pending': !themeReady }">
-                <GoogleAdsence v-if="showGoogleAd" :type="adTypes.SECTION" :position="adPositions.TOP" />
-            </div>
-
             <slot />
 
             <div v-if="showGoogleAd" class="layout-ad-slot bottom-ad-slot">
