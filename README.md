@@ -305,6 +305,9 @@ Run these commands:
 Also run:
 
     npm config list
+if not work then
+    /opt/alt/alt-nodejs24/root/usr/bin/npm install
+
 
 ## Cpanel Deploy
 
