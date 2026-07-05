@@ -11,19 +11,21 @@ class DatabaseSeeder extends Seeder
 
         $this->call(UserSeeder::class);
 
-        $this->call(UploadTagSeeder::class);
-        $this->call(UploadCategorySeeder::class);
-        $this->call(UploadDownloadResolutionSeeder::class);
-
         $this->call(PageSeeder::class);
-
-        $this->call(MenuSeeder::class);
-        $this->call(MenuItemSeeder::class);
-
         $this->call(ThemeSeeder::class);
-
         $this->call(GoogleAdsenceSeeder::class);
 
-        $this->call(UploadSeeder::class);
+        if (!(config("app.env") == "production") || (config("app.debug") == true)) {
+
+            $this->call(UploadTagSeeder::class);
+            $this->call(UploadCategorySeeder::class);
+            $this->call(UploadDownloadResolutionSeeder::class);
+
+            $this->call(MenuSeeder::class);
+            $this->call(MenuItemSeeder::class);
+
+            $this->call(UploadSeeder::class);
+        }
+
     }
 }
