@@ -8,9 +8,6 @@ use Illuminate\Support\Facades\DB;
 
 class GoogleAdsenceSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
         if (config('database.default') === 'sqlite') {
