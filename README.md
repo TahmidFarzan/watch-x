@@ -294,6 +294,18 @@ Or if your account uses `.bash_profile`:
 
 After that, every new SSH session should automatically activate the environment, and you can run:
 
+Config
+Run these commands:
+
+    pwd  
+    which npm  
+    npm config get prefix  
+    echo  $NPM_CONFIG_PREFIX  
+    echo  $PREFIX
+Also run:
+
+    npm config list
+
 ## Cpanel Deploy
 
     node -v
