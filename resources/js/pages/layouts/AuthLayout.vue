@@ -362,8 +362,8 @@ onBeforeUnmount(() => {
         radial-gradient(circle at 88% 12%, rgba(8, 145, 178, 0.16), transparent 28%),
         linear-gradient(180deg, #08111f 0%, #0a0f1a 48%, #060914 100%);
     font-family: var(--cinema-font-family);
-    --bs-body-color: var(--cinema-text-soft);
-    --bs-body-bg: #08111f;
+    /* --bs-body-color: var(--cinema-text-soft);
+    --bs-body-bg: #08111f; */
     --bs-border-color: var(--cinema-border);
     --bs-secondary-color: var(--cinema-text-muted);
 }
