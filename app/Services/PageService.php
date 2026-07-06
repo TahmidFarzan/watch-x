@@ -868,6 +868,7 @@ class PageService
                 'uploadCategory:id,name,name_tree,slug,slug_tree',
                 'uploadTags:id,name,slug',
             ])
+            ->where("is_active", true)
             ->whereIn('id', $latestIds)
             ->inRandomOrder()
             ->limit($limit)
