@@ -4,7 +4,17 @@ const memoryCache = new Map()
 const pendingRequests = new Map()
 
 export const smartCacheVersion = 'v2'
-export const smartCachePrefix = 'watchx_smart_cache'
+export const smartCachePrefix = `${normalizeAppName(import.meta.env.VITE_APP_NAME)}--front-end--${smartCacheVersion}`
+
+const normalizeAppName = (value) => {
+    return String(value ?? 'app')
+        .toLowerCase()
+        .trim()
+        .replace(/[\s_]+/g, '-')
+        .replace(/[^a-z0-9-]+/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '') || 'app'
+}
 
 export const smartCacheTTL = Object.freeze({
     DEFAULT: 90,
