@@ -349,8 +349,8 @@ Route::middleware(['response.cache:300,public,180,etag'])->group(function () {
 
     //Route::get('upload/{slug}', [PageController::class, 'upload'])->where('slug', '.*')->name('upload');
     Route::get('{uploadCategorySlugTree}/{slug}', [PageController::class, 'upload'])
-        ->where('uploadCategorySlugTree', '[^/]+')
-        ->where('slug', '.*')
+        ->where('uploadCategorySlugTree', '.*')
+        ->where('slug', '[^/]+')
         ->name('upload');
 
     Route::get('{slugTree}', [PageController::class, 'page'])->where('slugTree', '.*')->name('page');
