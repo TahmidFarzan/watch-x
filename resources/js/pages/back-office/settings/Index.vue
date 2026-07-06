@@ -51,29 +51,29 @@ onMounted(async () => {
 
     <div class="dynamic-page back-office-settings-index-page">
         <div class="border border-1 rounded-2 p-2">
-            <ul class="nav nav-tabs nav-fill mb-3 text-white" role="tablist">
+            <ul class="nav nav-tabs nav-fill mb-3" role="tablist">
                 <li class="nav-item" role="presentation">
-                    <button type="button" class="nav-link" :class="{ active: activeTab === 'queue' }"
+                    <button type="button" class="nav-link text-white" :class="{ active: activeTab === 'queue' }"
                         @click="activeTab = 'queue'">Queue</button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button type="button" class="nav-link" :class="{ active: activeTab === 'schedule' }"
+                    <button type="button" class="nav-link text-white" :class="{ active: activeTab === 'schedule' }"
                         @click="activeTab = 'schedule'">Schedule</button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button type="button" class="nav-link" :class="{ active: activeTab === 'sitemaps' }"
+                    <button type="button" class="nav-link text-white" :class="{ active: activeTab === 'sitemaps' }"
                         @click="activeTab = 'sitemaps'">Sitemaps</button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button type="button" class="nav-link" :class="{ active: activeTab === 'feeds' }"
+                    <button type="button" class="nav-link text-white" :class="{ active: activeTab === 'feeds' }"
                         @click="activeTab = 'feeds'">Feeds</button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button type="button" class="nav-link" :class="{ active: activeTab === 'ads-txt' }"
+                    <button type="button" class="nav-link text-white" :class="{ active: activeTab === 'ads-txt' }"
                         @click="activeTab = 'ads-txt'">Ads.txt</button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button type="button" class="nav-link" :class="{ active: activeTab === 'robots-txt' }"
+                    <button type="button" class="nav-link text-white" :class="{ active: activeTab === 'robots-txt' }"
                         @click="activeTab = 'robots-txt'">Robots.txt</button>
                 </li>
             </ul>
