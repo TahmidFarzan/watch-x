@@ -8,8 +8,6 @@ use App\Models\Upload;
 use App\Models\UploadCategory;
 use App\Models\UploadTag;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Str;
 
 class PageService
 {
@@ -801,19 +799,28 @@ class PageService
     {
         $sessionId = session()->getId();
 
-        $cacheKey = Str::lower(Str::snake(config("app.name"))) . "upload_hit_counter:session:{$sessionId}";
+        $cacheKey = "page:upload:{$upload->id}:session:{$sessionId}";
 
-        $data = Cache::get($cacheKey, [
-            'upload_ids' => [],
-        ]);
+        $cacheTags = [
+            'page',
+            'page:upload',
+            "page:upload:{$upload->id}",
+            "page:upload:{$upload->id}:upload-hit-counter",
+        ];
 
-        if (! in_array($upload->id, $data['upload_ids'])) {
+        if (! CacheServerHelper::getCachedData($cacheKey, $cacheTags)) {
+            $lifetime = CacheServerHelper::oneDayInSecond;
+
+            CacheServerHelper::cachedData(
+                $cacheKey,
+                true,
+                $lifetime,
+                $cacheTags
+            );
+
             $upload->increment('hit_count');
-            $data['upload_ids'][] = $upload->id;
-            Cache::put($cacheKey, $data, now()->addHours(24));
         }
     }
-
     private static function uploadCategoryById(int $id): UploadCategory
     {
         return UploadCategory::where('id', $id)->where('is_active', true)->firstOrFail();

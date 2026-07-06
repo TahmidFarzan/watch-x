@@ -13,6 +13,7 @@ class CacheServerHelper
     const oneDayInSecond   = 86400;
     const sixHoursInSecond = 21600;
     const threeMinInSecond = 180;
+    const oneHourInSecond  = 3600;
 
     protected static function driver(): string
     {
@@ -80,7 +81,7 @@ class CacheServerHelper
             return;
         }
 
-        $key = self::keyGenerate($key);
+        $key          = self::keyGenerate($key);
         $formatedTags = self::tagsFormat($tags);
 
         try {
@@ -102,7 +103,7 @@ class CacheServerHelper
             return null;
         }
 
-        $key = self::keyGenerate($key);
+        $key          = self::keyGenerate($key);
         $formatedTags = self::tagsFormat($tags);
 
         try {
