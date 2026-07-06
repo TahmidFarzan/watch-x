@@ -1,3 +1,148 @@
+<script setup>
+import LayoutAuthMenuItems from '@/components/common/layout/AuthMenuItems.vue'
+import FlashMessage from '@/components/common/layout/FlashMessage.vue'
+
+import { usePage, router } from '@inertiajs/vue3'
+import { library } from '@fortawesome/fontawesome-svg-core'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+
+import {
+    faBars,
+    faUser,
+    faXmark,
+    faGears,
+    faUserGear,
+    faChartLine,
+    faRightFromBracket
+} from '@fortawesome/free-solid-svg-icons'
+
+import {
+    ref,
+    computed,
+    provide,
+    onMounted,
+    onBeforeUnmount
+} from 'vue'
+
+library.add(
+    faBars,
+    faUser,
+    faXmark,
+    faGears,
+    faUserGear,
+    faChartLine,
+    faRightFromBracket
+)
+
+const page = usePage()
+
+const appName = import.meta.env.VITE_APP_NAME
+const appLogo = import.meta.env.VITE_APP_LOGO
+
+const authUser = computed(
+    () => page.props.auth?.user ?? null
+)
+
+provide('authUser', authUser)
+
+const currentYear = new Date().getFullYear()
+
+const breadcrumbItems = ref([])
+
+const logoutProcessing = ref(false)
+const logoutShowConfirmationModal = ref(false)
+
+const offcanvasSidebarShow = ref(false)
+const offcanvasSidebarEnable = ref(false)
+
+function setBreadcrumb(event) {
+    breadcrumbItems.value = event.detail || []
+}
+
+function toggleOffcanvasSidebarShow() {
+    offcanvasSidebarShow.value =
+        !offcanvasSidebarShow.value
+}
+
+function handlePageResize() {
+    const mobile =
+        window.innerWidth < 768
+
+    if (!mobile) {
+        offcanvasSidebarShow.value = false
+    }
+
+    offcanvasSidebarEnable.value = mobile
+}
+
+function isCurrentPage(url) {
+    const current =
+        page.url.replace(/\/+$/, '')
+
+    const target =
+        url.replace(/\/+$/, '')
+
+    if (target.endsWith('/*')) {
+        const base =
+            target.slice(0, -2)
+
+        return (
+            current === base ||
+            current.startsWith(base + '/')
+        )
+    }
+
+    return current === target
+}
+
+function handleLogout() {
+    if (logoutProcessing.value) {
+        return
+    }
+
+    logoutProcessing.value = true
+
+    router.post(
+        route('logout'),
+        {},
+        {
+            onSuccess() {
+                logoutShowConfirmationModal.value = false
+            },
+            onFinish() {
+                logoutProcessing.value = false
+            }
+        }
+    )
+}
+
+onMounted(() => {
+    handlePageResize()
+
+    window.addEventListener(
+        'resize',
+        handlePageResize
+    )
+
+    window.addEventListener(
+        'set-breadcrumb',
+        setBreadcrumb
+    )
+})
+
+onBeforeUnmount(() => {
+    window.removeEventListener(
+        'resize',
+        handlePageResize
+    )
+
+    window.removeEventListener(
+        'set-breadcrumb',
+        setBreadcrumb
+    )
+})
+</script>
+
 <template>
     <div class="auth-layout">
         <div class="header-navbar admin-header-navbar fixed-top d-flex align-items-center pt-2 pb-2">
@@ -206,151 +351,6 @@
     </div>
 </template>
 
-<script setup>
-import LayoutAuthMenuItems from '@/components/common/layout/AuthMenuItems.vue'
-import FlashMessage from '@/components/common/layout/FlashMessage.vue'
-
-import { usePage, router } from '@inertiajs/vue3'
-import { library } from '@fortawesome/fontawesome-svg-core'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-
-import {
-    faBars,
-    faUser,
-    faXmark,
-    faGears,
-    faUserGear,
-    faChartLine,
-    faRightFromBracket
-} from '@fortawesome/free-solid-svg-icons'
-
-import {
-    ref,
-    computed,
-    provide,
-    onMounted,
-    onBeforeUnmount
-} from 'vue'
-
-library.add(
-    faBars,
-    faUser,
-    faXmark,
-    faGears,
-    faUserGear,
-    faChartLine,
-    faRightFromBracket
-)
-
-const page = usePage()
-
-const appName = import.meta.env.VITE_APP_NAME
-const appLogo = import.meta.env.VITE_APP_LOGO
-
-const authUser = computed(
-    () => page.props.auth?.user ?? null
-)
-
-provide('authUser', authUser)
-
-const currentYear = new Date().getFullYear()
-
-const breadcrumbItems = ref([])
-
-const logoutProcessing = ref(false)
-const logoutShowConfirmationModal = ref(false)
-
-const offcanvasSidebarShow = ref(false)
-const offcanvasSidebarEnable = ref(false)
-
-function setBreadcrumb(event) {
-    breadcrumbItems.value = event.detail || []
-}
-
-function toggleOffcanvasSidebarShow() {
-    offcanvasSidebarShow.value =
-        !offcanvasSidebarShow.value
-}
-
-function handlePageResize() {
-    const mobile =
-        window.innerWidth < 768
-
-    if (!mobile) {
-        offcanvasSidebarShow.value = false
-    }
-
-    offcanvasSidebarEnable.value = mobile
-}
-
-function isCurrentPage(url) {
-    const current =
-        page.url.replace(/\/+$/, '')
-
-    const target =
-        url.replace(/\/+$/, '')
-
-    if (target.endsWith('/*')) {
-        const base =
-            target.slice(0, -2)
-
-        return (
-            current === base ||
-            current.startsWith(base + '/')
-        )
-    }
-
-    return current === target
-}
-
-function handleLogout() {
-    if (logoutProcessing.value) {
-        return
-    }
-
-    logoutProcessing.value = true
-
-    router.post(
-        route('logout'),
-        {},
-        {
-            onSuccess() {
-                logoutShowConfirmationModal.value = false
-            },
-            onFinish() {
-                logoutProcessing.value = false
-            }
-        }
-    )
-}
-
-onMounted(() => {
-    handlePageResize()
-
-    window.addEventListener(
-        'resize',
-        handlePageResize
-    )
-
-    window.addEventListener(
-        'set-breadcrumb',
-        setBreadcrumb
-    )
-})
-
-onBeforeUnmount(() => {
-    window.removeEventListener(
-        'resize',
-        handlePageResize
-    )
-
-    window.removeEventListener(
-        'set-breadcrumb',
-        setBreadcrumb
-    )
-})
-</script>
-
 <style scoped>
 .auth-layout {
     min-height: 100vh;
@@ -420,7 +420,7 @@ onBeforeUnmount(() => {
 }
 
 .breadcrumb-item.active,
-.breadcrumb-item + .breadcrumb-item::before {
+.breadcrumb-item+.breadcrumb-item::before {
     color: var(--cinema-text-muted);
 }
 

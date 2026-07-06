@@ -51,7 +51,7 @@ onMounted(async () => {
 
     <div class="dynamic-page back-office-settings-index-page">
         <div class="border border-1 rounded-2 p-2">
-            <ul class="nav nav-tabs nav-fill mb-3" role="tablist">
+            <ul class="nav nav-tabs nav-fill mb-3 text-white" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button type="button" class="nav-link" :class="{ active: activeTab === 'queue' }"
                         @click="activeTab = 'queue'">Queue</button>
