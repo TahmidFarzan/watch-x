@@ -275,8 +275,6 @@ class SiteService
             "model_type",
             "model_id",
             'position',
-            "depth",
-            "level",
             "parent_id",
         ])
             ->with([
@@ -353,8 +351,6 @@ class SiteService
             "model_type",
             "model_id",
             'position',
-            "depth",
-            "level",
             "parent_id",
         ])
             ->with([
@@ -428,8 +424,6 @@ class SiteService
             "model_type",
             "model_id",
             'position',
-            "depth",
-            "level",
             "parent_id",
         ])
             ->with([
