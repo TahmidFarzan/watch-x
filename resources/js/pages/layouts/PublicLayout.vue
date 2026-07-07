@@ -628,13 +628,13 @@ onBeforeUnmount(() => {
     box-shadow: 0 0 18px var(--cinema-accent-glow);
 }
 
-.visual-mode-dropdown {
+.guest-layout .visual-mode-dropdown {
     flex: 0 0 auto;
     position: relative;
     z-index: 1070;
 }
 
-.visual-mode-toggle {
+.guest-layout .visual-mode-toggle {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
@@ -651,29 +651,29 @@ onBeforeUnmount(() => {
     transition: color var(--cinema-mode-transition), background var(--cinema-mode-transition), border-color var(--cinema-mode-transition), box-shadow var(--cinema-mode-transition);
 }
 
-.visual-mode-toggle:hover,
-.visual-mode-toggle:focus-visible,
-.visual-mode-toggle.show {
+.guest-layout .visual-mode-toggle:hover,
+.guest-layout .visual-mode-toggle:focus-visible,
+.guest-layout .visual-mode-toggle.show {
     color: var(--cinema-text-strong);
     background: var(--cinema-surface-hover);
     border-color: var(--cinema-accent-border);
     box-shadow: 0 10px 24px var(--cinema-accent-glow);
 }
 
-.visual-mode-toggle:focus-visible {
+.guest-layout .visual-mode-toggle:focus-visible {
     outline: 0;
 }
 
-.visual-mode-label {
+.guest-layout .visual-mode-label {
     color: var(--cinema-text-muted);
     font-weight: 600;
 }
 
-.visual-mode-current {
+.guest-layout .visual-mode-current {
     color: var(--cinema-text-strong);
 }
 
-.visual-mode-menu {
+.guest-layout .visual-mode-menu {
     z-index: 4000;
     min-width: 292px;
     max-width: min(340px, calc(100vw - 28px));
@@ -682,7 +682,7 @@ onBeforeUnmount(() => {
     box-shadow: var(--cinema-shadow-panel);
 }
 
-.visual-mode-option {
+.guest-layout .visual-mode-option {
     display: flex;
     flex-direction: column;
     gap: 0.15rem;
@@ -692,31 +692,31 @@ onBeforeUnmount(() => {
     white-space: normal;
 }
 
-.visual-mode-option-main {
+.guest-layout .visual-mode-option-main {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.65rem;
 }
 
-.visual-mode-option-name {
+.guest-layout .visual-mode-option-name {
     color: var(--cinema-text-strong);
     font-weight: 800;
 }
 
-.visual-mode-option-meta,
-.visual-mode-option-hint {
+.guest-layout .visual-mode-option-meta,
+.guest-layout .visual-mode-option-hint {
     display: block;
     color: var(--cinema-text-muted);
     font-size: 0.74rem;
     line-height: 1.35;
 }
 
-.visual-mode-option-hint {
+.guest-layout .visual-mode-option-hint {
     color: var(--cinema-text-subtle);
 }
 
-.visual-mode-recommendation {
+.guest-layout .visual-mode-recommendation {
     flex: 0 0 auto;
     padding: 0.12rem 0.42rem;
     color: var(--cinema-blue-text);
@@ -727,24 +727,24 @@ onBeforeUnmount(() => {
     background: var(--cinema-blue-soft);
 }
 
-.visual-mode-option.active {
+.guest-layout .visual-mode-option.active {
     color: var(--cinema-text-strong) !important;
     background: var(--cinema-accent) !important;
 }
 
-.visual-mode-option.active .visual-mode-option-name,
-.visual-mode-option.active .visual-mode-option-meta,
-.visual-mode-option.active .visual-mode-option-hint {
+.guest-layout .visual-mode-option.active .visual-mode-option-name,
+.guest-layout .visual-mode-option.active .visual-mode-option-meta,
+.guest-layout .visual-mode-option.active .visual-mode-option-hint {
     color: var(--cinema-text-strong);
 }
 
-.visual-mode-option.active .visual-mode-recommendation {
+.guest-layout .visual-mode-option.active .visual-mode-recommendation {
     color: var(--cinema-text-strong);
     border-color: var(--cinema-border-strong);
     background: var(--cinema-surface-faint);
 }
 
-.visual-mode-option.recommended:not(.active) {
+.guest-layout .visual-mode-option.recommended:not(.active) {
     box-shadow: inset 0 0 0 1px var(--cinema-blue-border);
 }
 
@@ -810,19 +810,19 @@ onBeforeUnmount(() => {
     color: var(--cinema-text-muted) !important;
 }
 
-.topbar a,
-.footer a {
+.guest-layout .topbar a,
+.guest-layout .footer a {
     color: var(--cinema-link-muted) !important;
 }
 
-.topbar a:hover,
-.footer a:hover {
+.guest-layout .topbar a:hover,
+.guest-layout .footer a:hover {
     color: var(--cinema-text-strong) !important;
 }
 
-.topbar .overflow-x-auto,
-.header-navbar .overflow-x-auto,
-.footer .overflow-x-auto {
+.guest-layout .topbar .overflow-x-auto,
+.guest-layout .header-navbar .overflow-x-auto,
+.guest-layout .footer .overflow-x-auto {
     cursor: grab;
     overflow-x: auto;
     overflow-y: hidden;
@@ -832,67 +832,67 @@ onBeforeUnmount(() => {
     scrollbar-color: var(--cinema-swiper-bullet) transparent;
 }
 
-.topbar .overflow-x-auto:active,
-.header-navbar .overflow-x-auto:active,
-.footer .overflow-x-auto:active {
+.guest-layout .topbar .overflow-x-auto:active,
+.guest-layout .header-navbar .overflow-x-auto:active,
+.guest-layout .footer .overflow-x-auto:active {
     cursor: grabbing;
 }
 
-.topbar .overflow-x-auto::-webkit-scrollbar,
-.header-navbar .overflow-x-auto::-webkit-scrollbar,
-.footer .overflow-x-auto::-webkit-scrollbar {
+.guest-layout .topbar .overflow-x-auto::-webkit-scrollbar,
+.guest-layout .header-navbar .overflow-x-auto::-webkit-scrollbar,
+.guest-layout .footer .overflow-x-auto::-webkit-scrollbar {
     height: 1px;
 }
 
-.topbar .overflow-x-auto::-webkit-scrollbar-track,
-.header-navbar .overflow-x-auto::-webkit-scrollbar-track,
-.footer .overflow-x-auto::-webkit-scrollbar-track {
+.guest-layout .topbar .overflow-x-auto::-webkit-scrollbar-track,
+.guest-layout .header-navbar .overflow-x-auto::-webkit-scrollbar-track,
+.guest-layout .footer .overflow-x-auto::-webkit-scrollbar-track {
     background: var(--cinema-surface-faint);
 }
 
-.topbar .overflow-x-auto::-webkit-scrollbar-thumb,
-.header-navbar .overflow-x-auto::-webkit-scrollbar-thumb,
-.footer .overflow-x-auto::-webkit-scrollbar-thumb {
+.guest-layout .topbar .overflow-x-auto::-webkit-scrollbar-thumb,
+.guest-layout .header-navbar .overflow-x-auto::-webkit-scrollbar-thumb,
+.guest-layout .footer .overflow-x-auto::-webkit-scrollbar-thumb {
     background-color: var(--cinema-swiper-bullet);
     border-radius: 10px;
 }
 
-.footer {
+.guest-layout .footer {
     color: var(--cinema-text-muted);
     background: var(--cinema-footer-bg);
     border-top: 1px solid var(--cinema-border);
     backdrop-filter: var(--cinema-glass-blur);
 }
 
-.dropdown-menu,
-.modal-content,
-.offcanvas {
+.guest-layout .dropdown-menu,
+.guest-layout .modal-content,
+.guest-layout .offcanvas {
     color: var(--cinema-text);
     background: var(--cinema-surface);
     border-color: var(--cinema-border);
 }
 
-.dropdown-item,
-.dropdown-header {
+.guest-layout .dropdown-item,
+.guest-layout .dropdown-header {
     color: var(--cinema-text-soft) !important;
 }
 
-.dropdown-item:hover,
-.dropdown-item:focus {
+.guest-layout .dropdown-item:hover,
+.guest-layout .dropdown-item:focus {
     color: var(--cinema-text-strong) !important;
     background: var(--cinema-surface-hover);
 }
 
-.modal-header,
-.modal-footer {
+.guest-layout .modal-header,
+.guest-layout .modal-footer {
     border-color: var(--cinema-border);
 }
 
-.offcanvas .btn-close {
+.guest-layout .offcanvas .btn-close {
     filter: invert(1);
 }
 
-.mode-spotlight {
+.guest-layout .mode-spotlight {
     background: var(--cinema-spotlight-bg);
     --cinema-navbar-bg: rgba(2, 3, 7, 0.92);
     --cinema-footer-bg: rgba(2, 3, 7, 0.92);
@@ -985,32 +985,32 @@ onBeforeUnmount(() => {
         padding-right: 14px;
     }
 
-    .topbar-socials,
-    .topbar-utilities {
+    .guest-layout .topbar-socials,
+    .guest-layout .topbar-utilities {
         justify-content: center;
     }
 
-    .topbar-utilities {
+    .guest-layout .topbar-utilities {
         row-gap: 0.35rem;
     }
 
-    .visual-mode-menu {
+    .guest-layout .visual-mode-menu {
         min-width: 210px;
     }
 
-    .visual-mode-option-meta,
-    .visual-mode-option-hint,
-    .visual-mode-recommendation {
+    .guest-layout .visual-mode-option-meta,
+    .guest-layout .visual-mode-option-hint,
+    .guest-layout .visual-mode-recommendation {
         display: none;
     }
 }
 
 @media (min-width: 576px) and (max-width: 991px) {
-    .visual-mode-menu {
+    .guest-layout .visual-mode-menu {
         min-width: 250px;
     }
 
-    .visual-mode-option-hint {
+    .guest-layout .visual-mode-option-hint {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;

@@ -301,7 +301,7 @@ class SiteService
                     ->orderBy('id')
                     ->get();
             }
-        )->toTree();
+        )->whereNull("parent_id")->toTree();
 
         $data = [
             'items'        => $tree,
