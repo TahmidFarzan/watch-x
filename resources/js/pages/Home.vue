@@ -88,14 +88,7 @@ onMounted(() => {
             if (entry.hadRecentInput) continue
 
             cls += entry.value
-            console.log('[CLS]', {
-                value: entry.value,
-                total: cls,
-                sources: entry.sources?.map((source) => ({
-                    selector: getSelector(source.node),
-                    node: source.node,
-                })) ?? [],
-            })
+
         }
     })
 

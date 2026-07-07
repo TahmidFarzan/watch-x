@@ -183,15 +183,23 @@ onMounted(async () => {
 
                     <div class="col-md-4">
                         <div class="d-flex gap-3">
-                            <div class="form-check"><input class="form-check-input" type="radio"
-                                    v-model="filterForm.is_active" :value="null"><label
-                                    class="form-check-label">All</label></div>
-                            <div class="form-check"><input class="form-check-input" type="radio"
-                                    v-model="filterForm.is_active" :value="true"><label
-                                    class="form-check-label">Active</label></div>
-                            <div class="form-check"><input class="form-check-input" type="radio"
-                                    v-model="filterForm.is_active" :value="false"><label
-                                    class="form-check-label">Inactive</label></div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" v-model="filterForm.is_active"
+                                    :value="null">
+                                <label class="form-check-label">All</label>
+                            </div>
+
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" v-model="filterForm.is_active"
+                                    :value="true">
+                                <label class="form-check-label">Active</label>
+                            </div>
+
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" v-model="filterForm.is_active"
+                                    :value="false">
+                                <label class="form-check-label">Inactive</label>
+                            </div>
                         </div>
                     </div>
 
