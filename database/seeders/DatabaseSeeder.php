@@ -24,11 +24,12 @@ class DatabaseSeeder extends Seeder
             $this->call(UploadDownloadResolutionSeeder::class);
 
             $this->call(MenuSeeder::class);
+            $this->call(MenuUpdateSeeder::class);
             $this->call(MenuItemSeeder::class);
 
             $this->call(UploadSeeder::class);
         }
-        $this->call(MenuUpdateSeeder::class);
+
 
     }
 }

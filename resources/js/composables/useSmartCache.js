@@ -22,10 +22,10 @@ export const smartCacheTTL = Object.freeze({
     SYSTEM_MEDIUM: 300,
     SYSTEM_LONG: 3600,
 
-    LAYOUT_MENU: 21600,
-    LAYOUT_TOPBAR: 21600,
-    LAYOUT_CANVAS_MENU: 21600,
-    LAYOUT_FOOTER_MENU: 21600,
+    LAYOUT_MENU: 3600,
+    LAYOUT_TOPBAR: 3600,
+    LAYOUT_CANVAS_MENU: 3600,
+    LAYOUT_FOOTER_MENU: 3600,
 
     GOOGLE_ADSENCE: 3600,
 
@@ -48,6 +48,7 @@ export const smartCacheKey = Object.freeze({
     API_SITE_HEADER_MENU: "api:header-menu",
     API_SITE_FOOTER_MENU: "api:footer-menu",
     API_HOME_ALL_UPLOAD: "api:all-uploads",
+    API_SITE_CANVAS_MENU: "api:site-canvas-menu",
 
     USER_PERMISSION: "user-permission",
 

@@ -1,8 +1,10 @@
 <?php
 namespace Database\Seeders;
 
+use app\Helpers\MenuHelper;
 use App\Helpers\PageHelper;
 use App\Models\Menu;
+use App\Models\MenuType;
 use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\UploadCategory;
@@ -32,8 +34,11 @@ class MenuItemSeeder extends Seeder
             MenuItem::truncate();
         }
 
+
+
         // Topbar menu
-        $topbarMenu  = Menu::where("is_topbar", true)->first() ?? null;
+        //
+        $topbarMenu  = Menu::whereRelation('menuType', 'name', MenuHelper::MENU_TYPE_TOPBAR)->first() ?? null;
         $topbarPages = Page::whereIn("default_use_as", [PageHelper::DAFAULT_USE_AS_SEARCH])->where("is_default", true)->where("is_published", true)->get();
 
         foreach ($topbarPages as $page) {
@@ -41,7 +46,7 @@ class MenuItemSeeder extends Seeder
         }
 
         // Header menu
-        $headerMenu  = Menu::where("is_header", true)->first() ?? null;
+        $headerMenu  = Menu::whereRelation('menuType', 'name', MenuHelper::MENU_TYPE_HEADER)->first() ?? null;
         $uploadCategories = UploadCategory::orderBy("id", "desc")->whereNull("parent_id")->get();
         $headerPages = Page::whereIn("default_use_as", [PageHelper::DAFAULT_USE_AS_LATEST])->where("is_default", true)->where("is_published", true)->get();
 
@@ -54,7 +59,7 @@ class MenuItemSeeder extends Seeder
         }
 
         // Footer menu
-        $footerMenu  = Menu::where("is_footer", true)->first() ?? null;
+        $footerMenu  = Menu::whereRelation('menuType', 'name', MenuHelper::MENU_TYPE_FOOTER)->first() ?? null;
         $footerPages = Page::where("is_default", false)->where("is_published", true)->get();
 
         foreach ($footerPages as $page) {

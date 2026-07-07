@@ -25,7 +25,7 @@ class MenuUpdateSeeder extends Seeder
 
             }
 
-            if(Str::contains($menu->name, 'footer', true)){
+            if(Str::contains($menu->name, 'Footer', true)){
                 $menuType= MenuType::where("name",MenuHelper::MENU_TYPE_FOOTER)->firstOrFail();
             }
 

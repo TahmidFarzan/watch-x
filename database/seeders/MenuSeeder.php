@@ -30,8 +30,8 @@ class MenuSeeder extends Seeder
         $user = User::where("id", 1)->first() ?? null;
 
         $menus = [
-            ["name" => "Top Nav", "is_active" => true],
-            ["name" => "Main Nav", "is_active" => true],
+            ["name" => "Topbar Nav", "is_active" => true],
+            ["name" => "Header Nav", "is_active" => true],
             ["name" => "Footer Nav", "is_active" => true],
         ];
 
