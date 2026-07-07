@@ -3,9 +3,6 @@ import { toRaw, unref } from 'vue'
 const memoryCache = new Map()
 const pendingRequests = new Map()
 
-export const smartCacheVersion = 'v2'
-export const smartCachePrefix = `${normalizeAppName(import.meta.env.VITE_APP_NAME)}--front-end--${smartCacheVersion}`
-
 const normalizeAppName = (value) => {
     return String(value ?? 'app')
         .toLowerCase()
@@ -15,6 +12,10 @@ const normalizeAppName = (value) => {
         .replace(/-+/g, '-')
         .replace(/^-|-$/g, '') || 'app'
 }
+
+export const smartCacheVersion = 'v2'
+export const smartCachePrefix = `${normalizeAppName(import.meta.env.VITE_APP_NAME)}--front-end--${smartCacheVersion}`
+
 
 export const smartCacheTTL = Object.freeze({
     DEFAULT: 90,
@@ -34,6 +35,10 @@ export const smartCacheTTL = Object.freeze({
 
     MULTI_SELECT: 90,
     TINYMCE: 90,
+})
+
+export const smartCacheKey = Object.freeze({
+    DEFAULT: "api:get",
 })
 
 const cacheEnabled = import.meta.env.VITE_APP_CACHE_ENABLED !== 'false'

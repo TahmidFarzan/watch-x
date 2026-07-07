@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { smartCacheTTL, useSmartCache } from '@/composables/useSmartCache'
+import { smartCacheKey, smartCacheTTL, useSmartCache } from '@/composables/useSmartCache'
 
 const { remember, rememberProps, remove } = useSmartCache()
 
@@ -14,7 +14,7 @@ export async function fetchFromApi(url, params = {}, options = {}) {
             options.props || { url, params },
             () => fetchJson(url, params),
             {
-                key: options.key || 'api:get',
+                key: options.key ||  smartCacheKey.Default,
                 ttl: options.ttl ?? smartCacheTTL.SYSTEM_SHORT,
                 force: options.force ?? false,
             }
@@ -48,63 +48,3 @@ export async function fetchUser(userSlugOrId) {
         return null
     }
 }
-
-export const getPerPages = (options = {}) => fetchFromApi(route('search.per-pages'), {}, {
-    key: 'system:per-pages',
-    ttl: options.ttl ?? smartCacheTTL.SYSTEM_LONG,
-    force: options.force ?? false,
-})
-
-export const getGenders = (options = {}) => fetchFromApi(route('search.genders'), {}, {
-    key: 'system:genders',
-    ttl: options.ttl ?? smartCacheTTL.SYSTEM_LONG,
-    force: options.force ?? false,
-})
-
-export const getReligions = (options = {}) => fetchFromApi(route('search.religions'), {}, {
-    key: 'system:religions',
-    ttl: options.ttl ?? smartCacheTTL.SYSTEM_LONG,
-    force: options.force ?? false,
-})
-
-export const getMaritalStatuses = (options = {}) => fetchFromApi(route('search.marital-statuses'), {}, {
-    key: 'system:marital-statuses',
-    ttl: options.ttl ?? smartCacheTTL.SYSTEM_LONG,
-    force: options.force ?? false,
-})
-
-export const getUploadCategories = (options = {}) => fetchFromApi(route('search.upload-categories'), {}, {
-    key: 'system:upload-categories',
-    ttl: options.ttl ?? smartCacheTTL.SYSTEM_SHORT,
-    force: options.force ?? false,
-})
-
-export const getUploadTags = (options = {}) => fetchFromApi(route('search.upload-tags'), {}, {
-    key: 'system:upload-tags',
-    ttl: options.ttl ?? smartCacheTTL.SYSTEM_SHORT,
-    force: options.force ?? false,
-})
-
-export const getMenuItemTree = (params = {}, options = {}) => fetchFromApi(route('search.menu-item-tree'), params, {
-    key: 'system:menu-item-tree',
-    ttl: options.ttl ?? smartCacheTTL.SYSTEM_SHORT,
-    force: options.force ?? false,
-})
-
-export const getPageTree = (options = {}) => fetchFromApi(route('search.page-tree'), {}, {
-    key: 'system:page-tree',
-    ttl: options.ttl ?? smartCacheTTL.SYSTEM_SHORT,
-    force: options.force ?? false,
-})
-
-export const getGoogleAdsenceTypes = (options = {}) => fetchFromApi(route('search.google-adsence-types'), {}, {
-    key: 'system:google-adsence-types',
-    ttl: options.ttl ?? smartCacheTTL.SYSTEM_LONG,
-    force: options.force ?? false,
-})
-
-export const getGoogleAdsencePositions = (options = {}) => fetchFromApi(route('search.google-adsence-positions'), {}, {
-    key: 'system:google-adsence-positions',
-    ttl: options.ttl ?? smartCacheTTL.SYSTEM_LONG,
-    force: options.force ?? false,
-})
