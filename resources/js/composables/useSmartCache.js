@@ -14,8 +14,7 @@ const normalizeAppName = (value) => {
 }
 
 export const smartCacheVersion = 'v2'
-export const smartCachePrefix = `${normalizeAppName(import.meta.env.VITE_APP_NAME)}--front-end--${smartCacheVersion}`
-
+export const smartCachePrefix = `${normalizeAppName(import.meta.env.VITE_APP_NAME)}-front-end-${smartCacheVersion}`
 
 export const smartCacheTTL = Object.freeze({
     DEFAULT: 90,
