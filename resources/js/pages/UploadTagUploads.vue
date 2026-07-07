@@ -22,7 +22,7 @@ import {
     fetchFromApi,
 } from '@/composables/useSystemApi'
 import { adTypes, adPositions } from '@/composables/useGoogleAdsence'
-import { smartCacheTTL, useSmartCache } from '@/composables/useSmartCache'
+import { smartCacheKey, smartCacheTTL, useSmartCache } from '@/composables/useSmartCache'
 
 
 FontAwesomeLibrary.add(
@@ -78,7 +78,7 @@ const rememberTagPageProps = () => {
             uploadTag,
         }),
         {
-            key: 'page-props:upload-tag',
+            key: smartCacheKey.UPLOAD_TAG_PAGE_PROP,
             ttl: smartCacheTTL.SEARCH_FAST_CHANGING,
         }
     )

@@ -3,7 +3,7 @@ import { ref, computed, onMounted, nextTick, watch } from "vue"
 import axios from "axios"
 import Multiselect from "vue-multiselect"
 import "vue-multiselect/dist/vue-multiselect.css"
-import { smartCacheTTL, useSmartCache } from "@/composables/useSmartCache"
+import { smartCacheTTL, useSmartCache,smartCacheKey } from "@/composables/useSmartCache"
 
 const {
     selectedItem,
@@ -85,7 +85,7 @@ const fetchCachedPage = (params = {}) => {
             return res.data || {}
         },
         {
-            key: 'multi-select',
+            key: `${smartCacheKey.API_MULTI_SELECT}:${apiUrl}`,
             ttl: smartCacheTTL.MULTI_SELECT,
         }
     )

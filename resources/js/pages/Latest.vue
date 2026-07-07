@@ -8,7 +8,7 @@ import { inject, computed, onMounted } from 'vue'
 import { Head } from '@inertiajs/vue3'
 
 import { adTypes, adPositions } from '@/composables/useGoogleAdsence'
-import { smartCacheTTL, useSmartCache } from '@/composables/useSmartCache'
+import { smartCacheTTL, useSmartCache, smartCacheKey } from '@/composables/useSmartCache'
 
 defineOptions({ layout: Layout })
 
@@ -68,7 +68,7 @@ onMounted(() => {
             page,
         }),
         {
-            key: 'page-props:latest',
+            key: smartCacheKey.LATEST_PAGE_PROP,
             ttl: smartCacheTTL.SEARCH_FAST_CHANGING,
         }
     )
@@ -172,11 +172,11 @@ onMounted(() => {
     visibility: hidden;
 }
 
-.latest-page .upload-grid > .col {
+.latest-page .upload-grid>.col {
     display: flex;
 }
 
-.latest-page .upload-grid > .col > * {
+.latest-page .upload-grid>.col>* {
     width: 100%;
 }
 

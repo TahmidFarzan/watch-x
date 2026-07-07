@@ -22,7 +22,7 @@ import {
     fetchFromApi,
 } from '@/composables/useSystemApi'
 import { adTypes, adPositions } from '@/composables/useGoogleAdsence'
-import { smartCacheTTL, useSmartCache } from '@/composables/useSmartCache'
+import { smartCacheTTL, useSmartCache, smartCacheKey } from '@/composables/useSmartCache'
 
 FontAwesomeLibrary.add(
     faTrash, faMagnifyingGlass, faInfo, faPlus, faPen,
@@ -93,7 +93,7 @@ const rememberSearchPageProps = () => {
             page,
         }),
         {
-            key: 'page-props:search',
+            key: smartCacheKey.SEARCH_PAGE_PROP,
             ttl: smartCacheTTL.SEARCH_FAST_CHANGING,
         }
     )

@@ -10,7 +10,7 @@ import { library } from '@fortawesome/fontawesome-svg-core'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
 import { fetchFromApi } from '@/composables/useSystemApi'
-import { smartCacheTTL, useSmartCache } from '@/composables/useSmartCache'
+import { smartCacheKey, smartCacheTTL, useSmartCache } from '@/composables/useSmartCache'
 import { useTheme } from '@/composables/useTheme'
 import { adTypes, adPositions } from '@/composables/useGoogleAdsence'
 
@@ -159,7 +159,7 @@ const {
 const fetchTheme = async () => {
     try {
         const siteThemeResponse = await fetchFromApi(route('site.themes'), {}, {
-            key: 'layout:themes',
+            key: smartCacheKey.API_SITE_THEME,
             ttl: smartCacheTTL.SYSTEM_MEDIUM,
         })
 
@@ -169,15 +169,15 @@ const fetchTheme = async () => {
 
         const [topbarMenusRes, headerMenusRes, footerMenusRes] = await Promise.all([
             fetchFromApi(route('site.topbar-tree'), {}, {
-                key: 'layout:topbar-menu',
+                key: smartCacheKey.API_SITE_TOPBAR_MENU,
                 ttl: smartCacheTTL.LAYOUT_TOPBAR,
             }),
             fetchFromApi(route('site.header-tree'), {}, {
-                key: 'layout:main-menu',
+                key: smartCacheKey.API_SITE_HEADER_MENU,
                 ttl: smartCacheTTL.LAYOUT_MENU,
             }),
             fetchFromApi(route('site.footer-tree'), {}, {
-                key: 'layout:footer-menu',
+                key: smartCacheKey.API_SITE_FOOTER_MENU,
                 ttl: smartCacheTTL.LAYOUT_FOOTER_MENU,
             }),
         ])
@@ -349,12 +349,10 @@ onBeforeUnmount(() => {
                                 </button>
                                 <ul class="dropdown-menu visual-mode-menu">
                                     <li v-for="mode in publicModes" :key="mode.value">
-                                        <button type="button" class="dropdown-item visual-mode-option"
-                                            :class="{
-                                                active: selectedPublicMode === mode.value,
-                                                recommended: recommendedPublicMode === mode.value
-                                            }"
-                                            @click="selectPublicMode(mode.value)">
+                                        <button type="button" class="dropdown-item visual-mode-option" :class="{
+                                            active: selectedPublicMode === mode.value,
+                                            recommended: recommendedPublicMode === mode.value
+                                        }" @click="selectPublicMode(mode.value)">
                                             <span class="visual-mode-option-main">
                                                 <span class="visual-mode-option-name">{{ mode.label }}</span>
                                                 <span v-if="recommendedPublicMode === mode.value"
@@ -586,7 +584,7 @@ onBeforeUnmount(() => {
     overflow: visible;
 }
 
-.topbar-utilities > .overflow-x-auto {
+.topbar-utilities>.overflow-x-auto {
     max-width: 100%;
     min-width: 0;
 }

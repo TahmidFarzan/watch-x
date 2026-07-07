@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import axios from 'axios'
-import { smartCacheTTL, useSmartCache } from '@/composables/useSmartCache'
+import { smartCacheKey, smartCacheTTL, useSmartCache } from '@/composables/useSmartCache'
 
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
@@ -149,7 +149,7 @@ const fetchCursorUrl = async (url, direction) => {
                 },
             }),
             {
-                key: 'cursor-pagination',
+                key: smartCacheKey.API_CURSOR_PAGINATION,
                 ttl: smartCacheTTL.SEARCH_FAST_CHANGING,
             }
         )

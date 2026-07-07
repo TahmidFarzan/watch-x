@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { fetchFromApi } from '@/composables/useSystemApi'
-import { smartCacheTTL, useSmartCache } from '@/composables/useSmartCache'
+import { smartCacheTTL, useSmartCache, smartCacheKey } from '@/composables/useSmartCache'
 
 import UploadSingleItemCard from '@/components/page/upload/SingleItemCard.vue'
 
@@ -44,8 +44,8 @@ const getNextPage = (result) => {
 }
 
 const initialResult = normalizeResponse(allUploads)
-const initialSegmentKey = 'home:all-uploads:segment:initial'
-const stateKey = 'home:all-uploads:state'
+const initialSegmentKey = smartCacheKey.HOME_ALL_UPLOAD_SEGMENT_INITIAL
+const stateKey = smartCacheKey.HOME_ALL_UPLOAD_STATE
 
 const cachedState = get(stateKey)
 const items = ref(cachedState?.items?.length ? [...cachedState.items] : [...initialResult.data])
@@ -110,11 +110,11 @@ const loadMore = async () => {
                 payload,
             },
             () => fetchFromApi(route('home.all-uploads'), payload, {
-                key: 'home:all-uploads:segment',
+                key: smartCacheKey.API_HOME_ALL_UPLOAD,
                 ttl: smartCacheTTL.SEARCH_FAST_CHANGING,
             }),
             {
-                key: 'home:all-uploads:segment',
+                key: smartCacheKey.API_HOME_ALL_UPLOAD,
                 ttl: smartCacheTTL.SEARCH_FAST_CHANGING,
             }
         )

@@ -39,6 +39,26 @@ export const smartCacheTTL = Object.freeze({
 
 export const smartCacheKey = Object.freeze({
     DEFAULT: "api:get",
+
+    API_MULTI_SELECT: "api:multiselect",
+    SYSTEM_USER: "api:system-user",
+    API_CURSOR_PAGINATION: "api:cursor-pagination",
+    API_SITE_GOOGLE_ADSENCE: "api:site-google-adsence",
+    API_SITE_THEME: "api:themes",
+    API_SITE_TOPBAR_MENU: "api:topbar-menu",
+    API_SITE_HEADER_MENU: "api:header-menu",
+    API_SITE_FOOTER_MENU: "api:footer-menu",
+    API_HOME_ALL_UPLOAD: "api:all-uploads",
+
+    USER_PERMISSION: "user-permission",
+
+    HOME_ALL_UPLOAD_STATE: "home:all-uploads:state",
+    HOME_ALL_UPLOAD_SEGMENT_INITIAL: "home:all-uploads:segment:initial",
+
+    LATEST_PAGE_PROP: "latest:page:prop",
+    SEARCH_PAGE_PROP: "search:page:prop",
+    UPLOAD_CATEGORY_PAGE_PROP: "upload-category:page:prop",
+    UPLOAD_TAG_PAGE_PROP: "upload-tag:page:prop"
 })
 
 const cacheEnabled = import.meta.env.VITE_APP_CACHE_ENABLED !== 'false'

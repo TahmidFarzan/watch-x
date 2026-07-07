@@ -23,7 +23,7 @@ import {
     fetchFromApi,
 } from '@/composables/useSystemApi'
 import { adTypes, adPositions } from '@/composables/useGoogleAdsence'
-import { smartCacheTTL, useSmartCache } from '@/composables/useSmartCache'
+import { smartCacheKey, smartCacheTTL,useSmartCache } from '@/composables/useSmartCache'
 
 FontAwesomeLibrary.add(
     faTrash, faFilter, faInfo, faPlus, faPen,
@@ -79,7 +79,7 @@ const rememberCategoryPageProps = () => {
             uploadCategory,
         }),
         {
-            key: 'page-props:upload-category',
+            key: smartCacheKey.UPLOAD_CATEGORY_PAGE_PROP,
             ttl: smartCacheTTL.SEARCH_FAST_CHANGING,
         }
     )

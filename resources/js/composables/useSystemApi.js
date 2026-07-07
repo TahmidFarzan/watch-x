@@ -28,7 +28,7 @@ export async function fetchFromApi(url, params = {}, options = {}) {
 export async function fetchUser(userSlugOrId) {
     if (!userSlugOrId) return null
 
-    const cacheKey = `system:user:${userSlugOrId}`
+    const cacheKey = `${smartCacheKey.SYSTEM_USER}:${userSlugOrId}`
 
     try {
         return await remember(
