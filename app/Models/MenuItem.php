@@ -41,7 +41,7 @@ class MenuItem extends Model
 
     protected $hidden = [];
 
-    protected $appends = ['menu_url', 'has_parent', "has_descendants", "indentation_name"];
+    protected $appends = ['public_url', 'has_parent', "has_descendants", "indentation_name"];
 
     protected $casts = [
         "is_custom"     => 'boolean',
@@ -127,7 +127,7 @@ class MenuItem extends Model
         return trim($transformed);
     }
 
-    public function getMenuUrlAttribute(): string
+    public function getPublicUrlAttribute(): string
     {
         $menuUrl = route('home');
 

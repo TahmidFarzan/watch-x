@@ -17,12 +17,12 @@ const showSub = ref(false)
 <template>
     <li class="dropdown-item" @mouseenter="showSub = true" @mouseleave="showSub = false">
 
-        <a v-if="!menu.has_descendants" :href="menu.menu_url" class="dropdown-link">
+        <a v-if="!menu.has_descendants" :href="menu.public_url" class="dropdown-link">
             {{ menu.name }}
         </a>
 
         <template v-else>
-            <a :href="menu.menu_url" class="dropdown-link d-flex justify-content-between align-items-center">
+            <a :href="menu.public_url" class="dropdown-link d-flex justify-content-between align-items-center">
                 {{ menu.name }}
                 <FontAwesomeIcon :icon="showSub ? 'chevron-down' : 'chevron-right'" class="ms-1 transition-icon" />
             </a>

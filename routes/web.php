@@ -329,9 +329,13 @@ Route::prefix('feeds')->name('feeds.')->group(function () {
 
 Route::prefix('site')->name('site.')->group(function () {
     Route::get('themes', [SiteController::class, 'themes'])->name('themes');
-    Route::get('topbar-tree', [SiteController::class, 'getTopbarMenuTree'])->name('topbar-tree');
-    Route::get('header-tree', [SiteController::class, 'getHeaderMenuTree'])->name('header-tree');
-    Route::get('footer-tree', [SiteController::class, 'getFooterMenuTree'])->name('footer-tree');
+    Route::get('topbar-menu-items', [SiteController::class, 'getTopbarMenuMenuItem'])->name('topbar-menu-items');
+    Route::get('header-menu-items', [SiteController::class, 'getHeaderMenuMenuItem'])->name('header-menu-items');
+    Route::get('footer-menu-items', [SiteController::class, 'getFooterMenuMenuItem'])->name('footer-menu-items');
+
+    Route::prefix('menu-items/{slug}')->name('menu-items.')->group(function () {
+        Route::get('sub-menu-items', [SiteController::class, 'menuItemSubMenuItems'])->name('sub-menu-items');
+    });
 
     Route::get('google-adsences', [SiteController::class, 'getGoogleAdsence'])->name('google-adsences');
 });

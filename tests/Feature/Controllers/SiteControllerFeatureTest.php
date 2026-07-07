@@ -34,7 +34,7 @@ class SiteControllerFeatureTest extends TestCase
     public function test_topbar_tree()
     {
         $this->factoryCreateThemes();
-        $this->getJson(route('site.topbar-tree'))
+        $this->getJson(route('site.topbar-menu-items'))
             ->assertOk();
     }
 

@@ -19,22 +19,32 @@ class SiteController extends Controller
         return response()->json($theme);
     }
 
-    public function getTopbarMenuTree()
+    public function getTopbarMenuMenuItem(Request $request)
     {
-        $menus = $this->siteService->getTopbarMenuTree();
+        $menus = $this->siteService->getTopbarMenuMenuItem($request);
         return response()->json($menus);
     }
 
-    public function getHeaderMenuTree()
+    public function getHeaderMenuMenuItem(Request $request)
     {
-        $menus = $this->siteService->getHeaderMenuTree();
+        $menus = $this->siteService->getHeaderMenuMenuItem($request);
         return response()->json($menus);
     }
 
-    public function getFooterMenuTree()
+    public function getFooterMenuMenuItem(Request $request)
     {
-        $menus = $this->siteService->getFooterMenuTree();
+        $menus = $this->siteService->getFooterMenuMenuItem($request);
         return response()->json($menus);
+    }
+
+
+    public function menuItemSubMenuItems(Request $request, string $slug)
+    {
+        $menuItem = $this->siteService->menuItem($slug);
+
+        return response()->json(
+            $this->siteService->menuItemSubMenuItems($request, $menuItem)
+        );
     }
 
     public function getGoogleAdsence(Request $request)

@@ -168,15 +168,15 @@ const fetchTheme = async () => {
             : siteThemeResponse?.data ?? []
 
         const [topbarMenusRes, headerMenusRes, footerMenusRes] = await Promise.all([
-            fetchFromApi(route('site.topbar-tree'), {}, {
+            fetchFromApi(route('site.topbar-menu-items'), {}, {
                 key: smartCacheKey.API_SITE_TOPBAR_MENU,
                 ttl: smartCacheTTL.LAYOUT_TOPBAR,
             }),
-            fetchFromApi(route('site.header-tree'), {}, {
+            fetchFromApi(route('site.header-menu-items'), {}, {
                 key: smartCacheKey.API_SITE_HEADER_MENU,
                 ttl: smartCacheTTL.LAYOUT_MENU,
             }),
-            fetchFromApi(route('site.footer-tree'), {}, {
+            fetchFromApi(route('site.footer-menu-items'), {}, {
                 key: smartCacheKey.API_SITE_FOOTER_MENU,
                 ttl: smartCacheTTL.LAYOUT_FOOTER_MENU,
             }),
@@ -186,7 +186,7 @@ const fetchTheme = async () => {
         headerMenus.value = headerMenusRes.items ?? []
         footerMenus.value = footerMenusRes?.items ?? []
 
-        setSmartCache('layout:canvas-menu', headerMenusRes, {
+        setSmartCache(smartCacheKey.API_SITE_CANVAS_MENU, headerMenusRes, {
             ttl: smartCacheTTL.LAYOUT_CANVAS_MENU,
         })
     } finally {
@@ -370,7 +370,7 @@ onBeforeUnmount(() => {
                                 <div class="d-flex align-items-center gap-2">
                                     <template v-if="isTruthyValue(showTopbarMenu?.value)" v-for="item in topbarMenus"
                                         :key="item.id">
-                                        <a :href="item.menu_url"
+                                        <a :href="item.public_url"
                                             class="btn btn-link text-secondary text-decoration-none text-nowrap">
                                             {{ item.name }}
                                         </a>
@@ -503,7 +503,7 @@ onBeforeUnmount(() => {
                         <div class="overflow-y-hidden overflow-x-auto float-md-end">
                             <div class="d-flex align-items-center gap-2">
                                 <template v-for="item in footerMenus" :key="item.id">
-                                    <a :href="item.menu_url"
+                                    <a :href="item.public_url"
                                         class="btn btn-link text-secondary text-decoration-none text-nowrap">
                                         {{ item.name }}
                                     </a>

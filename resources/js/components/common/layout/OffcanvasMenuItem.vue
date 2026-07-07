@@ -18,7 +18,7 @@ const toggle = () => (open.value = !open.value)
     <li class="offcanvas-menu-item">
 
         <div v-if="!menu.has_descendants" class="menu-split border-bottom">
-            <a :href="menu.menu_url" class="menu-link flex-grow-1 text-decoration-none d-block py-2 px-3">
+            <a :href="menu.public_url" class="menu-link flex-grow-1 text-decoration-none d-block py-2 px-3">
                 {{ menu.name }}
             </a>
         </div>
@@ -26,7 +26,7 @@ const toggle = () => (open.value = !open.value)
 
         <div v-else class="menu-split border-bottom d-flex align-items-center">
 
-            <a :href="menu.menu_url" class="menu-link flex-grow-1 text-decoration-none py-2 px-3">
+            <a :href="menu.public_url" class="menu-link flex-grow-1 text-decoration-none py-2 px-3">
                 {{ menu.name }}
             </a>
 

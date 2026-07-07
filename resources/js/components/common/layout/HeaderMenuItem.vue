@@ -70,12 +70,12 @@ onBeforeUnmount(() => {
 
 <template>
     <li ref="rootEl" class="menu-item" @mouseenter="open" @mouseleave="close">
-        <a v-if="!menu.has_descendants" :href="menu.menu_url" class="menu-link">
+        <a v-if="!menu.has_descendants" :href="menu.public_url" class="menu-link">
             {{ menu.name }}
         </a>
 
         <template v-else>
-            <a :href="menu.menu_url" class="menu-link">
+            <a :href="menu.public_url" class="menu-link">
                 {{ menu.name }}
                 <FontAwesomeIcon :icon="visible ? 'chevron-up' : 'chevron-down'" class="ms-1" />
             </a>
