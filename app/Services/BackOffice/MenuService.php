@@ -20,13 +20,14 @@ class MenuService
 
     public function findBySlug(string $slug): Menu
     {
-        return Menu::where('slug', $slug)->firstOrFail();
+        return Menu::with(['menuType'])->where('slug', $slug)->firstOrFail();
     }
 
     public function loadRelations(Menu $menu): Menu
     {
         $menu->load([
             'createdBy',
+            'menuType',
             'menuItems'  => fn($query)  => $query->latest()->take(5),
             'activities' => fn($query) => $query->latest()->take(5),
             'activities.causer',
@@ -52,6 +53,10 @@ class MenuService
             $query->where('created_by_id', $request->input('created_by_id'));
         }
 
+        if ($request->filled('menu_type_id')) {
+            $query->where('menu_type_id', $request->input('menu_type_id'));
+        }
+
         if ($request->filled('date')) {
             $date = $request->input('date');
             $date = is_string($date) ? new \DateTime($date) : $date;
@@ -75,9 +80,7 @@ class MenuService
 
             DB::transaction(function () use ($request, $menu, $isCreate) {
                 $menu->name      = $request->input('name');
-                $menu->is_topbar = (bool) $request->input('is_topbar');
-                $menu->is_header = (bool) $request->input('is_header');
-                $menu->is_footer = (bool) $request->input('is_footer');
+                $menu->menu_type_id      = $request->input('menu_type_id');
                 $menu->is_active = (bool) $request->input('is_active');
 
                 if ($isCreate) {

@@ -45,6 +45,11 @@ class SearchController extends Controller
         return response()->json($this->searchService->activityLogSubjectTypes($request));
     }
 
+    public function menuTypes(Request $request): JsonResponse
+    {
+        return response()->json($this->searchService->menuTypes($request));
+    }
+
     public function menuItemModels(Request $request): JsonResponse
     {
         return response()->json($this->searchService->menuItemModels($request));
@@ -138,6 +143,11 @@ class SearchController extends Controller
         return response()->json(
             $this->searchService->userPermission($slugOrId)
         );
+    }
+
+    public function menuType(string | int $slugOrId): JsonResponse
+    {
+        return response()->json($this->searchService->menuType($slugOrId));
     }
 
 }

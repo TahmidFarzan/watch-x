@@ -7,6 +7,7 @@ use App\Helpers\GoogleAdsenceHelper;
 use App\Helpers\MenuHelper;
 use App\Helpers\UserHelper;
 use App\Models\MenuItem;
+use App\Models\MenuType;
 use App\Models\Page;
 use App\Models\Upload;
 use App\Models\UploadCategory;
@@ -249,6 +250,38 @@ class SearchService
             'total'        => 1,
             'current_page' => 1,
             'last_page'    => 1,
+        ];
+    }
+
+    public function menuTypes(Request $request): array
+    {
+        $query = MenuType::query();
+
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('except_id')) {
+            $query->whereNot("id", $request->input('except_id'));
+        }
+
+        $records = $query
+            ->orderByDesc('id')
+            ->paginate($request->input('per_page', 25));
+
+        $items = $records->map(fn($user) => [
+            'id'     => $user->id,
+            'name'   => $user->name,
+        ]);
+
+        return [
+            'items'        => $items,
+            'total'        => $records->total(),
+            'current_page' => $records->currentPage(),
+            'last_page'    => $records->lastPage(),
         ];
     }
 
@@ -532,7 +565,12 @@ class SearchService
 
     public function userPermission(int | string $slugOrId): UserPermission
     {
-        return UserPermission::where('id', $slugOrId)->firstOrFail();
+        return UserPermission::where('id', $slugOrId)->orWhereSlug('slug', $slugOrId)->firstOrFail();
+    }
+
+    public function menuType(int | string $slugOrId): MenuType
+    {
+        return MenuType::where('id', $slugOrId)->orWhereSlug('slug', $slugOrId)->firstOrFail();
     }
 
     public function menuItemTree(Request $request): array

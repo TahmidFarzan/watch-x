@@ -13,9 +13,11 @@ class DatabaseSeeder extends Seeder
 
         $this->call(PageSeeder::class);
         $this->call(ThemeSeeder::class);
-        $this->call(GoogleAdsenceSeeder::class);
 
-        if (!(config("app.env") == "production") || (config("app.debug") == true)) {
+        $this->call(GoogleAdsenceSeeder::class);
+        $this->call(MenuTypeSeeder::class);
+
+        if (! (config("app.env") == "production") || (config("app.debug") == true)) {
 
             $this->call(UploadTagSeeder::class);
             $this->call(UploadCategorySeeder::class);
@@ -26,6 +28,7 @@ class DatabaseSeeder extends Seeder
 
             $this->call(UploadSeeder::class);
         }
+        $this->call(MenuUpdateSeeder::class);
 
     }
 }

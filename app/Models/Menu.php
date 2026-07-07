@@ -27,9 +27,7 @@ class Menu extends Model
         'name',
         'slug',
         "is_active",
-        "is_topbar",
-        "is_header",
-        "is_footer",
+        "menu_type_id",
         'created_by_id',
     ];
 
@@ -38,9 +36,6 @@ class Menu extends Model
     protected $appends = [];
 
     protected $casts = [
-        "is_topbar"  => 'boolean',
-        "is_header"  => 'boolean',
-        "is_footer"  => 'boolean',
         "is_active"  => 'boolean',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
@@ -74,9 +69,7 @@ class Menu extends Model
                 'name',
                 'slug',
                 "is_active",
-                "is_topbar",
-                "is_header",
-                "is_footer",
+                "menu_type_id",
                 'created_by_id',
             ])
             ->useLogName('Menu')
@@ -93,6 +86,11 @@ class Menu extends Model
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function menuType(): BelongsTo
+    {
+        return $this->belongsTo(MenuType::class);
     }
 
     public function menuItems(): HasMany

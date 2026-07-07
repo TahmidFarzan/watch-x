@@ -44,7 +44,8 @@ const filterForm = useForm({
     date: '',
     search: '',
     created_by_id: '',
-    is_active: ''
+    is_active: '',
+    menu_type_id: ''
 })
 
 const paginationOnly = computed(() => {
@@ -125,6 +126,7 @@ onMounted(async () => {
     filterForm.date = urlParams.get('date') || ''
     filterForm.search = urlParams.get('search') || ''
     filterForm.is_active = urlParams.get('is_active') || ''
+    filterForm.menu_type_id = urlParams.get('menu_type_id') || ''
 
     if (filterForm.created_by_id) {
         const rCreatedBy = await fetchFromApi(
@@ -168,6 +170,12 @@ onMounted(async () => {
                         <SelectInfinityLoadingApi :form="filterForm" :apiUrl="route('search.users')" :multiple="false"
                             fieldName="created_by_id" selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name"
                             apiValueKey="id" placeholder="Created by" selectedItem="" error="" />
+                    </div>
+                    <div class="col-md-4">
+                        <SelectInfinityLoadingApi :selectedItem="filterForm.menu_type_id" fieldName="menu_type_id"
+                            :form="filterForm" :apiUrl="route('search.menu-types')" :error="filterForm.errors.menu_type_id"
+                            selectedLabelKey="name" selectedValueKey="id" apiLabelKey="name" apiValueKey="id"
+                            :multiple="false" placeholder="Menu type"/>
                     </div>
 
                     <div class="col-md-4">

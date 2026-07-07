@@ -279,6 +279,10 @@ return [
             'max'      => 'Name max chars is 200.',
             'unique'   => 'Name must be unique.',
         ],
+        'menu_type_id' => [
+            'required'  => 'News type is required.',
+            "not_found" => 'News type is not exit.',
+        ],
     ],
 
     'menu_item'                  => [

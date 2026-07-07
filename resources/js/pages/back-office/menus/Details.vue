@@ -89,14 +89,9 @@ onMounted(async () => {
                                         <strong>Name</strong>: {{ menu?.name || 'N/A' }}
                                     </li>
                                     <li class="list-group-item">
-                                        <strong>Topbar</strong>: {{ menu?.is_topbar ? 'Yes' : 'No' }}
+                                        <strong>Menu type</strong>: {{ menu?.menu_type?.name }}
                                     </li>
-                                    <li class="list-group-item">
-                                        <strong>Header</strong>: {{ menu?.is_header ? 'Yes' : 'No' }}
-                                    </li>
-                                    <li class="list-group-item">
-                                        <strong>Footer</strong>: {{ menu?.is_footer ? 'Yes' : 'No' }}
-                                    </li>
+                                    
                                     <li class="list-group-item">
                                         <strong>Active</strong>: {{ menu?.is_active ? 'Yes' : 'No' }}
                                     </li>

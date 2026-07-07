@@ -57,6 +57,7 @@ Route::prefix('search')->name('search.')->group(function () {
 
         Route::get('menu-item-models', [SearchController::class, 'menuItemModels'])->name('menu-item-models');
 
+        Route::get('menu-types', [SearchController::class, 'menuTypes'])->name('menu-types');
         Route::get('user-permissions', [SearchController::class, 'userPermissions'])->name('user-permissions');
         Route::get('user-permissions-by-group', [SearchController::class, 'userPermissionsByGroup'])->name('user-permissions-by-group');
 
@@ -77,6 +78,8 @@ Route::prefix('search')->name('search.')->group(function () {
         Route::get('page-tree', [SearchController::class, 'pageTree'])->name('page-tree');
 
         Route::get('user-permission/{slugOrId}', [SearchController::class, 'userPermission'])->name('user-permission');
+        Route::get('menu-type/{slugOrId}', [SearchController::class, 'menuType'])->name('menu-type');
+
 
         Route::get('upload-category/{slugOrId}', [SearchController::class, 'uploadCategory'])->name('upload-category');
         Route::get('upload-download-resolution/{slugOrId}', [SearchController::class, 'uploadDownloadResolution'])->name('upload-download-resolution');

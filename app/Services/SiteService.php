@@ -3,6 +3,7 @@ namespace App\Services;
 
 use App\Helpers\CacheServerHelper;
 use App\Helpers\GoogleAdsenceHelper;
+use App\Helpers\MenuHelper;
 use App\Helpers\ThemeHelper;
 use App\Models\GoogleAdsence;
 use App\Models\Menu;
@@ -201,6 +202,8 @@ class SiteService
 
     public function getTopbarMenuTree(): array
     {
+        $menuCode = MenuHelper::MENU_TYPE_TOPBAR;
+
         $cacheKey = 'site:theme:topbar:menu-items';
 
         $cacheTags = [
@@ -216,7 +219,7 @@ class SiteService
             return $cachedData;
         }
 
-        $menu = Menu::where('is_topbar', true)->where('is_active', true)->firstOrFail();
+        $menu = Menu::with(['menuType'])->select(["id", "name", 'slug'])->where('is_active', true)->whereRelation('menuType', 'name', $menuCode)->firstOrFail();
 
         $table = (new MenuItem())->getTable();
 
@@ -264,6 +267,8 @@ class SiteService
     {
         $cacheKey = 'site:theme:header-menus:menu-items';
 
+        $menuCode = MenuHelper::MENU_TYPE_HEADER;
+
         $cacheTags = [
             'site',
             'site:theme',
@@ -277,7 +282,7 @@ class SiteService
             return $cachedData;
         }
 
-        $menu  = Menu::where('is_header', true)->where('is_active', true)->firstOrFail();
+        $menu  = Menu::with(['menuType'])->select(["id", "name", 'slug'])->where('is_active', true)->whereRelation('menuType', 'name', $menuCode)->firstOrFail();
         $table = (new MenuItem())->getTable();
 
         $tree = MenuItem::withQueryConstraint(
@@ -324,6 +329,8 @@ class SiteService
     {
         $cacheKey = 'site:theme:footer-menus:menu-items';
 
+        $menuCode = MenuHelper::MENU_TYPE_HEADER;
+
         $cacheTags = [
             'site',
             'site:theme',
@@ -337,7 +344,7 @@ class SiteService
             return $cachedData;
         }
 
-        $menu  = Menu::where('is_footer', true)->where('is_active', true)->firstOrFail();
+        $menu  = Menu::with(['menuType'])->select(["id", "name", 'slug'])->where('is_active', true)->whereRelation('menuType', 'name', $menuCode)->firstOrFail();
         $table = (new MenuItem())->getTable();
 
         $tree = MenuItem::withQueryConstraint(
