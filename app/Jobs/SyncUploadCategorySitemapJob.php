@@ -1,6 +1,7 @@
 <?php
 namespace App\Jobs;
 
+use App\Helpers\CacheHelper;
 use App\Services\Cache\UploadCategoryCacheService;
 use Exception;
 use Illuminate\Bus\Queueable;
@@ -50,10 +51,10 @@ class SyncUploadCategorySitemapJob implements ShouldQueue, ShouldBeUnique
     {
         try {
             $dbRecordCount     = $this->uploadCategoryCacheService->dbRecordsCount();
-            $cachedRecordTotal = $this->uploadCategoryCacheService->recordsCount("sitemap");
+            $cachedRecordTotal = $this->uploadCategoryCacheService->recordsCount(CacheHelper::KEY_SITEMAP);
 
             $dbLastPageNo     = $this->uploadCategoryCacheService->dbLastPageNo(null);
-            $cachedLastPageNo = $this->uploadCategoryCacheService->lastPageNo("sitemap");
+            $cachedLastPageNo = $this->uploadCategoryCacheService->lastPageNo(CacheHelper::KEY_SITEMAP);
 
             if (! ($cachedRecordTotal == $dbRecordCount)) {
                 $pageStart = $cachedLastPageNo;
@@ -68,12 +69,12 @@ class SyncUploadCategorySitemapJob implements ShouldQueue, ShouldBeUnique
                 }
 
                 foreach (range($pageStart, $pageEnd) as $page) {
-                    $this->uploadCategoryCacheService->cachedRecords("sitemap", null, $page);
+                    $this->uploadCategoryCacheService->cachedRecords(CacheHelper::KEY_SITEMAP, null, $page);
                 }
             }
 
-            $this->uploadCategoryCacheService->cachedRecordsCount("sitemap");
-            $this->uploadCategoryCacheService->cachedLastPageNo("sitemap");
+            $this->uploadCategoryCacheService->cachedRecordsCount(CacheHelper::KEY_SITEMAP);
+            $this->uploadCategoryCacheService->cachedLastPageNo(CacheHelper::KEY_SITEMAP);
         } catch (Exception $ex) {
             Log::error('Category sitemap sync job error: ' . $ex->getMessage());
 

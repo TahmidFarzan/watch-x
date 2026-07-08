@@ -1,6 +1,7 @@
 <?php
 namespace App\Jobs;
 
+use App\Helpers\CacheHelper;
 use App\Services\Cache\UploadCacheService;
 use Exception;
 use Illuminate\Bus\Queueable;
@@ -44,8 +45,8 @@ class SyncLatestUploadCachedJob implements ShouldQueue, ShouldBeUnique
     public function handle(): void
     {
         try {
-            $this->uploadCacheService->cachedLatest("feed");
-            $this->uploadCacheService->cachedLatest("sitemap");
+            $this->uploadCacheService->cachedLatest(CacheHelper::KEY_FEED);
+            $this->uploadCacheService->cachedLatest(CacheHelper::KEY_SITEMAP);
         } catch (Exception $ex) {
             Log::error('Latest uploads cached job error: ' . $ex->getMessage());
 

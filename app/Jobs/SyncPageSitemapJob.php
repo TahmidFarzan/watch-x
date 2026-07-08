@@ -1,6 +1,7 @@
 <?php
 namespace App\Jobs;
 
+use App\Helpers\CacheHelper;
 use App\Services\Cache\PageCacheService;
 use Exception;
 use Illuminate\Bus\Queueable;
@@ -45,10 +46,10 @@ class SyncPageSitemapJob implements ShouldQueue, ShouldBeUnique
             $filters = [];
 
             $dbRecordCount     = $pageCacheService->dbPagesCount($filters);
-            $cachedRecordTotal = $pageCacheService->pagesCount('sitemap', $filters);
+            $cachedRecordTotal = $pageCacheService->pagesCount(CacheHelper::KEY_SITEMAP, $filters);
 
             $dbLastPageNo     = $pageCacheService->dbLastPageNo($filters);
-            $cachedLastPageNo = $pageCacheService->lastPageNo('sitemap', $filters);
+            $cachedLastPageNo = $pageCacheService->lastPageNo(CacheHelper::KEY_SITEMAP, $filters);
 
             if ($cachedRecordTotal !== $dbRecordCount) {
                 $pageStart = $cachedLastPageNo;
@@ -65,8 +66,8 @@ class SyncPageSitemapJob implements ShouldQueue, ShouldBeUnique
                 }
 
                 foreach (range($pageStart, $pageEnd) as $page) {
-                    $pageCacheService->cachedPages(
-                        'sitemap',
+                    $pageCacheService->cachedRecords(
+                        CacheHelper::KEY_SITEMAP,
                         array_merge($filters, [
                             'page' => $page,
                         ])
@@ -74,8 +75,8 @@ class SyncPageSitemapJob implements ShouldQueue, ShouldBeUnique
                 }
             }
 
-            $pageCacheService->cachedPagesCount('sitemap', $filters);
-            $pageCacheService->cachedLastPageNo('sitemap', $filters);
+            $pageCacheService->cachedRecordCount(CacheHelper::KEY_SITEMAP, $filters);
+            $pageCacheService->cachedLastPageNo(CacheHelper::KEY_SITEMAP, $filters);
         } catch (Exception $ex) {
             Log::error('Page sitemap sync job error: ' . $ex->getMessage());
 

@@ -1,6 +1,7 @@
 <?php
 namespace App\Jobs;
 
+use App\Helpers\CacheHelper;
 use App\Services\Cache\UploadTagCacheService;
 use Exception;
 use Illuminate\Bus\Queueable;
@@ -50,10 +51,10 @@ class SyncUploadTagSitemapJob implements ShouldQueue, ShouldBeUnique
     {
         try {
             $dbRecordCount     = $this->uploadTagCacheService->dbRecordsCount();
-            $cachedRecordTotal = $this->uploadTagCacheService->recordsCount("sitemap");
+            $cachedRecordTotal = $this->uploadTagCacheService->recordsCount(CacheHelper::KEY_SITEMAP);
 
             $dbLastPageNo     = $this->uploadTagCacheService->dbLastPageNo(null);
-            $cachedLastPageNo = $this->uploadTagCacheService->lastPageNo("sitemap");
+            $cachedLastPageNo = $this->uploadTagCacheService->lastPageNo(CacheHelper::KEY_SITEMAP);
 
             if (! ($cachedRecordTotal == $dbRecordCount)) {
                 $pageStart = $cachedLastPageNo;
@@ -68,12 +69,12 @@ class SyncUploadTagSitemapJob implements ShouldQueue, ShouldBeUnique
                 }
 
                 foreach (range($pageStart, $pageEnd) as $page) {
-                    $this->uploadTagCacheService->cachedRecords("sitemap", null, $page);
+                    $this->uploadTagCacheService->cachedRecords(CacheHelper::KEY_SITEMAP, 5000, $page);
                 }
             }
 
-            $this->uploadTagCacheService->cachedRecordsCount("sitemap");
-            $this->uploadTagCacheService->cachedLastPageNo("sitemap");
+            $this->uploadTagCacheService->cachedRecordsCount(CacheHelper::KEY_SITEMAP);
+            $this->uploadTagCacheService->cachedLastPageNo(CacheHelper::KEY_SITEMAP);
         } catch (Exception $ex) {
             Log::error('Tag sitemap sync job error: ' . $ex->getMessage());
             throw $ex;
