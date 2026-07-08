@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Services\Cache;
 
 use App\Helpers\CacheServerHelper;
@@ -11,7 +10,7 @@ class UploadCacheService
     public $perPage     = 5000;
     public $recordLimit = 1000;
 
-    protected array $baseTags = ['upload'];
+    protected string $mainTag = 'upload';
 
     public function isConnected()
     {
@@ -24,9 +23,8 @@ class UploadCacheService
 
     public function clearCached()
     {
-        CacheServerHelper::clearCachedByTag(['upload', 'sitemap']);
-        CacheServerHelper::clearCachedByTag(['upload', 'feed']);
-        CacheServerHelper::clearCachedByTag(['upload', 'public']);
+        CacheServerHelper::clearCachedByTag(['sitemap', $this->mainTag]);
+        CacheServerHelper::clearCachedByTag(['feed', $this->mainTag]);
     }
 
     /* -------------------------------------------------
@@ -73,40 +71,40 @@ class UploadCacheService
     public function cachedRecordsCount($key)
     {
         CacheServerHelper::cachedData(
-            "upload {$key} count",
+            "{$key}:upload:count",
             $this->dbRecordsCount(),
             $this->cahedTime,
-            ['upload', $key]
+            [$this->mainTag, $key]
         );
     }
 
     public function cachedRecordLastPageNo($key)
     {
         CacheServerHelper::cachedData(
-            "upload {$key} last page no",
+            "{$key}:upload:last-page-no",
             $this->dbLastPageNo(),
             $this->cahedTime,
-            ['upload', $key]
+            [$this->mainTag, $key]
         );
     }
 
     public function cachedRecords($key, $perPage = null, $page = 1)
     {
         CacheServerHelper::cachedData(
-            "upload {$key} page {$page}",
+            "{$key}:upload:page:{$page}",
             $this->dbRecords($perPage, $page),
             $this->cahedTime,
-            ['upload', $key]
+            [$this->mainTag, $key]
         );
     }
 
     public function cachedLatest($key)
     {
         CacheServerHelper::cachedData(
-            "upload {$key} latest",
+            "{$key}:upload:latest",
             $this->dbLatest(),
             $this->cahedTime,
-            ['upload', 'feed']
+            [$this->mainTag, 'feed']
         );
     }
 
@@ -116,11 +114,11 @@ class UploadCacheService
 
     public function recordsCount($key = null)
     {
-        $cacheKey = "upload {$key} count";
+        $cacheKey = "{$key}:upload:count";
 
         $count = CacheServerHelper::getCachedData(
             $cacheKey,
-            ['upload', $key]
+            [$this->mainTag, $key]
         );
 
         if ($count === null) {
@@ -129,7 +127,7 @@ class UploadCacheService
                 $cacheKey,
                 $count,
                 $this->cahedTime,
-                ['upload', $key]
+                [$this->mainTag, $key]
             );
         }
 
@@ -138,11 +136,11 @@ class UploadCacheService
 
     public function lastPageNo($key)
     {
-        $cacheKey = "upload {$key} last page no";
+        $cacheKey = "{$key}:upload:last-page-no";
 
         $lastPage = CacheServerHelper::getCachedData(
             $cacheKey,
-            ['upload', $key]
+            [$this->mainTag, $key]
         );
 
         if ($lastPage === null) {
@@ -151,7 +149,7 @@ class UploadCacheService
                 $cacheKey,
                 $lastPage,
                 $this->cahedTime,
-                ['upload', $key]
+                [$this->mainTag, $key]
             );
         }
 
@@ -160,11 +158,11 @@ class UploadCacheService
 
     public function records($key, $perPage = null, $page = 1)
     {
-        $cacheKey = "upload {$key} page {$page}";
+        $cacheKey = "{$key}:upload:page:{$page}";
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
-            ['upload', $key]
+            [$this->mainTag, $key]
         );
 
         if ($records === null) {
@@ -173,7 +171,7 @@ class UploadCacheService
                 $cacheKey,
                 $records,
                 $this->cahedTime,
-                ['upload', $key]
+                [$this->mainTag, $key]
             );
         }
 
@@ -182,11 +180,11 @@ class UploadCacheService
 
     public function latest($key, $recordLimit = null)
     {
-        $cacheKey = "upload {$key} latest";
+        $cacheKey = "{$key}:upload:latest";
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
-            ['upload', 'feed']
+            [$this->mainTag, 'feed']
         );
 
         if ($records === null) {
@@ -195,13 +193,13 @@ class UploadCacheService
                 $cacheKey,
                 $records,
                 $this->cahedTime,
-                ['upload', 'feed']
+                [$this->mainTag, 'feed']
             );
         }
 
         if ($recordLimit !== null) {
             $recordLimit = max($recordLimit, $this->recordLimit);
-            $records = collect($records)->take($recordLimit);
+            $records     = collect($records)->take($recordLimit);
         }
 
         return $records;

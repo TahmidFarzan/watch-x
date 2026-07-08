@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Services\Cache;
 
 use App\Helpers\CacheServerHelper;
@@ -10,7 +9,7 @@ class UploadCategoryCacheService
     private int $cahedTime = 86400;
     private int $perPage   = 5000;
 
-    protected array $baseTags = ['upload-category'];
+    protected string $mainTag = 'upload-category';
 
     public function isConnected()
     {
@@ -23,8 +22,8 @@ class UploadCategoryCacheService
 
     public function clearCached()
     {
-        CacheServerHelper::clearCachedByTag(['upload-category', 'sitemap']);
-        CacheServerHelper::clearCachedByTag(['upload-category', 'public']);
+        CacheServerHelper::clearCachedByTag([$this->mainTag, 'sitemap']);
+        CacheServerHelper::clearCachedByTag([$this->mainTag, 'feed']);
     }
 
     /* -------------------------------------------------
@@ -58,30 +57,30 @@ class UploadCategoryCacheService
     public function cachedRecords($key, $perPage = null, $page = 1)
     {
         CacheServerHelper::cachedData(
-            "upload category {$key} page {$page}",
+            "{$key}:upload-category:page:{$page}",
             $this->dbRecords($perPage, $page),
             $this->cahedTime,
-            ['upload-category', $key]
+            [$this->mainTag, $key]
         );
     }
 
     public function cachedRecordsCount($key)
     {
         CacheServerHelper::cachedData(
-            "upload category {$key} count",
+            "{$key}:upload-category:count",
             $this->dbRecordsCount(),
             $this->cahedTime,
-            ['upload-category', $key]
+            [$this->mainTag, $key]
         );
     }
 
     public function cachedLastPageNo($key)
     {
         CacheServerHelper::cachedData(
-            "upload category {$key} last page no",
+            "{$key}:upload-category:last-page-no",
             $this->dbLastPageNo(),
             $this->cahedTime,
-            ['upload-category', $key]
+            [$this->mainTag, $key]
         );
     }
 
@@ -91,11 +90,11 @@ class UploadCategoryCacheService
 
     public function recordsCount($key)
     {
-        $cacheKey = "upload category {$key} count";
+        $cacheKey = "{$key}:upload-category:count";
 
         $count = CacheServerHelper::getCachedData(
             $cacheKey,
-            ['upload-category', $key]
+            [$this->mainTag, $key]
         );
 
         if ($count === null) {
@@ -104,7 +103,7 @@ class UploadCategoryCacheService
                 $cacheKey,
                 $count,
                 $this->cahedTime,
-                ['upload-category', $key]
+                [$this->mainTag, $key]
             );
         }
 
@@ -113,11 +112,11 @@ class UploadCategoryCacheService
 
     public function lastPageNo($key)
     {
-        $cacheKey = "upload category {$key} last page no";
+        $cacheKey = "{$key}:upload-category:last-page-no";
 
         $lastPage = CacheServerHelper::getCachedData(
             $cacheKey,
-            ['upload-category', $key]
+            [$this->mainTag, $key]
         );
 
         if ($lastPage === null) {
@@ -126,7 +125,7 @@ class UploadCategoryCacheService
                 $cacheKey,
                 $lastPage,
                 $this->cahedTime,
-                ['upload-category', $key]
+                [$this->mainTag, $key]
             );
         }
 
@@ -135,11 +134,11 @@ class UploadCategoryCacheService
 
     public function records($key, $perPage = null, $page = 1)
     {
-        $cacheKey = "upload category {$key} page {$page}";
+        $cacheKey = "{$key}:upload-category:page:{$page}";
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
-            ['upload-category', $key]
+            [$this->mainTag, $key]
         );
 
         if ($records === null) {
@@ -148,7 +147,7 @@ class UploadCategoryCacheService
                 $cacheKey,
                 $records,
                 $this->cahedTime,
-                ['upload-category', $key]
+                [$this->mainTag, $key]
             );
         }
 

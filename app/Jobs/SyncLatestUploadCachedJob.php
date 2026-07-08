@@ -45,7 +45,7 @@ class SyncLatestUploadCachedJob implements ShouldQueue, ShouldBeUnique
     {
         try {
             $this->uploadCacheService->cachedLatest("feed");
-            $this->uploadCacheService->cachedLatest("public");
+            $this->uploadCacheService->cachedLatest("sitemap");
         } catch (Exception $ex) {
             Log::error('Latest uploads cached job error: ' . $ex->getMessage());
 

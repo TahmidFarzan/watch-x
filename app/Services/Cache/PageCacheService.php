@@ -11,6 +11,8 @@ class PageCacheService
     private int $cachedTime = 86400;
     private int $perPage    = 5000;
 
+    protected string $mainTag = 'page';
+
     public function isConnected(): bool
     {
         return CacheServerHelper::isConnected();
@@ -18,8 +20,8 @@ class PageCacheService
 
     public function clearCached(): void
     {
-        CacheServerHelper::clearCachedByTag(['page', 'public']);
-        CacheServerHelper::clearCachedByTag(['page', 'sitemap']);
+        CacheServerHelper::clearCachedByTag([$this->mainTag, 'feed']);
+        CacheServerHelper::clearCachedByTag(['sitemap', $this->mainTag]);
     }
 
     private function getPerPage(array $filters = []): int
@@ -90,10 +92,10 @@ class PageCacheService
         $hash = $this->filterHash($filters, ['page']);
 
         CacheServerHelper::cachedData(
-            "page:{$key}:page:{$page}:{$hash}",
+            "{$key}:page:page-no:{$page}:{$hash}",
             $this->dbPages($filters),
             $this->cachedTime,
-            ['page', $key]
+            [$key, $this->mainTag]
         );
     }
 
@@ -101,10 +103,10 @@ class PageCacheService
     {
         $hash = $this->filterHash($filters, ['page', 'per_page', 'perPage']);
         CacheServerHelper::cachedData(
-            "page:{$key}:count:{$hash}",
+            "{$key}:page:count:{$hash}",
             $this->dbPagesCount($filters),
             $this->cachedTime,
-            ['page', $key]
+            [$key, $this->mainTag]
         );
     }
 
@@ -113,21 +115,21 @@ class PageCacheService
         $hash = $this->filterHash($filters, ['page']);
 
         CacheServerHelper::cachedData(
-            "page:{$key}:last:page-no:{$hash}",
+            "{$key}:page:last:page-no:{$hash}",
             $this->dbLastPageNo($filters),
             $this->cachedTime,
-            ['page', $key]
+            [$key, $this->mainTag]
         );
     }
 
     public function pagesCount(string $key, array $filters = []): int
     {
         $hash     = $this->filterHash($filters, ['page', 'per_page', 'perPage']);
-        $cacheKey = "page:{$key}:count:{$hash}";
+        $cacheKey = "{$key}:page:count:{$hash}";
 
         $count = CacheServerHelper::getCachedData(
             $cacheKey,
-            ['page', $key]
+            [$key, $this->mainTag]
         );
 
         if ($count === null) {
@@ -137,7 +139,7 @@ class PageCacheService
                 $cacheKey,
                 $count,
                 $this->cachedTime,
-                ['page', $key]
+                [$key, $this->mainTag]
             );
         }
 
@@ -147,11 +149,11 @@ class PageCacheService
     public function lastPageNo(string $key, array $filters = []): int
     {
         $hash     = $this->filterHash($filters, ['page']);
-        $cacheKey = "page:{$key}:last-page-no:{$hash}";
+        $cacheKey = "{$key}:page:last-page-no:{$hash}";
 
         $lastPage = CacheServerHelper::getCachedData(
             $cacheKey,
-            ['page', $key]
+            [$key, $this->mainTag]
         );
 
         if ($lastPage === null) {
@@ -161,7 +163,7 @@ class PageCacheService
                 $cacheKey,
                 $lastPage,
                 $this->cachedTime,
-                ['page', $key]
+                [$key, $this->mainTag]
             );
         }
 
@@ -172,11 +174,11 @@ class PageCacheService
     {
         $page     = $this->getPage($filters);
         $hash     = $this->filterHash($filters, ['page']);
-        $cacheKey = "page:{$key}:page:{$page}:{$hash}";
+        $cacheKey = "{$key}:page:page-no:{$page}:{$hash}";
 
         $pages = CacheServerHelper::getCachedData(
             $cacheKey,
-            ['page', $key]
+            [$key, $this->mainTag]
         );
 
         if ($pages === null) {
@@ -186,7 +188,7 @@ class PageCacheService
                 $cacheKey,
                 $pages,
                 $this->cachedTime,
-                ['page', $key]
+                [$key, $this->mainTag]
             );
         }
 

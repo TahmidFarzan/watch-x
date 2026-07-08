@@ -10,7 +10,7 @@ class UploadTagCacheService
     private int $cahedTime = 86400;
     private int $perPage   = 5000;
 
-    protected array $baseTags = ['upload-tag'];
+    protected string $mainTag = 'upload-category';
 
     public function isConnected()
     {
@@ -23,8 +23,8 @@ class UploadTagCacheService
 
     public function clearCached()
     {
-        CacheServerHelper::clearCachedByTag(['upload-tag', 'sitemap']);
-        CacheServerHelper::clearCachedByTag(['upload-tag', 'public']);
+        CacheServerHelper::clearCachedByTag([$this->mainTag, 'sitemap']);
+        CacheServerHelper::clearCachedByTag([$this->mainTag, 'feed']);
     }
 
     /* -------------------------------------------------
@@ -58,30 +58,30 @@ class UploadTagCacheService
     public function cachedRecords($key, $perPage = null, $page = 1)
     {
         CacheServerHelper::cachedData(
-            "upload tag {$key} page {$page}",
+            "{$key}:upload-tag:page:{$page}",
             $this->dbRecords($perPage, $page),
             $this->cahedTime,
-            ['upload-tag', $key]
+            [$this->mainTag, $key]
         );
     }
 
     public function cachedRecordsCount($key)
     {
         CacheServerHelper::cachedData(
-            "upload tag {$key} count",
+            "{$key}:upload-tag:count",
             $this->dbRecordsCount(),
             $this->cahedTime,
-            ['upload-tag', $key]
+            [$this->mainTag, $key]
         );
     }
 
     public function cachedLastPageNo($key)
     {
         CacheServerHelper::cachedData(
-            "upload tag {$key} last page no",
+            "{$key}:upload-tag:last-page-no",
             $this->dbLastPageNo(),
             $this->cahedTime,
-            ['upload-tag', $key]
+            [$this->mainTag, $key]
         );
     }
 
@@ -91,11 +91,11 @@ class UploadTagCacheService
 
     public function recordsCount($key)
     {
-        $cacheKey = "upload tag {$key} count";
+        $cacheKey = "{$key}:upload-tag:count";
 
         $count = CacheServerHelper::getCachedData(
             $cacheKey,
-            ['upload-tag', $key]
+            [$this->mainTag, $key]
         );
 
         if ($count === null) {
@@ -104,7 +104,7 @@ class UploadTagCacheService
                 $cacheKey,
                 $count,
                 $this->cahedTime,
-                ['upload-tag', $key]
+                [$this->mainTag, $key]
             );
         }
 
@@ -113,11 +113,11 @@ class UploadTagCacheService
 
     public function lastPageNo($key)
     {
-        $cacheKey = "upload tag {$key} last page no";
+        $cacheKey = "{$key}:upload-tag:last-page-no";
 
         $lastPage = CacheServerHelper::getCachedData(
             $cacheKey,
-            ['upload-tag', $key]
+            [$this->mainTag, $key]
         );
 
         if ($lastPage === null) {
@@ -126,7 +126,7 @@ class UploadTagCacheService
                 $cacheKey,
                 $lastPage,
                 $this->cahedTime,
-                ['upload-tag', $key]
+                [$this->mainTag, $key]
             );
         }
 
@@ -135,11 +135,11 @@ class UploadTagCacheService
 
     public function records($key, $perPage = null, $page = 1)
     {
-        $cacheKey = "upload tag {$key} page {$page}";
+        $cacheKey = "{$key}:upload-tag:page:{$page}";
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
-            ['upload-tag', $key]
+            [$this->mainTag, $key]
         );
 
         if ($records === null) {
@@ -148,7 +148,7 @@ class UploadTagCacheService
                 $cacheKey,
                 $records,
                 $this->cahedTime,
-                ['upload-tag', $key]
+                [$this->mainTag, $key]
             );
         }
 
