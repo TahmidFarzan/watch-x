@@ -181,7 +181,8 @@ onMounted(async () => {
                     </div>
 
                     <div class="col-md-4">
-                        <div class="input-group"><span class="input-group-text">Date</span>
+                        <div class="input-group">
+                            <span class="input-group-text">Date</span>
                             <input type="date" v-model="filterForm.date" class="form-control">
                         </div>
                     </div>
@@ -192,16 +193,19 @@ onMounted(async () => {
                     </div>
 
                     <div class="col-md-4">
-                        <div class="d-flex gap-3">
+                        <div class="d-flex gap-3 text-muted">
                             <div class="form-check"><input class="form-check-input" type="radio"
-                                    v-model="filterForm.is_active" :value="null"><label
-                                    class="form-check-label">All</label></div>
+                                    v-model="filterForm.is_active" :value="null">
+                                <label class="form-check-label">All</label>
+                            </div>
                             <div class="form-check"><input class="form-check-input" type="radio"
-                                    v-model="filterForm.is_active" :value="true"><label
-                                    class="form-check-label">Active</label></div>
+                                    v-model="filterForm.is_active" :value="true">
+                                <label class="form-check-label">Active</label>
+                            </div>
                             <div class="form-check"><input class="form-check-input" type="radio"
-                                    v-model="filterForm.is_active" :value="false"><label
-                                    class="form-check-label">Inactive</label></div>
+                                    v-model="filterForm.is_active" :value="false">
+                                <label class="form-check-label">Inactive</label>
+                            </div>
                         </div>
                     </div>
 

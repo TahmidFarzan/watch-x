@@ -198,19 +198,22 @@ onMounted(async () => {
 
                     <div class="col-md-4">
                         <div class="d-flex gap-3">
-                            <div class="form-check"><input class="form-check-input" type="radio"
+                            <div class="form-check text-muted">
+                                <input class="form-check-input" type="radio"
                                     v-model="filterForm.is_trending" :value="true">
                                 <label class="form-check-label">Trending</label>
                             </div>
 
-                            <div class="form-check"><input class="form-check-input" type="radio"
+                            <div class="form-check text-muted">
+                                <input class="form-check-input" type="radio"
                                     v-model="filterForm.is_populer" :value="true">
-                                <label class="form-check-label">Populer</label>
+                                <label class="form-check-label text-muted">Populer</label>
                             </div>
 
-                            <div class="form-check"><input class="form-check-input" type="radio"
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio"
                                     v-model="filterForm.is_latest_release" :value="true">
-                                <label class="form-check-label">New released</label>
+                                <label class="form-check-label text-muted">New released</label>
                             </div>
                         </div>
                     </div>
@@ -219,15 +222,18 @@ onMounted(async () => {
                         <div class="d-flex gap-3">
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" v-model="filterForm.is_active"
-                                    :value="null"><label class="form-check-label">All</label>
+                                    :value="null">
+                                    <label class="form-check-label text-muted">All</label>
                             </div>
-                            <div class="form-check"><input class="form-check-input" type="radio"
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio"
                                     v-model="filterForm.is_active" :value="true">
-                                <label class="form-check-label">Active</label>
+                                <label class="form-check-label text-muted">Active</label>
                             </div>
-                            <div class="form-check"><input class="form-check-input" type="radio"
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio"
                                     v-model="filterForm.is_active" :value="false">
-                                <label class="form-check-label">Inactive</label>
+                                <label class="form-check-label text-muted">Inactive</label>
                             </div>
                         </div>
                     </div>

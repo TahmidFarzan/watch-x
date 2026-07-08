@@ -219,7 +219,7 @@ onMounted(async () => {
             <div class="row g-3">
 
                 <div class="col-md-6">
-                    <label class="form-label">
+                    <label class="form-label text-muted">
                         Name <span class="text-danger">*</span>
                     </label>
                     <input v-model="saveForm.name" placeholder="Enter name" class="form-control"
@@ -233,7 +233,7 @@ onMounted(async () => {
                     <div class="row g-3">
 
                         <div class="col-md-6">
-                            <label class="form-label">
+                            <label class="form-label text-muted">
                                 Upload Category <span class="text-danger">*</span>
                             </label>
 
@@ -250,7 +250,7 @@ onMounted(async () => {
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">Tags</label>
+                            <label class="form-label text-muted">Tags</label>
 
                             <SelectInfinityLoadingApi :selectedItem="upload?.upload_tags" fieldName="upload_tag_ids"
                                 :form="saveForm" :apiUrl="route('search.upload-tags')"
@@ -268,7 +268,7 @@ onMounted(async () => {
                 <div class="col-md-6">
                     <div class="row">
                         <div class="col-md-4 d-flex align-items-center">
-                            <label class="col-form-label col-form-label-sm">Trending</label>
+                            <label class="col-form-label col-form-label-sm text-muted">Trending</label>
                         </div>
                         <div class="col-md-8">
                             <div class="form-check form-switch"><input class="form-check-input" type="checkbox"
@@ -279,7 +279,7 @@ onMounted(async () => {
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label">Released date</label>
+                    <label class="form-label text-muted">Released date</label>
                     <input v-model="saveForm.released_date" placeholder="Enter released date" type="date"
                         class="form-control" :class="{ 'is-invalid': saveForm.errors.released_date }">
                     <div class="invalid-feedback d-block">
@@ -288,7 +288,7 @@ onMounted(async () => {
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label">Brief</label>
+                    <label class="form-label text-muted">Brief</label>
                     <textarea v-model="saveForm.brief" rows="4" placeholder="Enter brief" class="form-control"
                         :class="{ 'is-invalid': saveForm.errors.brief }"></textarea>
                     <div class="invalid-feedback d-block">
@@ -298,7 +298,7 @@ onMounted(async () => {
 
                 <div class="col-md-12">
                     <label class="form-label">
-                        <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex justify-content-between align-items-center text-muted">
 
                             <span>Description</span>
 
@@ -327,7 +327,7 @@ onMounted(async () => {
 
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label">Feature image url</label>
+                                <label class="form-label text-muted">Feature image url</label>
                                 <input v-model="saveForm.feature_image_url" type="url" class="form-control"
                                     :class="{ 'is-invalid': saveForm.errors.feature_image_url }">
                                 <div class="invalid-feedback d-block">
@@ -335,7 +335,9 @@ onMounted(async () => {
                                 </div>
                             </div>
 
-                            Please upload image to a free image server like
+                            <div class="text-muted">
+                                Please upload image to a free image server like
+                            </div>
                             <b>
                                 <a href="https://imgbb.com/">Imgbb</a>
                             </b>
@@ -350,7 +352,8 @@ onMounted(async () => {
                         </div>
 
                         <div class="col-md-6">
-                            <div class="mb-3"><label class="form-label">Social thumbnail url</label>
+                            <div class="mb-3">
+                                <label class="form-label text-muted">Social thumbnail url</label>
                                 <input v-model="saveForm.social_thumbnail_url" type="url" class="form-control"
                                     :class="{ 'is-invalid': saveForm.errors.social_thumbnail_url }">
                                 <div class="invalid-feedback d-block">
@@ -358,7 +361,10 @@ onMounted(async () => {
                                 </div>
                             </div>
 
-                            Please upload image to a free image server like
+                            <div class="text-muted">
+                                Please upload image to a free image server like
+                            </div>
+
                             <b>
                                 <a href="https://imgbb.com/">Imgbb</a>
                             </b>
@@ -378,7 +384,7 @@ onMounted(async () => {
                     <div class="row g-3">
 
                         <div class="col-md-6">
-                            <label class="form-label">SEO Title
+                            <label class="form-label text-muted">SEO Title
 
                             </label>
                             <input v-model="saveForm.seo_title" placeholder="Enter SEO title" class="form-control"
@@ -389,7 +395,7 @@ onMounted(async () => {
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">SEO Brief</label>
+                            <label class="form-label text-muted">SEO Brief</label>
                             <textarea v-model="saveForm.seo_brief" rows="3" placeholder="Enter SEO brief"
                                 class="form-control" :class="{ 'is-invalid': saveForm.errors.seo_brief }"></textarea>
                             <div class="invalid-feedback d-block">
@@ -398,7 +404,7 @@ onMounted(async () => {
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">SEO Keywords</label>
+                            <label class="form-label text-muted">SEO Keywords</label>
                             <input v-model="saveForm.seo_keywords" placeholder="Add keyword" separator=","
                                 class="form-control" :class="{ 'is-invalid': saveForm.errors.seo_keywords }">
                             <div class="invalid-feedback d-block">
@@ -412,7 +418,7 @@ onMounted(async () => {
                 <div class="col-md-6">
                     <div class="row">
                         <div class="col-md-4 d-flex align-items-center">
-                            <label class="col-form-label col-form-label-sm">Active</label>
+                            <label class="col-form-label col-form-label-sm text-muted">Active</label>
                         </div>
                         <div class="col-md-8">
                             <div class="form-check form-switch">

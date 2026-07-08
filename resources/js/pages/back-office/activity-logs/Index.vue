@@ -135,14 +135,15 @@ onMounted(async () => {
                     </div>
 
                     <div class="col-md-4">
-                        <div class="input-group"><span class="input-group-text">Date</span>
+                        <div class="input-group">
+                            <span class="input-group-text text-muted">Date</span>
                             <input type="date" v-model="filterForm.date" class="form-control">
                         </div>
                     </div>
 
                     <div class="col-md-4">
                         <input type="search" v-model="filterForm.search" placeholder="Search logs..."
-                            class="form-control">
+                            class="form-control text-muted">
                     </div>
 
                     <div class="col-md-12">

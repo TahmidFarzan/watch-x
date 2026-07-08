@@ -182,17 +182,17 @@ onMounted(async () => {
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" v-model="filterForm.is_active"
                                     :value="null">
-                                <label class="form-check-label">All</label>
+                                <label class="form-check-label text-muted">All</label>
                             </div>
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" v-model="filterForm.is_active"
                                     :value="true">
-                                <label class="form-check-label">Active</label>
+                                <label class="form-check-label text-muted">Active</label>
                             </div>
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" v-model="filterForm.is_active"
                                     :value="false">
-                                <label class="form-check-label">Inactive</label>
+                                <label class="form-check-label text-muted">Inactive</label>
                             </div>
                         </div>
                     </div>

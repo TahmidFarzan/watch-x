@@ -71,7 +71,7 @@ onMounted(async () => {
         <div class="border border-1 rounded-2 p-2">
             <div class="row g-3">
                 <div class="col-md-12">
-                    <label class="form-label">Robots.txt</label>
+                    <label class="form-label text-muted">Robots.txt</label>
                     <textarea v-if="textareaReady" v-model="saveForm.robots_txt" placeholder="Enter Robots.txt content"
                         rows="8" class="form-control" :class="{ 'is-invalid': saveForm.errors.robots_txt }"></textarea>
                     <div class="invalid-feedback d-block">

@@ -285,7 +285,7 @@ onMounted(
 <template>
     <div>
 
-        <label v-if="defaultLabel" class="form-label fw-medium mb-3">
+        <label v-if="defaultLabel" class="form-label fw-medium mb-3 text-muted">
             {{ defaultLabel }}
 
             <span v-if="isRequired" class="text-danger">

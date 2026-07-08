@@ -121,7 +121,7 @@ onMounted(async () => {
             </ul>
             <div class="tab-content">
                 <div v-show="activeTab === 'profile'" class="tab-pane fade show active">
-                    <div class="p-3">
+                    <div class="p-3 text-muted">
                         <div class="row g-3">
                             <div class="col-md-3">
                                 <img :src="user?.profile_image_url || '/uploads/icons/auth/user.png'" class="img-fluid">
@@ -166,7 +166,7 @@ onMounted(async () => {
                             enctype="multipart/form-data" method="post">
                             <div class="row g-3">
                                 <div class="col-md-6">
-                                    <label class="form-label">
+                                    <label class="form-label text-muted">
                                         Name <span class="text-danger">*</span>
                                     </label>
                                     <input v-model="profileUpdateForm.name" type="text" class="form-control"
@@ -177,7 +177,7 @@ onMounted(async () => {
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">Birth Date</label>
+                                    <label class="form-label text-muted">Birth Date</label>
                                     <input v-model="profileUpdateForm.birth_date" type="date" class="form-control"
                                         :class="{ 'is-invalid': profileUpdateForm.errors.birth_date }">
                                     <div class="invalid-feedback d-block">
@@ -186,7 +186,7 @@ onMounted(async () => {
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">
+                                    <label class="form-label text-muted">
                                         Gender <span class="text-danger">*</span>
                                     </label>
                                     <SelectInfinityLoadingApi :form="profileUpdateForm"
@@ -200,7 +200,7 @@ onMounted(async () => {
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">
+                                    <label class="form-label text-muted">
                                         Religion <span class="text-danger">*</span>
                                     </label>
 
@@ -215,7 +215,7 @@ onMounted(async () => {
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">
+                                    <label class="form-label text-muted">
                                         Marital Status <span class="text-danger">*</span>
                                     </label>
                                     <SelectInfinityLoadingApi :form="profileUpdateForm"
@@ -230,7 +230,7 @@ onMounted(async () => {
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">Mobile</label>
+                                    <label class="form-label text-muted">Mobile</label>
                                     <VueTelInput v-model="profileUpdateForm.mobile"
                                         :state="profileUpdateForm.errors.mobile ? false : null"
                                         :class="{ 'is-invalid': profileUpdateForm.errors.mobile }"
@@ -248,7 +248,7 @@ onMounted(async () => {
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">Profession</label>
+                                    <label class="form-label text-muted">Profession</label>
                                     <input v-model="profileUpdateForm.profession" placeholder="Enter profession"
                                         class="form-control"
                                         :class="{ 'is-invalid': profileUpdateForm.errors.profession }">
@@ -258,7 +258,7 @@ onMounted(async () => {
                                 </div>
 
                                 <div class="col-md-12">
-                                    <label class="form-label">Profile Image</label>
+                                    <label class="form-label text-muted">Profile Image</label>
                                     <input v-model="profileUpdateForm.profile_image_url"
                                         placeholder="Enter profile image url" class="form-control"
                                         :class="{ 'is-invalid': profileUpdateForm.errors.profile_image_url }">

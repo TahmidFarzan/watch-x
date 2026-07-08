@@ -162,7 +162,7 @@ onMounted(async () => {
         <div class="border border-1 rounded-2 p-2">
             <div class="row g-3">
                 <div class="col-md-6">
-                    <label class="form-label">
+                    <label class="form-label text-muted">
                         Name <span class="text-danger">*</span>
                     </label>
                     <input v-model="saveForm.name" type="text" class="form-control"
@@ -173,7 +173,7 @@ onMounted(async () => {
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label">
+                    <label class="form-label text-muted">
                         Email <span class="text-danger">*</span>
                     </label>
                     <input v-model="saveForm.email" type="email" class="form-control"
@@ -184,7 +184,7 @@ onMounted(async () => {
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label">Birth Date</label>
+                    <label class="form-label text-muted">Birth Date</label>
                     <input v-model="saveForm.birth_date" type="date" class="form-control"
                         :class="{ 'is-invalid': saveForm.errors.birth_date }">
                     <div class="invalid-feedback d-block">
@@ -193,7 +193,7 @@ onMounted(async () => {
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label">
+                    <label class="form-label text-muted">
                         Gender <span class="text-danger">*</span>
                     </label>
                     <SelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.genders')" :multiple="false"
@@ -205,7 +205,7 @@ onMounted(async () => {
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label">
+                    <label class="form-label text-muted">
                         Religion <span class="text-danger">*</span>
                     </label>
 
@@ -218,7 +218,7 @@ onMounted(async () => {
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label">
+                    <label class="form-label text-muted">
                         Marital Status <span class="text-danger">*</span>
                     </label>
                     <SelectInfinityLoadingApi :form="saveForm" :apiUrl="route('search.marital-statuses')"
@@ -231,7 +231,7 @@ onMounted(async () => {
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label">Mobile</label>
+                    <label class="form-label text-muted">Mobile</label>
                     <VueTelInput v-model="saveForm.mobile" :state="saveForm.errors.mobile ? false : null"
                         :class="{ 'is-invalid': saveForm.errors.mobile }" placeholder="Enter mobile number"
                         mode="international" :autoFormat="true" :disabledFetchingCountry="true" :dropdownOptions="{
@@ -247,7 +247,7 @@ onMounted(async () => {
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label">Profession</label>
+                    <label class="form-label text-muted">Profession</label>
                     <input v-model="saveForm.profession" placeholder="Enter profession" class="form-control"
                         :class="{ 'is-invalid': saveForm.errors.profession }">
                     <div class="invalid-feedback d-block">
@@ -259,7 +259,7 @@ onMounted(async () => {
                 <div class="col-md-6">
                     <div v-if="authUser?.is_super_admin">
 
-                        <label class="form-label fw-medium">
+                        <label class="form-label fw-medium text-muted">
                             Super Admin
                         </label>
 
@@ -283,7 +283,7 @@ onMounted(async () => {
                     </div>
                 </div>
 
-                <div class="col-md-12">
+                <div class="col-md-12" v-if="!saveForm.is_super_admin">
                     <div v-if="!saveForm.is_super_admin">
 
                         <SelectByGroupApi :selectedItem="saveForm.user_permission_ids" fieldName="user_permission_ids"
@@ -298,7 +298,7 @@ onMounted(async () => {
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label">Set as verify email</label>
+                    <label class="form-label text-muted">Set as verify email</label>
                     <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" role="switch"
                             v-model="saveForm.set_as_verify_email">
@@ -307,7 +307,7 @@ onMounted(async () => {
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label">Send verify email</label>
+                    <label class="form-label text-muted">Send verify email</label>
                     <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" role="switch"
                             v-model="saveForm.send_verify_email">
@@ -316,7 +316,7 @@ onMounted(async () => {
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label">Change password</label>
+                    <label class="form-label text-muted">Change password</label>
                     <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" role="switch"
                             v-model="saveForm.change_password">
@@ -329,7 +329,7 @@ onMounted(async () => {
                     <div class="row g-3">
 
                         <div class="col-md-6">
-                            <label class="form-label">
+                            <label class="form-label text-muted">
                                 New password <span class="text-danger">*</span>
                             </label>
                             <div class="input-group">
@@ -350,7 +350,7 @@ onMounted(async () => {
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">
+                            <label class="form-label text-muted">
                                 Confirm new password <span class="text-danger">*</span>
                             </label>
                             <div class="input-group">
@@ -373,7 +373,7 @@ onMounted(async () => {
                 </div>
 
                 <div class="col-md-12">
-                    <label class="form-label">Profile Image</label>
+                    <label class="form-label text-muted">Profile Image</label>
                     <input v-model="saveForm.profile_image_url" type="url" class="form-control"
                         :class="{ 'is-invalid': saveForm.errors.profile_image_url }">
 

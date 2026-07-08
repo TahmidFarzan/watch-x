@@ -96,7 +96,7 @@ onMounted(async () => {
         <div class="border border-1 rounded-1 p-2">
             <div class="row g-3">
                 <div class="col-md-6">
-                    <label class="form-label">
+                    <label class="form-label text-muted">
                         Name <span class="text-danger">*</span>
                     </label>
                     <input v-model="saveForm.name" placeholder="Enter name" class="form-control"
@@ -106,7 +106,7 @@ onMounted(async () => {
                     </div>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label">Brief</label>
+                    <label class="form-label text-muted">Brief</label>
                     <textarea v-model="saveForm.brief" placeholder="Enter brief" rows="4" class="form-control"
                         :class="{ 'is-invalid': saveForm.errors.brief }"></textarea>
                     <div class="invalid-feedback d-block">

@@ -137,14 +137,16 @@ onMounted(async () => {
 
             <div class="tab-content">
                 <div v-show="activeTab === 'account'" class="tab-pane fade show active">
-                    <div class="p-3">
+                    <div class="p-3 text-muted">
                         <div class="row g-3">
                             <div class="col-md-3">
                                 <img :src="user?.profile_image_url || '/uploads/icons/auth/user.png'" class="img-fluid">
                             </div>
                             <div class="col-md-9">
-                                <div class="row mb-2">
-                                    <div class="col-sm-4"><strong>Name:</strong></div>
+                                <div class="row mb-2 ">
+                                    <div class="col-sm-4">
+                                        <strong>Name:</strong>
+                                    </div>
                                     <div class="col-sm-8">{{ user?.name }}</div>
                                 </div>
                                 <div class="row mb-2">
@@ -171,7 +173,7 @@ onMounted(async () => {
                         <form @submit.prevent="handleAccountUpdate" name="update_account" method="post">
                             <div class="row g-3">
                                 <div class="col-md-6">
-                                    <label class="form-label">
+                                    <label class="form-label text-muted">
                                         Name <span class="text-danger">*</span>
                                     </label>
                                     <input v-model="accountUpdateForm.name" type="text" class="form-control"
@@ -182,7 +184,7 @@ onMounted(async () => {
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">
+                                    <label class="form-label text-muted">
                                         Email <span class="text-danger">*</span>
                                     </label>
                                     <input v-model="accountUpdateForm.email" type="email" class="form-control"
@@ -193,7 +195,7 @@ onMounted(async () => {
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label">Change password</label>
+                                    <label class="form-label text-muted">Change password</label>
                                     <div class="form-check form-switch">
                                         <input class="form-check-input" type="checkbox" role="switch"
                                             v-model="accountUpdateForm.change_password">
@@ -204,7 +206,7 @@ onMounted(async () => {
                                 <div v-if="accountUpdateForm.change_password" class="col-md-12">
                                     <div class="row g-3">
                                         <div class="col-md-6">
-                                            <label class="form-label">
+                                            <label class="form-label text-muted">
                                                 Current password <span class="text-danger">*</span>
                                             </label>
                                             <div class="input-group">
@@ -230,7 +232,7 @@ onMounted(async () => {
                                         <div class="col-md-6"></div>
 
                                         <div class="col-md-6">
-                                            <label class="form-label">
+                                            <label class="form-label text-muted">
                                                 New password <span class="text-danger">*</span>
                                             </label>
                                             <div class="input-group">
@@ -251,8 +253,7 @@ onMounted(async () => {
                                         </div>
 
                                         <div class="col-md-6">
-                                            <label class="form-label">Confirm new password</label>
-                                            <label class="form-label">
+                                            <label class="form-label text-muted">
                                                 Confirm new password <span class="text-danger">*</span>
                                             </label>
                                             <div class="input-group">

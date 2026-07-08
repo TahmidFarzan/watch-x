@@ -117,7 +117,7 @@ onMounted(async () => {
         <div class="border border-1 rounded-2 p-2">
             <div class="row g-3">
                 <div class="col-md-6">
-                    <label class="form-label">
+                    <label class="form-label text-muted">
                         Name <span class="text-danger">*</span>
                     </label>
                     <input v-model="saveForm.name" placeholder="Enter name" class="form-control"
@@ -128,7 +128,7 @@ onMounted(async () => {
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label">
+                    <label class="form-label text-muted">
                         Slot id <span class="text-danger">*</span>
                     </label>
                     <input v-model="saveForm.slot_id" placeholder="Enter slot id" class="form-control"
@@ -141,7 +141,7 @@ onMounted(async () => {
                 <div class="col-md-12">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label">
+                            <label class="form-label text-muted">
                                 Type <span class="text-danger">*</span>
                             </label>
 
@@ -156,7 +156,7 @@ onMounted(async () => {
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">
+                            <label class="form-label text-muted">
                                 Position <span class="text-danger">*</span>
                             </label>
 
@@ -175,7 +175,7 @@ onMounted(async () => {
                 <div class="col-md-6">
                     <div class="row">
                         <div class="col-md-4 d-flex align-items-center">
-                            <label class="col-form-label col-form-label-sm">Use full width responsive</label>
+                            <label class="col-form-label col-form-label-sm text-muted">Use full width responsive</label>
                         </div>
                         <div class="col-md-8">
                             <div class="form-check form-switch">

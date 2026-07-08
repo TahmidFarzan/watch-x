@@ -101,7 +101,7 @@ onMounted(async () => {
         <div class="border border-1 rounded-2 p-2">
             <div class="row g-3">
                 <div class="col-md-6">
-                    <label class="form-label">
+                    <label class="form-label text-muted">
                         Name <span class="text-danger">*</span>
                     </label>
                     <input v-model="saveForm.name" placeholder="Enter name" class="form-control"
@@ -112,7 +112,7 @@ onMounted(async () => {
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label">Brief</label>
+                    <label class="form-label text-muted">Brief</label>
                     <textarea v-model="saveForm.brief" placeholder="Enter brief" rows="4" class="form-control"
                         :class="{ 'is-invalid': saveForm.errors.brief }"></textarea>
                     <div class="invalid-feedback d-block">
@@ -121,7 +121,7 @@ onMounted(async () => {
                 </div>
 
                 <div class="col-md-12">
-                    <label class="form-label">Description</label>
+                    <label class="form-label text-muted">Description</label>
                     <textarea v-model="saveForm.description" placeholder="Enter description" rows="8"
                         class="form-control" :class="{ 'is-invalid': saveForm.errors.description }"></textarea>
                     <div class="invalid-feedback d-block">
@@ -132,7 +132,7 @@ onMounted(async () => {
                 <div class="col-md-12">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label">SEO Title</label>
+                            <label class="form-label text-muted">SEO Title</label>
                             <input v-model="saveForm.seo_title" type="text" placeholder="Enter SEO title"
                                 class="form-control" :class="{ 'is-invalid': saveForm.errors.seo_title }">
                             <div class="invalid-feedback d-block">
@@ -141,7 +141,7 @@ onMounted(async () => {
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">SEO Brief</label>
+                            <label class="form-label text-muted">SEO Brief</label>
                             <textarea v-model="saveForm.seo_brief" rows="3" placeholder="Enter SEO brief"
                                 class="form-control" :class="{ 'is-invalid': saveForm.errors.seo_brief }"></textarea>
                             <div class="invalid-feedback d-block">
@@ -150,7 +150,7 @@ onMounted(async () => {
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">SEO Keywords</label>
+                            <label class="form-label text-muted">SEO Keywords</label>
                             <input v-model="saveForm.seo_keywords" placeholder="Add keyword" separator=","
                                 class="form-control" :class="{ 'is-invalid': saveForm.errors.seo_keywords }">
                             <div class="invalid-feedback d-block">
@@ -163,7 +163,7 @@ onMounted(async () => {
                 <div class="col-md-6">
                     <div class="row">
                         <div class="col-md-4 d-flex align-items-center">
-                            <label class="col-form-label col-form-label-sm">Active</label>
+                            <label class="col-form-label col-form-label-sm text-muted">Active</label>
                         </div>
                         <div class="col-md-8">
                             <div class="form-check form-switch">

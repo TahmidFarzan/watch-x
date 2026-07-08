@@ -185,7 +185,7 @@ onMounted(async () => {
 
             <div class="row g-3 mt-2">
                 <div class="col-md-6">
-                    <label class="form-label">
+                    <label class="form-label text-muted">
                         Name <span class="text-danger">*</span>
                     </label>
                     <input v-model="saveForm.name" placeholder="Enter name" class="form-control"
@@ -196,7 +196,7 @@ onMounted(async () => {
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label">Position</label>
+                    <label class="form-label text-muted">Position</label>
                     <input v-model="saveForm.position" placeholder="Enter position" type="number" class="form-control"
                         :class="{ 'is-invalid': saveForm.errors.position }">
                     <div class="invalid-feedback d-block">
@@ -207,7 +207,7 @@ onMounted(async () => {
                 <div class="col-md-12">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label">Has Parent</label>
+                            <label class="form-label text-muted">Has Parent</label>
                             <div class="form-check form-switch">
                                 <input class="form-check-input" type="checkbox" role="switch"
                                     v-model="saveForm.has_parent">
@@ -216,7 +216,7 @@ onMounted(async () => {
                         </div>
 
                         <div v-if="saveForm.has_parent" class="col-md-6">
-                            <label class="form-label">
+                            <label class="form-label text-muted">
                                 Parent <span class="text-danger">*</span>
                             </label>
 
@@ -236,16 +236,15 @@ onMounted(async () => {
                 <div class="col-md-12">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="col-form-label col-form-label-sm">Is custom</label>
+                            <label class="col-form-label col-form-label-sm text-muted">Is custom</label>
                             <div class="form-check form-switch">
                                 <input class="form-check-input" type="checkbox" role="switch"
                                     v-model="saveForm.is_custom">
-
                             </div>
                         </div>
 
                         <div v-if="saveForm.is_custom" class="col-md-6">
-                            <label class="form-label">
+                            <label class="form-label text-muted">
                                 Url <span class="text-danger">*</span>
                             </label>
                             <input v-model="saveForm.url" placeholder="Enter url" type="url" class="form-control"
@@ -256,7 +255,7 @@ onMounted(async () => {
                         </div>
 
                         <div v-if="!saveForm.is_custom" class="col-md-6">
-                            <label class="form-label">
+                            <label class="form-label text-muted">
                                 Model <span class="text-danger">*</span>
                             </label>
 
@@ -271,7 +270,7 @@ onMounted(async () => {
                         </div>
 
                         <div v-if="!saveForm.is_custom" class="col-md-6">
-                            <label class="form-label">
+                            <label class="form-label text-muted">
                                 Model Record <span class="text-danger">*</span>
                             </label>
 

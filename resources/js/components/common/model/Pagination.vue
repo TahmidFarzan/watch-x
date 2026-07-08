@@ -41,7 +41,7 @@ const linkKey = (link, index) => `${link.url ?? 'disabled'}-${link.label ?? inde
 
 <template>
     <nav v-if="links.length > 3" aria-label="Page navigation">
-        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2 text-muted">
             <div v-if="hasPaginationInfo">
                 Showing <strong>{{ from }}</strong> to <strong>{{ to }}</strong> of <strong>{{ total }}</strong> entries
             </div>
@@ -80,36 +80,3 @@ const linkKey = (link, index) => `${link.url ?? 'disabled'}-${link.label ?? inde
         </div>
     </nav>
 </template>
-
-<style scoped>
-.pagination {
-    --bs-pagination-color: var(--cinema-text-soft);
-    --bs-pagination-bg: var(--cinema-pagination-bg);
-    --bs-pagination-border-color: var(--cinema-pagination-border);
-    --bs-pagination-hover-color: var(--cinema-text-strong);
-    --bs-pagination-hover-bg: var(--cinema-surface-hover);
-    --bs-pagination-hover-border-color: var(--cinema-border-strong);
-    --bs-pagination-focus-color: var(--cinema-text-strong);
-    --bs-pagination-focus-bg: var(--cinema-surface-hover);
-    --bs-pagination-focus-box-shadow: var(--cinema-shadow-focus);
-    --bs-pagination-active-bg: var(--cinema-pagination-active-bg);
-    --bs-pagination-active-border-color: var(--cinema-pagination-active-bg);
-    --bs-pagination-disabled-color: var(--cinema-text-muted);
-    --bs-pagination-disabled-bg: var(--cinema-surface-faint);
-    --bs-pagination-disabled-border-color: var(--cinema-border-soft);
-}
-
-nav {
-    color: var(--cinema-text-muted);
-    min-height: 48px;
-}
-
-nav > .d-flex {
-    min-height: 42px;
-}
-
-.pagination .page-item.disabled .page-link {
-    pointer-events: none;
-    opacity: 0.6;
-}
-</style>

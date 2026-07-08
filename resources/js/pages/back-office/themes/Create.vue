@@ -283,7 +283,7 @@ onMounted(async () => {
 
             <div v-else class="row g-3">
                 <div class="col-md-6">
-                    <label class="form-label">
+                    <label class="form-label text-muted">
                         {{ saveForm.label }}
                         <span class="text-danger">*</span>
                     </label>

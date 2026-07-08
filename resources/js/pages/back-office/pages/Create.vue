@@ -107,7 +107,7 @@ onMounted(async () => {
             <div class="row g-3">
 
                 <div class="col-md-6">
-                    <label class="form-label">
+                    <label class="form-label text-muted">
                         Title
                         <span class="text-danger">*</span>
                     </label>
@@ -120,7 +120,7 @@ onMounted(async () => {
                 </div>
 
                 <div class="col-md-12">
-                    <label class="form-label">
+                    <label class="form-label text-muted">
                         Brief
                         <span class="text-danger">*</span>
                     </label>
@@ -132,7 +132,7 @@ onMounted(async () => {
                 </div>
 
                 <div v-if="!saveForm?.is_default" class="col-md-12">
-                    <label class="form-label">
+                    <label class="form-label text-muted">
                         Body
                         <span class="text-danger">*</span>
                     </label>
@@ -147,7 +147,7 @@ onMounted(async () => {
                         <div class="col-md-6">
                             <div class="row g-3">
                                 <div class="col-md-4 d-flex align-items-center">
-                                    <label class="col-form-label col-form-label-sm">Has Parent</label>
+                                    <label class="col-form-label col-form-label-sm text-muted">Has Parent</label>
                                 </div>
                                 <div class="col-md-8">
                                     <div class="form-check form-switch">
@@ -161,7 +161,7 @@ onMounted(async () => {
                         </div>
 
                         <div class="col-md-6" v-if="saveForm.has_parent">
-                            <label class="form-label">
+                            <label class="form-label text-muted">
                                 Parent
                                 <span class="text-danger">*</span>
                             </label>
@@ -180,7 +180,7 @@ onMounted(async () => {
                     <div class="row g-3">
 
                         <div class="col-md-6">
-                            <label class="form-label">
+                            <label class="form-label text-muted">
                                 SEO Title
                                 <span class="text-danger">*</span>
                             </label>
@@ -192,7 +192,7 @@ onMounted(async () => {
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">
+                            <label class="form-label text-muted">
                                 SEO Brief
                                 <span class="text-danger">*</span>
                             </label>
@@ -204,7 +204,7 @@ onMounted(async () => {
                         </div>
 
                         <div class="col-md-12">
-                            <label class="form-label">
+                            <label class="form-label text-muted">
                                 SEO Keywords
                                 <span class="text-danger">*</span>
                             </label>
