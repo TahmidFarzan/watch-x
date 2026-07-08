@@ -42,23 +42,24 @@ export const smartCacheKey = Object.freeze({
     API_MULTI_SELECT: "api:multiselect",
     SYSTEM_USER: "api:system-user",
     API_CURSOR_PAGINATION: "api:cursor-pagination",
-    API_SITE_GOOGLE_ADSENCE: "api:site-google-adsence",
-    API_SITE_THEME: "api:themes",
-    API_SITE_TOPBAR_MENU: "api:topbar-menu",
-    API_SITE_HEADER_MENU: "api:header-menu",
-    API_SITE_FOOTER_MENU: "api:footer-menu",
-    API_HOME_ALL_UPLOAD: "api:all-uploads",
-    API_SITE_CANVAS_MENU: "api:site-canvas-menu",
+    API_LAYOUT_GOOGLE_ADSENCE: "api:layout:google-adsence",
+    API_LAYOUT_THEME: "api:layout:theme",
+    API_LAYOUT_TOPBAR_MENU: "api:layout:topbar-menu",
+    API_LAYOUT_HEADER_MENU: "api:layout:header-menu",
+    API_LAYOUT_FOOTER_MENU: "api:layout:footer-menu",
+
+    API_LAYOUT_CANVAS_MENU: "api:site-canvas-menu",
 
     USER_PERMISSION: "user-permission",
 
-    HOME_ALL_UPLOAD_STATE: "home:all-uploads:state",
-    HOME_ALL_UPLOAD_SEGMENT_INITIAL: "home:all-uploads:segment:initial",
+    API_HOME_PAGE_ALL_UPLOAD: "api:home-page:all-uploads",
+    HOME_PAGE_ALL_UPLOAD_STATE: "home-page:all-uploads:state",
+    HOME_PAGE_ALL_UPLOAD_SEGMENT_INITIAL: "home-page:all-uploads:segment:initial",
 
-    LATEST_PAGE_PROP: "latest:page:prop",
-    SEARCH_PAGE_PROP: "search:page:prop",
-    UPLOAD_CATEGORY_PAGE_PROP: "upload-category:page:prop",
-    UPLOAD_TAG_PAGE_PROP: "upload-tag:page:prop"
+    LATEST_PAGE_PROP: "latest-page:prop",
+    SEARCH_PAGE_PROP: "search-page:prop",
+    UPLOAD_CATEGORY_PAGE_PROP: "upload-category-page:prop",
+    UPLOAD_TAG_PAGE_PROP: "upload-tag-page:prop"
 })
 
 const cacheEnabled = import.meta.env.VITE_APP_CACHE_ENABLED !== 'false'

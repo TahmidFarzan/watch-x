@@ -60,7 +60,7 @@ const fetchAds = async () => {
         }),
         {},
         {
-            key: `${smartCacheKey.API_SITE_GOOGLE_ADSENCE}:${type}:${position}`,
+            key: `${smartCacheKey.API_LAYOUT_GOOGLE_ADSENCE}:${type}:${position}`,
             ttl: smartCacheTTL.GOOGLE_ADSENCE,
         }
     )

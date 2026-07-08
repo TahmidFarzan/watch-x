@@ -44,8 +44,8 @@ const getNextPage = (result) => {
 }
 
 const initialResult = normalizeResponse(allUploads)
-const initialSegmentKey = smartCacheKey.HOME_ALL_UPLOAD_SEGMENT_INITIAL
-const stateKey = smartCacheKey.HOME_ALL_UPLOAD_STATE
+const initialSegmentKey = smartCacheKey.HOME_PAGE_ALL_UPLOAD_SEGMENT_INITIAL
+const stateKey = smartCacheKey.HOME_PAGE_ALL_UPLOAD_STATE
 
 const cachedState = get(stateKey)
 const items = ref(cachedState?.items?.length ? [...cachedState.items] : [...initialResult.data])
@@ -110,11 +110,11 @@ const loadMore = async () => {
                 payload,
             },
             () => fetchFromApi(route('home.all-uploads'), payload, {
-                key: smartCacheKey.API_HOME_ALL_UPLOAD,
+                key: smartCacheKey.API_HOME_PAGE_ALL_UPLOAD,
                 ttl: smartCacheTTL.SEARCH_FAST_CHANGING,
             }),
             {
-                key: smartCacheKey.API_HOME_ALL_UPLOAD,
+                key: smartCacheKey.API_HOME_PAGE_ALL_UPLOAD,
                 ttl: smartCacheTTL.SEARCH_FAST_CHANGING,
             }
         )

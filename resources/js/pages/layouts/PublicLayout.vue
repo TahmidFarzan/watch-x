@@ -159,7 +159,7 @@ const {
 const fetchTheme = async () => {
     try {
         const siteThemeResponse = await fetchFromApi(route('site.themes'), {}, {
-            key: smartCacheKey.API_SITE_THEME,
+            key: smartCacheKey.API_LAYOUT_THEME,
             ttl: smartCacheTTL.SYSTEM_MEDIUM,
         })
 
@@ -169,15 +169,15 @@ const fetchTheme = async () => {
 
         const [topbarMenusRes, headerMenusRes, footerMenusRes] = await Promise.all([
             fetchFromApi(route('site.topbar-menu-items'), {}, {
-                key: smartCacheKey.API_SITE_TOPBAR_MENU,
+                key: smartCacheKey.API_LAYOUT_TOPBAR_MENU,
                 ttl: smartCacheTTL.LAYOUT_TOPBAR,
             }),
             fetchFromApi(route('site.header-menu-items'), {}, {
-                key: smartCacheKey.API_SITE_HEADER_MENU,
+                key: smartCacheKey.API_LAYOUT_HEADER_MENU,
                 ttl: smartCacheTTL.LAYOUT_MENU,
             }),
             fetchFromApi(route('site.footer-menu-items'), {}, {
-                key: smartCacheKey.API_SITE_FOOTER_MENU,
+                key: smartCacheKey.API_LAYOUT_FOOTER_MENU,
                 ttl: smartCacheTTL.LAYOUT_FOOTER_MENU,
             }),
         ])
@@ -186,7 +186,7 @@ const fetchTheme = async () => {
         headerMenus.value = headerMenusRes.items ?? []
         footerMenus.value = footerMenusRes?.items ?? []
 
-        setSmartCache(smartCacheKey.API_SITE_CANVAS_MENU, headerMenusRes, {
+        setSmartCache(smartCacheKey.API_LAYOUT_CANVAS_MENU, headerMenusRes, {
             ttl: smartCacheTTL.LAYOUT_CANVAS_MENU,
         })
     } finally {
