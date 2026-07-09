@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import axios from 'axios'
-import { smartCacheKey, smartCacheTTL, useSmartCache } from '@/composables/useSmartCache'
+import { fetchFromApi } from '@/composables/useSystemApi'
+import { smartCacheKey, smartCacheTTL } from '@/composables/useSmartCache'
 
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
@@ -35,7 +35,6 @@ const emit = defineEmits([
 const currentPagination = ref({})
 const historyStack = ref([])
 const loadingDirection = ref(null)
-const { rememberProps } = useSmartCache()
 
 const cloneObject = (value) => {
     return JSON.parse(JSON.stringify(value || {}))
@@ -117,12 +116,20 @@ const isLoadingLess = computed(() => {
 })
 
 const getPaginationFromResponse = (response) => {
+    if (response?.[propName]) {
+        return response[propName]
+    }
+
     if (response?.data?.[propName]) {
         return response.data[propName]
     }
 
     if (response?.data?.data) {
         return response.data
+    }
+
+    if (Array.isArray(response?.data)) {
+        return response
     }
 
     return null
@@ -136,19 +143,15 @@ const fetchCursorUrl = async (url, direction) => {
     loadingDirection.value = direction
 
     try {
-        const response = await rememberProps(
+        const response = await fetchFromApi(
+            url,
+            {},
             {
-                url,
-                direction,
-                propName,
-            },
-            () => axios.get(url, {
-                headers: {
-                    Accept: 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest',
+                props: {
+                    url,
+                    direction,
+                    propName,
                 },
-            }),
-            {
                 key: smartCacheKey.API_CURSOR_PAGINATION,
                 ttl: smartCacheTTL.SEARCH_FAST_CHANGING,
             }

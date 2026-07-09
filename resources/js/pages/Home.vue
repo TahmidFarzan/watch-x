@@ -61,43 +61,10 @@ const metaKeywords = computed(() => {
     return page?.seo_keywords
 })
 
-onMounted(() => {
-    if (!import.meta.env.DEV || typeof window === 'undefined' || !('PerformanceObserver' in window)) {
-        return
-    }
-
-    let cls = 0
-    const getSelector = (node) => {
-        if (!node || node.nodeType !== Node.ELEMENT_NODE) return null
-
-        const element = node
-        const id = element.id ? `#${element.id}` : ''
-        const classes = String(element.className || '')
-            .trim()
-            .split(/\s+/)
-            .filter(Boolean)
-            .slice(0, 6)
-            .map((className) => `.${className}`)
-            .join('')
-
-        return `${element.tagName.toLowerCase()}${id}${classes}`
-    }
-
-    const observer = new PerformanceObserver((list) => {
-        for (const entry of list.getEntries()) {
-            if (entry.hadRecentInput) continue
-
-            cls += entry.value
-
-        }
-    })
-
-    observer.observe({ type: 'layout-shift', buffered: true })
-})
-
 </script>
 
 <template>
+
 
     <Head :title="metaTitle">
         <link v-if="page?.public_url" rel="canonical" :href="page.public_url" />

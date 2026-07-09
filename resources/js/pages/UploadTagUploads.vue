@@ -22,7 +22,7 @@ import {
     fetchFromApi,
 } from '@/composables/useSystemApi'
 import { adTypes, adPositions } from '@/composables/useGoogleAdsence'
-import { smartCacheKey, smartCacheTTL, useSmartCache } from '@/composables/useSmartCache'
+
 
 
 FontAwesomeLibrary.add(
@@ -41,7 +41,6 @@ const { uploads, uploadTag } = defineProps({
 const currentUrl = computed(() => window.location.href)
 const showGoogleAd = inject('showGoogleAd', computed(() => false))
 const publicThemeReady = inject('publicThemeReady', computed(() => true))
-const { rememberProps } = useSmartCache()
 
 const filterForm = useForm({
     search: '',
@@ -59,30 +58,7 @@ const paginationOnly = computed(() => {
 })
 
 const pageAdSlotVisible = computed(() => !publicThemeReady.value || showGoogleAd.value)
-const uploadKey = (upload) => upload?.id ?? upload?.slug ?? upload?.public_url ?? upload?.name
 
-const rememberTagPageProps = () => {
-    const query = Object.fromEntries(new URLSearchParams(window.location.search).entries())
-
-    return rememberProps(
-        {
-            route: 'upload-tag-uploads',
-            slug: uploadTag?.slug,
-            tagId: uploadTag?.id,
-            query,
-            page: uploads?.current_page ?? query.page ?? 1,
-            filters: query,
-        },
-        () => ({
-            uploads,
-            uploadTag,
-        }),
-        {
-            key: smartCacheKey.UPLOAD_TAG_PAGE_PROP,
-            ttl: smartCacheTTL.SEARCH_FAST_CHANGING,
-        }
-    )
-}
 
 const applyFilter = () => {
     if (filterForm.processing) return
@@ -286,7 +262,7 @@ onMounted(async () => {
                             <div class="col">
                                 <div v-if="uploads?.data?.length"
                                     class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-2 upload-grid">
-                                    <div v-for="(upload, index) in uploads.data" :key="uploadKey(upload)" class="col">
+                                    <div v-for="(upload, index) in uploads.data" :key="upload?.id" class="col">
                                         <UploadSingleItemCard :upload="upload" stableLayout
                                             :imageLoading="index < 3 ? 'eager' : 'lazy'"
                                             :imageFetchPriority="index < 3 ? 'high' : 'auto'" />

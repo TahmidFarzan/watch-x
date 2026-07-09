@@ -8,10 +8,8 @@ import { inject, computed, onMounted } from 'vue'
 import { Head } from '@inertiajs/vue3'
 
 import { adTypes, adPositions } from '@/composables/useGoogleAdsence'
-import { smartCacheTTL, useSmartCache, smartCacheKey } from '@/composables/useSmartCache'
 
 defineOptions({ layout: Layout })
-
 
 const appLogoUrl = import.meta.env.VITE_APP_LOGO
 
@@ -35,7 +33,6 @@ const metaKeywords = computed(() => {
 
 const showGoogleAd = inject('showGoogleAd', computed(() => false))
 const publicThemeReady = inject('publicThemeReady', computed(() => true))
-const { rememberProps } = useSmartCache()
 
 const { uploads, page } = defineProps({
     uploads: Object,
@@ -52,27 +49,6 @@ const paginationOnly = computed(() => {
 })
 
 const pageAdSlotVisible = computed(() => !publicThemeReady.value || showGoogleAd.value)
-const uploadKey = (upload) => upload?.id ?? upload?.slug ?? upload?.public_url ?? upload?.name
-
-onMounted(() => {
-    const query = Object.fromEntries(new URLSearchParams(window.location.search).entries())
-
-    rememberProps(
-        {
-            route: 'latest',
-            query,
-            page: uploads?.current_page ?? query.page ?? 1,
-        },
-        () => ({
-            uploads,
-            page,
-        }),
-        {
-            key: smartCacheKey.LATEST_PAGE_PROP,
-            ttl: smartCacheTTL.SEARCH_FAST_CHANGING,
-        }
-    )
-})
 
 </script>
 
@@ -126,7 +102,7 @@ onMounted(() => {
                             <div class="col">
                                 <div v-if="uploads?.data?.length"
                                     class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-2 upload-grid">
-                                    <div v-for="(upload, index) in uploads.data" :key="uploadKey(upload)" class="col">
+                                    <div v-for="(upload, index) in uploads.data" :key="upload?.id" class="col">
                                         <UploadSingleItemCard :upload="upload" stableLayout
                                             :imageLoading="index < 3 ? 'eager' : 'lazy'"
                                             :imageFetchPriority="index < 3 ? 'high' : 'auto'" />

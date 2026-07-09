@@ -5,7 +5,6 @@ import { Head } from '@inertiajs/vue3'
 import Layout from '@/pages/layouts/PublicLayout.vue'
 import GoogleAdsence from '@/components/common/util/GoogleAdsence.vue'
 
-
 import { adTypes, adPositions } from '@/composables/useGoogleAdsence'
 
 defineOptions({ layout: Layout })
