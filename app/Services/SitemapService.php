@@ -66,11 +66,11 @@ class SitemapService
 
     public function getPages(Request $request)
     {
-        return $this->pageCacheService->pages("sitemap", $request->input());
+        return $this->pageCacheService->records("sitemap");
     }
 
     public function getPagesLastPageNo(Request $request)
     {
-        return $this->pageCacheService->lastPageNo("sitemap", $request->input());
+        return $this->pageCacheService->lastPageNo("sitemap");
     }
 }

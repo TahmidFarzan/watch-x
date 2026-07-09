@@ -43,13 +43,11 @@ class SyncPageSitemapJob implements ShouldQueue, ShouldBeUnique
     public function handle(PageCacheService $pageCacheService): void
     {
         try {
-            $filters = [];
+            $dbRecordCount     = $pageCacheService->dbRecordCount();
+            $cachedRecordTotal = $pageCacheService->recordCount(CacheHelper::KEY_SITEMAP);
 
-            $dbRecordCount     = $pageCacheService->dbPagesCount($filters);
-            $cachedRecordTotal = $pageCacheService->pagesCount(CacheHelper::KEY_SITEMAP, $filters);
-
-            $dbLastPageNo     = $pageCacheService->dbLastPageNo($filters);
-            $cachedLastPageNo = $pageCacheService->lastPageNo(CacheHelper::KEY_SITEMAP, $filters);
+            $dbLastPageNo     = $pageCacheService->dbLastPageNo();
+            $cachedLastPageNo = $pageCacheService->lastPageNo(CacheHelper::KEY_SITEMAP);
 
             if ($cachedRecordTotal !== $dbRecordCount) {
                 $pageStart = $cachedLastPageNo;
@@ -68,15 +66,13 @@ class SyncPageSitemapJob implements ShouldQueue, ShouldBeUnique
                 foreach (range($pageStart, $pageEnd) as $page) {
                     $pageCacheService->cachedRecords(
                         CacheHelper::KEY_SITEMAP,
-                        array_merge($filters, [
-                            'page' => $page,
-                        ])
+                        $page
                     );
                 }
             }
 
-            $pageCacheService->cachedRecordCount(CacheHelper::KEY_SITEMAP, $filters);
-            $pageCacheService->cachedLastPageNo(CacheHelper::KEY_SITEMAP, $filters);
+            $pageCacheService->cachedRecordCount(CacheHelper::KEY_SITEMAP);
+            $pageCacheService->cachedLastPageNo(CacheHelper::KEY_SITEMAP);
         } catch (Exception $ex) {
             Log::error('Page sitemap sync job error: ' . $ex->getMessage());
 

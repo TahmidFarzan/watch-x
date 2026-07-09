@@ -9,12 +9,14 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class PageCacheService
 {
+    private int $cachedTTLOneDay = 86400;
+
+    private int $cachedTTLThreeMin = 300;
+
     private int $perPage = 5000;
 
-    public $cachedTTLOneDayInSecond   = 86400;
-    public $cachedTTLThreeMinInSecond = 300;
-
-    protected string $mainTag = CacheHelper::TAG_PAGE;
+    private string $mainTag   = CacheHelper::TAG_PAGE;
+    private string $secondKey = CacheHelper::KEY_PAGE;
 
     public function isConnected(): bool
     {
@@ -23,277 +25,354 @@ class PageCacheService
 
     public function clearCached(): void
     {
-        CacheServerHelper::clearCachedByTag([CacheHelper::KEY_FEED, $this->mainTag]);
-        CacheServerHelper::clearCachedByTag([CacheHelper::KEY_SITEMAP, $this->mainTag]);
-        CacheServerHelper::clearCachedByTag([CacheHelper::TAG_PAGE, $this->mainTag]);
+        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_PAGE]);
+        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_SITEMAP]);
+        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_FEED]);
     }
 
-    private function getPerPage(array $filters = []): int
+    private function getPerPage(): int
     {
-        $perPage = (int) ($filters['per_page'] ?? $filters['perPage'] ?? $this->perPage);
-
-        return $perPage > 0 ? $perPage : $this->perPage;
+        return $this->perPage;
     }
 
-    private function getPage(array $filters = []): int
+    private function getPage(int $page = 1): int
     {
-        $page = (int) ($filters['page'] ?? 1);
-
         return $page > 0 ? $page : 1;
     }
 
-    private function normalizeFilters(array $filters = [], array $except = []): array
-    {
-        foreach ($except as $key) {
-            unset($filters[$key]);
-        }
-
-        $filters = array_filter($filters, function ($value) {
-            return $value !== null && $value !== '';
-        });
-
-        ksort($filters);
-
-        return $filters;
-    }
-
-    private function filterHash(array $filters = [], array $except = []): string
-    {
-        $filters = $this->normalizeFilters($filters, $except);
-
-        return md5(json_encode($filters));
-    }
-
-    private function queryRecords(array $filters = []): Builder
+    private function queryPages(): Builder
     {
         return Page::query()
-            ->where("is_published", true)->orderBy('id', 'asc');
+            ->with('language')
+            ->where('is_published', true)
+            ->orderBy('id', 'asc');
     }
 
-    public function dbPagesCount(array $filters = []): int
+    public function dbRecordCount(): int
     {
-        return $this->queryRecords($filters)->count();
+        return $this->queryPages()->count();
     }
 
-    public function dbLastPageNo(array $filters = []): int
+    public function dbLastPageNo(): int
     {
-        return (int) ceil($this->dbPagesCount($filters) / $this->getPerPage($filters));
+        return (int) ceil($this->dbRecordCount() / $this->getPerPage());
     }
 
-    private function dbPages(array $filters = []): LengthAwarePaginator
+    private function dbRecords(int $page = 1): LengthAwarePaginator
     {
-        return $this->queryRecords($filters)->paginate(
-            $this->getPerPage($filters),
+        return $this->queryPages()->paginate(
+            $this->getPerPage(),
             ['*'],
             'page',
-            $this->getPage($filters)
+            $this->getPage($page)
         );
     }
 
-    public function dbRecordBySlugTree(string $slugTree)
+    private function dbRecordByIdOrSlug(string | int $idOrSlug): Page
     {
-        return Page::where('is_published', true)->where("is_default", false)->where("slug_tree", $slugTree)->firstOrFail();
+        return Page::where('id', $idOrSlug)
+            ->orWhere('slug', $idOrSlug)
+            ->firstOrFail();
     }
 
-    public function dbRecordBySlug(string $slug)
+    private function dbRecordSlugTree(string $slugTree): Page
     {
-        return Page::where('is_published', true)->where("is_default", false)->where("slug", $slug)->firstOrFail();
+        return Page::where('slug_tree', $slugTree)->firstOrFail();
     }
 
-    public function dbRecordByUseAs(string $useAs)
+    private function dbRecordUseAs(string $useAs): Page
     {
-        return Page::where('is_published', true)->where("is_default", true)->where("default_use_as", $useAs)->firstOrFail();
+        return Page::where('default_use_as', $useAs)->firstOrFail();
     }
 
-    public function cachedRecords(string $key, array $filters = []): void
+    public function cachedRecords(string $key, int $page = 1): void
     {
-        $page = $this->getPage($filters);
-        $hash = $this->filterHash($filters, ['page']);
-
+        $cachedKey = $this->cacheKeyGenerate(
+            $key,
+            true,
+            false,
+            false,
+            $page
+        );
         CacheServerHelper::cachedData(
-            "{$key}:page:page-no:{$page}:{$hash}",
-            $this->dbPages($filters),
-            $this->cachedTTLOneDayInSecond,
-            [$key, $this->mainTag]
+            $cachedKey,
+            $this->dbRecords($page),
+            $this->cachedTTLOneDay,
+            [$this->mainTag, $key]
         );
     }
 
-    public function cachedRecordCount(string $key, array $filters = []): void
+    public function cachedRecordCount(string $key): void
     {
-        $hash = $this->filterHash($filters, ['page', 'per_page', 'perPage']);
+        $cachedKey = $this->cacheKeyGenerate(
+            $key,
+            false,
+            true,
+            false,
+            null
+        );
         CacheServerHelper::cachedData(
-            "{$key}:page:count:{$hash}",
-            $this->dbPagesCount($filters),
-            $this->cachedTTLOneDayInSecond,
-            [$key, $this->mainTag]
+            $cachedKey,
+            $this->dbRecordCount(),
+            $this->cachedTTLOneDay,
+            [$this->mainTag, $key]
         );
     }
 
-    public function cachedLastPageNo(string $key, array $filters = []): void
+    public function cachedLastPageNo(string $key): void
     {
-        $hash = $this->filterHash($filters, ['page']);
-
+        $cachedKey = $this->cacheKeyGenerate(
+            $key,
+            false,
+            false,
+            true,
+            null
+        );
         CacheServerHelper::cachedData(
-            "{$key}:page:last:page-no:{$hash}",
-            $this->dbLastPageNo($filters),
-            $this->cachedTTLOneDayInSecond,
-            [$key, $this->mainTag]
+            $cachedKey,
+            $this->dbLastPageNo(),
+            $this->cachedTTLOneDay,
+            [$this->mainTag, $key]
         );
     }
 
-    public function pagesCount(string $key, array $filters = []): int
+    public function recordCount(string $key): int
     {
-        $hash     = $this->filterHash($filters, ['page', 'per_page', 'perPage']);
-        $cacheKey = "{$key}:page:count:{$hash}";
+        $cacheKey = $this->cacheKeyGenerate(
+            $key,
+            false,
+            true,
+            false,
+            null
+        );
 
         $count = CacheServerHelper::getCachedData(
             $cacheKey,
-            [$key, $this->mainTag]
+            [$this->mainTag, $key]
         );
 
         if ($count === null) {
-            $count = $this->dbPagesCount($filters);
+            $count = $this->dbRecordCount();
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $count,
-                $this->cachedTTLOneDayInSecond,
-                [$key, $this->mainTag]
+                $this->cachedTTLOneDay,
+                [$this->mainTag, $key]
             );
         }
 
         return (int) $count;
     }
 
-    public function lastPageNo(string $key, array $filters = []): int
+    public function lastPageNo(string $key): int
     {
-        $hash     = $this->filterHash($filters, ['page']);
-        $cacheKey = "{$key}:page:last-page-no:{$hash}";
+        $cacheKey = $this->cacheKeyGenerate(
+            $key,
+            false,
+            false,
+            true,
+            null
+        );
 
         $lastPage = CacheServerHelper::getCachedData(
             $cacheKey,
-            [$key, $this->mainTag]
+            [$this->mainTag, $key]
         );
 
         if ($lastPage === null) {
-            $lastPage = $this->dbLastPageNo($filters);
+            $lastPage = $this->dbLastPageNo();
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $lastPage,
-                $this->cachedTTLOneDayInSecond,
-                [$key, $this->mainTag]
+                $this->cachedTTLOneDay,
+                [$this->mainTag, $key]
             );
         }
 
         return (int) $lastPage;
     }
 
-    public function pages(string $key, array $filters = []): LengthAwarePaginator
+    public function records(string $key, int $page = 1): LengthAwarePaginator
     {
-        $page     = $this->getPage($filters);
-        $hash     = $this->filterHash($filters, ['page']);
-        $cacheKey = "{$key}:page:page-no:{$page}:{$hash}";
-
-        $pages = CacheServerHelper::getCachedData(
-            $cacheKey,
-            [$key, $this->mainTag]
+        $cacheKey = $this->cacheKeyGenerate(
+            $key,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            $page
         );
 
-        if ($pages === null) {
-            $pages = $this->dbPages($filters);
+        $records = CacheServerHelper::getCachedData(
+            $cacheKey,
+            [$this->mainTag, $key]
+        );
+
+        if ($records === null) {
+            $records = $this->dbRecords($page);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
-                $pages,
-                $this->cachedTTLOneDayInSecond,
-                [$key, $this->mainTag]
+                $records,
+                $this->cachedTTLOneDay,
+                [$this->mainTag, $key]
             );
         }
 
-        return $pages;
+        return $records;
     }
 
-    public function recordBySlugTree(string $key, string $slugTree, int $cachedTTL): Page
+    public function recordBySlugTree(string $key, string $slugTree, int $cachedTT): Page
     {
-        $cachedTTL = $cachedTTL ?? $this->cachedTTLThreeMinInSecond;
+        $cachedTT = $cachedTT ?? $this->cachedTTLThreeMin;
 
-        $safeSlugTreeForCache = str_replace('/', '_', trim($slugTree, '/'));
-
-        $cacheKey = "{$key}:page:{$safeSlugTreeForCache}";
-
-        $cacheTags = [
-            $this->mainTag,
+        $cacheKey = $this->cacheKeyGenerate(
             $key,
-            "{$this->mainTag}:{$safeSlugTreeForCache}",
-        ];
-        $record = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            $slugTree
+        );
 
-        if ($record == null) {
-            $record = $this->dbRecordBySlugTree($slugTree);
+        $record = CacheServerHelper::getCachedData(
+            $cacheKey,
+            [
+                $key,
+                $this->mainTag,
+            ]
+        );
+
+        if (! $record) {
+            $record = $this->dbRecordSlugTree($slugTree);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $record,
-                $cachedTTL ?? $this->cachedTTLOneDayInSecond,
-                $cacheTags
+                $cachedTT,
+                [
+                    $key,
+                    $this->mainTag,
+                ]
             );
         }
 
         return $record;
     }
 
-    public function recordBySlug(string $key, string $slug, int $cachedTTL): Page
+    public function recordByIdOrSlug(string $key, int | string $idOrSlug, int $cachedTT): Page
     {
-        $cachedTTL = $cachedTTL ?? $this->cachedTTLThreeMinInSecond;
+        $cachedTT = $cachedTT ?? $this->cachedTTLThreeMin;
 
-        $cacheKey = "{$key}:page:{$slug}";
+        $cacheKey = $this->cacheKeyGenerateSingleRecord($key, $idOrSlug, null, null);
 
-        $cacheTags = [
-            $this->mainTag,
-            $key,
-            "{$this->mainTag}:{$slug}",
-        ];
-        $record = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
+        $record = CacheServerHelper::getCachedData(
+            $cacheKey,
+            [
+                $key,
+                $this->mainTag,
+            ]
+        );
 
-        if ($record == null) {
-            $record = $this->dbRecordBySlugTree($slug);
+        if (! $record) {
+            $record = $this->dbRecordByIdOrSlug($idOrSlug);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $record,
-                $cachedTTL ?? $this->cachedTTLOneDayInSecond,
-                $cacheTags
+                $cachedTT,
+                [
+                    $key,
+                    $this->mainTag,
+                ]
             );
         }
 
         return $record;
     }
 
-    public function recordByUseAs(string $key, string $useAs, int $cachedTTL): Page
+    public function recordByUseAs(string $key, string $useAs, int $cachedTT): Page
     {
-        $cachedTTL = $cachedTTL ?? $this->cachedTTLThreeMinInSecond;
+        $cachedTT = $cachedTT ?? $this->cachedTTLThreeMin;
 
-        $cacheKey = "{$key}:page:{$useAs}";
+        $cacheKey = $this->cacheKeyGenerateSingleRecord($key, null, null, $useAs);
 
-        $cacheTags = [
-            $this->mainTag,
-            $key,
-            "{$this->mainTag}:{$useAs}",
-        ];
-        $record = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
+        $record = CacheServerHelper::getCachedData(
+            $cacheKey,
+            [
+                $key,
+                $this->mainTag,
+            ]
+        );
 
-        if ($record == null) {
-            $record = $this->dbRecordByUseAs($useAs);
+        if (! $record) {
+            $record = $this->dbRecordUseAs($useAs);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $record,
-                $cachedTTL ?? $this->cachedTTLOneDayInSecond,
-                $cacheTags
+                $cachedTT,
+                [
+                    $key,
+                    $this->mainTag,
+                ]
             );
         }
 
         return $record;
+    }
+
+    private function cacheKeyGenerate(
+        string $key,
+        bool $isPaging = false,
+        bool $isKeyForCount = false,
+        bool $isKeyForLastPageNo = false,
+        int | string | null $attachParameter = null
+    ): string {
+        $cacheKey = "{$key}:{$this->secondKey}";
+
+        if ($isPaging) {
+            $cacheKey .= ":" . CacheHelper::PAGE_NO;
+        }
+
+        if ($isKeyForCount) {
+            $cacheKey .= ":" . CacheHelper::KEY_COUNT;
+        }
+
+        if ($isKeyForLastPageNo) {
+            $cacheKey .= ":" . CacheHelper::KEY_LAST_PAGE_NO;
+        }
+
+        if ($attachParameter) {
+            $cacheKey .= ":{$attachParameter}";
+        }
+
+        return $cacheKey;
+    }
+
+    private function cacheKeyGenerateSingleRecord(string $key, string | int | null $slugOrId, string | null $slugTree, string | null $useAs)
+    {
+        $cacheKey = "{$key}:{$this->secondKey}:" . CacheHelper::KEY_BY_ID_OR_SLUG . ":{$slugOrId}";
+
+        if ($slugOrId) {
+            $cacheKey .= ":" . CacheHelper::KEY_BY_ID_OR_SLUG . ":{$slugOrId}";
+        }
+
+        if ($slugTree) {
+            $safeSlugTreeForCache  = str_replace('/', '_', trim($slugTree, '/'));
+            $cacheKey             .= ":" . CacheHelper::KEY_BY_SLUG_TREE . ":{$safeSlugTreeForCache}";
+        }
+
+        if ($useAs) {
+            $cacheKey .= ":" . CacheHelper::KEY_BY_USE_AS . ":{$useAs}";
+        }
+
+        return $cacheKey;
     }
 }

@@ -10,13 +10,14 @@ use Illuminate\Http\Request;
 
 class UploadCacheService
 {
-    private $cachedTTLOneDayInSecond   = 86400;
-    private $cachedTTLThreeMinInSecond = 300;
+    private int $cachedTTLOneDay   = 86400;
+    private int $cachedTTLThreeMin = 300;
 
-    private $perPage     = 5000;
-    private $recordLimit = 1000;
+    private int $perPage     = 5000;
+    private int $recordLimit = 1000;
 
-    protected string $mainTag = CacheHelper::TAG_UPLOAD;
+    private string $mainTag   = CacheHelper::TAG_UPLOAD;
+    private string $secondKey = CacheHelper::KEY_UPLOAD;
 
     public UploadCategoryCacheService $uploadCategoryCacheService;
     public UploadTagCacheService $uploadTagCacheService;
@@ -24,15 +25,15 @@ class UploadCacheService
     public function __construct(UploadCategoryCacheService $uploadCategoryCacheService, UploadTagCacheService $uploadTagCacheService)
     {
         $this->uploadCategoryCacheService = $uploadCategoryCacheService;
-        $this->uploadTagCacheService = $uploadTagCacheService;
+        $this->uploadTagCacheService      = $uploadTagCacheService;
     }
 
-    public function isConnected()
+    public function isConnected(): bool
     {
         return CacheServerHelper::isConnected();
     }
 
-    public function clearCached()
+    public function clearCached(): void
     {
         CacheServerHelper::clearCachedByTag([CacheHelper::TAG_UPLOAD, $this->mainTag]);
         CacheServerHelper::clearCachedByTag([CacheHelper::TAG_FEED, $this->mainTag]);
@@ -40,18 +41,28 @@ class UploadCacheService
         CacheServerHelper::clearCachedByTag([CacheHelper::TAG_SITEMAP, $this->mainTag]);
     }
 
-    public function dbRecordsCount()
+    private function getPerPage(): int
+    {
+        return $this->perPage;
+    }
+
+    private function getPage(int $page = 1): int
+    {
+        return $page > 0 ? $page : 1;
+    }
+
+    public function dbRecordsCount(): int
     {
         return Upload::where('is_active', true)->count();
     }
 
-    public function dbLastPageNo($perPage = null)
+    public function dbLastPageNo(int $perPage = null): int
     {
-        $perPage = $perPage ?? $this->perPage;
+        $perPage = $perPage ?? $this->getPerPage();
         return (int) ceil($this->dbRecordsCount() / $perPage);
     }
 
-    public function dbRecord(string $slug)
+    public function dbRecord(string $slug): Upload
     {
         return Upload::with([
             'uploadCategory',
@@ -61,19 +72,17 @@ class UploadCacheService
         ])->where('is_active', true)->where("slug", $slug)->firstOrFail();
     }
 
-    public function dbRecords($perPage = null, $page = 1)
+    public function dbRecords(int $perPage = null, int $page = 1): \Illuminate\Pagination\LengthAwarePaginator
     {
-        $perPage = $perPage ?? $this->perPage;
+        $perPage = $perPage ?? $this->getPerPage();
 
         return Upload::where('is_active', true)
             ->orderBy('id', 'asc')
-            ->paginate($perPage, ['*'], 'page', $page);
+            ->paginate($perPage, ['*'], 'page', $this->getPage($page));
     }
 
-    public function dbFallbackRecords($poolLimit = 35, $limit = 15)
+    public function dbFallbackRecords(int $poolLimit = 35, int $limit = 15): \Illuminate\Database\Eloquent\Collection
     {
-        $perPage = $perPage ?? $this->perPage;
-
         $latestIds = Upload::query()
             ->where('is_active', true)
             ->orderByDesc('id')
@@ -91,9 +100,9 @@ class UploadCacheService
             ->get();
     }
 
-    public function dbFilteredRecords(Request $request, $perPage = null, bool $useCursurPagination = false)
+    public function dbFilteredRecords(Request $request, int $perPage = null, bool $useCursurPagination = false)
     {
-        $perPage = $perPage ?? $this->perPage;
+        $perPage = $perPage ?? $this->getPerPage();
 
         $query = Upload::with([
             'uploadCategory',
@@ -166,7 +175,7 @@ class UploadCacheService
             ->appends($request->all());
     }
 
-    public function dbFilterRecordsLimit(Request $request, int $limit = 15)
+    public function dbFilterRecordsLimit(Request $request, int $limit = 15): \Illuminate\Database\Eloquent\Collection
     {
         $query = Upload::with([
             'uploadCategory',
@@ -232,9 +241,9 @@ class UploadCacheService
             ->get();
     }
 
-    public function dbFilteredRecordsForUploadCategory(Request $request, int | string $perPage, int | string $uploadCategoryId, bool $useCursurPagination = false)
+    public function dbFilteredRecordsForUploadCategory(Request $request, int $perPage, int $uploadCategoryId, bool $useCursurPagination = false)
     {
-        $perPage = $perPage ?? $this->perPage;
+        $perPage = $perPage ?? $this->getPerPage();
 
         $query = Upload::with([
             'uploadCategory',
@@ -307,9 +316,9 @@ class UploadCacheService
             ->appends($request->all());
     }
 
-    public function dbFilteredRecordsForUploadTag(Request $request, int | string $perPage, int | string $uploadTagId, bool $useCursurPagination = false)
+    public function dbFilteredRecordsForUploadTag(Request $request, int $perPage, int $uploadTagId, bool $useCursurPagination = false)
     {
-        $perPage = $perPage ?? $this->perPage;
+        $perPage = $perPage ?? $this->getPerPage();
 
         $query = Upload::with([
             'uploadCategory',
@@ -380,7 +389,7 @@ class UploadCacheService
             ->appends($request->all());
     }
 
-    public function dbLatest($recordLimit = null)
+    public function dbLatest(int $recordLimit = null)
     {
         $uploads = Upload::where('is_active', true)
             ->orderBy('id', 'desc');
@@ -393,49 +402,103 @@ class UploadCacheService
         return $uploads->get();
     }
 
-    public function cachedRecordsCount(string $key)
+    public function cachedRecordsCount(string $key): void
     {
+        $request  = new Request();
+        $cacheKey = $this->cacheKeyGenerate(
+            $key,
+            $request,
+            false,
+            true,
+            false,
+            false,
+            false,
+            null
+        );
         CacheServerHelper::cachedData(
-            "{$key}:upload:count",
+            $cacheKey,
             $this->dbRecordsCount(),
-            $this->cachedTTLOneDayInSecond,
+            $this->cachedTTLOneDay,
             [$this->mainTag, $key]
         );
     }
 
-    public function cachedRecordLastPageNo(string $key)
+    public function cachedRecordLastPageNo(string $key): void
     {
+        $request  = new Request();
+        $cacheKey = $this->cacheKeyGenerate(
+            $key,
+            $request,
+            false,
+            false,
+            true,
+            false,
+            false,
+            null
+        );
         CacheServerHelper::cachedData(
-            "{$key}:upload:last-page-no",
+            $cacheKey,
             $this->dbLastPageNo(),
-            $this->cachedTTLOneDayInSecond,
+            $this->cachedTTLOneDay,
             [$this->mainTag, $key]
         );
     }
 
-    public function cachedRecords(string $key, $perPage = null, $page = 1)
+    public function cachedRecords(string $key, int $perPage = null, int $page = 1): void
     {
+        $request  = new Request();
+        $cacheKey = $this->cacheKeyGenerate(
+            $key,
+            $request,
+            true,
+            false,
+            false,
+            false,
+            false,
+            $page
+        );
         CacheServerHelper::cachedData(
-            "{$key}:upload:page:{$page}",
+            $cacheKey,
             $this->dbRecords($perPage, $page),
-            $this->cachedTTLOneDayInSecond,
+            $this->cachedTTLOneDay,
             [$this->mainTag, $key]
         );
     }
 
-    public function cachedLatest(string $key)
+    public function cachedLatest(string $key): void
     {
+        $request  = new Request();
+        $cacheKey = $this->cacheKeyGenerate(
+            $key,
+            $request,
+            false,
+            false,
+            false,
+            false,
+            false,
+            'latest'
+        );
         CacheServerHelper::cachedData(
-            "{$key}:upload:latest",
+            $cacheKey,
             $this->dbLatest(),
-            $this->cachedTTLOneDayInSecond,
+            $this->cachedTTLOneDay,
             [$this->mainTag, 'feed']
         );
     }
 
-    public function recordsCount(string $key)
+    public function recordsCount(string $key): int
     {
-        $cacheKey = "{$key}:upload:count";
+        $request  = new Request();
+        $cacheKey = $this->cacheKeyGenerate(
+            $key,
+            $request,
+            false,
+            true,
+            false,
+            false,
+            false,
+            null
+        );
 
         $count = CacheServerHelper::getCachedData(
             $cacheKey,
@@ -447,17 +510,27 @@ class UploadCacheService
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $count,
-                $this->cachedTTLOneDayInSecond,
+                $this->cachedTTLOneDay,
                 [$this->mainTag, $key]
             );
         }
 
-        return $count;
+        return (int) $count;
     }
 
-    public function lastPageNo(string $key)
+    public function lastPageNo(string $key): int
     {
-        $cacheKey = "{$key}:upload:last-page-no";
+        $request  = new Request();
+        $cacheKey = $this->cacheKeyGenerate(
+            $key,
+            $request,
+            false,
+            false,
+            true,
+            false,
+            false,
+            null
+        );
 
         $lastPage = CacheServerHelper::getCachedData(
             $cacheKey,
@@ -469,17 +542,27 @@ class UploadCacheService
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $lastPage,
-                $this->cachedTTLOneDayInSecond,
+                $this->cachedTTLOneDay,
                 [$this->mainTag, $key]
             );
         }
 
-        return $lastPage;
+        return (int) $lastPage;
     }
 
-    public function latest(string $key, $recordLimit = null)
+    public function latest(string $key, int $recordLimit = null)
     {
-        $cacheKey = "{$key}:upload:latest";
+        $request  = new Request();
+        $cacheKey = $this->cacheKeyGenerate(
+            $key,
+            $request,
+            false,
+            false,
+            false,
+            false,
+            false,
+            'latest'
+        );
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
@@ -491,7 +574,7 @@ class UploadCacheService
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $this->cachedTTLOneDayInSecond,
+                $this->cachedTTLOneDay,
                 [$this->mainTag, 'feed']
             );
         }
@@ -504,9 +587,19 @@ class UploadCacheService
         return $records;
     }
 
-    public function records(string $key, $perPage = null, $page = 1)
+    public function records(string $key, int $perPage = null, int $page = 1)
     {
-        $cacheKey = "{$key}:uploads:page:{$page}";
+        $request  = new Request();
+        $cacheKey = $this->cacheKeyGenerate(
+            $key,
+            $request,
+            true,
+            false,
+            false,
+            false,
+            false,
+            $page
+        );
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
@@ -518,7 +611,7 @@ class UploadCacheService
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $this->cachedTTLOneDayInSecond,
+                $this->cachedTTLOneDay,
                 [$this->mainTag, $key]
             );
         }
@@ -526,22 +619,21 @@ class UploadCacheService
         return $records;
     }
 
-    public function filteredRecords(string $key, Request $request, $perPage, int $cachedTTL, bool $useCursurPagination = false)
+    public function filteredRecords(string $key, Request $request, int $perPage, int $cachedTTL, bool $useCursurPagination = false)
     {
-        $perPage   = $perPage ?? $this->perPage;
-        $cachedTTL = $cachedTTL ?? $this->cachedTTLThreeMinInSecond;
+        $perPage   = $perPage ?? $this->getPerPage();
+        $cachedTTL = $cachedTTL ?? $this->cachedTTLThreeMin;
 
-        $cacheData = $request->except([
-            '_token',
-        ]);
-
-        $cacheData['per_page']   = $perPage;
-        $cacheData['cursor']     = $request->input('cursor');
-        $cacheData['use_cursor'] = $useCursurPagination;
-
-        ksort($cacheData);
-
-        $cacheKey = "{$key}:uploads:filtered:" . md5(json_encode($cacheData));
+        $cacheKey = $this->cacheKeyGenerate(
+            $key,
+            $request,
+            false,
+            false,
+            false,
+            false,
+            false,
+            CacheHelper::KEY_FILTERED
+        );
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
@@ -558,7 +650,7 @@ class UploadCacheService
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $cachedTTL ?? $this->cachedTTLOneDayInSecond,
+                $cachedTTL,
                 [$this->mainTag, $key]
             );
         }
@@ -568,11 +660,19 @@ class UploadCacheService
 
     public function filterRecordsLimit(string $key, Request $request, int $limit, int $cachedTTL)
     {
-        $limit = $limit ?? 15;
+        $limit     = $limit ?? 15;
+        $cachedTTL = $cachedTTL ?? $this->cachedTTLThreeMin;
 
-        $cacheKey = "{$key}:upload:filtered:limit:{$limit}";
-
-        $cachedTTL = $cachedTTL ?? $this->cachedTTLThreeMinInSecond;
+        $cacheKey = $this->cacheKeyGenerate(
+            $key,
+            $request,
+            false,
+            false,
+            false,
+            false,
+            false,
+            CacheHelper::KEY_FILTERED . ":" . CacheHelper::KEY_LIMIT . ":{$limit}"
+        );
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
@@ -588,7 +688,7 @@ class UploadCacheService
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $cachedTTL ?? $this->cachedTTLOneDayInSecond,
+                $cachedTTL,
                 [$this->mainTag, $key]
             );
         }
@@ -596,11 +696,21 @@ class UploadCacheService
         return $records;
     }
 
-    public function fallbackRecords(string $key, $poolLimit = 35, $limit = 15, int $cachedTTL)
+    public function fallbackRecords(string $key, int $poolLimit = 35, int $limit = 15, int $cachedTTL)
     {
-        $cachedTTL = $cachedTTL ?? $this->cachedTTLThreeMinInSecond;
+        $request   = new Request();
+        $cachedTTL = $cachedTTL ?? $this->cachedTTLThreeMin;
 
-        $cacheKey = "{$key}:uploads:fallback:pool-limit:{$poolLimit}:limit:{$limit}";
+        $cacheKey = $this->cacheKeyGenerate(
+            $key,
+            $request,
+            false,
+            false,
+            false,
+            false,
+            false,
+            CacheHelper::KEY_FALLBACK . ":" . CacheHelper::KEY_POOL_LIMIT . ":{$poolLimit}:" . CacheHelper::KEY_LIMIT . ":{$limit}"
+        );
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
@@ -613,7 +723,7 @@ class UploadCacheService
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $cachedTTL ?? $this->cachedTTLOneDayInSecond,
+                $cachedTTL,
                 [$this->mainTag, $key]
             );
         }
@@ -621,24 +731,23 @@ class UploadCacheService
         return $records;
     }
 
-    public function filteredRecordsForUploadCategory(string $key, Request $request, int | string $perPage, int $cachedTTL, int | string $uploadCategoryId, bool $useCursurPagination = false)
+    public function filteredRecordsForUploadCategory(string $key, Request $request, int $perPage, int $cachedTTL, int $uploadCategoryId, bool $useCursurPagination = false)
     {
-        $perPage   = $perPage ?? $this->perPage;
-        $cachedTTL = $cachedTTL ?? $this->cachedTTLThreeMinInSecond;
+        $perPage   = $perPage ?? $this->getPerPage();
+        $cachedTTL = $cachedTTL ?? $this->cachedTTLThreeMin;
 
-        $cacheData = $request->except([
-            '_token',
-        ]);
+        $uploadCategory = $this->uploadCategoryById($uploadCategoryId);
 
-        $cacheData['per_page']   = $perPage;
-        $cacheData['cursor']     = $request->input('cursor');
-        $cacheData['use_cursor'] = $useCursurPagination;
-
-        ksort($cacheData);
-
-        $uploadCategory =$this->uploadCategoryById($uploadCategoryId);
-
-        $cacheKey = "{$key}:upload-category:{$uploadCategory->slug}:uploads:filtered:" . md5(json_encode($cacheData));
+        $cacheKey = $this->cacheKeyGenerate(
+            $key,
+            $request,
+            false,
+            false,
+            false,
+            true,
+            false,
+            $uploadCategory->slug
+        );
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
@@ -656,7 +765,7 @@ class UploadCacheService
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $cachedTTL ?? $this->cachedTTLOneDayInSecond,
+                $cachedTTL,
                 [$this->mainTag, $key]
             );
         }
@@ -664,24 +773,23 @@ class UploadCacheService
         return $records;
     }
 
-    public function filteredRecordsForUploadTag(string $key, Request $request, int | string $perPage, int $cachedTTL, int | string $uploadTagId, bool $useCursurPagination = false)
+    public function filteredRecordsForUploadTag(string $key, Request $request, int $perPage, int $cachedTTL, int $uploadTagId, bool $useCursurPagination = false)
     {
-        $perPage   = $perPage ?? $this->perPage;
-        $cachedTTL = $cachedTTL ?? $this->cachedTTLThreeMinInSecond;
-
-        $cacheData = $request->except([
-            '_token',
-        ]);
-
-        $cacheData['per_page']   = $perPage;
-        $cacheData['cursor']     = $request->input('cursor');
-        $cacheData['use_cursor'] = $useCursurPagination;
-
-        ksort($cacheData);
+        $perPage   = $perPage ?? $this->getPerPage();
+        $cachedTTL = $cachedTTL ?? $this->cachedTTLThreeMin;
 
         $uploadTag = $this->uploadTagById($uploadTagId);
 
-        $cacheKey = "{$key}:upload-tag:{$uploadTag->slug}:uploads:filtered:" . md5(json_encode($cacheData));
+        $cacheKey = $this->cacheKeyGenerate(
+            $key,
+            $request,
+            false,
+            false,
+            false,
+            false,
+            true,
+            $uploadTag->slug
+        );
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
@@ -699,7 +807,7 @@ class UploadCacheService
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $cachedTTL ?? $this->cachedTTLOneDayInSecond,
+                $cachedTTL,
                 [$this->mainTag, $key]
             );
         }
@@ -709,14 +817,16 @@ class UploadCacheService
 
     public function record(string $key, string $slug, int $cachedTTL): Upload
     {
-        $cachedTTL = $cachedTTL ?? $this->cachedTTLThreeMinInSecond;
-        $cacheKey  = "{$key}:upload:{$slug}";
+        $cachedTTL = $cachedTTL ?? $this->cachedTTLThreeMin;
+
+        $cacheKey = $this->cacheKeyGenerateSingleRecord($key, $slug);
 
         $cacheTags = [
             $this->mainTag,
             $key,
             "{$this->mainTag}:{$slug}",
         ];
+
         $record = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
 
         if ($record == null) {
@@ -725,7 +835,7 @@ class UploadCacheService
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $record,
-                $cachedTTL ?? $this->cachedTTLOneDayInSecond,
+                $cachedTTL,
                 $cacheTags
             );
         }
@@ -735,16 +845,70 @@ class UploadCacheService
 
     private function uploadCategoryById(int $id)
     {
-        return $this->uploadCategoryCacheService->recordBySlugOrId($this->mainTag, $id, $this->cachedTTLThreeMinInSecond);
+        return $this->uploadCategoryCacheService->recordBySlugOrId($this->mainTag, $id, $this->cachedTTLThreeMin);
     }
 
-    private function uploadCategoryDescendantIds($uploadCategory)
+    private function uploadCategoryDescendantIds($uploadCategory): array
     {
         return $this->uploadCategoryCacheService->recordDescendantIds($uploadCategory);
     }
 
     private function uploadTagById(int $id)
     {
-        return $this->uploadTagCacheService->recordBySlugOrId($this->mainTag, $id, $this->cachedTTLThreeMinInSecond);
+        return $this->uploadTagCacheService->recordBySlugOrId($this->mainTag, $id, $this->cachedTTLThreeMin);
+    }
+
+    private function cacheKeyGenerate(
+        string $key,
+        Request $request,
+        bool $isPaging = false,
+        bool $isKeyForCount = false,
+        bool $isKeyForLastPageNo = false,
+        bool $isKeyForUploadCategoryUpload = false,
+        bool $isKeyForUploadTagUpload = false,
+        int | string | null $attachParameter = null
+    ): string {
+        $cacheKey = "{$key}:{$this->secondKey}";
+
+        if ($isPaging) {
+            $cacheKey .= ":" . CacheHelper::PAGE_NO . ":{$attachParameter}";
+        }
+
+        if ($isKeyForCount) {
+            $cacheKey .= ":" . CacheHelper::KEY_COUNT;
+        }
+
+        if ($isKeyForLastPageNo) {
+            $cacheKey .= ":" . CacheHelper::KEY_LAST_PAGE_NO;
+        }
+
+        if ($isKeyForUploadCategoryUpload) {
+            $cacheKey .= ":" . CacheHelper::KEY_UPLOAD_CATEGOERY . ":{$attachParameter}:" . CacheHelper::KEY_UPLOADS;
+        }
+
+        if ($isKeyForUploadTagUpload) {
+            $cacheKey .= ":" . CacheHelper::KEY_UPLOAD_TAG . ":{$attachParameter}:" . CacheHelper::KEY_UPLOADS;
+        }
+
+        if ($attachParameter && ! $isPaging && ! $isKeyForUploadCategoryUpload && ! $isKeyForUploadTagUpload) {
+            $cacheKey .= ":{$attachParameter}";
+        }
+
+        if ($request->input()) {
+            $cacheData = $request->except([
+                '_token',
+            ]);
+
+            ksort($cacheData);
+
+            $cacheKey .= ":" . md5(json_encode($cacheData));
+        }
+
+        return $cacheKey;
+    }
+
+    private function cacheKeyGenerateSingleRecord(string $key, string | int $slugOrId): string
+    {
+        return "{$key}:{$this->secondKey}:" . CacheHelper::KEY_BY_ID_OR_SLUG . ":{$slugOrId}";
     }
 }
