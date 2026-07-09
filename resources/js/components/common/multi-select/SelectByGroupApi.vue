@@ -8,7 +8,7 @@ import {
 import {
     fetchFromApi
 } from "@/composables/useSystemApi"
-import { smartCacheTTL, smartCacheKey } from "@/composables/useSmartCache"
+import { smartCacheTTL, smartCacheKey } from "@/composables/useApiSmartCache"
 
 const {
     selectedItem,

@@ -1,8 +1,8 @@
 
 import { fetchFromApi } from '@/composables/useSystemApi'
-import { smartCacheTTL, useSmartCache, smartCacheKey } from '@/composables/useSmartCache'
+import { smartCacheTTL, useApiSmartCache, smartCacheKey } from '@/composables/useApiSmartCache'
 
-const { get, set, remove, clearByPrefix } = useSmartCache()
+const { get, set, remove, clearByPrefix } = useApiSmartCache()
 const permissionCacheOptions = {
     ttl: smartCacheTTL.SYSTEM_MEDIUM,
     persist: false,

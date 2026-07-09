@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { fetchFromApi } from '@/composables/useSystemApi'
-import { smartCacheTTL, smartCacheKey } from '@/composables/useSmartCache'
+import { smartCacheTTL, smartCacheKey } from '@/composables/useApiSmartCache'
 
 import UploadSingleItemCard from '@/components/page/upload/SingleItemCard.vue'
 

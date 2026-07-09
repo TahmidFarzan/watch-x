@@ -10,7 +10,7 @@ import { library } from '@fortawesome/fontawesome-svg-core'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
 import { fetchFromApi } from '@/composables/useSystemApi'
-import { smartCacheKey, smartCacheTTL, useSmartCache } from '@/composables/useSmartCache'
+import { smartCacheKey, smartCacheTTL, useApiSmartCache } from '@/composables/useApiSmartCache'
 import { useTheme } from '@/composables/useTheme'
 import { adTypes, adPositions } from '@/composables/useGoogleAdsence'
 
@@ -55,7 +55,7 @@ const publicModes = [
 ]
 const publicModeValues = publicModes.map((mode) => mode.value)
 const selectedPublicMode = ref('cinematic')
-const { set: setSmartCache } = useSmartCache()
+const { set: setSmartCache } = useApiSmartCache()
 
 const page = usePage()
 const year = new Date().getFullYear()
