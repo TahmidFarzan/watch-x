@@ -1,20 +1,25 @@
 <?php
+
 namespace App\Services\Cache;
 
 use App\Helpers\CacheHelper;
 use App\Helpers\CacheServerHelper;
 use App\Models\UploadCategory;
+use Illuminate\Http\Request;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class UploadCategoryCacheService
 {
-    private int $perPage = 5000;
+    private int $cachedTTLOneDay = 86400;
 
-    private int $cachedTTLOneDay   = 86400;
     private int $cachedTTLThreeMin = 300;
 
-    private string $mainTag   = CacheHelper::TAG_UPLOAD_CATEGOERY;
+    private string $mainTag = CacheHelper::TAG_UPLOAD_CATEGOERY;
+
     private string $secondKey = CacheHelper::KEY_UPLOAD_CATEGOERY;
+
+    private int $perPage = 5000;
 
     public function isConnected(): bool
     {
@@ -23,294 +28,239 @@ class UploadCategoryCacheService
 
     public function clearCached(): void
     {
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::KEY_SITEMAP]);
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_FEED]);
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_PAGE]);
+        CacheServerHelper::clearCachedByTag([
+            $this->mainTag,
+            CacheHelper::TAG_PAGE
+        ]);
+
+        CacheServerHelper::clearCachedByTag([
+            $this->mainTag,
+            CacheHelper::TAG_SITEMAP
+        ]);
+
+        CacheServerHelper::clearCachedByTag([
+            $this->mainTag,
+            CacheHelper::TAG_FEED
+        ]);
     }
 
-    private function getPerPage(): int
+    private function getPerPage(?int $perPage = null): int
     {
-        return $this->perPage;
+        return $perPage ?? $this->perPage;
     }
 
-    private function getPage(int $page = 1): int
+    private function generalQueryRecords(): Builder
     {
-        return $page > 0 ? $page : 1;
-    }
-
-    public function dbRecordsCount(): int
-    {
-        return UploadCategory::where('is_active', true)->count();
+        return UploadCategory::query()
+            ->where('is_active', true);
     }
 
     public function dbLastPageNo(?int $perPage = null): int
     {
-        $perPage = $perPage ?? $this->getPerPage();
-        return (int) ceil($this->dbRecordsCount() / $perPage);
+        return (int) ceil($this->generalQueryRecords()->count()/$this->getPerPage($perPage));
     }
 
-    public function dbRecords(?int $perPage = null, int $page = 1): LengthAwarePaginator
+    private function dbRecords(Request $request,?int $perPage = null): LengthAwarePaginator
     {
-        $perPage = $perPage ?? $this->getPerPage();
-
-        return UploadCategory::where('is_active', true)
+        return $this->generalQueryRecords()
             ->orderBy('id', 'asc')
-            ->paginate($perPage, ['*'], 'page', $this->getPage($page));
-    }
-
-    public function dbRecordBySlugTree(string $slugTree): UploadCategory
-    {
-        return UploadCategory::with([
-            'parent',
-            'bloodline',
-        ])->where('is_active', true)->where("slug_tree", $slugTree)->firstOrFail();
-    }
-
-    public function dbRecordBySlugOrId(string $slugOrId): UploadCategory
-    {
-        return UploadCategory::with([
-            'parent',
-            'bloodline',
-        ])->where('is_active', true)->where("slug", $slugOrId)->orWhere("id", $slugOrId)->firstOrFail();
-    }
-
-    public function cachedRecords(string $key, ?int $perPage = null, int $page = 1): void
-    {
-        $cachedKey = $this->cacheKeyGenerate(
-            $key,
-            true,
-            false,
-            false,
-            $page
-        );
-        CacheServerHelper::cachedData(
-            $cachedKey,
-            $this->dbRecords($perPage, $page),
-            $this->cachedTTLOneDay,
-            [$this->mainTag, $key]
-        );
-    }
-
-    public function cachedRecordsCount(string $key): void
-    {
-        $cachedKey = $this->cacheKeyGenerate(
-            $key,
-            false,
-            true,
-            false,
-            null
-        );
-        CacheServerHelper::cachedData(
-            $cachedKey,
-            $this->dbRecordsCount(),
-            $this->cachedTTLOneDay,
-            [$this->mainTag, $key]
-        );
-    }
-
-    public function cachedLastPageNo(string $key): void
-    {
-        $cachedKey = $this->cacheKeyGenerate(
-            $key,
-            false,
-            false,
-            true,
-            null
-        );
-        CacheServerHelper::cachedData(
-            $cachedKey,
-            $this->dbLastPageNo(),
-            $this->cachedTTLOneDay,
-            [$this->mainTag, $key]
-        );
-    }
-
-    public function recordsCount(string $key): int
-    {
-        $cacheKey = $this->cacheKeyGenerate(
-            $key,
-            false,
-            true,
-            false,
-            null
-        );
-
-        $count = CacheServerHelper::getCachedData(
-            $cacheKey,
-            [$this->mainTag, $key]
-        );
-
-        if ($count === null) {
-            $count = $this->dbRecordsCount();
-            CacheServerHelper::cachedData(
-                $cacheKey,
-                $count,
-                $this->cachedTTLOneDay,
-                [$this->mainTag, $key]
+            ->paginate(
+                $this->getPerPage(
+                    $request->input('per_page', $perPage)
+                )
             );
-        }
-
-        return (int) $count;
     }
 
-    public function lastPageNo(string $key): int
+    private function dbRecordBySlugTree(string $slugTree): UploadCategory
     {
-        $cacheKey = $this->cacheKeyGenerate(
-            $key,
-            false,
-            false,
-            true,
-            null
-        );
+        return UploadCategory::with(['parent', 'bloodline'])
+            ->where('is_active', true)
+            ->where('slug_tree', $slugTree)
+            ->firstOrFail();
+    }
+
+
+    private function dbRecordBySlugOrId(string|int $slugOrId): UploadCategory
+    {
+        return UploadCategory::with([ 'parent', 'bloodline'])
+            ->where('is_active', true)
+            ->where(function ($query) use ($slugOrId) {
+                $query->where('slug', $slugOrId)
+                    ->orWhere('id', $slugOrId);
+            })
+            ->firstOrFail();
+    }
+
+    public function getLastPageNo(string $key, ?int $cachedTTL = null): int
+    {
+        $cacheKey = CacheHelper::cacheKeyGenerateForLastPageNo($key,$this->secondKey);
 
         $lastPage = CacheServerHelper::getCachedData(
             $cacheKey,
-            [$this->mainTag, $key]
+            [
+                $this->mainTag,
+                $key
+            ]
         );
 
         if ($lastPage === null) {
+
             $lastPage = $this->dbLastPageNo();
+
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $lastPage,
-                $this->cachedTTLOneDay,
-                [$this->mainTag, $key]
+                $cachedTTL ?? $this->cachedTTLOneDay,
+                [
+                    $this->mainTag,
+                    $key
+                ]
             );
         }
+
 
         return (int) $lastPage;
     }
 
-    public function records(string $key, ?int $perPage = null, int $page = 1): LengthAwarePaginator
-    {
-        $cacheKey = $this->cacheKeyGenerate(
-            $key,
-            true,
-            false,
-            false,
-            $page
-        );
+    public function getRecords( string $key, Request $request, ?int $cachedTTL = null): LengthAwarePaginator {
+
+        $cacheKey = CacheHelper::cacheKeyGenerateForRecordsFilter($key,$this->secondKey,$request);
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
-            [$this->mainTag, $key]
+            [
+                $this->mainTag,
+                $key
+            ]
         );
 
         if ($records === null) {
-            $records = $this->dbRecords($perPage, $page);
+
+            $records = $this->dbRecords(
+                $request
+            );
+
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $this->cachedTTLOneDay,
-                [$this->mainTag, $key]
+                $cachedTTL ?? $this->cachedTTLOneDay,
+                [
+                    $this->mainTag,
+                    $key
+                ]
             );
         }
 
         return $records;
     }
 
-    public function recordBySlugTree(string $key, string $slugTree, int $cachedTTL = 300): UploadCategory
-    {
-        $cachedTTL = $cachedTTL ?? $this->cachedTTLThreeMin;
+    public function getRecordBySlugTree( string $key, string $slugTree,  ?int $cachedTTL = null): UploadCategory {
 
-        $cacheKey = $this->cacheKeyGenerateSingleRecord($key, null, $slugTree);
+        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlugTree($key, $this->secondKey, $slugTree);
 
-        $cacheTags = [
-            $this->mainTag,
-            $key,
-            "{$this->mainTag}",
-        ];
+        $record = CacheServerHelper::getCachedData(
+            $cacheKey,
+            [
+                $this->mainTag,
+                $key
+            ]
+        );
 
-        $record = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
 
-        if ($record == null) {
-            $record = $this->dbRecordBySlugTree($slugTree);
+        if (!$record) {
+
+            $record = $this->dbRecordBySlugTree(
+                $slugTree
+            );
+
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $record,
-                $cachedTTL,
-                $cacheTags
+                $cachedTTL ?? $this->cachedTTLThreeMin,
+                [
+                    $this->mainTag,
+                    $key
+                ]
             );
         }
+
 
         return $record;
     }
 
-    public function recordBySlugOrId(string $key, string $slugOrId, int $cachedTTL = 300): UploadCategory
-    {
-        $cachedTTL = $cachedTTL ?? $this->cachedTTLThreeMin;
+    public function getRecordBySlug( string $key,  string $slug, ?int $cachedTTL = null): UploadCategory {
+        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlug($key, $this->secondKey, $slug);
 
-        $cacheKey = $this->cacheKeyGenerateSingleRecord($key, $slugOrId, null);
+        $record = CacheServerHelper::getCachedData(
+            $cacheKey,
+            [
+                $this->mainTag,
+                $key
+            ]
+        );
 
-        $cacheTags = [
-            $this->mainTag,
-            $key,
-            "{$this->mainTag}:{$slugOrId}",
-        ];
+        if (!$record) {
 
-        $record = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
+            $record = $this->dbRecordBySlugOrId( $slug);
 
-        if ($record == null) {
-            $record = $this->dbRecordBySlugOrId($slugOrId);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $record,
-                $cachedTTL,
-                $cacheTags
+                $cachedTTL ?? $this->cachedTTLOneDay,
+                [
+                    $this->mainTag,
+                    $key
+                ]
             );
         }
+
 
         return $record;
     }
 
-    public function recordDescendantIds(UploadCategory $record): array
-    {
-        return $record->descendantsAndSelf()->where('is_active', true)->pluck('id')->toArray();
+    public function getRecordById( string $key,  string|int $id, ?int $cachedTTL = null): UploadCategory {
+
+
+        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordById($key, $this->secondKey, $id);
+
+
+        $record = CacheServerHelper::getCachedData(
+            $cacheKey,
+            [
+                $this->mainTag,
+                $key
+            ]
+        );
+
+
+        if (!$record) {
+
+            $record = $this->dbRecordBySlugOrId( $id );
+
+
+            CacheServerHelper::cachedData(
+                $cacheKey,
+                $record,
+                $cachedTTL ?? $this->cachedTTLThreeMin,
+                [
+                    $this->mainTag,
+                    $key
+                ]
+            );
+        }
+
+
+        return $record;
     }
 
-    private function cacheKeyGenerate(
-        string $key,
-        bool $isPaging = false,
-        bool $isKeyForCount = false,
-        bool $isKeyForLastPageNo = false,
-        int | string | null $attachParameter = null
-    ): string {
-        $cacheKey = "{$key}:{$this->secondKey}";
+    public function recordDescendantIds(UploadCategory $record): array {
 
-        if ($isPaging) {
-            $cacheKey .= ":" . CacheHelper::PAGE_NO;
-        }
-
-        if ($isKeyForCount) {
-            $cacheKey .= ":" . CacheHelper::KEY_COUNT;
-        }
-
-        if ($isKeyForLastPageNo) {
-            $cacheKey .= ":" . CacheHelper::KEY_LAST_PAGE_NO;
-        }
-
-        if ($attachParameter) {
-            $cacheKey .= ":{$attachParameter}";
-        }
-
-        return $cacheKey;
-    }
-
-    private function cacheKeyGenerateSingleRecord(string $key, string | int | null $slugOrId, string | null $slugTree)
-    {
-        $cacheKey = "{$key}:{$this->secondKey}:" . CacheHelper::KEY_BY_ID_OR_SLUG . ":{$slugOrId}";
-
-        if ($slugOrId) {
-            $cacheKey .= ":" . CacheHelper::KEY_BY_ID_OR_SLUG . ":{$slugOrId}";
-        }
-
-        if ($slugTree) {
-            $safeSlugTreeForCache  = str_replace('/', '_', trim($slugTree, '/'));
-            $cacheKey             .= ":" . CacheHelper::KEY_BY_SLUG_TREE . ":{$safeSlugTreeForCache}";
-        }
-
-        return $cacheKey;
+        return $record
+            ->descendantsAndSelf()
+            ->where('is_active', true)
+            ->pluck('id')
+            ->toArray();
     }
 }

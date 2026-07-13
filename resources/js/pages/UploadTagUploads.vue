@@ -111,8 +111,6 @@ watch([breadcrumbSchema], ([b]) => {
 onMounted(async () => {
     const urlParams = new URLSearchParams(window.location.search)
 
-    await rememberTagPageProps()
-
     filterForm.upload_category_id = urlParams.get('upload_category_id') || ''
     filterForm.upload_tag_id = urlParams.get('upload_tag_id') || ''
     filterForm.search = urlParams.get('search') || ''

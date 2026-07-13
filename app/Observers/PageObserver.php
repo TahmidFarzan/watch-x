@@ -2,7 +2,7 @@
 namespace App\Observers;
 
 use App\Jobs\CleanupPageRelationsJob;
-use App\Jobs\SyncPageSitemapJob;
+
 use App\Models\Page;
 use Illuminate\Support\Str;
 
@@ -21,16 +21,6 @@ class PageObserver
     public function deleting(Page $page): void
     {
         CleanupPageRelationsJob::dispatchSync($page->id);
-    }
-
-    public function created(Page $page): void
-    {
-        SyncPageSitemapJob::dispatch();
-    }
-
-    public function deleted(Page $page): void
-    {
-        SyncPageSitemapJob::dispatch();
     }
 
     private function treeUpdate(Page $page)

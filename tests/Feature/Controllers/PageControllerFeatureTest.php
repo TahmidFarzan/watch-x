@@ -5,6 +5,8 @@ use App\Models\Upload;
 use App\Models\UploadCategory;
 use App\Models\UploadTag;
 use App\Models\User;
+use Database\Seeders\PageSeeder;
+use Database\Seeders\ThemeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Concerns\InteractsWithFeatureTestCase;
 use Tests\TestCase;
@@ -18,6 +20,13 @@ class PageControllerFeatureTest extends TestCase
     {
         parent::setUp();
         $this->actingAsAdmin();
+        $this->seed(PageSeeder::class);
+        $this->seed(ThemeSeeder::class);
+
+        config([
+            'cache.default' => 'array',
+            'cache.enable' => true,
+        ]);
     }
 
     /*
@@ -40,7 +49,14 @@ class PageControllerFeatureTest extends TestCase
         $this->factoryCreateUploads(null, 50);
 
         $this->get('/?page=1')
-            ->assertOk();
+            ->assertOk()
+            ->assertInertia(fn($page) =>
+                $page
+                    ->component('Home')
+                    ->has('allUploads.data')
+                    ->has('allUploads.links')
+                    ->where('allUploads.current_page', 1)
+            );
     }
 
     public function test_home_named_route_loads()
@@ -71,6 +87,27 @@ class PageControllerFeatureTest extends TestCase
             );
     }
 
+    public function test_search_uploads_keep_same_length_aware_paginator_shape_on_cache_hit()
+    {
+        $this->factoryCreateUploads(null, 20);
+
+        $route = route('search', ['search' => 'test', 'page' => 1]);
+
+        $assert = fn($response) => $response
+            ->assertOk()
+            ->assertInertia(fn($page) =>
+                $page
+                    ->component('Search')
+                    ->has('uploads.data')
+                    ->has('uploads.links')
+                    ->where('uploads.current_page', 1)
+                    ->missing('uploads.next_cursor')
+            );
+
+        $assert($this->get($route));
+        $assert($this->get($route));
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Upload Category Uploads
@@ -82,7 +119,7 @@ class PageControllerFeatureTest extends TestCase
         $category = $this->factoryCreateUploadCategoryWithUploads();
 
         $this->get(route('upload-category-uploads', [
-            'slugTree' => $category->slug,
+            'slugTree' => $category->slug_tree,
         ]))
             ->assertOk()
             ->assertInertia(fn($page) =>
@@ -91,6 +128,31 @@ class PageControllerFeatureTest extends TestCase
                     ->has('uploadCategory')
                     ->has('uploads')
             );
+    }
+
+    public function test_upload_category_uploads_keep_same_length_aware_paginator_shape_on_cache_hit()
+    {
+        $category = $this->factoryCreateUploadCategoryWithUploads();
+
+        $route = route('upload-category-uploads', [
+            'slugTree' => $category->slug_tree,
+            'page' => 1,
+        ]);
+
+        $assert = fn($response) => $response
+            ->assertOk()
+            ->assertInertia(fn($page) =>
+                $page
+                    ->component('UploadCategoryUploads')
+                    ->has('uploadCategory')
+                    ->has('uploads.data')
+                    ->has('uploads.links')
+                    ->where('uploads.current_page', 1)
+                    ->missing('uploads.next_cursor')
+            );
+
+        $assert($this->get($route));
+        $assert($this->get($route));
     }
 
     /*
@@ -115,6 +177,31 @@ class PageControllerFeatureTest extends TestCase
             );
     }
 
+    public function test_upload_tag_uploads_keep_same_length_aware_paginator_shape_on_cache_hit()
+    {
+        $tag = $this->factoryCreateUploadTagWithUploads();
+
+        $route = route('upload-tag-uploads', [
+            'slug' => $tag->slug,
+            'page' => 1,
+        ]);
+
+        $assert = fn($response) => $response
+            ->assertOk()
+            ->assertInertia(fn($page) =>
+                $page
+                    ->component('UploadTagUploads')
+                    ->has('uploadTag')
+                    ->has('uploads.data')
+                    ->has('uploads.links')
+                    ->where('uploads.current_page', 1)
+                    ->missing('uploads.next_cursor')
+            );
+
+        $assert($this->get($route));
+        $assert($this->get($route));
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Single Upload Page
@@ -127,6 +214,7 @@ class PageControllerFeatureTest extends TestCase
         $upload = Upload::orderBy("id","desc")->where("is_active",true)->first();
 
         $this->get(route('upload', [
+            'uploadCategorySlugTree' => $upload->uploadCategory->slug_tree,
             'slug' => $upload->slug,
         ]))
             ->assertOk()

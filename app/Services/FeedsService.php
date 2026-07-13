@@ -1,19 +1,24 @@
 <?php
-
 namespace App\Services;
 
-use App\Services\Cache\UploadCacheService;
-use App\Models\UploadBrand;
+use App\Helpers\CacheHelper;
 use App\Models\UploadCategory;
 use App\Models\UploadTag;
+use App\Services\Cache\UploadCacheService;
+use App\Services\Cache\UploadCategoryCacheService;
+use App\Services\Cache\UploadTagCacheService;
 
 class FeedsService
 {
     public UploadCacheService $uploadCacheService;
+    public UploadTagCacheService $uploadTagCacheService;
+    public UploadCategoryCacheService $uploadCategoryCacheService;
 
-    public function __construct(UploadCacheService $uploadCacheService)
+    public function __construct(UploadCacheService $uploadCacheService, UploadCategoryCacheService $uploadCategoryCacheService, UploadTagCacheService $uploadTagCacheService)
     {
-        $this->uploadCacheService = $uploadCacheService;
+        $this->uploadCacheService         = $uploadCacheService;
+        $this->uploadCategoryCacheService = $uploadCategoryCacheService;
+        $this->uploadTagCacheService = $uploadTagCacheService;
     }
 
     public function viewContentType(string $feedType = 'rss'): string
@@ -23,17 +28,17 @@ class FeedsService
 
     public function category(string $slug): UploadCategory
     {
-        return UploadCategory::where('is_active', true)->where('slug', $slug)->firstOrFail();
+        return $this->uploadCategoryCacheService->getRecordBySlug(CacheHelper::KEY_FEED, $slug);
     }
 
     public function uploadTag(string $slug): UploadTag
     {
-        return UploadTag::where('is_active', true)->where('slug', $slug)->firstOrFail();
+        return $this->uploadTagCacheService->getRecordBySlug(CacheHelper::KEY_FEED, $slug);
     }
 
     public function latest()
     {
-        return $this->uploadCacheService->latest('feed', null);
+        return $this->uploadCacheService->getLatest(CacheHelper::KEY_FEED);
     }
 
     public function uploads()

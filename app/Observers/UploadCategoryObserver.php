@@ -3,7 +3,6 @@ namespace App\Observers;
 
 use App\Models\UploadCategory;
 use Illuminate\Support\Str;
-use App\Jobs\SyncUploadCategorySitemapJob;
 use App\Jobs\CleanupUploadCategoryRelationsJob;
 
 class UploadCategoryObserver
@@ -23,15 +22,7 @@ class UploadCategoryObserver
         CleanupUploadCategoryRelationsJob::dispatchSync($uploadCategory->id);
     }
 
-    public function created(UploadCategory $uploadCategory): void
-    {
-        SyncUploadCategorySitemapJob::dispatch();
-    }
 
-    public function deleted(UploadCategory $uploadCategory): void
-    {
-        SyncUploadCategorySitemapJob::dispatch();
-    }
 
     private function treeUpdate(UploadCategory $uploadCategory){
         $name = $uploadCategory->name;

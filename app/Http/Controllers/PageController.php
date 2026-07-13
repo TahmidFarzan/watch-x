@@ -21,7 +21,7 @@ class PageController extends Controller
 
         $latestAddedUploads = $this->pageService->homeLatestAddedUploads();
         $popularUploads = $this->pageService->homePopularUploads();
-        $trendingUploads = $this->pageService->homeLatestAddedUploads();
+        $trendingUploads = $this->pageService->homeTrendingUploads();
         $latestReleaseUploads = $this->pageService->homeLatestReleaseUploads();
         $allUploads = $this->pageService->homeAllUploads($request);
         
