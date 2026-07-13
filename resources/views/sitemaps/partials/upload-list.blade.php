@@ -24,7 +24,7 @@
 
     @foreach ($upload->uploadDownloadLinks as $uploadDownloadLink)
         <video:video>
-            <video:content_loc>{{ $url }}</video:content_loc>
+            <video:content_loc>{{ $uploadDownloadLink->url }}</video:content_loc>
             <video:title>{{ $upload->name }}</video:title>
             <video:description>{{ $upload->brief }}</video:description>
             <video:publication_date>{{ $uploadDownloadLink->created_at->format('Y-m-d\TH:i:sP') }}</video:publication_date>

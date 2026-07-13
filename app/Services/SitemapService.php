@@ -49,8 +49,7 @@ class SitemapService
 
     public function getUploads(Request $request)
     {
-        $page = $request->query('page', 1);
-        return $this->uploadCacheService->getRecords(CacheHelper::KEY_SITEMAP, null,null, $page);
+        return $this->uploadCacheService->getRecords(CacheHelper::KEY_SITEMAP, $request);
     }
 
     public function getUploadsLastPageNo()
