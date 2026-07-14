@@ -10,14 +10,10 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class UploadTagCacheService
 {
-    private int $cachedTTLOneDay = 86400;
+    private int $perPage   = 5000;
+    private int $cachedTTL = 86400;
 
-    private int $cachedTTLThreeMin = 300;
-
-    private int $perPage = 5000;
-
-    private string $mainTag = CacheHelper::TAG_UPLOAD_TAG;
-
+    private string $mainTag   = CacheHelper::TAG_UPLOAD_TAG;
     private string $secondKey = CacheHelper::KEY_UPLOAD_TAG;
 
     public function isConnected(): bool
@@ -106,7 +102,7 @@ class UploadTagCacheService
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $lastPage,
-                $cachedTTL ?? $this->cachedTTLOneDay,
+                $cachedTTL ?? $this->cachedTTL,
                 [
                     $this->mainTag,
                     $key,
@@ -143,7 +139,7 @@ class UploadTagCacheService
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $cachedTTL ?? $this->cachedTTLOneDay,
+                $cachedTTL ?? $this->cachedTTL,
                 [
                     $this->mainTag,
                     $key,
@@ -180,7 +176,7 @@ class UploadTagCacheService
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $record,
-                $cachedTTL ?? $this->cachedTTLThreeMin,
+                $cachedTTL ?? $this->cachedTTL,
                 [
                     $this->mainTag,
                     $key,
@@ -217,7 +213,7 @@ class UploadTagCacheService
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $record,
-                $cachedTTL ?? $this->cachedTTLThreeMin,
+                $cachedTTL ?? $this->cachedTTL,
                 [
                     $this->mainTag,
                     $key,

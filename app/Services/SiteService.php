@@ -1,207 +1,88 @@
 <?php
 namespace App\Services;
 
+use App\Helpers\CacheHelper;
 use App\Helpers\CacheServerHelper;
 use App\Helpers\GoogleAdsenceHelper;
 use App\Helpers\MenuHelper;
 use App\Helpers\ThemeHelper;
-use App\Models\GoogleAdsence;
 use App\Models\Menu;
 use App\Models\MenuItem;
 use App\Models\Theme;
+use App\Services\Cache\GoogleAdsenceCacheService;
+use App\Services\Cache\MenuCacheService;
+use App\Services\Cache\ThemeCacheService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 class SiteService
 {
+    protected int $cachedTTL = 300;
+    protected MenuCacheService $menuCacheService;
+    protected ThemeCacheService $themeCacheService;
+
+    protected GoogleAdsenceCacheService $googleAdsenceCacheService;
+
+    public function __construct(
+        MenuCacheService $menuCacheService,
+        ThemeCacheService $themeCacheService,
+        GoogleAdsenceCacheService $googleAdsenceCacheService
+    ) {
+        $this->menuCacheService          = $menuCacheService;
+        $this->themeCacheService         = $themeCacheService;
+        $this->googleAdsenceCacheService = $googleAdsenceCacheService;
+    }
+
     public function menuItem(string $slug): MenuItem
     {
-        $cacheKey = "site:menu:menu-item:{$slug}";
-
-        $cacheTags = [
-            "site",
-            'site:menu',
-            'site:menu:menu-item',
-            $cacheKey,
-        ];
-
-        $cachedData = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
-
-        if ($cachedData !== null) {
-            return $cachedData;
-        }
-
-        $data = MenuItem::select([
-            'id',
-            'name',
-            'slug',
-            'url',
-            'language_id',
-            'model_type',
-            'model_id',
-            'menu_id',
-        ])
-            ->with([
-                'model:id,slug',
-                'language:id,name,code,locale,slug',
-                'menu:id,name,language_id,slug,menu_type_id',
-                'menu.menuType:id,name,slug',
-            ])
-            ->where('slug', $slug)
-            ->firstOrFail();
-
-        CacheServerHelper::cachedData(
-            $cacheKey,
-            $data,
-            CacheServerHelper::sixHoursInSecond,
-            $cacheTags
-        );
-
-        return $data;
+        return $this->menuCacheService->getMenuItemBySlug(CacheHelper::KEY_LAYOUT, $slug, $this->cachedTTL);
     }
+
     public function themes()
     {
-        $cacheKey = 'site:themes';
-
-        $cacheTags = [
-            'site',
-            'site:themes',
-        ];
-
-        $cachedData = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
-
-        if ($cachedData !== null) {
-            return $cachedData;
-        }
-
-        $data = Theme::select([
-            'group',
-            'label',
-            'type',
-            'value',
-            'slug',
-        ])->orderBy('id', 'asc')
-            ->get();
-
-        CacheServerHelper::cachedData(
-            $cacheKey,
-            $data,
-            CacheServerHelper::sixHoursInSecond,
-            $cacheTags
+        return $this->themeCacheService->getThemes(
+            CacheHelper::KEY_LAYOUT,
+            CacheServerHelper::sixHoursInSecond
         );
-
-        return $data;
     }
 
     public function themeHeader()
     {
-        $cacheKey = 'site:theme:header';
-
-        $cacheTags = [
-            'site',
-            'site:theme',
-            'site:theme:header',
-        ];
-
-        $cachedData = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
-
-        if ($cachedData !== null) {
-            return $cachedData;
-        }
         $labels = [
             ThemeHelper::OPTION_GOOGLE_SEARCH_CONSOLE_HEADER,
             ThemeHelper::OPTION_GOOGLE_ANALYTIC_HEADER,
             ThemeHelper::OPTION_GOOGLE_TAG_MANAGER_HEADER,
         ];
 
-        $data = Theme::select([
-            'group',
-            'label',
-            'type',
-            'value',
-            'slug',
-        ])->where('group', ThemeHelper::GROUP_APP)->whereIn('label', $labels)->get();
-
-        CacheServerHelper::cachedData(
-            $cacheKey,
-            $data,
-            CacheServerHelper::sixHoursInSecond,
-            $cacheTags
+        return $this->themeCacheService->getThemesByGroupAndLabels(
+            CacheHelper::KEY_LAYOUT,
+            ThemeHelper::GROUP_APP,
+            $labels,
+            CacheServerHelper::sixHoursInSecond
         );
-
-        return $data;
     }
 
     public function themeBody()
     {
-        $cacheKey = 'site:theme:body';
-
-        $cacheTags = [
-            'site',
-            'site:theme',
-            'site:theme:body',
-        ];
-
-        $cachedData = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
-
-        if ($cachedData !== null) {
-            return $cachedData;
-        }
-
         $labels = [
             ThemeHelper::OPTION_GOOGLE_TAG_MANAGER_BODY,
         ];
 
-        $data = Theme::select([
-            'group',
-            'label',
-            'type',
-            'value',
-            'slug',
-        ])->where('group', ThemeHelper::GROUP_APP)->whereIn('label', $labels)->get();
-
-        CacheServerHelper::cachedData(
-            $cacheKey,
-            $data,
-            CacheServerHelper::sixHoursInSecond,
-            $cacheTags
+        return $this->themeCacheService->getThemesByGroupAndLabels(
+            CacheHelper::KEY_LAYOUT,
+            ThemeHelper::GROUP_APP,
+            $labels,
+            CacheServerHelper::sixHoursInSecond
         );
-
-        return $data;
     }
 
     public function themeGoogleAdCLientId()
     {
-        $cacheKey = 'site:theme:google:ad-client-id';
-
-        $cacheTags = [
-            'site',
-            'site:theme',
-            'site:theme:google',
-        ];
-
-        $cachedData = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
-
-        if ($cachedData !== null) {
-            return $cachedData;
-        }
-
-        $data = Theme::select([
-            'group',
-            'label',
-            'type',
-            'value',
-            'slug',
-        ])->where('group', ThemeHelper::GROUP_APP)->where('label', ThemeHelper::OPTION_GOOGLE_ADSENCE_CLIENT_ID)->firstOrFail();
-
-        CacheServerHelper::cachedData(
-            $cacheKey,
-            $data,
-            CacheServerHelper::sixHoursInSecond,
-            $cacheTags
+        return $this->themeCacheService->getThemeByGroupAndLabel(
+            CacheHelper::KEY_LAYOUT,
+            ThemeHelper::GROUP_APP,
+            ThemeHelper::OPTION_GOOGLE_ADSENCE_CLIENT_ID,
+            CacheServerHelper::sixHoursInSecond
         );
-
-        return $data;
     }
 
     public function getGoogleAdsence(Request $request)
@@ -209,39 +90,12 @@ class SiteService
         $type     = $request->input("type", GoogleAdsenceHelper::TYPE_SECTION);
         $position = $request->input("position", GoogleAdsenceHelper::POSITION_TOP);
 
-        $typeCacheKey     = Str::lower($type);
-        $positionCacheKey = Str::lower($position);
-
-        $cacheKey = "site:google-adsence:type:{$typeCacheKey}:position:{$positionCacheKey}";
-
-        $cacheTags = [
-            'site',
-            'site:google-adsence',
-        ];
-
-        $cachedData = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
-
-        if ($cachedData !== null) {
-            return $cachedData;
-        }
-
-        $data = GoogleAdsence::select([
-            'name',
-            'slug',
-            "slot_id",
-            "client_id",
-            "type",
-            "position",
-        ])->where('type', $type)->where('position', $position)->get();
-
-        CacheServerHelper::cachedData(
-            $cacheKey,
-            $data,
-            CacheServerHelper::sixHoursInSecond,
-            $cacheTags
+        return $this->googleAdsenceCacheService->getGoogleAdsencesByTypeAndPosition(
+            CacheHelper::KEY_LAYOUT,
+            $type,
+            $position,
+            $this->cachedTTL
         );
-
-        return $data;
     }
 
     public function getTopbarMenuMenuItem(Request $request): array

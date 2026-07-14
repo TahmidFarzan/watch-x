@@ -12,8 +12,7 @@ use Illuminate\Http\Request;
 
 class UploadCacheService
 {
-    private int $cachedTTLOneDay   = 86400;
-    private int $cachedTTLThreeMin = 300;
+    private int $cachedTTL = 300;
 
     private int $perPage     = 5000;
     private int $recordLimit = 1000;
@@ -107,7 +106,7 @@ class UploadCacheService
                 $uploadCategory = $this->uploadCategoryCacheService->getRecordById(
                     $this->secondKey,
                     $uploadCategoryId,
-                    $this->cachedTTLThreeMin
+                    $this->cachedTTL
                 );
 
                 if ($uploadCategory) {
@@ -198,7 +197,7 @@ class UploadCacheService
                 $uploadCategory = $this->uploadCategoryCacheService->getRecordById(
                     $this->secondKey,
                     $uploadCategoryId,
-                    $this->cachedTTLThreeMin
+                    $this->cachedTTL
                 );
 
                 if ($uploadCategory) {
@@ -288,7 +287,7 @@ class UploadCacheService
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $lastPage,
-                $cachedTTL ?? $this->cachedTTLOneDay,
+                $cachedTTL ?? $this->cachedTTL,
                 [
                     $this->mainTag,
                     $key,
@@ -317,7 +316,7 @@ class UploadCacheService
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $this->cachedTTLOneDay,
+                $this->cachedTTL,
                 [$this->mainTag, $this->mainTag]
             );
         }
@@ -345,7 +344,7 @@ class UploadCacheService
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $cachedTTL ?? $this->cachedTTLOneDay,
+                $cachedTTL ?? $this->cachedTTL,
                 [$this->mainTag, $key]
             );
         }
@@ -378,7 +377,7 @@ class UploadCacheService
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $cachedTTL ?? $this->cachedTTLOneDay,
+                $cachedTTL ?? $this->cachedTTL,
                 [$this->mainTag, $key]
             );
         }
@@ -388,7 +387,7 @@ class UploadCacheService
 
     public function getFallbackRecords(string $key, int $poolLimit = 35, int $limit = 15, int | null $cachedTTL = null)
     {
-        $cachedTTL = $cachedTTL ?? $this->cachedTTLThreeMin;
+        $cachedTTL = $cachedTTL ?? $this->cachedTTL;
 
         $cacheKey = CacheHelper::cacheKeyGenerateFallbackUpload($key, $this->secondKey);
 
@@ -403,7 +402,7 @@ class UploadCacheService
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $cachedTTL ?? $this->cachedTTLOneDay,
+                $cachedTTL ?? $this->cachedTTL,
                 [$this->mainTag, $key]
             );
         }
@@ -413,7 +412,7 @@ class UploadCacheService
 
     public function getRecord(string $key, string $slug, int $cachedTTL): Upload
     {
-        $cachedTTL = $cachedTTL ?? $this->cachedTTLThreeMin;
+        $cachedTTL = $cachedTTL ?? $this->cachedTTL;
 
         $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlug($key, $this->secondKey, $slug);
 

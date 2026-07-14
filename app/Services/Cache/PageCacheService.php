@@ -11,9 +11,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class PageCacheService
 {
-    private int $cachedTTLOneDay = 86400;
-
-    private int $cachedTTLThreeMin = 300;
+    private int $cachedTTL = 86400;
 
     private int $perPage = 5000;
 
@@ -134,7 +132,7 @@ class PageCacheService
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $lastPage,
-                $cachedTTL ?? $this->cachedTTLOneDay,
+                $cachedTTL ?? $this->cachedTTL,
                 [
                     $this->mainTag,
                     $key
@@ -175,7 +173,7 @@ class PageCacheService
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $cachedTTL ?? $this->cachedTTLOneDay,
+                $cachedTTL ?? $this->cachedTTL,
                 [
                     $this->mainTag,
                     $key
@@ -216,7 +214,7 @@ class PageCacheService
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $record,
-                $cachedTTL ?? $this->cachedTTLThreeMin,
+                $cachedTTL ?? $this->cachedTTL,
                 [
                     $this->mainTag,
                     $key
@@ -257,7 +255,7 @@ class PageCacheService
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $record,
-                $cachedTTL ?? $this->cachedTTLThreeMin,
+                $cachedTTL ?? $this->cachedTTL,
                 [
                     $this->mainTag,
                     $key
@@ -299,7 +297,7 @@ class PageCacheService
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $record,
-                $cachedTTL ?? $this->cachedTTLThreeMin,
+                $cachedTTL ?? $this->cachedTTL,
                 [
                     $this->mainTag,
                     $key
@@ -341,7 +339,7 @@ class PageCacheService
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $record,
-                $cachedTTL ?? $this->cachedTTLThreeMin,
+                $cachedTTL ?? $this->cachedTTL,
                 [
                     $this->mainTag,
                     $key
