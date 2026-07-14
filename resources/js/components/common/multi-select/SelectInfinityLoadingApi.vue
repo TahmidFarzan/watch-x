@@ -1,9 +1,9 @@
 <script setup>
 import { ref, computed, onMounted, nextTick, watch } from "vue"
-import { fetchFromApi } from "@/composables/useSystemApi"
+import { fetchFromApi } from "@/composables/useApiClient"
 import Multiselect from "vue-multiselect"
 import "vue-multiselect/dist/vue-multiselect.css"
-import { smartCacheTTL, smartCacheKey } from "@/composables/useApiSmartCache"
+import { apiCacheTTL, apiCacheKey } from "@/composables/useApiCache"
 
 const {
     selectedItem,
@@ -78,8 +78,8 @@ const fetchCachedPage = (params = {}) => {
                 apiUrl,
                 params: normalizedParams,
             },
-            key: `${smartCacheKey.API_MULTI_SELECT}:${apiUrl}`,
-            ttl: smartCacheTTL.MULTI_SELECT,
+            key: `${apiCacheKey.API_MULTI_SELECT}:${apiUrl}`,
+            ttl: apiCacheTTL.MULTI_SELECT,
         }
     )
 }

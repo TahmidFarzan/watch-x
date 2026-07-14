@@ -17,7 +17,7 @@ import { formatDateTime } from '@/composables/useDateTime'
 import { itemListFilterParameters } from '@/composables/useUtil'
 import {
     fetchFromApi,
-} from '@/composables/useSystemApi'
+} from '@/composables/useApiClient'
 
 import { canCreateUploadDownloadLink, canUpdateUploadDownloadLink, canDeleteUploadDownloadLink } from '@/composables/useUserPermissions'
 

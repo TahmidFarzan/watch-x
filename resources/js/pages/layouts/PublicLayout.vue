@@ -9,8 +9,8 @@ import { usePage, router as intertiaJsRoute } from '@inertiajs/vue3'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
-import { fetchFromApi } from '@/composables/useSystemApi'
-import { smartCacheKey, smartCacheTTL, useApiSmartCache } from '@/composables/useApiSmartCache'
+import { fetchFromApi } from '@/composables/useApiClient'
+import { apiCacheKey, apiCacheTTL, useApiCache } from '@/composables/useApiCache'
 import { useTheme } from '@/composables/useTheme'
 import { adTypes, adPositions } from '@/composables/useGoogleAdsence'
 
@@ -55,7 +55,7 @@ const publicModes = [
 ]
 const publicModeValues = publicModes.map((mode) => mode.value)
 const selectedPublicMode = ref('cinematic')
-const { set: setSmartCache } = useApiSmartCache()
+const { set: setApiCache } = useApiCache()
 
 const page = usePage()
 const year = new Date().getFullYear()
@@ -159,8 +159,8 @@ const {
 const fetchTheme = async () => {
     try {
         const siteThemeResponse = await fetchFromApi(route('site.themes'), {}, {
-            key: smartCacheKey.API_LAYOUT_THEME,
-            ttl: smartCacheTTL.SYSTEM_MEDIUM,
+            key: apiCacheKey.API_LAYOUT_THEME,
+            ttl: apiCacheTTL.SYSTEM_MEDIUM,
         })
 
         siteThemes.value = Array.isArray(siteThemeResponse)
@@ -169,16 +169,16 @@ const fetchTheme = async () => {
 
         const [topbarMenusRes, headerMenusRes, footerMenusRes] = await Promise.all([
             fetchFromApi(route('site.topbar-menu-items'), {}, {
-                key: smartCacheKey.API_LAYOUT_TOPBAR_MENU,
-                ttl: smartCacheTTL.LAYOUT_TOPBAR,
+                key: apiCacheKey.API_LAYOUT_TOPBAR_MENU,
+                ttl: apiCacheTTL.LAYOUT_TOPBAR,
             }),
             fetchFromApi(route('site.header-menu-items'), {}, {
-                key: smartCacheKey.API_LAYOUT_HEADER_MENU,
-                ttl: smartCacheTTL.LAYOUT_MENU,
+                key: apiCacheKey.API_LAYOUT_HEADER_MENU,
+                ttl: apiCacheTTL.LAYOUT_MENU,
             }),
             fetchFromApi(route('site.footer-menu-items'), {}, {
-                key: smartCacheKey.API_LAYOUT_FOOTER_MENU,
-                ttl: smartCacheTTL.LAYOUT_FOOTER_MENU,
+                key: apiCacheKey.API_LAYOUT_FOOTER_MENU,
+                ttl: apiCacheTTL.LAYOUT_FOOTER_MENU,
             }),
         ])
 
@@ -186,8 +186,8 @@ const fetchTheme = async () => {
         headerMenus.value = headerMenusRes.items ?? []
         footerMenus.value = footerMenusRes?.items ?? []
 
-        setSmartCache(smartCacheKey.API_LAYOUT_CANVAS_MENU, headerMenusRes, {
-            ttl: smartCacheTTL.LAYOUT_CANVAS_MENU,
+        setApiCache(apiCacheKey.API_LAYOUT_CANVAS_MENU, headerMenusRes, {
+            ttl: apiCacheTTL.LAYOUT_CANVAS_MENU,
         })
     } finally {
         themeReady.value = true

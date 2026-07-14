@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { fetchFromApi } from '@/composables/useSystemApi'
-import { smartCacheKey, smartCacheTTL } from '@/composables/useApiSmartCache'
+import { fetchFromApi } from '@/composables/useApiClient'
+import { apiCacheKey, apiCacheTTL } from '@/composables/useApiCache'
 
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
@@ -152,8 +152,8 @@ const fetchCursorUrl = async (url, direction) => {
                     direction,
                     propName,
                 },
-                key: smartCacheKey.API_CURSOR_PAGINATION,
-                ttl: smartCacheTTL.SEARCH_FAST_CHANGING,
+                key: apiCacheKey.API_CURSOR_PAGINATION,
+                ttl: apiCacheTTL.SEARCH_FAST_CHANGING,
             }
         )
 

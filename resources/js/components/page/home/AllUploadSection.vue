@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { fetchFromApi } from '@/composables/useSystemApi'
-import { smartCacheTTL, smartCacheKey } from '@/composables/useApiSmartCache'
+import { fetchFromApi } from '@/composables/useApiClient'
+import { apiCacheTTL, apiCacheKey } from '@/composables/useApiCache'
 
 import UploadSingleItemCard from '@/components/page/upload/SingleItemCard.vue'
 
@@ -144,8 +144,8 @@ const loadMore = async () => {
             route('home.all-uploads'),
             payload,
             {
-                key: smartCacheKey.API_HOME_PAGE_ALL_UPLOAD,
-                ttl: smartCacheTTL.SEARCH_FAST_CHANGING
+                key: apiCacheKey.API_HOME_PAGE_ALL_UPLOAD,
+                ttl: apiCacheTTL.SEARCH_FAST_CHANGING
             }
         )
 

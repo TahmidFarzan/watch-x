@@ -1,10 +1,10 @@
 
-import { fetchFromApi } from '@/composables/useSystemApi'
-import { smartCacheTTL, useApiSmartCache, smartCacheKey } from '@/composables/useApiSmartCache'
+import { fetchFromApi } from '@/composables/useApiClient'
+import { apiCacheTTL, useApiCache, apiCacheKey } from '@/composables/useApiCache'
 
-const { get, set, remove, clearByPrefix } = useApiSmartCache()
+const { get, set, remove, clearByPrefix } = useApiCache()
 const permissionCacheOptions = {
-    ttl: smartCacheTTL.SYSTEM_MEDIUM,
+    ttl: apiCacheTTL.SYSTEM_MEDIUM,
     persist: false,
 }
 
@@ -41,7 +41,7 @@ export const getPermissions = async (authUser) => {
         return []
     }
 
-    const cacheKey = `${smartCacheKey.USER_PERMISSION}:${authUser.id}`
+    const cacheKey = `${apiCacheKey.USER_PERMISSION}:${authUser.id}`
     const cached = get(cacheKey, permissionCacheOptions)
 
     if (cached) {
@@ -55,8 +55,8 @@ export const getPermissions = async (authUser) => {
             route('search.user', { slugOrId: authUser.id, }),
             {},
             {
-                key: smartCacheKey.SYSTEM_USER,
-                ttl: smartCacheTTL.SYSTEM_MEDIUM,
+                key: apiCacheKey.SYSTEM_USER,
+                ttl: apiCacheTTL.SYSTEM_MEDIUM,
                 force: false,
             }
         )
@@ -71,11 +71,11 @@ export const getPermissions = async (authUser) => {
 
 export const clearPermissionCache = (userId) => {
     if (userId) {
-        remove(`${smartCacheKey.USER_PERMISSION}:${userId}`, permissionCacheOptions)
+        remove(`${apiCacheKey.USER_PERMISSION}:${userId}`, permissionCacheOptions)
         return
     }
 
-    clearByPrefix(smartCacheKey.USER_PERMISSION, permissionCacheOptions)
+    clearByPrefix(apiCacheKey.USER_PERMISSION, permissionCacheOptions)
 }
 
 export const hasPermission = async (authUser, module, permissionAccess) => {

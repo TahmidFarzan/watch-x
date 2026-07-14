@@ -21,7 +21,7 @@ import {
 import { itemListFilterParameters } from '@/composables/useUtil'
 import {
     fetchFromApi,
-} from '@/composables/useSystemApi'
+} from '@/composables/useApiClient'
 import { adTypes, adPositions } from '@/composables/useGoogleAdsence'
 
 FontAwesomeLibrary.add(
