@@ -1,21 +1,23 @@
 <?php
+
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Services\PageService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class PageController extends Controller
 {
-    protected PageService $pageService;
+    private PageService $pageService;
 
     public function __construct(PageService $pageService)
     {
         $this->pageService = $pageService;
     }
 
-    public function home(Request $request)
+    public function home(Request $request): Response
     {
         $page = $this->pageService->homePage();
 
@@ -24,23 +26,23 @@ class PageController extends Controller
         $trendingUploads = $this->pageService->homeTrendingUploads();
         $latestReleaseUploads = $this->pageService->homeLatestReleaseUploads();
         $allUploads = $this->pageService->homeAllUploads($request);
-        
+
         return Inertia::render('Home', [
-            "page" => $page,
-            "popularUploads" => $popularUploads,
-            "latestAddedUploads" => $latestAddedUploads,
-            "trendingUploads" => $trendingUploads,
-            "latestReleaseUploads" => $latestReleaseUploads,
-            "allUploads" => $allUploads,
+            'page' => $page,
+            'popularUploads' => $popularUploads,
+            'latestAddedUploads' => $latestAddedUploads,
+            'trendingUploads' => $trendingUploads,
+            'latestReleaseUploads' => $latestReleaseUploads,
+            'allUploads' => $allUploads,
         ]);
     }
 
-    public function homeAllUploads(Request $request)
+    public function homeAllUploads(Request $request): JsonResponse
     {
         return response()->json($this->pageService->homeAllUploads($request));
     }
 
-    public function search(Request $request)
+    public function search(Request $request): Response
     {
         $page = $this->pageService->searchPage();
 
@@ -52,7 +54,7 @@ class PageController extends Controller
         ]);
     }
 
-    public function latest(Request $request)
+    public function latest(Request $request): Response
     {
         $page = $this->pageService->latestPage();
 
@@ -64,16 +66,16 @@ class PageController extends Controller
         ]);
     }
 
-    public function page(string $slugTree)
+    public function page(string $slugTree): Response
     {
         $page = $this->pageService->page($slugTree);
 
         return Inertia::render('Page', [
-            "page" => $page,
+            'page' => $page,
         ]);
     }
 
-    public function uploadCategoryUploadsIndex(Request $request, $slugTree)
+    public function uploadCategoryUploadsIndex(Request $request, string $slugTree): Response
     {
         $uploadCategory = $this->pageService->uploadCategory($slugTree);
 
@@ -85,7 +87,7 @@ class PageController extends Controller
         ]);
     }
 
-    public function uploadTagUploadsIndex(Request $request, string $slug)
+    public function uploadTagUploadsIndex(Request $request, string $slug): Response
     {
         $uploadTag = $this->pageService->uploadTag($slug);
         $uploads   = $this->pageService->uploadTagUploads($request, $uploadTag);
@@ -96,7 +98,7 @@ class PageController extends Controller
         ]);
     }
 
-    public function upload(string $uploadCategorySlugTree, string $slug)
+    public function upload(string $uploadCategorySlugTree, string $slug): Response
     {
         $upload = $this->pageService->upload($slug);
 

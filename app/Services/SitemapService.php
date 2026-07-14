@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Services;
 
 use App\Helpers\CacheHelper;
@@ -6,14 +7,16 @@ use App\Services\Cache\PageCacheService;
 use App\Services\Cache\UploadCacheService;
 use App\Services\Cache\UploadCategoryCacheService;
 use App\Services\Cache\UploadTagCacheService;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class SitemapService
 {
-    protected UploadCacheService $uploadCacheService;
-    protected UploadTagCacheService $uploadTagCacheService;
-    protected UploadCategoryCacheService $uploadCategoryCacheService;
-    protected PageCacheService $pageCacheService;
+    private UploadCacheService $uploadCacheService;
+    private UploadTagCacheService $uploadTagCacheService;
+    private UploadCategoryCacheService $uploadCategoryCacheService;
+    private PageCacheService $pageCacheService;
 
     public function __construct(
         UploadCategoryCacheService $uploadCategoryCacheService,
@@ -27,47 +30,47 @@ class SitemapService
         $this->pageCacheService           = $pageCacheService;
     }
 
-    public function getUploadCategories(Request $request)
+    public function getUploadCategories(Request $request): LengthAwarePaginator
     {
         return $this->uploadCategoryCacheService->getRecords(CacheHelper::KEY_SITEMAP, $request);
     }
 
-    public function getUploadCategoriesLastPageNo()
+    public function getUploadCategoriesLastPageNo(): int
     {
         return $this->uploadCategoryCacheService->getLastPageNo(CacheHelper::KEY_SITEMAP);
     }
 
-    public function getUploadTags(Request $request)
+    public function getUploadTags(Request $request): LengthAwarePaginator
     {
         return $this->uploadTagCacheService->getRecords(CacheHelper::KEY_SITEMAP, $request);
     }
 
-    public function getUploadTagsLastPageNo()
+    public function getUploadTagsLastPageNo(): int
     {
         return $this->uploadTagCacheService->getLastPageNo(CacheHelper::KEY_SITEMAP);
     }
 
-    public function getUploads(Request $request)
+    public function getUploads(Request $request): LengthAwarePaginator
     {
         return $this->uploadCacheService->getRecords(CacheHelper::KEY_SITEMAP, $request);
     }
 
-    public function getUploadsLastPageNo()
+    public function getUploadsLastPageNo(): int
     {
         return $this->uploadCacheService->getLastPageNo(CacheHelper::KEY_SITEMAP);
     }
 
-    public function latestUploads()
+    public function latestUploads(): Collection
     {
         return $this->uploadCacheService->getLatest(CacheHelper::KEY_SITEMAP);
     }
 
-    public function getPages(Request $request)
+    public function getPages(Request $request): LengthAwarePaginator
     {
         return $this->pageCacheService->getRecords(CacheHelper::KEY_SITEMAP, $request);
     }
 
-    public function getPagesLastPageNo()
+    public function getPagesLastPageNo(): int
     {
         return $this->pageCacheService->getLastPageNo(CacheHelper::KEY_SITEMAP);
     }

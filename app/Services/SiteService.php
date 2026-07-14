@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Services;
 
 use App\Helpers\CacheHelper;
@@ -12,15 +13,15 @@ use App\Models\Theme;
 use App\Services\Cache\GoogleAdsenceCacheService;
 use App\Services\Cache\MenuCacheService;
 use App\Services\Cache\ThemeCacheService;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 
 class SiteService
 {
-    protected int $cachedTTL = 300;
-    protected MenuCacheService $menuCacheService;
-    protected ThemeCacheService $themeCacheService;
-
-    protected GoogleAdsenceCacheService $googleAdsenceCacheService;
+    private int $cachedTTL = 300;
+    private MenuCacheService $menuCacheService;
+    private ThemeCacheService $themeCacheService;
+    private GoogleAdsenceCacheService $googleAdsenceCacheService;
 
     public function __construct(
         MenuCacheService $menuCacheService,
@@ -37,7 +38,7 @@ class SiteService
         return $this->menuCacheService->getMenuItemBySlug(CacheHelper::KEY_LAYOUT, $slug, $this->cachedTTL);
     }
 
-    public function themes()
+    public function themes(): Collection
     {
         return $this->themeCacheService->getThemes(
             CacheHelper::KEY_LAYOUT,
@@ -45,7 +46,7 @@ class SiteService
         );
     }
 
-    public function themeHeader()
+    public function themeHeader(): Collection
     {
         $labels = [
             ThemeHelper::OPTION_GOOGLE_SEARCH_CONSOLE_HEADER,
@@ -61,7 +62,7 @@ class SiteService
         );
     }
 
-    public function themeBody()
+    public function themeBody(): Collection
     {
         $labels = [
             ThemeHelper::OPTION_GOOGLE_TAG_MANAGER_BODY,
@@ -75,7 +76,7 @@ class SiteService
         );
     }
 
-    public function themeGoogleAdCLientId()
+    public function themeGoogleAdCLientId(): Theme
     {
         return $this->themeCacheService->getThemeByGroupAndLabel(
             CacheHelper::KEY_LAYOUT,
@@ -85,7 +86,7 @@ class SiteService
         );
     }
 
-    public function getGoogleAdsence(Request $request)
+    public function getGoogleAdsence(Request $request): Collection
     {
         $type     = $request->input("type", GoogleAdsenceHelper::TYPE_SECTION);
         $position = $request->input("position", GoogleAdsenceHelper::POSITION_TOP);

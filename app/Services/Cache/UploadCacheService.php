@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Services\Cache;
 
 use App\Helpers\CacheHelper;
@@ -6,9 +7,10 @@ use App\Helpers\CacheServerHelper;
 use App\Models\Upload;
 use App\Models\UploadCategory;
 use App\Models\UploadTag;
-use App\Services\Cache\UploadCategoryCacheService;
-use App\Services\Cache\UploadTagCacheService;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\CursorPaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class UploadCacheService
 {
@@ -20,8 +22,8 @@ class UploadCacheService
     private string $mainTag   = CacheHelper::TAG_UPLOAD;
     private string $secondKey = CacheHelper::KEY_UPLOAD;
 
-    public UploadCategoryCacheService $uploadCategoryCacheService;
-    public UploadTagCacheService $uploadTagCacheService;
+    private UploadCategoryCacheService $uploadCategoryCacheService;
+    private UploadTagCacheService $uploadTagCacheService;
 
     public function __construct(UploadCategoryCacheService $uploadCategoryCacheService, UploadTagCacheService $uploadTagCacheService)
     {
@@ -42,12 +44,12 @@ class UploadCacheService
         CacheServerHelper::clearCachedByTag([CacheHelper::TAG_SITEMAP, $this->mainTag]);
     }
 
-    private function getPerPage(int | null $perPage = null): int
+    private function getPerPage(?int $perPage = null): int
     {
         return $perPage ?? $this->perPage;
     }
 
-    public function dbLastPageNo(int | null $perPage = null): int
+    public function dbLastPageNo(?int $perPage = null): int
     {
         $perPage = $perPage ?? $this->getPerPage();
         return (int) ceil(Upload::where('is_active', true)->count() / $perPage);
@@ -63,7 +65,7 @@ class UploadCacheService
         ])->where('is_active', true)->where("slug", $slug)->firstOrFail();
     }
 
-    public function dbFallbackRecords(int $poolLimit = 35, int $limit = 15)
+    public function dbFallbackRecords(int $poolLimit = 35, int $limit = 15): Collection
     {
         $latestIds = Upload::query()
             ->where('is_active', true)
@@ -82,7 +84,7 @@ class UploadCacheService
             ->get();
     }
 
-    public function dbRecords(Request | null $request, UploadCategory | UploadTag | null $filterModel = null, int | null $perPage = null, bool $useCursurPagination = false)
+    public function dbRecords(?Request $request, UploadCategory|UploadTag|null $filterModel = null, ?int $perPage = null, bool $useCursurPagination = false): LengthAwarePaginator|CursorPaginator
     {
         $request ??= new Request();
 
@@ -175,7 +177,7 @@ class UploadCacheService
             ->appends($request->all());
     }
 
-    public function dbRecordsLimit(Request | null $request, UploadCategory | UploadTag | null $filterModel = null, int $limit = 15)
+    public function dbRecordsLimit(?Request $request, UploadCategory|UploadTag|null $filterModel = null, int $limit = 15): Collection
     {
         $request ??= new Request();
 
@@ -258,7 +260,7 @@ class UploadCacheService
             ->get();
     }
 
-    public function dbLatest(int | null $limit = null)
+    public function dbLatest(?int $limit = null): Collection
     {
         $uploads = Upload::where('is_active', true)->orderBy('id', 'desc');
 
@@ -298,7 +300,7 @@ class UploadCacheService
         return (int) $lastPage;
     }
 
-    public function getLatest(string $key, int | null $limit = null)
+    public function getLatest(string $key, ?int $limit = null): Collection
     {
         $cacheKey = CacheHelper::cacheKeyGenerateLatestUpload(
             $key,
@@ -324,7 +326,7 @@ class UploadCacheService
         return $records;
     }
 
-    public function getRecords(string $key, Request | null $request, UploadCategory | UploadTag | null $filterModel = null, int | null $perPage = null, bool $useCursurPagination = false, ?int $cachedTTL = null)
+    public function getRecords(string $key, ?Request $request, UploadCategory|UploadTag|null $filterModel = null, ?int $perPage = null, bool $useCursurPagination = false, ?int $cachedTTL = null): LengthAwarePaginator|CursorPaginator
     {
         $cacheKey = CacheHelper::cacheKeyGenerateUpload(
             $key,
@@ -352,7 +354,7 @@ class UploadCacheService
         return $records;
     }
 
-    public function getRecordsLimit(string $key, Request | null $request, UploadCategory | UploadTag | null $filterModel = null, int $limit = 15, ?int $cachedTTL = null)
+    public function getRecordsLimit(string $key, ?Request $request, UploadCategory|UploadTag|null $filterModel = null, int $limit = 15, ?int $cachedTTL = null): Collection
     {
         $cacheKey = CacheHelper::cacheKeyGenerateUpload(
             $key,
@@ -385,7 +387,7 @@ class UploadCacheService
         return $records;
     }
 
-    public function getFallbackRecords(string $key, int $poolLimit = 35, int $limit = 15, int | null $cachedTTL = null)
+    public function getFallbackRecords(string $key, int $poolLimit = 35, int $limit = 15, ?int $cachedTTL = null): Collection
     {
         $cachedTTL = $cachedTTL ?? $this->cachedTTL;
 
@@ -410,7 +412,7 @@ class UploadCacheService
         return $records;
     }
 
-    public function getRecord(string $key, string $slug, int $cachedTTL): Upload
+    public function getRecord(string $key, string $slug, ?int $cachedTTL = null): Upload
     {
         $cachedTTL = $cachedTTL ?? $this->cachedTTL;
 

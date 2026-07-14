@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Helpers;
 
 use App\Models\Menu;
@@ -64,205 +65,166 @@ class CacheHelper
     public const TAG_MENU             = 'menu';
     public const TAG_GOOGLE_ADSENCE   = 'google-adsence';
 
-    public static function cacheKeyGenerateSingleRecordById(string $key, string $secondKey, string | int $id)
+    public static function cacheKeyGenerateSingleRecordById(string $key, string $secondKey, string|int $id): string
     {
-        return "{$key}:{$secondKey}:" . CacheHelper::KEY_BY_ID . ":{$id}";
+        return self::baseKey($key, $secondKey) . ':' . self::KEY_BY_ID . ":{$id}";
     }
 
-    public static function cacheKeyGenerateSingleRecordBySlug(string $key, string $secondKey, string $slug)
+    public static function cacheKeyGenerateSingleRecordBySlug(string $key, string $secondKey, string $slug): string
     {
-        return "{$key}:{$secondKey}:" . CacheHelper::KEY_BY_SLUG . ":{$slug}";
+        return self::baseKey($key, $secondKey) . ':' . self::KEY_BY_SLUG . ":{$slug}";
     }
 
-    public static function cacheKeyGenerateSingleRecordBySlugTree(string $key, string $secondKey, string $slugTree)
+    public static function cacheKeyGenerateSingleRecordBySlugTree(string $key, string $secondKey, string $slugTree): string
     {
         $safeSlugTreeForCache = str_replace('/', '_', trim($slugTree, '/'));
-        return "{$key}:{$secondKey}:" . CacheHelper::KEY_BY_SLUG_TREE . ":{$safeSlugTreeForCache}";
+
+        return self::baseKey($key, $secondKey) . ':' . self::KEY_BY_SLUG_TREE . ":{$safeSlugTreeForCache}";
     }
 
-    public static function cacheKeyGenerateSingleRecordByUseAs(string $key, string $secondKey, string $useAs)
+    public static function cacheKeyGenerateSingleRecordByUseAs(string $key, string $secondKey, string $useAs): string
     {
-        return "{$key}:{$secondKey}:" . CacheHelper::KEY_BY_USE_AS . ":{$useAs}";
+        return self::baseKey($key, $secondKey) . ':' . self::KEY_BY_USE_AS . ":{$useAs}";
     }
 
-    public static function cacheKeyGenerateForLastPageNo(string $key, string $secondKey)
+    public static function cacheKeyGenerateForLastPageNo(string $key, string $secondKey): string
     {
-        return "{$key}:{$secondKey}:" . CacheHelper::KEY_LAST_PAGE_NO;
+        return self::baseKey($key, $secondKey) . ':' . self::KEY_LAST_PAGE_NO;
     }
 
-    public static function cacheKeyGenerateFallbackUpload(string $key, string $secondKey)
+    public static function cacheKeyGenerateFallbackUpload(string $key, string $secondKey): string
     {
-        return "{$key}:{$secondKey}:" . CacheHelper::KEY_FALLBACK;
+        return self::baseKey($key, $secondKey) . ':' . self::KEY_FALLBACK;
     }
 
-    public static function cacheKeyGenerateForRecordsFilter(string $key, string $secondKey, Request $request)
+    public static function cacheKeyGenerateForRecordsFilter(string $key, string $secondKey, Request $request): string
     {
-        $cacheKey = "{$key}:{$secondKey}";
-        if ($request->input()) {
-            $cacheData = $request->except([
-                '_token',
-            ]);
-
-            ksort($cacheData);
-
-            $cacheKey .= ":" . md5(json_encode($cacheData));
-        }
-        return $cacheKey;
+        return self::baseKey($key, $secondKey) . self::requestHashSuffix($request);
     }
 
-    public static function cacheKeyGenerateLatestUpload(string $key, string $secondKey, int | null $limit = null)
+    public static function cacheKeyGenerateLatestUpload(string $key, string $secondKey, ?int $limit = null): string
     {
-        $cacheKey = "{$key}:{$secondKey}:" . CacheHelper::KEY_LATEST;
+        $cacheKey = self::baseKey($key, $secondKey) . ':' . self::KEY_LATEST;
 
         if ($limit) {
-            $cacheKey .= ":" . CacheHelper::KEY_LIMIT . ":{$limit}";
+            $cacheKey .= ':' . self::KEY_LIMIT . ":{$limit}";
         }
+
         return $cacheKey;
     }
 
-    public static function cacheKeyGenerateUpload(string $key, string $secondKey, Request | null $request, UploadCategory | UploadTag | null $filterModel = null, int | null $perPage = null)
+    public static function cacheKeyGenerateUpload(string $key, string $secondKey, ?Request $request, UploadCategory|UploadTag|null $filterModel = null, ?int $perPage = null): string
     {
-        $cacheKey = "{$key}:{$secondKey}";
-        $cacheKey .= ":" . CacheHelper::KEY_UPLOAD;
-
-        if ($filterModel instanceof UploadCategory && $filterModel && $filterModel?->id) {
-            $cacheKey .= ":" . CacheHelper::KEY_UPLOAD_CATEGOERY . ":{$filterModel?->slug}";
-        }
-
-        if ($filterModel instanceof UploadTag && $filterModel && $filterModel?->id) {
-            $cacheKey .= ":" . CacheHelper::KEY_UPLOAD_TAG . ":{$filterModel?->slug}";
-        }
-
-        if ($request->input()) {
-            $cacheData = $request->except([
-                '_token',
-            ]);
-
-            ksort($cacheData);
-
-            $cacheKey .= ":" . md5(json_encode($cacheData));
-        }
+        $cacheKey = self::uploadFilterBaseKey($key, $secondKey, $filterModel, $request);
 
         if ($perPage) {
-
-            $cacheKey .= ":" . CacheHelper::KEY_PER_PAGE . "{$perPage}";
+            $cacheKey .= ':' . self::KEY_PER_PAGE . "{$perPage}";
         }
+
         return $cacheKey;
     }
 
-    public static function cacheKeyGenerateUploadLimit(string $key, string $secondKey, Request | null $request, UploadCategory | UploadTag | null $filterModel = null, int | null $limit = null)
+    public static function cacheKeyGenerateUploadLimit(string $key, string $secondKey, ?Request $request, UploadCategory|UploadTag|null $filterModel = null, ?int $limit = null): string
     {
-        $cacheKey = "{$key}:{$secondKey}";
-        $cacheKey .= ":" . CacheHelper::KEY_UPLOAD;
-
-        if ($filterModel instanceof UploadCategory && $filterModel && $filterModel?->id) {
-            $cacheKey .= ":" . CacheHelper::KEY_UPLOAD_CATEGOERY . ":{$filterModel?->slug}";
-        }
-
-        if ($filterModel instanceof UploadTag && $filterModel && $filterModel?->id) {
-            $cacheKey .= ":" . CacheHelper::KEY_UPLOAD_TAG . ":{$filterModel?->slug}";
-        }
-
-        if ($request->input()) {
-            $cacheData = $request->except([
-                '_token',
-            ]);
-
-            ksort($cacheData);
-
-            $cacheKey .= ":" . md5(json_encode($cacheData));
-        }
+        $cacheKey = self::uploadFilterBaseKey($key, $secondKey, $filterModel, $request);
 
         if ($limit) {
-
-            $cacheKey .= ":" . CacheHelper::KEY_LIMIT . "{$limit}";
-        }
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateSingleRecordByMenuTypeCode(string $key, string $secondKey, string $menuTypeCode)
-    {
-        $cacheKey = "{$key}:{$secondKey}";
-
-        $cacheKey .= ":" . CacheHelper::KEY_BY_MENU_TYPE_CODE . ":{$menuTypeCode}";
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateSingleMenuItemBySlug(string $key, string $secondKey, string $slug)
-    {
-        $cacheKey = "{$key}:{$secondKey}";
-
-        $cacheKey .= ":" . CacheHelper::KEY_MENU_ITEM;
-
-        $cacheKey .= ":" . CacheHelper::KEY_BY_SLUG . ":{$slug}";
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateSingleMenuItems(string $key, string $secondKey, Menu $menu, MenuItem | null $menuItem = null)
-    {
-        $cacheKey = "{$key}:{$secondKey}";
-
-        if ($menu && $menu?->id) {
-            $cacheKey .= ":" . CacheHelper::KEY_MENU . ":{$menu?->slug}";
+            $cacheKey .= ':' . self::KEY_LIMIT . "{$limit}";
         }
 
-        if ($menuItem && $menuItem?->id) {
-            $cacheKey .= ":" . CacheHelper::KEY_MENU_ITEM . ":{$menuItem?->slug}";
+        return $cacheKey;
+    }
+
+    public static function cacheKeyGenerateSingleRecordByMenuTypeCode(string $key, string $secondKey, string $menuTypeCode): string
+    {
+        return self::baseKey($key, $secondKey) . ':' . self::KEY_BY_MENU_TYPE_CODE . ":{$menuTypeCode}";
+    }
+
+    public static function cacheKeyGenerateSingleMenuItemBySlug(string $key, string $secondKey, string $slug): string
+    {
+        return self::baseKey($key, $secondKey)
+            . ':' . self::KEY_MENU_ITEM
+            . ':' . self::KEY_BY_SLUG . ":{$slug}";
+    }
+
+    public static function cacheKeyGenerateSingleMenuItems(string $key, string $secondKey, Menu $menu, ?MenuItem $menuItem = null): string
+    {
+        $cacheKey = self::baseKey($key, $secondKey);
+
+        if ($menu->id) {
+            $cacheKey .= ':' . self::KEY_MENU . ":{$menu->slug}";
         }
 
-        $cacheKey .= ":" . CacheHelper::KEY_MENU_ITEM;
+        if ($menuItem?->id) {
+            $cacheKey .= ':' . self::KEY_MENU_ITEM . ":{$menuItem->slug}";
+        }
+
+        $cacheKey .= ':' . self::KEY_MENU_ITEM;
 
         return $cacheKey;
     }
 
-    public static function cacheKeyGenerateThemes(string $key, string $secondKey)
+    public static function cacheKeyGenerateThemes(string $key, string $secondKey): string
     {
-        $cacheKey = "{$key}:{$secondKey}";
-
-        $cacheKey .= ":" . CacheHelper::KEY_THEMES;
-
-        return $cacheKey;
+        return self::baseKey($key, $secondKey) . ':' . self::KEY_THEMES;
     }
 
-    public static function cacheKeyGenerateThemesByGroupAndLabels(string $key, string $secondKey, string $group, array $labels)
+    public static function cacheKeyGenerateThemesByGroupAndLabels(string $key, string $secondKey, string $group, array $labels): string
     {
-        $cacheKey = "{$key}:{$secondKey}";
-
-        $cacheKey .= ":" . CacheHelper::KEY_GROUP . ":{$group}";
-
-        $cacheKey .= ":" . CacheHelper::KEY_LABEL . ":" . (
-            is_array($labels) ? implode(",", $labels) : $labels
-        );
-
-        $cacheKey .= ":" . CacheHelper::KEY_THEMES;
-
-        return $cacheKey;
+        return self::baseKey($key, $secondKey)
+            . ':' . self::KEY_GROUP . ":{$group}"
+            . ':' . self::KEY_LABEL . ':' . implode(',', $labels)
+            . ':' . self::KEY_THEMES;
     }
 
-    public static function cacheKeyGenerateThemesByGroupAndLabel(string $key, string $secondKey, string $group, string $label)
+    public static function cacheKeyGenerateThemesByGroupAndLabel(string $key, string $secondKey, string $group, string $label): string
     {
-        $cacheKey = "{$key}:{$secondKey}";
-
-        $cacheKey .= ":" . CacheHelper::KEY_GROUP . ":{$group}";
-        $cacheKey .= ":" . CacheHelper::KEY_LABEL . ":{$label}";
-
-        $cacheKey .= ":" . CacheHelper::KEY_THEME;
-
-        return $cacheKey;
+        return self::baseKey($key, $secondKey)
+            . ':' . self::KEY_GROUP . ":{$group}"
+            . ':' . self::KEY_LABEL . ":{$label}"
+            . ':' . self::KEY_THEME;
     }
 
-    public static function cacheKeyGenerateGoogleAdsencesByTypeAndPosition(string $key, string $secondKey, string $type, string $position)
+    public static function cacheKeyGenerateGoogleAdsencesByTypeAndPosition(string $key, string $secondKey, string $type, string $position): string
     {
-        $cacheKey = "{$key}:{$secondKey}";
-
-        $cacheKey .= ":" . CacheHelper::KEY_TYPE . ":{$type}";
-        $cacheKey .= ":" . CacheHelper::KEY_POSITION . ":{$position}";
-
-        $cacheKey .= ":" . CacheHelper::KEY_GOOGLE_ADSENCE;
-
-        return $cacheKey;
+        return self::baseKey($key, $secondKey)
+            . ':' . self::KEY_TYPE . ":{$type}"
+            . ':' . self::KEY_POSITION . ":{$position}"
+            . ':' . self::KEY_GOOGLE_ADSENCE;
     }
 
+    private static function baseKey(string $key, string $secondKey): string
+    {
+        return "{$key}:{$secondKey}";
+    }
+
+    private static function uploadFilterBaseKey(string $key, string $secondKey, UploadCategory|UploadTag|null $filterModel, ?Request $request): string
+    {
+        $cacheKey = self::baseKey($key, $secondKey) . ':' . self::KEY_UPLOAD;
+
+        if ($filterModel instanceof UploadCategory && $filterModel->id) {
+            $cacheKey .= ':' . self::KEY_UPLOAD_CATEGOERY . ":{$filterModel->slug}";
+        }
+
+        if ($filterModel instanceof UploadTag && $filterModel->id) {
+            $cacheKey .= ':' . self::KEY_UPLOAD_TAG . ":{$filterModel->slug}";
+        }
+
+        return $cacheKey . self::requestHashSuffix($request);
+    }
+
+    private static function requestHashSuffix(?Request $request): string
+    {
+        if (! $request?->input()) {
+            return '';
+        }
+
+        $cacheData = $request->except([
+            '_token',
+        ]);
+
+        ksort($cacheData);
+
+        return ':' . md5(json_encode($cacheData));
+    }
 }

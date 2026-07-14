@@ -2,20 +2,21 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\feedsService;
+use App\Services\FeedsService;
+use Illuminate\Http\Response;
 
 class FeedsController extends Controller
 {
-    protected feedsService $feedsService;
+    private FeedsService $feedsService;
 
-    public function __construct(feedsService $feedsService)
+    public function __construct(FeedsService $feedsService)
     {
         $this->feedsService = $feedsService;
     }
 
-    public function uploadCategoryUploads(string $feedType, string $slug)
+    public function uploadCategoryUploads(string $feedType, string $slug): Response
     {
-        if (!in_array($feedType, ['rss', 'atom'])) {
+        if (! in_array($feedType, ['rss', 'atom'], true)) {
             abort(404);
         }
 
@@ -25,13 +26,13 @@ class FeedsController extends Controller
         $uploads = $category->uploads ?? [];
 
         return response()
-            ->view('feeds.upload-category-uploads', compact('uploads', 'category','feedType'))
+            ->view('feeds.upload-category-uploads', compact('uploads', 'category', 'feedType'))
             ->header('Content-Type', $contentType);
     }
 
-    public function uploadTagUploads(string $feedType, string $slug)
+    public function uploadTagUploads(string $feedType, string $slug): Response
     {
-        if (!in_array($feedType, ['rss', 'atom'])) {
+        if (! in_array($feedType, ['rss', 'atom'], true)) {
             abort(404);
         }
 
@@ -40,13 +41,13 @@ class FeedsController extends Controller
         $uploads = $uploadTag->uploads ?? [];
 
         return response()
-            ->view('feeds.upload-tag-uploads', compact('uploads', 'uploadTag','feedType'))
+            ->view('feeds.upload-tag-uploads', compact('uploads', 'uploadTag', 'feedType'))
             ->header('Content-Type', $contentType);
     }
 
-    public function latestUploads(string $feedType)
+    public function latestUploads(string $feedType): Response
     {
-        if (!in_array($feedType, ['rss', 'atom'])) {
+        if (! in_array($feedType, ['rss', 'atom'], true)) {
             abort(404);
         }
 
@@ -58,9 +59,9 @@ class FeedsController extends Controller
             ->header('Content-Type', $contentType);
     }
 
-    public function uploads(string $feedType)
+    public function uploads(string $feedType): Response
     {
-        if (!in_array($feedType, ['rss', 'atom'])) {
+        if (! in_array($feedType, ['rss', 'atom'], true)) {
             abort(404);
         }
 

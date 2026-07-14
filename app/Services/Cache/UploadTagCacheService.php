@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Services\Cache;
 
 use App\Helpers\CacheHelper;
@@ -70,7 +71,7 @@ class UploadTagCacheService
             );
     }
 
-    private function dbRecordBySlugOrId(string | int $slugOrId): UploadTag
+    private function dbRecordBySlugOrId(string|int $slugOrId): UploadTag
     {
         return UploadTag::where('is_active', true)
             ->where(function ($query) use ($slugOrId) {
@@ -96,7 +97,6 @@ class UploadTagCacheService
         );
 
         if ($lastPage === null) {
-
             $lastPage = $this->dbLastPageNo();
 
             CacheServerHelper::cachedData(
@@ -115,7 +115,6 @@ class UploadTagCacheService
 
     public function getRecords(string $key, Request $request, ?int $cachedTTL = null): LengthAwarePaginator
     {
-
         $cacheKey = CacheHelper::cacheKeyGenerateForRecordsFilter(
             $key,
             $this->secondKey,
@@ -131,7 +130,6 @@ class UploadTagCacheService
         );
 
         if ($records === null) {
-
             $records = $this->dbRecords(
                 $request
             );
@@ -152,7 +150,6 @@ class UploadTagCacheService
 
     public function getRecordBySlug(string $key, string $slug, ?int $cachedTTL = null): UploadTag
     {
-
         $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlug(
             $key,
             $this->secondKey,
@@ -168,7 +165,6 @@ class UploadTagCacheService
         );
 
         if (! $record) {
-
             $record = $this->dbRecordBySlugOrId(
                 $slug
             );
@@ -187,9 +183,8 @@ class UploadTagCacheService
         return $record;
     }
 
-    public function getRecordById(string $key, string | int $id, ?int $cachedTTL = null): UploadTag
+    public function getRecordById(string $key, string|int $id, ?int $cachedTTL = null): UploadTag
     {
-
         $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordById(
             $key,
             $this->secondKey,
@@ -205,7 +200,6 @@ class UploadTagCacheService
         );
 
         if (! $record) {
-
             $record = $this->dbRecordBySlugOrId(
                 $id
             );

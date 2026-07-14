@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Services;
 
 use App\Helpers\CacheHelper;
@@ -7,18 +8,19 @@ use App\Models\UploadTag;
 use App\Services\Cache\UploadCacheService;
 use App\Services\Cache\UploadCategoryCacheService;
 use App\Services\Cache\UploadTagCacheService;
+use Illuminate\Database\Eloquent\Collection;
 
 class FeedsService
 {
-    public UploadCacheService $uploadCacheService;
-    public UploadTagCacheService $uploadTagCacheService;
-    public UploadCategoryCacheService $uploadCategoryCacheService;
+    private UploadCacheService $uploadCacheService;
+    private UploadTagCacheService $uploadTagCacheService;
+    private UploadCategoryCacheService $uploadCategoryCacheService;
 
     public function __construct(UploadCacheService $uploadCacheService, UploadCategoryCacheService $uploadCategoryCacheService, UploadTagCacheService $uploadTagCacheService)
     {
         $this->uploadCacheService         = $uploadCacheService;
         $this->uploadCategoryCacheService = $uploadCategoryCacheService;
-        $this->uploadTagCacheService = $uploadTagCacheService;
+        $this->uploadTagCacheService      = $uploadTagCacheService;
     }
 
     public function viewContentType(string $feedType = 'rss'): string
@@ -36,12 +38,12 @@ class FeedsService
         return $this->uploadTagCacheService->getRecordBySlug(CacheHelper::KEY_FEED, $slug);
     }
 
-    public function latest()
+    public function latest(): Collection
     {
         return $this->uploadCacheService->getLatest(CacheHelper::KEY_FEED);
     }
 
-    public function uploads()
+    public function uploads(): Collection
     {
         return $this->latest();
     }

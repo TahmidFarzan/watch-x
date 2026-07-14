@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Services;
 
 use App\Helpers\CacheHelper;
@@ -11,16 +12,19 @@ use App\Services\Cache\PageCacheService;
 use App\Services\Cache\UploadCacheService;
 use App\Services\Cache\UploadCategoryCacheService;
 use App\Services\Cache\UploadTagCacheService;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\CursorPaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class PageService
 {
-    protected int $cachedTTL = 300;
+    private int $cachedTTL = 300;
 
-    public UploadCacheService $uploadCacheService;
-    public UploadCategoryCacheService $uploadCategoryCacheService;
-    public UploadTagCacheService $uploadTagCacheService;
-    public PageCacheService $pageCacheService;
+    private UploadCacheService $uploadCacheService;
+    private UploadCategoryCacheService $uploadCategoryCacheService;
+    private UploadTagCacheService $uploadTagCacheService;
+    private PageCacheService $pageCacheService;
 
     public function __construct(UploadCacheService $uploadCacheService, UploadCategoryCacheService $uploadCategoryCacheService, UploadTagCacheService $uploadTagCacheService, PageCacheService $pageCacheService)
     {
@@ -32,7 +36,6 @@ class PageService
 
     public function page(string $slugTree): Page
     {
-
         return $this->pageCacheService->getRecordBySlugTree(CacheHelper::KEY_PAGE, $slugTree, $this->cachedTTL);
     }
 
@@ -66,22 +69,22 @@ class PageService
         return $this->uploadCacheService->getRecord(CacheHelper::KEY_PAGE, $slug, $this->cachedTTL);
     }
 
-    public function uploads(Request $request, $useCursurPagination = false)
+    public function uploads(Request $request, bool $useCursurPagination = false): LengthAwarePaginator|CursorPaginator
     {
         return $this->uploadCacheService->getRecords(CacheHelper::KEY_PAGE, $request, null, 15, $useCursurPagination, $this->cachedTTL);
     }
 
-    public function uploadCategoryUploads(Request $request, UploadCategory $uploadCategory)
+    public function uploadCategoryUploads(Request $request, UploadCategory $uploadCategory): LengthAwarePaginator
     {
         return $this->uploadCacheService->getRecords(CacheHelper::KEY_PAGE, $request, $uploadCategory, 15, false, $this->cachedTTL);
     }
 
-    public function uploadTagUploads(Request $request, UploadTag $uploadTag)
+    public function uploadTagUploads(Request $request, UploadTag $uploadTag): LengthAwarePaginator
     {
         return $this->uploadCacheService->getRecords(CacheHelper::KEY_PAGE, $request, $uploadTag, 15, false, $this->cachedTTL);
     }
 
-    public function homePopularUploads()
+    public function homePopularUploads(): Collection
     {
         $limit     = 15;
         $poolLimit = 35;
@@ -105,7 +108,7 @@ class PageService
         return $result;
     }
 
-    public function homeLatestAddedUploads()
+    public function homeLatestAddedUploads(): Collection
     {
         $limit     = 14;
         $poolLimit = 35;
@@ -129,7 +132,7 @@ class PageService
         return $result;
     }
 
-    public function homeTrendingUploads()
+    public function homeTrendingUploads(): Collection
     {
         $limit     = 16;
         $poolLimit = 35;
@@ -153,7 +156,7 @@ class PageService
         return $result;
     }
 
-    public function homeLatestReleaseUploads()
+    public function homeLatestReleaseUploads(): Collection
     {
         $limit     = 16;
         $poolLimit = 35;
@@ -177,11 +180,12 @@ class PageService
         return $result;
     }
 
-    public function homeAllUploads(Request $request)
+    public function homeAllUploads(Request $request): LengthAwarePaginator|CursorPaginator
     {
         $useCursurPagination = $request->boolean('cursor_pagination') || $request->filled('cursor');
-        $perPage   = (int) $request->input('per_page', 16);
-        return $this->uploadCacheService->getRecords(CacheHelper::KEY_PAGE_HOME, $request, null ,$perPage, $useCursurPagination, $this->cachedTTL);
+        $perPage = (int) $request->input('per_page', 16);
+
+        return $this->uploadCacheService->getRecords(CacheHelper::KEY_PAGE_HOME, $request, null, $perPage, $useCursurPagination, $this->cachedTTL);
     }
 
     public function uploadHitCounterCalculate(Upload $upload): void
@@ -195,7 +199,7 @@ class PageService
         }
     }
 
-    private function homeFallbackUploads($limit = 15, $poolLimit = 35)
+    private function homeFallbackUploads(int $limit = 15, int $poolLimit = 35): Collection
     {
         return $this->uploadCacheService->getFallbackRecords(CacheHelper::KEY_PAGE_HOME, $poolLimit, $limit, $this->cachedTTL);
     }
