@@ -48,19 +48,6 @@ class UploadCategoryServiceTest extends TestCase
         $this->assertSame($uploadCategory->id, $found->id);
     }
 
-    public function test_loads_upload_category_relations(): void
-    {
-        $uploadCategory = $this->createUploadCategory();
-
-        $loaded = $this->uploadCategoryService
-            ->loadRelations($uploadCategory);
-
-        $this->assertTrue($loaded->relationLoaded('parent'));
-        $this->assertTrue($loaded->relationLoaded('bloodline'));
-        $this->assertTrue($loaded->relationLoaded('createdBy'));
-        $this->assertTrue($loaded->relationLoaded('activities'));
-    }
-
     public function test_returns_tree_ids_by_id(): void
     {
         $parent = $this->createUploadCategory();

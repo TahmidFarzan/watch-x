@@ -43,7 +43,7 @@ class ActivityLogServiceTest extends TestCase
     {
         $activityLog = $this->createActivityLog();
 
-        $loaded = $this->activityLogService->loadRelations($activityLog);
+
 
         $this->assertTrue($loaded->relationLoaded('causer'));
         $this->assertTrue($loaded->relationLoaded('subject'));

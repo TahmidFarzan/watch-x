@@ -40,7 +40,6 @@ class MenuController extends Controller
     public function details(string $slug)
     {
         $menu = $this->menuService->findBySlug($slug);
-        $menu = $this->menuService->loadRelations($menu);
 
         Gate::authorize('view', $menu);
 
@@ -63,7 +62,6 @@ class MenuController extends Controller
     public function edit(string $slug)
     {
         $menu = $this->menuService->findBySlug($slug);
-        $menu = $this->menuService->loadRelations($menu);
 
         Gate::authorize('update', $menu);
 
@@ -148,7 +146,6 @@ class MenuController extends Controller
         $menu = $this->menuService->findBySlug($menuSlug);
 
         $menuItem = $this->menuItemService->findBySlug($menu, $slug);
-        $menuItem = $this->menuItemService->loadRelations($menuItem);
 
         Gate::authorize('view', $menuItem);
 
@@ -177,7 +174,6 @@ class MenuController extends Controller
         $menu = $this->menuService->findBySlug($menuSlug);
 
         $menuItem = $this->menuItemService->findBySlug($menu, $slug);
-        $menuItem = $this->menuItemService->loadRelations($menuItem);
 
         Gate::authorize('update', $menuItem);
 

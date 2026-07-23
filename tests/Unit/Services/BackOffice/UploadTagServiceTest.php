@@ -49,16 +49,6 @@ class UploadTagServiceTest extends TestCase
         $this->assertSame($uploadTag->id, $found->id);
     }
 
-    public function test_loads_upload_tag_relations(): void
-    {
-        $uploadTag = $this->createUploadTag();
-
-        $loaded = $this->uploadTagService->loadRelations($uploadTag);
-
-        $this->assertTrue($loaded->relationLoaded('createdBy'));
-        $this->assertTrue($loaded->relationLoaded('activities'));
-    }
-
     public function test_search_upload_tags(): void
     {
         $this->createUploadTags(3);

@@ -17,6 +17,10 @@ use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use App\Observers\UploadDownloadResolutionObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 
+use Spatie\Activitylog\Models\Activity;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
+
+
 #[UsePolicy(UploadDownloadResolutionPolicy::class)]
 #[ObservedBy([UploadDownloadResolutionObserver::class])]
 class UploadDownloadResolution extends Model
@@ -63,7 +67,7 @@ class UploadDownloadResolution extends Model
                 'slug',
                 'brief',
                 'updated_at',
-                
+
             ])
             ->useLogName('Upload Download Resolution')
             ->setDescriptionForEvent(fn(string $eventName) => "The record has been {$eventName}.")
@@ -86,10 +90,9 @@ class UploadDownloadResolution extends Model
         return $this->belongsToMany(Upload::class)->withTimestamps();
     }
 
-    public function updatedBy(): ?User
+    public function latestActivityLog(): MorphOne
     {
-        $latestActivity = $this->activities()->latest()->first();
-        return $latestActivity ? $latestActivity->causer : null;
+        return $this->morphOne(Activity::class, 'subject')->latestOfMany();
     }
 
 }

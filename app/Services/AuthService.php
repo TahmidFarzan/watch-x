@@ -18,33 +18,27 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
-use Spatie\Activitylog\Facades\LogBatch;
 
 class AuthService
 {
     public function authUser(): User
     {
-        return Auth::user();
+        return $this->findBySlug(Auth::user()->slug);
     }
 
-    public function findBySlug($slugOrId): User
+    public function findBySlug(int | string $slugOrId): User
     {
-        return User::where('id', $slugOrId)
-            ->orWhere('slug', $slugOrId)
-            ->firstOrFail();
-    }
-
-    public function loadRelations(User $user): User
-    {
-        $user->load([
+        return User::with([
             'createdBy',
+
             'activities' => fn($query) => $query->latest(),
             'activities.causer',
-        ]);
 
-        $user->updated_by = $user->updatedBy() ?? null;
-
-        return $user;
+            'latestActivityLog',
+            'latestActivityLog.causer',
+        ])->where('id', $slugOrId)
+            ->orWhere('slug', $slugOrId)
+            ->firstOrFail();
     }
 
     public function login(LoginRequest $request): array
@@ -69,14 +63,14 @@ class AuthService
     {
         try {
             $user = User::create([
-                'name'             => $request->name,
-                'email'            => $request->email,
-                'password'         => Hash::make($request->password),
-                'created_by_id'    => null,
+                'name'           => $request->name,
+                'email'          => $request->email,
+                'password'       => Hash::make($request->password),
+                'created_by_id'  => null,
                 'is_super_admin' => false,
-                'is_default'       => false,
-                'created_at'       => now(),
-                'updated_at'       => null,
+                'is_default'     => false,
+                'created_at'     => now(),
+                'updated_at'     => null,
             ]);
 
             event(new Registered($user));

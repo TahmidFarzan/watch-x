@@ -9,7 +9,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Spatie\Activitylog\Facades\LogBatch;
 
 class UploadCategoryService
 {
@@ -26,22 +25,15 @@ class UploadCategoryService
 
     public function findBySlug(string $slug): UploadCategory
     {
-        return UploadCategory::where('slug', $slug)->firstOrFail();
-    }
-
-    public function loadRelations(UploadCategory $uploadCategory): UploadCategory
-    {
-        $uploadCategory->load([
+        return UploadCategory::with([
             'parent',
             'bloodline',
             'createdBy',
             'activities' => fn($query) => $query->latest()->take(5),
             'activities.causer',
-        ]);
-
-        $uploadCategory->updated_by = $uploadCategory->updatedBy() ?? null;
-
-        return $uploadCategory;
+            'latestActivityLog',
+            'latestActivityLog.causer',
+        ])->where('slug', $slug)->firstOrFail();
     }
 
     public function search(Request $request)

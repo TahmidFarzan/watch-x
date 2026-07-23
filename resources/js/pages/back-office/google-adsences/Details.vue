@@ -85,7 +85,7 @@
                                     </li>
                                     <li class="list-group-item">
                                         <strong>Updated By</strong>:
-                                        {{ googleAdsence?.updated_by?.name || 'N/A' }}
+                                        {{ googleAdsence?.latest_activity_log?.causer?.name || 'N/A' }}
                                     </li>
                                 </ul>
                             </div>

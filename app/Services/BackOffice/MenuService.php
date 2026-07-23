@@ -8,8 +8,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
-use Spatie\Activitylog\Facades\LogBatch;
 
 class MenuService
 {
@@ -20,21 +18,17 @@ class MenuService
 
     public function findBySlug(string $slug): Menu
     {
-        return Menu::with(['menuType'])->where('slug', $slug)->firstOrFail();
-    }
-
-    public function loadRelations(Menu $menu): Menu
-    {
-        $menu->load([
+        $menu = Menu::with([
             'createdBy',
             'menuType',
+
             'menuItems'  => fn($query)  => $query->latest()->take(5),
+            'menuItems.parent',
             'activities' => fn($query) => $query->latest()->take(5),
             'activities.causer',
-            'menuItems.parent',
-        ]);
-
-        $menu->updated_by = $menu->updatedBy() ?? null;
+            'latestActivityLog',
+            'latestActivityLog.causer',
+        ])->where('slug', $slug)->firstOrFail();
 
         return $menu;
     }
@@ -79,9 +73,9 @@ class MenuService
             $isCreate = empty($menu->id);
 
             DB::transaction(function () use ($request, $menu, $isCreate) {
-                $menu->name      = $request->input('name');
-                $menu->menu_type_id      = $request->input('menu_type_id');
-                $menu->is_active = (bool) $request->input('is_active');
+                $menu->name         = $request->input('name');
+                $menu->menu_type_id = $request->input('menu_type_id');
+                $menu->is_active    = (bool) $request->input('is_active');
 
                 if ($isCreate) {
                     $menu->created_by_id = $menu->created_by_id ?? Auth::id();

@@ -33,7 +33,6 @@ class UserController extends Controller
     public function details(string $slug)
     {
         $user = $this->service->findBySlug($slug);
-        $user = $this->service->loadRelations($user);
 
         Gate::authorize('view', $user);
 
@@ -55,7 +54,6 @@ class UserController extends Controller
     public function edit(string $slug)
     {
         $user = $this->service->findBySlug($slug);
-        $user = $this->service->loadRelations($user);
 
         Gate::authorize('update', $user);
 

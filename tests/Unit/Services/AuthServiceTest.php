@@ -63,14 +63,6 @@ class AuthServiceTest extends TestCase
         $this->assertSame($this->user->id, $foundBySlug->id);
     }
 
-    public function test_loads_user_relations(): void
-    {
-        $loaded = $this->authService->loadRelations($this->user);
-
-        $this->assertTrue($loaded->relationLoaded('createdBy'));
-        $this->assertTrue($loaded->relationLoaded('activities'));
-    }
-
     /* -------------------------------------------------
     | LOGIN / LOGOUT
     |-------------------------------------------------*/

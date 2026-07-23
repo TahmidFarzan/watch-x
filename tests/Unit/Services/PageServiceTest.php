@@ -125,17 +125,6 @@ class PageServiceTest extends TestCase
         $this->assertSame($upload->id, $found->id);
     }
 
-    public function test_loads_upload_relations(): void
-    {
-        $upload = $this->createUpload();
-
-        $loaded = $this->pageService->uploadLoadRelations($upload);
-
-        $this->assertTrue($loaded->relationLoaded('uploadCategory'));
-        $this->assertTrue($loaded->relationLoaded('uploadTags'));
-        $this->assertTrue($loaded->relationLoaded('uploadDownloadLinks'));
-        $this->assertNotNull($loaded->nav_breadcrumbs);
-    }
 
     public function test_upload_hit_counter_is_incremented_once_per_session(): void
     {

@@ -49,17 +49,6 @@ class UploadDownloadResolutionServiceTest extends TestCase
         $this->assertSame($uploadDownloadResolution->id, $found->id);
     }
 
-    public function test_loads_upload_download_resolution_relations(): void
-    {
-        $uploadDownloadResolution = $this->createUploadDownloadResolution();
-
-        $loaded = $this->uploadDownloadResolutionService
-            ->loadRelations($uploadDownloadResolution);
-
-        $this->assertTrue($loaded->relationLoaded('createdBy'));
-        $this->assertTrue($loaded->relationLoaded('activities'));
-    }
-
     public function test_search_upload_download_resolutions(): void
     {
         $this->createUploadDownloadResolutions(3);

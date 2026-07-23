@@ -9,7 +9,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Spatie\Activitylog\Facades\LogBatch;
 
 class UploadDownloadResolutionService
 {
@@ -20,20 +19,15 @@ class UploadDownloadResolutionService
 
     public function findBySlug(string $slug): UploadDownloadResolution
     {
-        return UploadDownloadResolution::where('slug', $slug)->firstOrFail();
-    }
-
-    public function loadRelations(UploadDownloadResolution $uploadDownloadResolution): UploadDownloadResolution
-    {
-        $uploadDownloadResolution->load([
+        return UploadDownloadResolution::with([
             'createdBy',
+
             'activities' => fn($query) => $query->latest()->take(5),
             'activities.causer',
-        ]);
 
-        $uploadDownloadResolution->updated_by = $uploadDownloadResolution->updatedBy() ?? null;
-
-        return $uploadDownloadResolution;
+            'latestActivityLog',
+            'latestActivityLog.causer',
+        ])->where('slug', $slug)->firstOrFail();
     }
 
     public function search(Request $request): LengthAwarePaginator

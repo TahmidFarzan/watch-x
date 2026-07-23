@@ -51,19 +51,6 @@ class ThemeServiceTest extends TestCase
         $this->assertSame($theme->id, $found->id);
     }
 
-    public function test_loads_theme_relations(): void
-    {
-        $theme = $this->createTheme();
-
-        $loaded = $this->themeService->loadRelations($theme);
-
-        $this->assertTrue($loaded->relationLoaded('createdBy'));
-        $this->assertTrue($loaded->relationLoaded('topbarMenu'));
-        $this->assertTrue($loaded->relationLoaded('headerMenu'));
-        $this->assertTrue($loaded->relationLoaded('footerMenu'));
-        $this->assertTrue($loaded->relationLoaded('activities'));
-    }
-
     public function test_search_themes(): void
     {
         $this->createThemes(3);

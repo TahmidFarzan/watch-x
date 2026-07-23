@@ -6,24 +6,16 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
-use Spatie\Activitylog\Facades\LogBatch;
 use Spatie\Activitylog\Models\Activity;
 
 class ActivityLogService
 {
     public function findById(int $id): Activity
     {
-        return Activity::query()->findOrFail($id);
-    }
-
-    public function loadRelations(Activity $activityLog): Activity
-    {
-        $activityLog->load([
+        return Activity::with([
             'causer',
             'subject',
-        ]);
-
-        return $activityLog;
+        ])->findOrFail($id);
     }
 
     public function search(?string $modelType, ?int $recordId, Request $request)

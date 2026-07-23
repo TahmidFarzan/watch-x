@@ -1,21 +1,20 @@
 <?php
 namespace App\Models;
 
+use App\Observers\UploadTagObserver;
+use App\Policies\UploadTagPolicy;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Traits\LogsActivity;
-
 use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
-
-use App\Policies\UploadTagPolicy;
-use Illuminate\Database\Eloquent\Attributes\UsePolicy;
-
-use App\Observers\UploadTagObserver;
-use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 
 #[UsePolicy(UploadTagPolicy::class)]
 #[ObservedBy([UploadTagObserver::class])]
@@ -39,7 +38,7 @@ class UploadTag extends Model
 
     protected $hidden = [];
 
-    protected $appends = ['public_url', 'is_recent_created',"feeds_rss_url","feeds_atom_url"];
+    protected $appends = ['public_url', 'is_recent_created', "feeds_rss_url", "feeds_atom_url"];
 
     protected $casts = [
         "is_active"  => 'boolean',
@@ -95,19 +94,19 @@ class UploadTag extends Model
         return $url;
     }
 
-    public function getFeedsAtomUrlAttribute() :string
+    public function getFeedsAtomUrlAttribute(): string
     {
         $url = null;
-        if($this->slug){
+        if ($this->slug) {
             $url = route("feeds.upload-tags.uploads", ['feedType' => 'atom', 'slug' => $this?->slug]);
         }
         return $url ?? "";
     }
 
-    public function getFeedsRSSUrlAttribute() :string
+    public function getFeedsRSSUrlAttribute(): string
     {
         $url = null;
-        if($this->slug){
+        if ($this->slug) {
             $url = route("feeds.upload-tags.uploads", ['feedType' => 'rss', 'slug' => $this?->slug]);
         }
         return $url ?? "";
@@ -130,11 +129,9 @@ class UploadTag extends Model
     {
         return $this->belongsToMany(Upload::class)->withTimestamps();
     }
-
-    public function updatedBy(): ?User
+    public function latestActivityLog(): MorphOne
     {
-        $latestActivity = $this->activities()->latest()->first();
-        return $latestActivity ? $latestActivity->causer : null;
+        return $this->morphOne(Activity::class, 'subject')->latestOfMany();
     }
 
     public function navBreadcrumbs(): array

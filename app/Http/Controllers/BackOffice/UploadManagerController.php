@@ -62,7 +62,6 @@ class UploadManagerController extends Controller
     public function uploadCategoryDetails(string $slug)
     {
         $uploadCategory = $this->uploadCategoryService->findBySlug($slug);
-        $uploadCategory = $this->uploadCategoryService->loadRelations($uploadCategory);
 
         Gate::authorize('view', $uploadCategory);
 
@@ -84,7 +83,6 @@ class UploadManagerController extends Controller
     public function uploadCategoryEdit(string $slug)
     {
         $uploadCategory = $this->uploadCategoryService->findBySlug($slug);
-        $uploadCategory = $this->uploadCategoryService->loadRelations($uploadCategory);
 
         Gate::authorize('update', $uploadCategory);
 
@@ -159,7 +157,6 @@ class UploadManagerController extends Controller
     public function uploadTagDetails(string $slug)
     {
         $uploadTag = $this->uploadTagService->findBySlug($slug);
-        $uploadTag = $this->uploadTagService->loadRelations($uploadTag);
 
         Gate::authorize('view', $uploadTag);
 
@@ -276,7 +273,6 @@ class UploadManagerController extends Controller
     public function uploadDownloadResolutionDetails(string $slug)
     {
         $uploadDownloadResolution = $this->uploadDownloadResolutionService->findBySlug($slug);
-        $uploadDownloadResolution = $this->uploadDownloadResolutionService->loadRelations($uploadDownloadResolution);
 
         Gate::authorize('view', $uploadDownloadResolution);
 
@@ -364,7 +360,6 @@ class UploadManagerController extends Controller
     public function uploadDetails(string $slug)
     {
         $upload = $this->uploadService->findBySlug($slug);
-        $upload = $this->uploadService->loadRelations($upload);
 
         Gate::authorize('view', $upload);
 
@@ -386,7 +381,6 @@ class UploadManagerController extends Controller
     public function uploadEdit(string $slug)
     {
         $upload = $this->uploadService->findBySlug($slug);
-        $upload = $this->uploadService->loadRelations($upload);
 
         Gate::authorize('update', $upload);
 
@@ -463,7 +457,6 @@ class UploadManagerController extends Controller
     {
         $upload = $this->uploadService->findBySlug($uploadSlug);
         $uploadDownloadLink = $this->uploadDownloadLinkService->findBySlug($upload,$slug);
-        $uploadDownloadLink = $this->uploadDownloadLinkService->loadRelations($uploadDownloadLink);
 
         Gate::authorize('view', $uploadDownloadLink);
 
@@ -489,7 +482,6 @@ class UploadManagerController extends Controller
     {
         $upload = $this->uploadService->findBySlug($uploadSlug);
         $uploadDownloadLink = $this->uploadDownloadLinkService->findBySlug($upload,$slug);
-        $uploadDownloadLink = $this->uploadDownloadLinkService->loadRelations($uploadDownloadLink);
 
         Gate::authorize('update', $uploadDownloadLink);
 

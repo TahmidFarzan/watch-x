@@ -9,7 +9,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
@@ -157,7 +159,7 @@ class UploadCategory extends Model
     public function getFeedsAtomUrlAttribute(): string
     {
         $url = null;
-        if($this->slug){
+        if ($this->slug) {
             $url = route("feeds.upload-categories.uploads", ['feedType' => 'atom', 'slug' => $this?->slug]);
         }
         return $url ?? "";
@@ -166,7 +168,7 @@ class UploadCategory extends Model
     public function getFeedsRSSUrlAttribute(): string
     {
         $url = null;
-        if($this->slug){
+        if ($this->slug) {
             $url = route("feeds.upload-categories.uploads", ['feedType' => 'rss', 'slug' => $this?->slug]);
         }
         return $url ?? "";
@@ -182,12 +184,11 @@ class UploadCategory extends Model
         return $this->belongsTo(UploadCategory::class);
     }
 
-    public function updatedBy(): ?User
+    public function latestActivityLog(): MorphOne
     {
-        $latestActivity = $this->activities()->latest()->first();
-        return $latestActivity ? $latestActivity->causer : null;
+        return $this->morphOne(Activity::class, 'subject')->latestOfMany();
     }
-
+    
     public function uploads(): HasMany
     {
         return $this->hasMany(Upload::class);

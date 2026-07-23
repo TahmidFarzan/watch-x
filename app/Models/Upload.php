@@ -11,8 +11,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
@@ -46,7 +48,7 @@ class Upload extends Model
 
     protected $hidden = [];
 
-    protected $appends = ["public_url", "is_recent_created", "is_latest_release", "is_popular", "show_hit_count","is_latest_added"];
+    protected $appends = ["public_url", "is_recent_created", "is_latest_release", "is_popular", "show_hit_count", "is_latest_added"];
 
     protected $casts = [
         "is_trending" => 'boolean',
@@ -112,20 +114,19 @@ class Upload extends Model
         $isPopulerThreshold = (int) config('util.upload.populer_after_hit_count_threshold', 1);
 
         return $query->where('hit_count', '>', 0)
-                    ->where('hit_count', '>=',$isPopulerThreshold);
+            ->where('hit_count', '>=', $isPopulerThreshold);
     }
 
     public function scopeLatestRelease($query)
     {
         return $query->whereNotNull('released_date')
-                    ->where('released_date', '>=', now()->subMonth(config("util.upload.latest_release_month_threshold")));
+            ->where('released_date', '>=', now()->subMonth(config("util.upload.latest_release_month_threshold")));
     }
-
 
     public function scopeLatestAdded($query)
     {
         return $query->whereNotNull('created_at')
-                    ->where('created_at', '>=', now()->subDays(config("util.upload.latest_added_days_threshold")));
+            ->where('created_at', '>=', now()->subDays(config("util.upload.latest_added_days_threshold")));
     }
 
     public function getPublicUrlAttribute(): ?string
@@ -137,7 +138,7 @@ class Upload extends Model
         // }
 
         if ($this->slug) {
-            $publicUrl = route("upload", ['uploadCategorySlugTree' => $this->uploadCategory->slug_tree,'slug' => $this->slug,]);
+            $publicUrl = route("upload", ['uploadCategorySlugTree' => $this->uploadCategory->slug_tree, 'slug' => $this->slug]);
         }
 
         return $publicUrl;
@@ -179,7 +180,7 @@ class Upload extends Model
 
     public function getIsLatestAddedAttribute()
     {
-        if(!$this->created_at){
+        if (! $this->created_at) {
             return false;
         }
         return $this->created_at->gte(now()->subDays(config("util.upload.latest_added_days_threshold"))) ?? false;
@@ -205,10 +206,9 @@ class Upload extends Model
         return $this->belongsToMany(UploadTag::class)->withTimestamps();
     }
 
-    public function updatedBy(): ?User
+    public function latestActivityLog(): MorphOne
     {
-        $latestActivity = $this->activities()->latest()->first();
-        return $latestActivity ? $latestActivity->causer : null;
+        return $this->morphOne(Activity::class, 'subject')->latestOfMany();
     }
 
     public function navBreadcrumbs(): array

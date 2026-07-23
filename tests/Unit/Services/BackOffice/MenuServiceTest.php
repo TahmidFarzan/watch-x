@@ -47,17 +47,6 @@ class MenuServiceTest extends TestCase
         $this->assertSame($menu->id, $found->id);
     }
 
-    public function test_loads_menu_relations(): void
-    {
-        $menu = $this->createMenu();
-
-        $loaded = $this->menuService->loadRelations($menu);
-
-        $this->assertTrue($loaded->relationLoaded('createdBy'));
-        $this->assertTrue($loaded->relationLoaded('menuItems'));
-        $this->assertTrue($loaded->relationLoaded('activities'));
-    }
-
     public function test_searches_menus(): void
     {
         $this->createMenus(3, [

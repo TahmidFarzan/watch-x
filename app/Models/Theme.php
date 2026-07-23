@@ -20,6 +20,9 @@ use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
 use InvalidArgumentException;
 
+use Spatie\Activitylog\Models\Activity;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
+
 #[Table('themes')]
 #[Fillable([
     'group',
@@ -171,9 +174,8 @@ class Theme extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function updatedBy(): ?User
+    public function latestActivityLog(): MorphOne
     {
-        $latestActivity = $this->activities()->latest()->first();
-        return $latestActivity ? $latestActivity->causer : null;
+        return $this->morphOne(Activity::class, 'subject')->latestOfMany();
     }
 }

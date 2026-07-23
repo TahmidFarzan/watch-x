@@ -91,7 +91,7 @@ onMounted(async () => {
                                     <li class="list-group-item">
                                         <strong>Menu type</strong>: {{ menu?.menu_type?.name }}
                                     </li>
-                                    
+
                                     <li class="list-group-item">
                                         <strong>Active</strong>: {{ menu?.is_active ? 'Yes' : 'No' }}
                                     </li>
@@ -132,7 +132,7 @@ onMounted(async () => {
                                     </li>
                                     <li class="list-group-item">
                                         <strong>Updated By</strong>:
-                                        {{ menu?.updated_by?.name || 'N/A' }}
+                                        {{ menu?.latest_activity_log?.causer?.name || 'N/A' }}
                                     </li>
                                 </ul>
                             </div>

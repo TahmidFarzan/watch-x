@@ -5,11 +5,9 @@ use App\Http\Requests\ThemeRequest;
 use App\Models\Theme;
 use Exception;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
-use Spatie\Activitylog\Facades\LogBatch;
 
 class ThemeService
 {
@@ -20,23 +18,26 @@ class ThemeService
 
     public function findBySlug(string $slug): Theme
     {
-        return Theme::where('slug', $slug)->firstOrFail();
+        $theme = Theme::with([
+            'createdBy',
+            'activities' => fn($query) => $query->latest()->take(5),
+            'activities.causer',
+            'latestActivityLog',
+            'latestActivityLog.causer',
+        ])->where('slug', $slug)->firstOrFail();
+
+
+        return $theme;
     }
 
     public function findByGroupAndLabel(string $group, string $label): Theme
     {
-        return Theme::where('group', $group)->where('label', $label)->firstOrFail();
-    }
-
-    public function loadRelations(Theme $theme): Theme
-    {
-        $theme->load([
+        $theme = Theme::with([
             'createdBy',
             'activities' => fn($query) => $query->latest()->take(5),
             'activities.causer',
-        ]);
+        ])->where('group', $group)->where('label', $label)->firstOrFail();
 
-        $theme->updated_by = $theme->updatedBy() ?? null;
 
         return $theme;
     }

@@ -20,23 +20,20 @@ class UploadService
 
     public function findBySlug(string $slug): Upload
     {
-        return Upload::where('slug', $slug)->firstOrFail();
-    }
-
-    public function loadRelations(Upload $upload): Upload
-    {
-        $upload->load([
-            "uploadTags",
+        return Upload::with([
+            'uploadTags',
             'uploadCategory',
             'createdBy',
+
             'activities'          => fn($query)          => $query->latest()->take(5),
             'activities.causer',
-            'uploadDownloadLinks' => fn($query) => $query->latest()->take(5),
-            "uploadDownloadLinks.uploadDownloadResolution",
-        ]);
 
-        $upload->updated_by = $upload->updatedBy() ?? null;
-        return $upload;
+            'uploadDownloadLinks' => fn($query) => $query->latest()->take(5),
+            'uploadDownloadLinks.uploadDownloadResolution',
+
+            'latestActivityLog',
+            'latestActivityLog.causer',
+        ])->where('slug', $slug)->firstOrFail();
     }
 
     public function search(Request $request)
@@ -126,7 +123,7 @@ class UploadService
                     $upload->created_by_id = $upload->created_by_id ?? Auth::id();
                 }
 
-                $upload->feature_image_url = $request->input('feature_image_url');
+                $upload->feature_image_url    = $request->input('feature_image_url');
                 $upload->social_thumbnail_url = $request->input('social_thumbnail_url');
 
                 $upload->save();

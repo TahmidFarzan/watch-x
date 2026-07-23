@@ -28,18 +28,13 @@ class GoogleAdsenceService
 
     public function findBySlug(string $slug): GoogleAdsence
     {
-        return GoogleAdsence::where('slug', $slug)->firstOrFail();
-    }
-
-    public function loadRelations(GoogleAdsence $googleAdsence): GoogleAdsence
-    {
-        $googleAdsence->load([
+        $googleAdsence = GoogleAdsence::with([
             'createdBy',
             'activities' => fn($query) => $query->latest()->take(5),
             'activities.causer',
-        ]);
-
-        $googleAdsence->updated_by = $googleAdsence->updatedBy() ?? null;
+            'latestActivityLog',
+            'latestActivityLog.causer',
+        ])->where('slug', $slug)->firstOrFail();
 
         return $googleAdsence;
     }
@@ -94,14 +89,14 @@ class GoogleAdsenceService
             $isNew = ! isset($googleAdsence->id);
 
             DB::transaction(function () use ($request, $googleAdsence, $isNew) {
-                $googleAdsenceClient = $this->themeService->findByGroupAndLabel(ThemeHelper::GROUP_APP,ThemeHelper::OPTION_GOOGLE_ADSENCE_CLIENT_ID);
+                $googleAdsenceClient = $this->themeService->findByGroupAndLabel(ThemeHelper::GROUP_APP, ThemeHelper::OPTION_GOOGLE_ADSENCE_CLIENT_ID);
 
                 $googleAdsence->name                      = $request->input('name');
                 $googleAdsence->slot_id                   = $request->input('slot_id');
                 $googleAdsence->client_id                 = $googleAdsenceClient->value ?? config("util.google-ad.test_client_id");
                 $googleAdsence->type                      = $request->input('type');
                 $googleAdsence->position                  = $request->input('position');
-                $googleAdsence->use_full_width_responsive = $request->boolean('use_full_width_responsive')?true :false;
+                $googleAdsence->use_full_width_responsive = $request->boolean('use_full_width_responsive') ? true : false;
 
                 if ($isNew) {
                     $googleAdsence->created_by_id = $googleAdsence->created_by_id ?? Auth::id();

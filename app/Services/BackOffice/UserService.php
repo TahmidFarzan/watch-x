@@ -19,31 +19,44 @@ class UserService
 
     public function findBySlug(string $slug): User
     {
-        return User::where('slug', $slug)->firstOrFail();
+        return User::with([
+            'userPermissions',
+            'createdBy',
+
+            'activities' => fn($query) => $query->latest(),
+            'activities.causer',
+
+            'latestActivityLog',
+            'latestActivityLog.causer',
+        ])->where('slug', $slug)->firstOrFail();
     }
 
     public function findTrashedBySlug(string $slug): User
     {
-        return User::onlyTrashed()->where('slug', $slug)->firstOrFail();
+        return User::onlyTrashed()->with([
+            'userPermissions',
+            'createdBy',
+
+            'activities' => fn($query) => $query->latest(),
+            'activities.causer',
+
+            'latestActivityLog',
+            'latestActivityLog.causer',
+        ])->where('slug', $slug)->firstOrFail();
     }
 
     public function findWithTrashedBySlug(string $slug): User
     {
-        return User::withTrashed()->where('slug', $slug)->firstOrFail();
-    }
-
-    public function loadRelations(User $user): User
-    {
-        $user->load([
+        return User::withTrashed()->with([
             'userPermissions',
             'createdBy',
+
             'activities' => fn($query) => $query->latest(),
             'activities.causer',
-        ]);
 
-        $user->updatedBy = $user->updatedBy() ?? null;
-
-        return $user;
+            'latestActivityLog',
+            'latestActivityLog.causer',
+        ])->where('slug', $slug)->firstOrFail();
     }
 
     public function search(Request $request)

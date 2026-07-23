@@ -25,12 +25,7 @@ class PageService
 
     public function find(string $slug): Page
     {
-        return Page::where('slug', $slug)->firstOrFail();
-    }
-
-    public function loadRelations(Page $page): Page
-    {
-        $page->load([
+        return Page::with([
             'parent',
             'bloodline',
 
@@ -41,9 +36,7 @@ class PageService
 
             'latestActivityLog',
             'latestActivityLog.causer',
-        ]);
-
-        return $page;
+        ])->where('slug', $slug)->firstOrFail();
     }
 
     public function search(Request $request)
@@ -96,9 +89,9 @@ class PageService
                     $seoKeywords = TagifyHelper::dataStringFormatFull($request->input('seo_keywords'));
                 }
 
-                $page->title       = $request->input('title');
-                $page->brief       = $request->input('brief');
-                $page->parent_id   = $request->input('parent_id');
+                $page->title     = $request->input('title');
+                $page->brief     = $request->input('brief');
+                $page->parent_id = $request->input('parent_id');
 
                 $page->body = $page->is_default ? null : $request->input('body');
 

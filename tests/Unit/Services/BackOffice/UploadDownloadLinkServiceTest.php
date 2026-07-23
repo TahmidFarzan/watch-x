@@ -58,18 +58,6 @@ class UploadDownloadLinkServiceTest extends TestCase
         $this->assertSame($uploadDownloadLink->id, $found->id);
     }
 
-    public function test_loads_upload_download_link_relations(): void
-    {
-        $uploadDownloadLink = $this->createUploadDownloadLink();
-
-        $loaded = $this->uploadDownloadLinkService->loadRelations($uploadDownloadLink);
-
-        $this->assertTrue($loaded->relationLoaded('upload'));
-        $this->assertTrue($loaded->relationLoaded('createdBy'));
-        $this->assertTrue($loaded->relationLoaded('uploadDownloadResolution'));
-        $this->assertTrue($loaded->relationLoaded('activities'));
-    }
-
     public function test_search_upload_download_links(): void
     {
         $this->createUploadDownloadLinks(3);

@@ -41,7 +41,6 @@ class ActivityLogController extends Controller
     public function details(int $id)
     {
         $activityLog = $this->service->findById($id);
-        $activityLog = $this->service->loadRelations($activityLog);
 
         return Inertia::render('back-office/activity-logs/Details', [
             'activityLog' => $activityLog,

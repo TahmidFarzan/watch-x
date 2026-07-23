@@ -33,7 +33,6 @@ class ThemeController extends Controller
     public function details(string $slug)
     {
         $theme = $this->themes->findBySlug($slug);
-        $theme = $this->themes->loadRelations($theme);
 
         Gate::authorize('view', $theme);
 
@@ -45,7 +44,6 @@ class ThemeController extends Controller
     public function edit(string $slug)
     {
         $theme = $this->themes->findBySlug($slug);
-        $theme = $this->themes->loadRelations($theme);
 
         Gate::authorize('update', $theme);
 

@@ -256,7 +256,7 @@ onMounted(async () => {
                                     </li>
                                     <li class="list-group-item">
                                         <strong>Updated By</strong>:
-                                        {{ upload?.updated_by?.name || 'N/A' }}
+                                        {{ upload?.latest_activity_log?.causer?.name || 'N/A' }}
                                     </li>
                                 </ul>
                             </div>

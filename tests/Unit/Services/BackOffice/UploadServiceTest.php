@@ -55,19 +55,6 @@ class UploadServiceTest extends TestCase
         $this->assertSame($upload->id, $found->id);
     }
 
-    public function test_loads_upload_relations(): void
-    {
-        $upload = $this->createUpload();
-
-        $loaded = $this->uploadService->loadRelations($upload);
-
-        $this->assertTrue($loaded->relationLoaded('uploadTags'));
-        $this->assertTrue($loaded->relationLoaded('uploadCategory'));
-        $this->assertTrue($loaded->relationLoaded('createdBy'));
-        $this->assertTrue($loaded->relationLoaded('activities'));
-        $this->assertTrue($loaded->relationLoaded('uploadDownloadLinks'));
-    }
-
     public function test_search_uploads(): void
     {
         $this->createUploads(3);

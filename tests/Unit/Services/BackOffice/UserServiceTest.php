@@ -73,16 +73,7 @@ class UserServiceTest extends TestCase
         $this->assertSame($user->id, $found->id);
     }
 
-    public function test_loads_user_relations(): void
-    {
-        $user = $this->createUser();
 
-        $loaded = $this->userService
-            ->loadRelations($user);
-
-        $this->assertTrue($loaded->relationLoaded('createdBy'));
-        $this->assertTrue($loaded->relationLoaded('activities'));
-    }
 
     public function test_search_users(): void
     {

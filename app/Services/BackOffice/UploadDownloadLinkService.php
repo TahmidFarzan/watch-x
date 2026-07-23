@@ -9,7 +9,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Spatie\Activitylog\Facades\LogBatch;
 
 class UploadDownloadLinkService
 {
@@ -20,22 +19,20 @@ class UploadDownloadLinkService
 
     public function findBySlug(Upload $upload, string $slug): UploadDownloadLink
     {
-        return $upload->uploadDownloadLinks()->where('slug', $slug)->firstOrFail();
-    }
+        return $upload->uploadDownloadLinks()
+            ->with([
+                'upload',
+                'createdBy',
+                'uploadDownloadResolution',
 
-    public function loadRelations(UploadDownloadLink $uploadDownloadLink): UploadDownloadLink
-    {
-        $uploadDownloadLink->load([
-            'upload',
-            'createdBy',
-            "uploadDownloadResolution",
-            'activities' => fn($query) => $query->latest()->take(5),
-            'activities.causer',
-        ]);
+                'activities' => fn($query) => $query->latest()->take(5),
+                'activities.causer',
 
-        $uploadDownloadLink->updated_by = $uploadDownloadLink->updatedBy() ?? null;
-
-        return $uploadDownloadLink;
+                'latestActivityLog',
+                'latestActivityLog.causer',
+            ])
+            ->where('slug', $slug)
+            ->firstOrFail();
     }
 
     public function search(Request $request, Upload $upload)

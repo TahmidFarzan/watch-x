@@ -22,23 +22,21 @@ class MenuItemService
 
     public function findBySlug(Menu $menu, string $slug): MenuItem
     {
-        return $menu->menuItems->where('slug', $slug)->firstOrFail();
-    }
+        $menuItem = $menu->menuItems()
+            ->with([
+                'menu',
+                'parent',
+                'model',
+                'createdBy',
+                'activities' => fn($query) => $query->latest()->take(5),
+                'activities.causer',
+                'latestActivityLog',
+                'latestActivityLog.causer',
+            ])
+            ->where('slug', $slug)
+            ->firstOrFail();
 
-    public function loadRelations(MenuItem $item): MenuItem
-    {
-        $item->load([
-            'menu',
-            'parent',
-            'model',
-            'createdBy',
-            'activities' => fn($query) => $query->latest()->take(5),
-            'activities.causer',
-        ]);
-
-        $item->updated_by = $item->updatedBy() ?? null;
-
-        return $item;
+        return $menuItem;
     }
 
     public function search(Menu $menu, Request $request)
@@ -73,8 +71,6 @@ class MenuItemService
         try {
             $isCreate = empty($item->id);
 
-
-
             DB::transaction(function () use ($request, $menu, $item, $isCreate) {
                 $item->menu_id   = $menu->id;
                 $item->name      = $request->input('name');
@@ -86,14 +82,13 @@ class MenuItemService
                 if ($request->boolean('is_custom')) {
                     $item->model_type = null;
                     $item->model_id   = null;
-                    $item->url             = $request->input('url', '#');
+                    $item->url        = $request->input('url', '#');
                 }
 
                 if (! $request->boolean('is_custom') && $request->filled('model_type')) {
 
                     $modelType    = $request->input('model_type');
                     $modelIdField = $request->input('model_id');
-
 
                     if ($modelIdField && $modelType) {
 

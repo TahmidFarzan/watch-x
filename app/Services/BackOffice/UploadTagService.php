@@ -10,7 +10,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Spatie\Activitylog\Facades\LogBatch;
 
 class UploadTagService
 {
@@ -21,20 +20,15 @@ class UploadTagService
 
     public function findBySlug(string $slug): UploadTag
     {
-        return UploadTag::where('slug', $slug)->firstOrFail();
-    }
-
-    public function loadRelations(UploadTag $uploadTag): UploadTag
-    {
-        $uploadTag->load([
+        return UploadTag::with([
             'createdBy',
+
             'activities' => fn($query) => $query->latest()->take(5),
             'activities.causer',
-        ]);
 
-        $uploadTag->updated_by = $uploadTag->updatedBy() ?? null;
-
-        return $uploadTag;
+            'latestActivityLog',
+            'latestActivityLog.causer',
+        ])->where('slug', $slug)->firstOrFail();
     }
 
     public function search(Request $request): LengthAwarePaginator
