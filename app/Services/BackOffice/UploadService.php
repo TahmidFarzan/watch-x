@@ -1,6 +1,7 @@
 <?php
 namespace App\Services\BackOffice;
 
+use App\Helpers\CacheHelper;
 use App\Helpers\TagifyHelper;
 use App\Http\Requests\UploadRequest;
 use App\Models\Upload;
@@ -126,9 +127,13 @@ class UploadService
                 $upload->feature_image_url    = $request->input('feature_image_url');
                 $upload->social_thumbnail_url = $request->input('social_thumbnail_url');
 
+                $willInvalidate = $isNew || $upload->isDirty();
                 $upload->save();
 
-                self::syncUploadTags($request, $upload);
+                $changes = $upload->uploadTags()->sync($request->input('upload_tag_ids', []));
+                if (! $willInvalidate && array_filter($changes)) {
+                    CacheHelper::invalidateModelAfterCommit($upload, CacheHelper::MODEL_UPLOAD);
+                }
             });
 
             return [
@@ -229,10 +234,5 @@ class UploadService
     {
         $category = UploadCategory::where('id', $id)->firstOrFail();
         return $category->bloodline()->pluck('id')->toArray();
-    }
-
-    private static function syncUploadTags(UploadRequest $request, Upload $upload): void
-    {
-        $upload->uploadTags()->sync($request->input('upload_tag_ids', []));
     }
 }

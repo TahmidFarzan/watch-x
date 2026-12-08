@@ -8,36 +8,21 @@ use App\Models\UploadTag;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 
 class UploadTagCacheService
 {
     private int $perPage   = 5000;
     private int $cachedTTL = 86400;
 
-    private string $mainTag   = CacheHelper::TAG_UPLOAD_TAG;
-    private string $secondKey = CacheHelper::KEY_UPLOAD_TAG;
-
     public function isConnected(): bool
     {
-        return CacheServerHelper::isConnected();
+        return CacheHelper::canUseTags() && CacheServerHelper::isConnected();
     }
 
     public function clearCached(): void
     {
-        CacheServerHelper::clearCachedByTag([
-            $this->mainTag,
-            CacheHelper::TAG_PAGE,
-        ]);
-
-        CacheServerHelper::clearCachedByTag([
-            $this->mainTag,
-            CacheHelper::TAG_SITEMAP,
-        ]);
-
-        CacheServerHelper::clearCachedByTag([
-            $this->mainTag,
-            CacheHelper::TAG_FEED,
-        ]);
+        CacheHelper::clearCachedByTag(CacheHelper::MODEL_UPLOAD_TAG);
     }
 
     private function getPerPage(?int $perPage = null): int
@@ -83,30 +68,22 @@ class UploadTagCacheService
 
     public function getLastPageNo(string $key, ?int $cachedTTL = null): int
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateForLastPageNo(
-            $key,
-            $this->secondKey
-        );
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_UPLOAD_TAG, 'last-page');
+        $cacheTags = CacheHelper::scopeEntityTags($key, CacheHelper::MODEL_UPLOAD_TAG);
 
-        $lastPage = CacheServerHelper::getCachedData(
+        $lastPage = CacheHelper::getCachedData(
             $cacheKey,
-            [
-                $this->mainTag,
-                $key,
-            ]
+            $cacheTags
         );
 
         if ($lastPage === null) {
             $lastPage = $this->dbLastPageNo();
 
-            CacheServerHelper::cachedData(
+            CacheHelper::cachedData(
                 $cacheKey,
                 $lastPage,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $this->mainTag,
-                    $key,
-                ]
+                $cacheTags
             );
         }
 
@@ -115,18 +92,16 @@ class UploadTagCacheService
 
     public function getRecords(string $key, Request $request, ?int $cachedTTL = null): LengthAwarePaginator
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateForRecordsFilter(
-            $key,
-            $this->secondKey,
-            $request
-        );
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_UPLOAD_TAG, 'index', params: [
+            'input' => CacheHelper::requestFingerprint($request),
+            'path' => Paginator::resolveCurrentPath(),
+            'page' => Paginator::resolveCurrentPage(),
+        ]);
+        $cacheTags = CacheHelper::scopeEntityTags($key, CacheHelper::MODEL_UPLOAD_TAG);
 
-        $records = CacheServerHelper::getCachedData(
+        $records = CacheHelper::getCachedData(
             $cacheKey,
-            [
-                $this->mainTag,
-                $key,
-            ]
+            $cacheTags
         );
 
         if ($records === null) {
@@ -134,14 +109,11 @@ class UploadTagCacheService
                 $request
             );
 
-            CacheServerHelper::cachedData(
+            CacheHelper::cachedData(
                 $cacheKey,
                 $records,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $this->mainTag,
-                    $key,
-                ]
+                $cacheTags
             );
         }
 
@@ -150,18 +122,12 @@ class UploadTagCacheService
 
     public function getRecordBySlug(string $key, string $slug, ?int $cachedTTL = null): UploadTag
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlug(
-            $key,
-            $this->secondKey,
-            $slug
-        );
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_UPLOAD_TAG, 'by-slug', $slug);
+        $cacheTags = CacheHelper::scopeEntityTags($key, CacheHelper::MODEL_UPLOAD_TAG);
 
-        $record = CacheServerHelper::getCachedData(
+        $record = CacheHelper::getCachedData(
             $cacheKey,
-            [
-                $this->mainTag,
-                $key,
-            ]
+            $cacheTags
         );
 
         if (! $record) {
@@ -169,14 +135,11 @@ class UploadTagCacheService
                 $slug
             );
 
-            CacheServerHelper::cachedData(
+            CacheHelper::cachedData(
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $this->mainTag,
-                    $key,
-                ]
+                $cacheTags
             );
         }
 
@@ -185,18 +148,12 @@ class UploadTagCacheService
 
     public function getRecordById(string $key, string|int $id, ?int $cachedTTL = null): UploadTag
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordById(
-            $key,
-            $this->secondKey,
-            $id
-        );
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_UPLOAD_TAG, 'show', $id);
+        $cacheTags = CacheHelper::scopeEntityTags($key, CacheHelper::MODEL_UPLOAD_TAG);
 
-        $record = CacheServerHelper::getCachedData(
+        $record = CacheHelper::getCachedData(
             $cacheKey,
-            [
-                $this->mainTag,
-                $key,
-            ]
+            $cacheTags
         );
 
         if (! $record) {
@@ -204,14 +161,11 @@ class UploadTagCacheService
                 $id
             );
 
-            CacheServerHelper::cachedData(
+            CacheHelper::cachedData(
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $this->mainTag,
-                    $key,
-                ]
+                $cacheTags
             );
         }
 

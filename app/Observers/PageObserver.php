@@ -1,6 +1,7 @@
 <?php
 namespace App\Observers;
 
+use App\Helpers\CacheHelper;
 use App\Jobs\CleanupPageRelationsJob;
 
 use App\Models\Page;
@@ -39,5 +40,20 @@ class PageObserver
         }
         $page->slug_tree  = $slugTree;
         $page->title_tree = $titleTree;
+    }
+
+    public function created(Page $page): void
+    {
+        CacheHelper::invalidateModelAfterCommit($page, CacheHelper::MODEL_PAGE);
+    }
+
+    public function updated(Page $page): void
+    {
+        CacheHelper::invalidateModelAfterCommit($page, CacheHelper::MODEL_PAGE);
+    }
+
+    public function deleted(Page $page): void
+    {
+        CacheHelper::invalidateModelAfterCommit($page, CacheHelper::MODEL_PAGE);
     }
 }

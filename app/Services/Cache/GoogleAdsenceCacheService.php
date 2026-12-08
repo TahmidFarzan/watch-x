@@ -9,17 +9,14 @@ class GoogleAdsenceCacheService
 {
     private int $cachedTTL = 300;
 
-    private string $mainTag   = CacheHelper::TAG_GOOGLE_ADSENCE;
-    private string $secondKey = CacheHelper::KEY_GOOGLE_ADSENCE;
-
     public function isConnected(): bool
     {
-        return CacheServerHelper::isConnected();
+        return CacheHelper::canUseTags() && CacheServerHelper::isConnected();
     }
 
     public function clearCached(): void
     {
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_PAGE]);
+        CacheHelper::clearCachedByTag(CacheHelper::MODEL_GOOGLE_ADSENCE);
     }
 
 
@@ -30,27 +27,22 @@ class GoogleAdsenceCacheService
 
     public function getGoogleAdsencesByTypeAndPosition(string $key, string $type, string $position, int | null $cachedTTL = null)
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateGoogleAdsencesByTypeAndPosition($key, $this->secondKey, $type, $position);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_GOOGLE_ADSENCE, 'by-type-and-position', params: ['type' => $type, 'position' => $position]);
+        $cacheTags = CacheHelper::scopeEntityTags($key, CacheHelper::MODEL_GOOGLE_ADSENCE);
 
-        $records = CacheServerHelper::getCachedData(
+        $records = CacheHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            $cacheTags
         );
 
         if (! $records) {
             $records = $this->dbGoogleAdsencesByTypeAndPosition($type, $position);
 
-            CacheServerHelper::cachedData(
+            CacheHelper::cachedData(
                 $cacheKey,
                 $records,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                $cacheTags
             );
         }
 

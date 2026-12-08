@@ -9,17 +9,14 @@ class ThemeCacheService
 {
     private int $cachedTTL = 300;
 
-    private string $mainTag   = CacheHelper::TAG_THEME;
-    private string $secondKey = CacheHelper::KEY_THEME;
-
     public function isConnected(): bool
     {
-        return CacheServerHelper::isConnected();
+        return CacheHelper::canUseTags() && CacheServerHelper::isConnected();
     }
 
     public function clearCached(): void
     {
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_PAGE]);
+        CacheHelper::clearCachedByTag(CacheHelper::MODEL_THEME);
     }
 
     private function dbThemes()
@@ -39,27 +36,22 @@ class ThemeCacheService
 
     public function getThemes(string $key, int | null $cachedTTL = null)
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateThemes($key, $this->secondKey);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_THEME, 'index');
+        $cacheTags = CacheHelper::scopeEntityTags($key, CacheHelper::MODEL_THEME);
 
-        $records = CacheServerHelper::getCachedData(
+        $records = CacheHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            $cacheTags
         );
 
         if (! $records) {
             $records = $this->dbThemes();
 
-            CacheServerHelper::cachedData(
+            CacheHelper::cachedData(
                 $cacheKey,
                 $records,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                $cacheTags
             );
         }
 
@@ -68,27 +60,23 @@ class ThemeCacheService
 
     public function getThemesByGroupAndLabels(string $key, string $group, array $labels, int | null $cachedTTL = null)
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateThemesByGroupAndLabels($key, $this->secondKey, $group, $labels);
+        sort($labels, SORT_STRING);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_THEME, 'by-group-and-labels', params: ['group' => $group, 'labels' => $labels]);
+        $cacheTags = CacheHelper::scopeEntityTags($key, CacheHelper::MODEL_THEME);
 
-        $records = CacheServerHelper::getCachedData(
+        $records = CacheHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            $cacheTags
         );
 
         if (! $records) {
             $records = $this->dbThemesByGroupAndLabels($group, $labels);
 
-            CacheServerHelper::cachedData(
+            CacheHelper::cachedData(
                 $cacheKey,
                 $records,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                $cacheTags
             );
         }
 
@@ -97,27 +85,22 @@ class ThemeCacheService
 
     public function getThemeByGroupAndLabel(string $key, string $group, string $label, int | null $cachedTTL = null)
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateThemesByGroupAndLabel($key, $this->secondKey, $group, $label);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_THEME, 'by-group-and-label', params: ['group' => $group, 'label' => $label]);
+        $cacheTags = CacheHelper::scopeEntityTags($key, CacheHelper::MODEL_THEME);
 
-        $record = CacheServerHelper::getCachedData(
+        $record = CacheHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            $cacheTags
         );
 
         if (! $record) {
             $record = $this->dbThemeByGroupAndLabel($group, $label);
 
-            CacheServerHelper::cachedData(
+            CacheHelper::cachedData(
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                $cacheTags
             );
         }
 

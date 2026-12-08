@@ -30,17 +30,17 @@ class FeedsService
 
     public function category(string $slug): UploadCategory
     {
-        return $this->uploadCategoryCacheService->getRecordBySlug(CacheHelper::KEY_FEED, $slug);
+        return $this->uploadCategoryCacheService->getRecordBySlug(CacheHelper::SCOPE_FEED, $slug);
     }
 
     public function uploadTag(string $slug): UploadTag
     {
-        return $this->uploadTagCacheService->getRecordBySlug(CacheHelper::KEY_FEED, $slug);
+        return $this->uploadTagCacheService->getRecordBySlug(CacheHelper::SCOPE_FEED, $slug);
     }
 
     public function latest(): Collection
     {
-        return $this->uploadCacheService->getLatest(CacheHelper::KEY_FEED);
+        return $this->uploadCacheService->getLatest(CacheHelper::SCOPE_FEED);
     }
 
     public function uploads(): Collection

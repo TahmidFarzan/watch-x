@@ -5,23 +5,21 @@ use App\Helpers\CacheHelper;
 use App\Helpers\CacheServerHelper;
 use App\Models\Menu;
 use App\Models\MenuItem;
+use Illuminate\Pagination\Paginator;
 
 class MenuCacheService
 {
     private int $cachedTTL = 300;
     private int $perPage           = 10;
 
-    private string $mainTag   = CacheHelper::TAG_MENU;
-    private string $secondKey = CacheHelper::KEY_MENU;
-
     public function isConnected(): bool
     {
-        return CacheServerHelper::isConnected();
+        return CacheHelper::canUseTags() && CacheServerHelper::isConnected();
     }
 
     public function clearCached(): void
     {
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_PAGE]);
+        CacheHelper::clearCachedByTag(CacheHelper::MODEL_MENU);
     }
 
     private function getPerPage(int | null $perPage = null): int
@@ -91,27 +89,22 @@ class MenuCacheService
 
     public function getMenuBySlug(string $key, string $slug, int | null $cachedTTL = null): Menu
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlug($key, $this->secondKey, $slug);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_MENU, 'by-slug', $slug);
+        $cacheTags = CacheHelper::scopeEntityTags($key, CacheHelper::MODEL_MENU, CacheHelper::MODEL_MENU_ITEM, CacheHelper::MODEL_MENU_TYPE);
 
-        $record = CacheServerHelper::getCachedData(
+        $record = CacheHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            $cacheTags
         );
 
         if (! $record) {
             $record = $this->dbMenuBySlug($slug);
 
-            CacheServerHelper::cachedData(
+            CacheHelper::cachedData(
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                $cacheTags
             );
         }
 
@@ -120,27 +113,22 @@ class MenuCacheService
 
     public function getMenuByMenuTypeCode(string $key, string $menuTypeCode, int | null $cachedTTL = null): Menu
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlug($key, $this->secondKey, $menuTypeCode);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_MENU, 'by-menu-type-code', $menuTypeCode);
+        $cacheTags = CacheHelper::scopeEntityTags($key, CacheHelper::MODEL_MENU, CacheHelper::MODEL_MENU_ITEM, CacheHelper::MODEL_MENU_TYPE);
 
-        $record = CacheServerHelper::getCachedData(
+        $record = CacheHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            $cacheTags
         );
 
         if (! $record) {
             $record = $this->dbMenuByMenuTypeCode($menuTypeCode);
 
-            CacheServerHelper::cachedData(
+            CacheHelper::cachedData(
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                $cacheTags
             );
         }
 
@@ -149,27 +137,22 @@ class MenuCacheService
 
     public function getMenuItemBySlug(string $key, string $slug, int | null $cachedTTL = null): MenuItem
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleMenuItemBySlug($key, $this->secondKey, $slug);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_MENU_ITEM, 'by-slug', $slug);
+        $cacheTags = CacheHelper::scopeEntityTags($key, CacheHelper::MODEL_MENU_ITEM, CacheHelper::MODEL_MENU, CacheHelper::MODEL_MENU_TYPE, CacheHelper::MODEL_PAGE, CacheHelper::MODEL_UPLOAD_CATEGORY);
 
-        $record = CacheServerHelper::getCachedData(
+        $record = CacheHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            $cacheTags
         );
 
         if (! $record) {
             $record = $this->dbMenuItemBySlug($slug);
 
-            CacheServerHelper::cachedData(
+            CacheHelper::cachedData(
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                $cacheTags
             );
         }
 
@@ -178,27 +161,22 @@ class MenuCacheService
 
     public function getMenuItems(string $key, Menu $menu, MenuItem | null $parentMenuItem = null, int | null $perPage = null, int | null $cachedTTL = null)
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleMenuItems($key, $this->secondKey, $menu, $parentMenuItem);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_MENU_ITEM, 'index', $menu->getKey(), ['parent' => $parentMenuItem?->getKey(), 'per-page' => $perPage, 'page' => Paginator::resolveCurrentPage(), 'path' => Paginator::resolveCurrentPath()]);
+        $cacheTags = CacheHelper::scopeEntityTags($key, CacheHelper::MODEL_MENU_ITEM, CacheHelper::MODEL_MENU, CacheHelper::MODEL_MENU_TYPE, CacheHelper::MODEL_PAGE, CacheHelper::MODEL_UPLOAD_CATEGORY);
 
-        $records = CacheServerHelper::getCachedData(
+        $records = CacheHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            $cacheTags
         );
 
         if (! $records) {
             $records = $this->dbMenuItems($menu, $parentMenuItem, $perPage);
 
-            CacheServerHelper::cachedData(
+            CacheHelper::cachedData(
                 $cacheKey,
                 $records,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                $cacheTags
             );
         }
 

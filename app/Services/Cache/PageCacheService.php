@@ -8,6 +8,7 @@ use App\Models\Page;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 
 class PageCacheService
 {
@@ -15,31 +16,14 @@ class PageCacheService
 
     private int $perPage = 5000;
 
-    private string $mainTag = CacheHelper::TAG_PAGE;
-
-    private string $secondKey = CacheHelper::KEY_PAGE;
-
     public function isConnected(): bool
     {
-        return CacheServerHelper::isConnected();
+        return CacheHelper::canUseTags() && CacheServerHelper::isConnected();
     }
 
     public function clearCached(): void
     {
-        CacheServerHelper::clearCachedByTag([
-            $this->mainTag,
-            CacheHelper::TAG_PAGE,
-        ]);
-
-        CacheServerHelper::clearCachedByTag([
-            $this->mainTag,
-            CacheHelper::TAG_SITEMAP,
-        ]);
-
-        CacheServerHelper::clearCachedByTag([
-            $this->mainTag,
-            CacheHelper::TAG_FEED,
-        ]);
+        CacheHelper::clearCachedByTag(CacheHelper::MODEL_PAGE);
     }
 
     private function getPerPage(?int $perPage = null): int
@@ -99,30 +83,22 @@ class PageCacheService
 
     public function getLastPageNo(string $key, ?int $cachedTTL = null): int
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateForLastPageNo(
-            $key,
-            $this->secondKey
-        );
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_PAGE, 'last-page');
+        $cacheTags = CacheHelper::scopeEntityTags($key, CacheHelper::MODEL_PAGE);
 
-        $lastPage = CacheServerHelper::getCachedData(
+        $lastPage = CacheHelper::getCachedData(
             $cacheKey,
-            [
-                $this->mainTag,
-                $key,
-            ]
+            $cacheTags
         );
 
         if ($lastPage === null) {
             $lastPage = $this->dbLastPageNo();
 
-            CacheServerHelper::cachedData(
+            CacheHelper::cachedData(
                 $cacheKey,
                 $lastPage,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $this->mainTag,
-                    $key,
-                ]
+                $cacheTags
             );
         }
 
@@ -131,18 +107,16 @@ class PageCacheService
 
     public function getRecords(string $key, Request $request, ?int $cachedTTL = null): LengthAwarePaginator
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateForRecordsFilter(
-            $key,
-            $this->secondKey,
-            $request
-        );
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_PAGE, 'index', params: [
+            'input' => CacheHelper::requestFingerprint($request),
+            'path' => Paginator::resolveCurrentPath(),
+            'page' => Paginator::resolveCurrentPage(),
+        ]);
+        $cacheTags = CacheHelper::scopeEntityTags($key, CacheHelper::MODEL_PAGE);
 
-        $records = CacheServerHelper::getCachedData(
+        $records = CacheHelper::getCachedData(
             $cacheKey,
-            [
-                $this->mainTag,
-                $key,
-            ]
+            $cacheTags
         );
 
         if ($records === null) {
@@ -150,14 +124,11 @@ class PageCacheService
                 $request
             );
 
-            CacheServerHelper::cachedData(
+            CacheHelper::cachedData(
                 $cacheKey,
                 $records,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $this->mainTag,
-                    $key,
-                ]
+                $cacheTags
             );
         }
 
@@ -166,18 +137,12 @@ class PageCacheService
 
     public function getRecordBySlugTree(string $key, string $slugTree, ?int $cachedTTL = null): Page
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlugTree(
-            $key,
-            $this->secondKey,
-            $slugTree
-        );
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_PAGE, 'by-slug-tree', $slugTree);
+        $cacheTags = CacheHelper::scopeEntityTags($key, CacheHelper::MODEL_PAGE);
 
-        $record = CacheServerHelper::getCachedData(
+        $record = CacheHelper::getCachedData(
             $cacheKey,
-            [
-                $this->mainTag,
-                $key,
-            ]
+            $cacheTags
         );
 
         if (! $record) {
@@ -185,14 +150,11 @@ class PageCacheService
                 $slugTree
             );
 
-            CacheServerHelper::cachedData(
+            CacheHelper::cachedData(
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $this->mainTag,
-                    $key,
-                ]
+                $cacheTags
             );
         }
 
@@ -201,18 +163,12 @@ class PageCacheService
 
     public function getRecordBySlug(string $key, string $slug, ?int $cachedTTL = null): Page
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlug(
-            $key,
-            $this->secondKey,
-            $slug
-        );
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_PAGE, 'by-slug', $slug);
+        $cacheTags = CacheHelper::scopeEntityTags($key, CacheHelper::MODEL_PAGE);
 
-        $record = CacheServerHelper::getCachedData(
+        $record = CacheHelper::getCachedData(
             $cacheKey,
-            [
-                $this->mainTag,
-                $key,
-            ]
+            $cacheTags
         );
 
         if (! $record) {
@@ -220,14 +176,11 @@ class PageCacheService
                 $slug
             );
 
-            CacheServerHelper::cachedData(
+            CacheHelper::cachedData(
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $this->mainTag,
-                    $key,
-                ]
+                $cacheTags
             );
         }
 
@@ -236,18 +189,12 @@ class PageCacheService
 
     public function getRecordById(string $key, string|int $id, ?int $cachedTTL = null): Page
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordById(
-            $key,
-            $this->secondKey,
-            $id
-        );
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_PAGE, 'show', $id);
+        $cacheTags = CacheHelper::scopeEntityTags($key, CacheHelper::MODEL_PAGE);
 
-        $record = CacheServerHelper::getCachedData(
+        $record = CacheHelper::getCachedData(
             $cacheKey,
-            [
-                $this->mainTag,
-                $key,
-            ]
+            $cacheTags
         );
 
         if (! $record) {
@@ -255,14 +202,11 @@ class PageCacheService
                 $id
             );
 
-            CacheServerHelper::cachedData(
+            CacheHelper::cachedData(
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $this->mainTag,
-                    $key,
-                ]
+                $cacheTags
             );
         }
 
@@ -271,18 +215,12 @@ class PageCacheService
 
     public function getRecordByUseAs(string $key, string $useAs, ?int $cachedTTL = null): Page
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordByUseAs(
-            $key,
-            $this->secondKey,
-            $useAs
-        );
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_PAGE, 'by-use-as', $useAs);
+        $cacheTags = CacheHelper::scopeEntityTags($key, CacheHelper::MODEL_PAGE);
 
-        $record = CacheServerHelper::getCachedData(
+        $record = CacheHelper::getCachedData(
             $cacheKey,
-            [
-                $this->mainTag,
-                $key,
-            ]
+            $cacheTags
         );
 
         if (! $record) {
@@ -290,14 +228,11 @@ class PageCacheService
                 $useAs
             );
 
-            CacheServerHelper::cachedData(
+            CacheHelper::cachedData(
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $this->mainTag,
-                    $key,
-                ]
+                $cacheTags
             );
         }
 

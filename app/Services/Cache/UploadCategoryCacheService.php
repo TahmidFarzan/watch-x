@@ -8,36 +8,21 @@ use App\Models\UploadCategory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 
 class UploadCategoryCacheService
 {
     private int $perPage = 5000;
     private int $cachedTTL = 86400;
 
-    private string $mainTag = CacheHelper::TAG_UPLOAD_CATEGOERY;
-    private string $secondKey = CacheHelper::KEY_UPLOAD_CATEGOERY;
-
     public function isConnected(): bool
     {
-        return CacheServerHelper::isConnected();
+        return CacheHelper::canUseTags() && CacheServerHelper::isConnected();
     }
 
     public function clearCached(): void
     {
-        CacheServerHelper::clearCachedByTag([
-            $this->mainTag,
-            CacheHelper::TAG_PAGE,
-        ]);
-
-        CacheServerHelper::clearCachedByTag([
-            $this->mainTag,
-            CacheHelper::TAG_SITEMAP,
-        ]);
-
-        CacheServerHelper::clearCachedByTag([
-            $this->mainTag,
-            CacheHelper::TAG_FEED,
-        ]);
+        CacheHelper::clearCachedByTag(CacheHelper::MODEL_UPLOAD_CATEGORY);
     }
 
     private function getPerPage(?int $perPage = null): int
@@ -89,27 +74,22 @@ class UploadCategoryCacheService
 
     public function getLastPageNo(string $key, ?int $cachedTTL = null): int
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateForLastPageNo($key, $this->secondKey);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_UPLOAD_CATEGORY, 'last-page');
+        $cacheTags = CacheHelper::scopeEntityTags($key, CacheHelper::MODEL_UPLOAD_CATEGORY);
 
-        $lastPage = CacheServerHelper::getCachedData(
+        $lastPage = CacheHelper::getCachedData(
             $cacheKey,
-            [
-                $this->mainTag,
-                $key,
-            ]
+            $cacheTags
         );
 
         if ($lastPage === null) {
             $lastPage = $this->dbLastPageNo();
 
-            CacheServerHelper::cachedData(
+            CacheHelper::cachedData(
                 $cacheKey,
                 $lastPage,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $this->mainTag,
-                    $key,
-                ]
+                $cacheTags
             );
         }
 
@@ -118,14 +98,16 @@ class UploadCategoryCacheService
 
     public function getRecords(string $key, Request $request, ?int $cachedTTL = null): LengthAwarePaginator
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateForRecordsFilter($key, $this->secondKey, $request);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_UPLOAD_CATEGORY, 'index', params: [
+            'input' => CacheHelper::requestFingerprint($request),
+            'path' => Paginator::resolveCurrentPath(),
+            'page' => Paginator::resolveCurrentPage(),
+        ]);
+        $cacheTags = CacheHelper::scopeEntityTags($key, CacheHelper::MODEL_UPLOAD_CATEGORY);
 
-        $records = CacheServerHelper::getCachedData(
+        $records = CacheHelper::getCachedData(
             $cacheKey,
-            [
-                $this->mainTag,
-                $key,
-            ]
+            $cacheTags
         );
 
         if ($records === null) {
@@ -133,14 +115,11 @@ class UploadCategoryCacheService
                 $request
             );
 
-            CacheServerHelper::cachedData(
+            CacheHelper::cachedData(
                 $cacheKey,
                 $records,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $this->mainTag,
-                    $key,
-                ]
+                $cacheTags
             );
         }
 
@@ -149,14 +128,12 @@ class UploadCategoryCacheService
 
     public function getRecordBySlugTree(string $key, string $slugTree, ?int $cachedTTL = null): UploadCategory
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlugTree($key, $this->secondKey, $slugTree);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_UPLOAD_CATEGORY, 'by-slug-tree', $slugTree);
+        $cacheTags = CacheHelper::scopeEntityTags($key, CacheHelper::MODEL_UPLOAD_CATEGORY);
 
-        $record = CacheServerHelper::getCachedData(
+        $record = CacheHelper::getCachedData(
             $cacheKey,
-            [
-                $this->mainTag,
-                $key,
-            ]
+            $cacheTags
         );
 
         if (! $record) {
@@ -164,14 +141,11 @@ class UploadCategoryCacheService
                 $slugTree
             );
 
-            CacheServerHelper::cachedData(
+            CacheHelper::cachedData(
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $this->mainTag,
-                    $key,
-                ]
+                $cacheTags
             );
         }
 
@@ -180,27 +154,22 @@ class UploadCategoryCacheService
 
     public function getRecordBySlug(string $key, string $slug, ?int $cachedTTL = null): UploadCategory
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlug($key, $this->secondKey, $slug);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_UPLOAD_CATEGORY, 'by-slug', $slug);
+        $cacheTags = CacheHelper::scopeEntityTags($key, CacheHelper::MODEL_UPLOAD_CATEGORY);
 
-        $record = CacheServerHelper::getCachedData(
+        $record = CacheHelper::getCachedData(
             $cacheKey,
-            [
-                $this->mainTag,
-                $key,
-            ]
+            $cacheTags
         );
 
         if (! $record) {
             $record = $this->dbRecordBySlugOrId($slug);
 
-            CacheServerHelper::cachedData(
+            CacheHelper::cachedData(
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $this->mainTag,
-                    $key,
-                ]
+                $cacheTags
             );
         }
 
@@ -209,27 +178,22 @@ class UploadCategoryCacheService
 
     public function getRecordById(string $key, string|int $id, ?int $cachedTTL = null): UploadCategory
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordById($key, $this->secondKey, $id);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_UPLOAD_CATEGORY, 'show', $id);
+        $cacheTags = CacheHelper::scopeEntityTags($key, CacheHelper::MODEL_UPLOAD_CATEGORY);
 
-        $record = CacheServerHelper::getCachedData(
+        $record = CacheHelper::getCachedData(
             $cacheKey,
-            [
-                $this->mainTag,
-                $key,
-            ]
+            $cacheTags
         );
 
         if (! $record) {
             $record = $this->dbRecordBySlugOrId($id);
 
-            CacheServerHelper::cachedData(
+            CacheHelper::cachedData(
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $this->mainTag,
-                    $key,
-                ]
+                $cacheTags
             );
         }
 

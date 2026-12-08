@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Helpers\CacheHelper;
 use App\Models\MenuItem;
 use Illuminate\Support\Str;
 use App\Jobs\CleanupMenuItemRelationsJob;
@@ -38,5 +39,20 @@ class MenuItemObserver
         }
         $menuItem->slug_tree = $slugTree;
         $menuItem->name_tree = $nameTree;
+    }
+
+    public function created(MenuItem $menuItem): void
+    {
+        CacheHelper::invalidateModelAfterCommit($menuItem, CacheHelper::MODEL_MENU_ITEM);
+    }
+
+    public function updated(MenuItem $menuItem): void
+    {
+        CacheHelper::invalidateModelAfterCommit($menuItem, CacheHelper::MODEL_MENU_ITEM);
+    }
+
+    public function deleted(MenuItem $menuItem): void
+    {
+        CacheHelper::invalidateModelAfterCommit($menuItem, CacheHelper::MODEL_MENU_ITEM);
     }
 }

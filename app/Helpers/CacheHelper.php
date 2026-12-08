@@ -2,229 +2,191 @@
 
 namespace App\Helpers;
 
-use App\Models\Menu;
-use App\Models\MenuItem;
-use App\Models\UploadCategory;
-use App\Models\UploadTag;
+use DateTimeInterface;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
+use JsonSerializable;
+use Stringable;
 
 class CacheHelper
 {
-    public const KEY_PAGE                        = 'page';
-    public const KEY_PAGE_HOME                   = 'home';
-    public const KEY_THEME                       = 'theme';
-    public const KEY_THEMES                      = 'themes';
-    public const KEY_PAGE_SECTION_POPULER        = 'populer';
-    public const KEY_PAGE_SECTION_LATEST_ADDED   = 'latest-added';
-    public const KEY_PAGE_SECTION_TRENDING       = 'trending';
-    public const KEY_PAGE_SECTION_LATEST_RELEASE = 'latest-release';
-    public const KEY_PAGE_SECTION_ALL            = 'all';
-    public const KEY_PAGE_SECTION_FALLBACK       = 'fallback';
-    public const KEY_GOOGLE_ADSENCE              = 'google-adsence';
-    public const KEY_GROUP                       = 'group';
-    public const KEY_LABEL                       = 'label';
-    public const KEY_TYPE                        = 'type';
-    public const KEY_POSITION                    = 'position';
-    public const KEY_LAYOUT                      = 'layout';
+    public const MODEL_GOOGLE_ADSENCE = 'google-adsence';
+    public const MODEL_MENU = 'menu';
+    public const MODEL_MENU_ITEM = 'menu-item';
+    public const MODEL_MENU_TYPE = 'menu-type';
+    public const MODEL_PAGE = 'page';
+    public const MODEL_THEME = 'theme';
+    public const MODEL_UPLOAD = 'upload';
+    public const MODEL_UPLOAD_CATEGORY = 'upload-category';
+    public const MODEL_UPLOAD_TAG = 'upload-tag';
+    public const MODEL_UPLOAD_DOWNLOAD_LINK = 'upload-download-link';
+    public const MODEL_UPLOAD_DOWNLOAD_RESOLUTION = 'upload-download-resolution';
 
-    public const KEY_COUNT        = 'count';
-    public const KEY_LATEST       = 'latest';
-    public const KEY_LAST_PAGE_NO = 'last-page-no';
-    public const KEY_PAGE_NO      = 'page-no';
-    public const KEY_PER_PAGE     = 'per-page';
-    public const KEY_MENU         = 'menu';
+    public const SCOPE_FEED = 'feed';
+    public const SCOPE_HOME = 'home';
+    public const SCOPE_LAYOUT = 'layout';
+    public const SCOPE_PAGE = 'public-page';
+    public const SCOPE_SITEMAP = 'sitemap';
+    public const SCOPE_UPLOAD_FILTER = 'upload-filter';
 
-    public const KEY_BY_ID             = 'by:id';
-    public const KEY_BY_SLUG           = 'by:slug';
-    public const KEY_BY_SLUG_TREE      = 'by:slug-tree';
-    public const KEY_BY_USE_AS         = 'by:use-as';
-    public const KEY_BY_MENU_TYPE_CODE = 'by:menu-type-code';
-
-    public const KEY_UPLOADS        = 'uploads';
-    public const KEY_FILTERED       = 'filtered';
-    public const KEY_FILTERED_LIMIT = 'filtered:limit';
-
-    public const KEY_FALLBACK   = 'fallback';
-    public const KEY_LIMIT      = 'limit';
-    public const KEY_POOL_LIMIT = 'pool-limit';
-    public const KEY_MENU_ITEM  = 'menu-item';
-
-    public const KEY_SITEMAP          = 'sitemap';
-    public const KEY_FEED             = 'feed';
-    public const KEY_UPLOAD           = 'upload';
-    public const KEY_UPLOAD_CATEGOERY = 'upload-category';
-    public const KEY_UPLOAD_TAG       = 'upload-tag';
-
-    public const TAG_PAGE             = 'page';
-    public const TAG_SITEMAP          = 'sitemap';
-    public const TAG_FEED             = 'feed';
-    public const TAG_UPLOAD           = 'upload';
-    public const TAG_UPLOAD_CATEGOERY = 'upload-category';
-    public const TAG_UPLOAD_TAG       = 'upload-tag';
-    public const TAG_THEME            = 'theme';
-    public const TAG_MENU             = 'menu';
-    public const TAG_GOOGLE_ADSENCE   = 'google-adsence';
-
-    public static function cacheKeyGenerateSingleRecordById(string $key, string $secondKey, string|int $id): string
+    public static function key(string $scope, string $entity, string $action, mixed $identity = null, array $params = []): string
     {
-        return self::baseKey($key, $secondKey) . ':' . self::KEY_BY_ID . ":{$id}";
-    }
+        $segments = [
+            self::normalizeSegment($scope),
+            self::normalizeSegment($entity),
+            self::normalizeSegment($action),
+        ];
 
-    public static function cacheKeyGenerateSingleRecordBySlug(string $key, string $secondKey, string $slug): string
-    {
-        return self::baseKey($key, $secondKey) . ':' . self::KEY_BY_SLUG . ":{$slug}";
-    }
-
-    public static function cacheKeyGenerateSingleRecordBySlugTree(string $key, string $secondKey, string $slugTree): string
-    {
-        $safeSlugTreeForCache = str_replace('/', '_', trim($slugTree, '/'));
-
-        return self::baseKey($key, $secondKey) . ':' . self::KEY_BY_SLUG_TREE . ":{$safeSlugTreeForCache}";
-    }
-
-    public static function cacheKeyGenerateSingleRecordByUseAs(string $key, string $secondKey, string $useAs): string
-    {
-        return self::baseKey($key, $secondKey) . ':' . self::KEY_BY_USE_AS . ":{$useAs}";
-    }
-
-    public static function cacheKeyGenerateForLastPageNo(string $key, string $secondKey): string
-    {
-        return self::baseKey($key, $secondKey) . ':' . self::KEY_LAST_PAGE_NO;
-    }
-
-    public static function cacheKeyGenerateFallbackUpload(string $key, string $secondKey): string
-    {
-        return self::baseKey($key, $secondKey) . ':' . self::KEY_FALLBACK;
-    }
-
-    public static function cacheKeyGenerateForRecordsFilter(string $key, string $secondKey, Request $request): string
-    {
-        return self::baseKey($key, $secondKey) . self::requestHashSuffix($request);
-    }
-
-    public static function cacheKeyGenerateLatestUpload(string $key, string $secondKey, ?int $limit = null): string
-    {
-        $cacheKey = self::baseKey($key, $secondKey) . ':' . self::KEY_LATEST;
-
-        if ($limit) {
-            $cacheKey .= ':' . self::KEY_LIMIT . ":{$limit}";
+        if ($identity !== null) {
+            $segments[] = self::normalizeIdentity($identity);
         }
 
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateUpload(string $key, string $secondKey, ?Request $request, UploadCategory|UploadTag|null $filterModel = null, ?int $perPage = null): string
-    {
-        $cacheKey = self::uploadFilterBaseKey($key, $secondKey, $filterModel, $request);
-
-        if ($perPage) {
-            $cacheKey .= ':' . self::KEY_PER_PAGE . "{$perPage}";
+        if ($params !== []) {
+            $segments[] = self::hash($params);
         }
 
-        return $cacheKey;
+        return implode(':', $segments);
     }
 
-    public static function cacheKeyGenerateUploadLimit(string $key, string $secondKey, ?Request $request, UploadCategory|UploadTag|null $filterModel = null, ?int $limit = null): string
+    public static function tags(string ...$tags): array
     {
-        $cacheKey = self::uploadFilterBaseKey($key, $secondKey, $filterModel, $request);
+        return array_values(array_unique(array_filter(array_map(self::entityTag(...), $tags), 'strlen')));
+    }
 
-        if ($limit) {
-            $cacheKey .= ':' . self::KEY_LIMIT . "{$limit}";
+    public static function entityTag(string $entity): string
+    {
+        return self::normalizeSegment($entity);
+    }
+
+    public static function scopeEntityTags(string $scope, string $entity, string ...$dependencies): array
+    {
+        return self::tags($entity, $scope, ...$dependencies);
+    }
+
+    public static function requestFingerprint(?Request $request): array
+    {
+        $input = $request?->except('_token') ?? [];
+        ksort($input, SORT_STRING);
+
+        return array_map(self::normalizeParams(...), $input);
+    }
+
+    public static function hash(mixed $value): string
+    {
+        return hash('sha256', json_encode(
+            self::normalizeParams($value),
+            JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+        ));
+    }
+
+    private static function normalizeIdentity(mixed $identity): string
+    {
+        if ($identity instanceof Model) {
+            $identity = $identity->getKey();
+        } elseif ($identity instanceof Stringable) {
+            $identity = (string) $identity;
         }
 
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateSingleRecordByMenuTypeCode(string $key, string $secondKey, string $menuTypeCode): string
-    {
-        return self::baseKey($key, $secondKey) . ':' . self::KEY_BY_MENU_TYPE_CODE . ":{$menuTypeCode}";
-    }
-
-    public static function cacheKeyGenerateSingleMenuItemBySlug(string $key, string $secondKey, string $slug): string
-    {
-        return self::baseKey($key, $secondKey)
-            . ':' . self::KEY_MENU_ITEM
-            . ':' . self::KEY_BY_SLUG . ":{$slug}";
-    }
-
-    public static function cacheKeyGenerateSingleMenuItems(string $key, string $secondKey, Menu $menu, ?MenuItem $menuItem = null): string
-    {
-        $cacheKey = self::baseKey($key, $secondKey);
-
-        if ($menu->id) {
-            $cacheKey .= ':' . self::KEY_MENU . ":{$menu->slug}";
+        if (is_int($identity) || (
+            is_string($identity)
+            && preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/', $identity)
+            && ! preg_match('/\A[a-f0-9]{64}\z/', $identity)
+        )) {
+            return (string) $identity;
         }
 
-        if ($menuItem?->id) {
-            $cacheKey .= ':' . self::KEY_MENU_ITEM . ":{$menuItem->slug}";
+        return '~' . self::hash($identity);
+    }
+
+    private static function normalizeParams(mixed $value): mixed
+    {
+        if ($value instanceof DateTimeInterface) {
+            return $value->format('Y-m-d\\TH:i:s.uP');
         }
 
-        $cacheKey .= ':' . self::KEY_MENU_ITEM;
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateThemes(string $key, string $secondKey): string
-    {
-        return self::baseKey($key, $secondKey) . ':' . self::KEY_THEMES;
-    }
-
-    public static function cacheKeyGenerateThemesByGroupAndLabels(string $key, string $secondKey, string $group, array $labels): string
-    {
-        return self::baseKey($key, $secondKey)
-            . ':' . self::KEY_GROUP . ":{$group}"
-            . ':' . self::KEY_LABEL . ':' . implode(',', $labels)
-            . ':' . self::KEY_THEMES;
-    }
-
-    public static function cacheKeyGenerateThemesByGroupAndLabel(string $key, string $secondKey, string $group, string $label): string
-    {
-        return self::baseKey($key, $secondKey)
-            . ':' . self::KEY_GROUP . ":{$group}"
-            . ':' . self::KEY_LABEL . ":{$label}"
-            . ':' . self::KEY_THEME;
-    }
-
-    public static function cacheKeyGenerateGoogleAdsencesByTypeAndPosition(string $key, string $secondKey, string $type, string $position): string
-    {
-        return self::baseKey($key, $secondKey)
-            . ':' . self::KEY_TYPE . ":{$type}"
-            . ':' . self::KEY_POSITION . ":{$position}"
-            . ':' . self::KEY_GOOGLE_ADSENCE;
-    }
-
-    private static function baseKey(string $key, string $secondKey): string
-    {
-        return "{$key}:{$secondKey}";
-    }
-
-    private static function uploadFilterBaseKey(string $key, string $secondKey, UploadCategory|UploadTag|null $filterModel, ?Request $request): string
-    {
-        $cacheKey = self::baseKey($key, $secondKey) . ':' . self::KEY_UPLOAD;
-
-        if ($filterModel instanceof UploadCategory && $filterModel->id) {
-            $cacheKey .= ':' . self::KEY_UPLOAD_CATEGOERY . ":{$filterModel->slug}";
+        if ($value instanceof JsonSerializable) {
+            $value = $value->jsonSerialize();
         }
 
-        if ($filterModel instanceof UploadTag && $filterModel->id) {
-            $cacheKey .= ':' . self::KEY_UPLOAD_TAG . ":{$filterModel->slug}";
+        if (is_object($value)) {
+            $properties = get_object_vars($value);
+            ksort($properties, SORT_STRING);
+
+            return (object) array_map(self::normalizeParams(...), $properties);
         }
 
-        return $cacheKey . self::requestHashSuffix($request);
+        if (! is_array($value)) {
+            return $value;
+        }
+
+        if (array_is_list($value)) {
+            return array_map(self::normalizeParams(...), $value);
+        }
+
+        ksort($value, SORT_STRING);
+
+        return (object) array_map(self::normalizeParams(...), $value);
     }
 
-    private static function requestHashSuffix(?Request $request): string
+    private static function normalizeSegment(string $segment): string
     {
-        if (! $request?->input()) {
-            return '';
+        return Str::slug($segment);
+    }
+
+    public static function canUseTags(): bool
+    {
+        return config('cache.enable') && Cache::supportsTags();
+    }
+
+    public static function getCachedData(string $key, array $tags): mixed
+    {
+        if (! self::canUseTags()) {
+            return null;
         }
 
-        $cacheData = $request->except([
-            '_token',
-        ]);
+        $key = self::hash($key);
 
-        ksort($cacheData);
+        return config('cache.default') === 'array'
+            ? Cache::tags($tags)->get($key)
+            : CacheServerHelper::getCachedData($key, $tags);
+    }
 
-        return ':' . md5(json_encode($cacheData));
+    public static function cachedData(string $key, mixed $data, ?int $ttl, array $tags): void
+    {
+        if (! self::canUseTags()) {
+            return;
+        }
+
+        $key = self::hash($key);
+
+        if (config('cache.default') === 'array') {
+            Cache::tags($tags)->put($key, $data, $ttl > 0 ? $ttl : CacheServerHelper::oneDayInSecond);
+        } else {
+            CacheServerHelper::cachedData($key, $data, $ttl, $tags);
+        }
+    }
+
+    public static function clearCachedByTag(string ...$tags): void
+    {
+        $tags = self::tags(...$tags);
+
+        if ($tags === [] || ! self::canUseTags()) {
+            return;
+        }
+
+        if (config('cache.default') === 'array') {
+            Cache::tags($tags)->flush();
+        } else {
+            CacheServerHelper::clearCachedByTag($tags);
+        }
+    }
+
+    public static function invalidateModelAfterCommit(Model $model, string ...$entities): void
+    {
+        if (self::canUseTags()) {
+            $model->getConnection()->afterCommit(fn () => self::clearCachedByTag(...$entities));
+        }
     }
 }

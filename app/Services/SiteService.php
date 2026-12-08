@@ -15,6 +15,7 @@ use App\Services\Cache\MenuCacheService;
 use App\Services\Cache\ThemeCacheService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 
 class SiteService
 {
@@ -35,13 +36,13 @@ class SiteService
 
     public function menuItem(string $slug): MenuItem
     {
-        return $this->menuCacheService->getMenuItemBySlug(CacheHelper::KEY_LAYOUT, $slug, $this->cachedTTL);
+        return $this->menuCacheService->getMenuItemBySlug(CacheHelper::SCOPE_LAYOUT, $slug, $this->cachedTTL);
     }
 
     public function themes(): Collection
     {
         return $this->themeCacheService->getThemes(
-            CacheHelper::KEY_LAYOUT,
+            CacheHelper::SCOPE_LAYOUT,
             CacheServerHelper::sixHoursInSecond
         );
     }
@@ -55,7 +56,7 @@ class SiteService
         ];
 
         return $this->themeCacheService->getThemesByGroupAndLabels(
-            CacheHelper::KEY_LAYOUT,
+            CacheHelper::SCOPE_LAYOUT,
             ThemeHelper::GROUP_APP,
             $labels,
             CacheServerHelper::sixHoursInSecond
@@ -69,7 +70,7 @@ class SiteService
         ];
 
         return $this->themeCacheService->getThemesByGroupAndLabels(
-            CacheHelper::KEY_LAYOUT,
+            CacheHelper::SCOPE_LAYOUT,
             ThemeHelper::GROUP_APP,
             $labels,
             CacheServerHelper::sixHoursInSecond
@@ -79,7 +80,7 @@ class SiteService
     public function themeGoogleAdCLientId(): Theme
     {
         return $this->themeCacheService->getThemeByGroupAndLabel(
-            CacheHelper::KEY_LAYOUT,
+            CacheHelper::SCOPE_LAYOUT,
             ThemeHelper::GROUP_APP,
             ThemeHelper::OPTION_GOOGLE_ADSENCE_CLIENT_ID,
             CacheServerHelper::sixHoursInSecond
@@ -92,7 +93,7 @@ class SiteService
         $position = $request->input("position", GoogleAdsenceHelper::POSITION_TOP);
 
         return $this->googleAdsenceCacheService->getGoogleAdsencesByTypeAndPosition(
-            CacheHelper::KEY_LAYOUT,
+            CacheHelper::SCOPE_LAYOUT,
             $type,
             $position,
             $this->cachedTTL
@@ -102,19 +103,14 @@ class SiteService
     public function getTopbarMenuMenuItem(Request $request): array
     {
         $perPage  = 10;
-        $page     = max((int) $request->input('page', 1), 1);
+        $page     = Paginator::resolveCurrentPage();
         $menuCode = MenuHelper::MENU_TYPE_TOPBAR;
 
-        $cacheKey = "site:theme:topbar-menus:menu-items:page:{$page}";
+        $cacheKey = CacheHelper::key(CacheHelper::SCOPE_LAYOUT, CacheHelper::MODEL_MENU_ITEM, 'topbar', $page);
 
-        $cacheTags = [
-            'site',
-            'site:theme',
-            'site:theme:topbars',
-            'site:theme:topbar:menu-items',
-        ];
+        $cacheTags = $this->menuItemCacheTags();
 
-        $cachedData = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
+        $cachedData = CacheHelper::getCachedData($cacheKey, $cacheTags);
 
         if ($cachedData !== null) {
             return $cachedData;
@@ -162,7 +158,7 @@ class SiteService
             'per_page'     => $query->perPage(),
         ];
 
-        CacheServerHelper::cachedData(
+        CacheHelper::cachedData(
             $cacheKey,
             $data,
             CacheServerHelper::sixHoursInSecond,
@@ -175,20 +171,15 @@ class SiteService
     public function getHeaderMenuMenuItem(Request $request): array
     {
         $perPage = 10;
-        $page    = max((int) $request->input('page', 1), 1);
+        $page    = Paginator::resolveCurrentPage();
 
-        $cacheKey = "site:theme:header-menus:menu-items:page:{$page}";
+        $cacheKey = CacheHelper::key(CacheHelper::SCOPE_LAYOUT, CacheHelper::MODEL_MENU_ITEM, 'header', $page);
 
         $menuCode = MenuHelper::MENU_TYPE_HEADER;
 
-        $cacheTags = [
-            'site',
-            'site:theme',
-            'site:theme:header-menus',
-            'site:theme:header-menus:menu-items',
-        ];
+        $cacheTags = $this->menuItemCacheTags();
 
-        $cachedData = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
+        $cachedData = CacheHelper::getCachedData($cacheKey, $cacheTags);
 
         if ($cachedData !== null) {
             return $cachedData;
@@ -238,7 +229,7 @@ class SiteService
             'per_page'     => $query->perPage(),
         ];
 
-        CacheServerHelper::cachedData(
+        CacheHelper::cachedData(
             $cacheKey,
             $data,
             CacheServerHelper::sixHoursInSecond,
@@ -252,18 +243,13 @@ class SiteService
     {
         $perPage  = 20;
         $menuCode = MenuHelper::MENU_TYPE_FOOTER;
-        $page     = max((int) $request->input('page', 1), 1);
+        $page     = Paginator::resolveCurrentPage();
 
-        $cacheKey = "site:theme:footer-menus:menu-items:page:{$page}";
+        $cacheKey = CacheHelper::key(CacheHelper::SCOPE_LAYOUT, CacheHelper::MODEL_MENU_ITEM, 'footer', $page);
 
-        $cacheTags = [
-            'site',
-            'site:theme',
-            'site:theme:footer-menus',
-            'site:theme:footer-menus:menu-items',
-        ];
+        $cacheTags = $this->menuItemCacheTags();
 
-        $cachedData = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
+        $cachedData = CacheHelper::getCachedData($cacheKey, $cacheTags);
 
         if ($cachedData !== null) {
             return $cachedData;
@@ -311,7 +297,7 @@ class SiteService
             'per_page'     => $query->perPage(),
         ];
 
-        CacheServerHelper::cachedData(
+        CacheHelper::cachedData(
             $cacheKey,
             $data,
             CacheServerHelper::sixHoursInSecond,
@@ -324,23 +310,15 @@ class SiteService
     public function menuItemSubMenuItems(Request $request, MenuItem $menuItem): array
     {
         $perPage = 10;
-        $page    = max((int) $request->input('page', 1), 1);
+        $page    = Paginator::resolveCurrentPage();
 
-        $menu     = $menuItem->menu;
-        $menuType = $menu->menuType;
+        $menu = $menuItem->menu;
 
-        $cacheKey = "site:menu-type:{$menuType->slug}:menu:{$menu->slug}:menu-item:{$menuItem->slug}:menu-items:per-page:{$perPage}:page:{$page}";
+        $cacheKey = CacheHelper::key(CacheHelper::SCOPE_LAYOUT, CacheHelper::MODEL_MENU_ITEM, 'children', $menuItem->getKey(), ['menu' => $menu->getKey(), 'page' => $page]);
 
-        $cacheTags = [
-            'site',
-            "site:language",
-            "site:language:menu-type:{$menuType->slug}",
-            "site:language:menu-type:{$menuType->slug}:menu:{$menu->slug}",
-            "site:language:menu-type:{$menuType->slug}:menu:{$menu->slug}:menu-item:{$menuItem->slug}",
-            "site:language:menu-type:{$menuType->slug}:menu:{$menu->slug}:menu-item:{$menuItem->slug}:menu-items",
-        ];
+        $cacheTags = $this->menuItemCacheTags();
 
-        $cachedData = CacheServerHelper::getCachedData($cacheKey, $cacheTags);
+        $cachedData = CacheHelper::getCachedData($cacheKey, $cacheTags);
 
         if ($cachedData !== null) {
             return $cachedData;
@@ -380,7 +358,7 @@ class SiteService
             'per_page'     => $records->perPage(),
         ];
 
-        CacheServerHelper::cachedData(
+        CacheHelper::cachedData(
             $cacheKey,
             $data,
             CacheServerHelper::sixHoursInSecond,
@@ -390,4 +368,15 @@ class SiteService
         return $data;
     }
 
+    private function menuItemCacheTags(): array
+    {
+        return CacheHelper::scopeEntityTags(
+            CacheHelper::SCOPE_LAYOUT,
+            CacheHelper::MODEL_MENU_ITEM,
+            CacheHelper::MODEL_MENU,
+            CacheHelper::MODEL_MENU_TYPE,
+            CacheHelper::MODEL_PAGE,
+            CacheHelper::MODEL_UPLOAD_CATEGORY
+        );
+    }
 }

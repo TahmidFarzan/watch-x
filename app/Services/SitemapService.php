@@ -32,46 +32,46 @@ class SitemapService
 
     public function getUploadCategories(Request $request): LengthAwarePaginator
     {
-        return $this->uploadCategoryCacheService->getRecords(CacheHelper::KEY_SITEMAP, $request);
+        return $this->uploadCategoryCacheService->getRecords(CacheHelper::SCOPE_SITEMAP, $request);
     }
 
     public function getUploadCategoriesLastPageNo(): int
     {
-        return $this->uploadCategoryCacheService->getLastPageNo(CacheHelper::KEY_SITEMAP);
+        return $this->uploadCategoryCacheService->getLastPageNo(CacheHelper::SCOPE_SITEMAP);
     }
 
     public function getUploadTags(Request $request): LengthAwarePaginator
     {
-        return $this->uploadTagCacheService->getRecords(CacheHelper::KEY_SITEMAP, $request);
+        return $this->uploadTagCacheService->getRecords(CacheHelper::SCOPE_SITEMAP, $request);
     }
 
     public function getUploadTagsLastPageNo(): int
     {
-        return $this->uploadTagCacheService->getLastPageNo(CacheHelper::KEY_SITEMAP);
+        return $this->uploadTagCacheService->getLastPageNo(CacheHelper::SCOPE_SITEMAP);
     }
 
     public function getUploads(Request $request): LengthAwarePaginator
     {
-        return $this->uploadCacheService->getRecords(CacheHelper::KEY_SITEMAP, $request);
+        return $this->uploadCacheService->getRecords(CacheHelper::SCOPE_SITEMAP, $request);
     }
 
     public function getUploadsLastPageNo(): int
     {
-        return $this->uploadCacheService->getLastPageNo(CacheHelper::KEY_SITEMAP);
+        return $this->uploadCacheService->getLastPageNo(CacheHelper::SCOPE_SITEMAP);
     }
 
     public function latestUploads(): Collection
     {
-        return $this->uploadCacheService->getLatest(CacheHelper::KEY_SITEMAP);
+        return $this->uploadCacheService->getLatest(CacheHelper::SCOPE_SITEMAP);
     }
 
     public function getPages(Request $request): LengthAwarePaginator
     {
-        return $this->pageCacheService->getRecords(CacheHelper::KEY_SITEMAP, $request);
+        return $this->pageCacheService->getRecords(CacheHelper::SCOPE_SITEMAP, $request);
     }
 
     public function getPagesLastPageNo(): int
     {
-        return $this->pageCacheService->getLastPageNo(CacheHelper::KEY_SITEMAP);
+        return $this->pageCacheService->getLastPageNo(CacheHelper::SCOPE_SITEMAP);
     }
 }

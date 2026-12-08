@@ -36,52 +36,52 @@ class PageService
 
     public function page(string $slugTree): Page
     {
-        return $this->pageCacheService->getRecordBySlugTree(CacheHelper::KEY_PAGE, $slugTree, $this->cachedTTL);
+        return $this->pageCacheService->getRecordBySlugTree(CacheHelper::SCOPE_PAGE, $slugTree, $this->cachedTTL);
     }
 
     public function homePage(): Page
     {
-        return $this->pageCacheService->getRecordByUseAs(CacheHelper::KEY_PAGE, PageHelper::DAFAULT_USE_AS_HOME, $this->cachedTTL);
+        return $this->pageCacheService->getRecordByUseAs(CacheHelper::SCOPE_PAGE, PageHelper::DAFAULT_USE_AS_HOME, $this->cachedTTL);
     }
 
     public function latestPage(): Page
     {
-        return $this->pageCacheService->getRecordByUseAs(CacheHelper::KEY_PAGE, PageHelper::DAFAULT_USE_AS_LATEST, $this->cachedTTL);
+        return $this->pageCacheService->getRecordByUseAs(CacheHelper::SCOPE_PAGE, PageHelper::DAFAULT_USE_AS_LATEST, $this->cachedTTL);
     }
 
     public function searchPage(): Page
     {
-        return $this->pageCacheService->getRecordByUseAs(CacheHelper::KEY_PAGE, PageHelper::DAFAULT_USE_AS_SEARCH, $this->cachedTTL);
+        return $this->pageCacheService->getRecordByUseAs(CacheHelper::SCOPE_PAGE, PageHelper::DAFAULT_USE_AS_SEARCH, $this->cachedTTL);
     }
 
     public function uploadCategory(string $slugTree): UploadCategory
     {
-        return $this->uploadCategoryCacheService->getRecordBySlugTree(CacheHelper::KEY_PAGE, $slugTree, $this->cachedTTL);
+        return $this->uploadCategoryCacheService->getRecordBySlugTree(CacheHelper::SCOPE_PAGE, $slugTree, $this->cachedTTL);
     }
 
     public function uploadTag(string $slug): UploadTag
     {
-        return $this->uploadTagCacheService->getRecordBySlug(CacheHelper::KEY_PAGE, $slug, $this->cachedTTL);
+        return $this->uploadTagCacheService->getRecordBySlug(CacheHelper::SCOPE_PAGE, $slug, $this->cachedTTL);
     }
 
     public function upload(string $slug): Upload
     {
-        return $this->uploadCacheService->getRecord(CacheHelper::KEY_PAGE, $slug, $this->cachedTTL);
+        return $this->uploadCacheService->getRecord(CacheHelper::SCOPE_PAGE, $slug, $this->cachedTTL);
     }
 
     public function uploads(Request $request, bool $useCursurPagination = false): LengthAwarePaginator|CursorPaginator
     {
-        return $this->uploadCacheService->getRecords(CacheHelper::KEY_PAGE, $request, null, 15, $useCursurPagination, $this->cachedTTL);
+        return $this->uploadCacheService->getRecords(CacheHelper::SCOPE_PAGE, $request, null, 15, $useCursurPagination, $this->cachedTTL);
     }
 
     public function uploadCategoryUploads(Request $request, UploadCategory $uploadCategory): LengthAwarePaginator
     {
-        return $this->uploadCacheService->getRecords(CacheHelper::KEY_PAGE, $request, $uploadCategory, 15, false, $this->cachedTTL);
+        return $this->uploadCacheService->getRecords(CacheHelper::SCOPE_PAGE, $request, $uploadCategory, 15, false, $this->cachedTTL);
     }
 
     public function uploadTagUploads(Request $request, UploadTag $uploadTag): LengthAwarePaginator
     {
-        return $this->uploadCacheService->getRecords(CacheHelper::KEY_PAGE, $request, $uploadTag, 15, false, $this->cachedTTL);
+        return $this->uploadCacheService->getRecords(CacheHelper::SCOPE_PAGE, $request, $uploadTag, 15, false, $this->cachedTTL);
     }
 
     public function homePopularUploads(): Collection
@@ -94,7 +94,7 @@ class PageService
         ]);
 
         $result = $this->uploadCacheService->getRecordsLimit(
-            CacheHelper::KEY_PAGE_HOME,
+            CacheHelper::SCOPE_HOME,
             $request,
             null,
             $limit,
@@ -118,7 +118,7 @@ class PageService
         ]);
 
         $result = $this->uploadCacheService->getRecordsLimit(
-            CacheHelper::KEY_PAGE_HOME,
+            CacheHelper::SCOPE_HOME,
             $request,
             null,
             $limit,
@@ -142,7 +142,7 @@ class PageService
         ]);
 
         $result = $this->uploadCacheService->getRecordsLimit(
-            CacheHelper::KEY_PAGE_HOME,
+            CacheHelper::SCOPE_HOME,
             $request,
             null,
             $limit,
@@ -166,7 +166,7 @@ class PageService
         ]);
 
         $result = $this->uploadCacheService->getRecordsLimit(
-            CacheHelper::KEY_PAGE_HOME,
+            CacheHelper::SCOPE_HOME,
             $request,
             null,
             $limit,
@@ -185,7 +185,7 @@ class PageService
         $useCursurPagination = $request->boolean('cursor_pagination') || $request->filled('cursor');
         $perPage = (int) $request->input('per_page', 16);
 
-        return $this->uploadCacheService->getRecords(CacheHelper::KEY_PAGE_HOME, $request, null, $perPage, $useCursurPagination, $this->cachedTTL);
+        return $this->uploadCacheService->getRecords(CacheHelper::SCOPE_HOME, $request, null, $perPage, $useCursurPagination, $this->cachedTTL);
     }
 
     public function uploadHitCounterCalculate(Upload $upload): void
@@ -201,6 +201,6 @@ class PageService
 
     private function homeFallbackUploads(int $limit = 15, int $poolLimit = 35): Collection
     {
-        return $this->uploadCacheService->getFallbackRecords(CacheHelper::KEY_PAGE_HOME, $poolLimit, $limit, $this->cachedTTL);
+        return $this->uploadCacheService->getFallbackRecords(CacheHelper::SCOPE_HOME, $poolLimit, $limit, $this->cachedTTL);
     }
 }

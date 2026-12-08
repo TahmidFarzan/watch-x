@@ -1,6 +1,7 @@
 <?php
 namespace App\Observers;
 
+use App\Helpers\CacheHelper;
 use App\Models\UploadCategory;
 use Illuminate\Support\Str;
 use App\Jobs\CleanupUploadCategoryRelationsJob;
@@ -39,5 +40,20 @@ class UploadCategoryObserver
         }
         $uploadCategory->slug_tree = $slugTree;
         $uploadCategory->name_tree = $nameTree;
+    }
+
+    public function created(UploadCategory $uploadCategory): void
+    {
+        CacheHelper::invalidateModelAfterCommit($uploadCategory, CacheHelper::MODEL_UPLOAD_CATEGORY);
+    }
+
+    public function updated(UploadCategory $uploadCategory): void
+    {
+        CacheHelper::invalidateModelAfterCommit($uploadCategory, CacheHelper::MODEL_UPLOAD_CATEGORY);
+    }
+
+    public function deleted(UploadCategory $uploadCategory): void
+    {
+        CacheHelper::invalidateModelAfterCommit($uploadCategory, CacheHelper::MODEL_UPLOAD_CATEGORY, CacheHelper::MODEL_UPLOAD);
     }
 }
