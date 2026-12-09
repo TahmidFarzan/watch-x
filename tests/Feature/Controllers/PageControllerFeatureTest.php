@@ -6,7 +6,7 @@ use App\Models\UploadCategory;
 use App\Models\UploadTag;
 use App\Models\User;
 use Database\Seeders\PageSeeder;
-use Database\Seeders\ThemeSeeder;
+use Database\Seeders\SettingSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Concerns\InteractsWithFeatureTestCase;
 use Tests\TestCase;
@@ -21,7 +21,7 @@ class PageControllerFeatureTest extends TestCase
         parent::setUp();
         $this->actingAsAdmin();
         $this->seed(PageSeeder::class);
-        $this->seed(ThemeSeeder::class);
+        $this->seed(SettingSeeder::class);
 
         config([
             'cache.default' => 'array',

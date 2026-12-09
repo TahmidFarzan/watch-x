@@ -1,14 +1,33 @@
 @php
-    $isPublicPage = !request()->is('back-office/*') && !request()->is('auth-user/*');
-    $googleAdsClientId = config('util.test_client_id');
 
-    $renderRawHtml = function ($value) {
-        return html_entity_decode((string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-    };
+use App\Helpers\SettingHelper;
 
-    if ($themeGoogleAdCLientId && $themeGoogleAdCLientId->value) {
-        $googleAdsClientId = $themeGoogleAdCLientId->value;
-    }
+$isPublicPage = !request()->is('back-office/*') && !request()->is('auth-user/*');
+
+$googleAdsClientId = data_get(
+    $settingGoogleAds?->options,
+    SettingHelper::GOOGLE_ADS_OPTION_GOOGLE_ADSENCE_CLIENT_ID . '.value',
+    config('util.google-ad.test_client_id')
+);
+
+$googleAdsEnabled = filter_var(
+    data_get($settingGoogleAds?->options, SettingHelper::GOOGLE_ADS_OPTION_SHOW_GOOGLE_AD . '.value', true),
+    FILTER_VALIDATE_BOOLEAN
+);
+
+$rawHtmlOptions = [
+    SettingHelper::GOOGLE_ADS_OPTION_GOOGLE_SEARCH_CONSOLE_HEADER,
+    SettingHelper::GOOGLE_ADS_OPTION_GOOGLE_ANALYTIC_HEADER,
+    SettingHelper::GOOGLE_ADS_OPTION_GOOGLE_TAG_MANAGER_HEADER,
+];
+
+$rawBodyOptions = [
+    SettingHelper::GOOGLE_ADS_OPTION_GOOGLE_TAG_MANAGER_BODY,
+];
+
+$renderRawHtml = function ($value) {
+    return html_entity_decode((string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+};
 @endphp
 
 
@@ -44,12 +63,20 @@
             rel="stylesheet">
 
         @if ($isPublicPage)
-            @foreach ($themeHeader ?? [] as $perHeaderMeta)
-                {!! $renderRawHtml($perHeaderMeta->value) !!}
+            @foreach ($rawHtmlOptions as $rawHtmlOption)
+                @php
+                    $rawHtmlValue = data_get($settingGoogleAds?->options, $rawHtmlOption . '.value');
+                @endphp
+
+                @if ($rawHtmlValue)
+                    {!! $renderRawHtml($rawHtmlValue) !!}
+                @endif
             @endforeach
 
-            <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ $googleAdsClientId }}"
-                crossorigin="anonymous"></script>
+            @if ($googleAdsEnabled && $googleAdsClientId)
+                <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ $googleAdsClientId }}"
+                    crossorigin="anonymous"></script>
+            @endif
         @endif
 
         @routes
@@ -61,8 +88,14 @@
 
     <body>
         @if ($isPublicPage)
-            @foreach ($themeBody ?? [] as $perBodyMeta)
-                {!! $renderRawHtml($perBodyMeta->value) !!}
+            @foreach ($rawBodyOptions as $rawBodyOption)
+                @php
+                    $rawBodyValue = data_get($settingGoogleAds?->options, $rawBodyOption . '.value');
+                @endphp
+
+                @if ($rawBodyValue)
+                    {!! $renderRawHtml($rawBodyValue) !!}
+                @endif
             @endforeach
         @endif
 

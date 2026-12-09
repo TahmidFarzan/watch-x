@@ -9,7 +9,6 @@ use App\Http\Controllers\BackOffice\GoogleAdsenceController;
 use App\Http\Controllers\BackOffice\MenuController;
 use App\Http\Controllers\BackOffice\PageController as BackOfficePageController;
 use App\Http\Controllers\BackOffice\SettingController;
-use App\Http\Controllers\BackOffice\ThemeController;
 use App\Http\Controllers\BackOffice\UploadManagerController;
 use App\Http\Controllers\BackOffice\UserController;
 //
@@ -226,13 +225,6 @@ Route::prefix('back-office')->name('back-office.')->middleware(['auth', 'verifie
         });
     });
 
-    Route::prefix('themes')->name('themes.')->group(function () {
-        Route::get('/', [ThemeController::class, 'index'])->name('index');
-        Route::get('edit/{slug}', [ThemeController::class, 'edit'])->name('edit');
-        Route::get('details/{slug}', [ThemeController::class, 'details'])->name('details');
-        Route::patch('update/{slug}', [ThemeController::class, 'update'])->name('update');
-    });
-
     Route::prefix('pages')->name('pages.')->group(function () {
         Route::get('/', [BackOfficePageController::class, 'index'])->name('index');
         Route::get('create', [BackOfficePageController::class, 'create'])->name('create');
@@ -273,6 +265,16 @@ Route::prefix('back-office')->name('back-office.')->middleware(['auth', 'verifie
 
     Route::prefix('settings')->name('settings.')->middleware(['is.super.admin'])->group(function () {
         Route::get('/', [SettingController::class, 'index'])->name('index');
+
+        Route::prefix('theme')->name('theme.')->group(function () {
+            Route::get('edit', [SettingController::class, 'themeSettingEdit'])->name('edit');
+            Route::post('save', [SettingController::class, 'themeSettingSave'])->name('save');
+        });
+
+        Route::prefix('google-ads')->name('google-ads.')->group(function () {
+            Route::get('edit', [SettingController::class, 'googleAdsEdit'])->name('edit');
+            Route::post('save', [SettingController::class, 'googleAdsSave'])->name('save');
+        });
 
         Route::prefix('queue')->name('queue.')->group(function () {
             Route::get('start', [SettingController::class, 'queueStart'])->name('start');

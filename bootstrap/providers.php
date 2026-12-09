@@ -3,5 +3,5 @@
 return [
     App\Providers\AppServiceProvider::class,
     App\Providers\PaginateServiceProvider::class,
-    App\Providers\ThemeProvider::class,
+    App\Providers\SettingProvider::class,
 ];

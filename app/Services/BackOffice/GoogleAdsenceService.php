@@ -1,10 +1,12 @@
 <?php
 namespace App\Services\BackOffice;
 
-use App\Helpers\ThemeHelper;
+use App\Helpers\CacheHelper;
+use App\Helpers\CacheServerHelper;
+use App\Helpers\SettingHelper;
 use App\Http\Requests\GoogleAdsenceRequest;
 use App\Models\GoogleAdsence;
-use App\Services\BackOffice\ThemeService;
+use App\Services\Cache\SettingCacheService;
 use Exception;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
@@ -14,11 +16,11 @@ use Illuminate\Support\Facades\Log;
 
 class GoogleAdsenceService
 {
-    public ThemeService $themeService;
+    public SettingCacheService $settingCacheService;
 
-    public function __construct(ThemeService $themeService)
+    public function __construct(SettingCacheService $settingCacheService)
     {
-        $this->themeService = $themeService;
+        $this->settingCacheService = $settingCacheService;
     }
 
     public function new (): GoogleAdsence
@@ -89,11 +91,20 @@ class GoogleAdsenceService
             $isNew = ! isset($googleAdsence->id);
 
             DB::transaction(function () use ($request, $googleAdsence, $isNew) {
-                $googleAdsenceClient = $this->themeService->findByGroupAndLabel(ThemeHelper::GROUP_APP, ThemeHelper::OPTION_GOOGLE_ADSENCE_CLIENT_ID);
+                $googleAdsSetting = $this->settingCacheService->getGoogleAdsSetting(
+                    CacheHelper::SCOPE_LAYOUT,
+                    CacheServerHelper::sixHoursInSecond
+                );
+
+                $googleAdsenceClientId = data_get(
+                    $googleAdsSetting?->options,
+                    SettingHelper::GOOGLE_ADS_OPTION_GOOGLE_ADSENCE_CLIENT_ID . '.value',
+                    config('util.google-ad.test_client_id')
+                );
 
                 $googleAdsence->name                      = $request->input('name');
                 $googleAdsence->slot_id                   = $request->input('slot_id');
-                $googleAdsence->client_id                 = $googleAdsenceClient->value ?? config("util.google-ad.test_client_id");
+                $googleAdsence->client_id                 = $googleAdsenceClientId ?: config("util.google-ad.test_client_id");
                 $googleAdsence->type                      = $request->input('type');
                 $googleAdsence->position                  = $request->input('position');
                 $googleAdsence->use_full_width_responsive = $request->boolean('use_full_width_responsive') ? true : false;

@@ -99,21 +99,6 @@ class GoogleAdsence extends Model
         return $this->hasMany(MenuItem::class);
     }
 
-    public function themeTopbarMenus(): HasMany
-    {
-        return $this->hasMany(Theme::class, 'topbar_menu_id');
-    }
-
-    public function themeHeaderMenus(): HasMany
-    {
-        return $this->hasMany(Theme::class, 'header_menu_id');
-    }
-
-    public function themeFooterMenus(): HasMany
-    {
-        return $this->hasMany(Theme::class, 'footer_menu_id');
-    }
-
     public function latestActivityLog(): MorphOne
     {
         return $this->morphOne(Activity::class, 'subject')->latestOfMany();

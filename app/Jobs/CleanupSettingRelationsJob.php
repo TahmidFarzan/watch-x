@@ -1,7 +1,7 @@
 <?php
 namespace App\Jobs;
 
-use App\Models\Theme;
+use App\Models\Setting;
 use Exception;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -14,20 +14,20 @@ use Illuminate\Support\Facades\Log;
 use romanzipp\QueueMonitor\Traits\IsMonitored;
 use Spatie\Activitylog\Facades\LogBatch;
 
-class CleanupThemeRelationsJob implements ShouldQueue, ShouldBeUnique
+class CleanupSettingRelationsJob implements ShouldQueue, ShouldBeUnique
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels, IsMonitored;
 
-    public int $themeId;
+    public int $settingId;
 
-    public function __construct(int $themeId)
+    public function __construct(int $settingId)
     {
-        $this->themeId = $themeId;
+        $this->settingId = $settingId;
     }
 
     public function uniqueId(): string
     {
-        return "cleanup-theme-relations-{$this->themeId}";
+        return "cleanup-setting-relations-{$this->settingId}";
     }
 
     public function retryAfter()
@@ -42,20 +42,20 @@ class CleanupThemeRelationsJob implements ShouldQueue, ShouldBeUnique
 
     public function handle(): void
     {
-        $theme = Theme::find($this->themeId);
+        $setting = Setting::find($this->settingId);
 
-        if ($theme && $theme->activities()->exists()) {;
+        if ($setting && $setting->activities()->exists()) {
             try {
-                DB::transaction(function () use ($theme) {
-                    $theme->activities()->delete();
+                DB::transaction(function () use ($setting) {
+                    $setting->activities()->delete();
                 });
-
             } catch (Exception $ex) {
-                Log::error("Fail to cleanup theme relations.", [
+                Log::error('Fail to cleanup setting relations.', [
                     'exception' => $ex,
                 ]);
 
                 throw $ex;
-            }}
+            }
+        }
     }
 }

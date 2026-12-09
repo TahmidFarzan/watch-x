@@ -14,7 +14,7 @@ export const groups = {
     Menu: 'Menu',
     MenuItem: 'Menu item',
     Page: 'Page',
-    Theme: 'Theme',
+    Setting: 'Setting',
 
     UploadTag: 'Upload Tag',
     UploadCategory: 'Upload Category',
@@ -135,9 +135,6 @@ export const canDeletePage = async (authUser, page) => {
     }
     return await hasPermission(authUser, groups.Page, access.ForceDelete)
 }
-
-export const canAccessTheme = async (authUser) => hasPermission(authUser, groups.Theme, access.ViewAny)
-export const canUpdateTheme = async (authUser, theme) => hasPermission(authUser, groups.Theme, access.Update)
 
 export const canAccessUploadCategory = async (authUser) => hasPermission(authUser, groups.UploadCategory, access.ViewAny)
 export const canCreateUploadCategory = async (authUser) => hasPermission(authUser, groups.UploadCategory, access.Create)

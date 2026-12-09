@@ -6,13 +6,13 @@ use App\Helpers\CacheHelper;
 use App\Helpers\CacheServerHelper;
 use App\Helpers\GoogleAdsenceHelper;
 use App\Helpers\MenuHelper;
-use App\Helpers\ThemeHelper;
+use App\Helpers\SettingHelper;
 use App\Models\Menu;
 use App\Models\MenuItem;
-use App\Models\Theme;
+use App\Models\Setting;
 use App\Services\Cache\GoogleAdsenceCacheService;
 use App\Services\Cache\MenuCacheService;
-use App\Services\Cache\ThemeCacheService;
+use App\Services\Cache\SettingCacheService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
@@ -21,16 +21,16 @@ class SiteService
 {
     private int $cachedTTL = 300;
     private MenuCacheService $menuCacheService;
-    private ThemeCacheService $themeCacheService;
+    private SettingCacheService $settingCacheService;
     private GoogleAdsenceCacheService $googleAdsenceCacheService;
 
     public function __construct(
         MenuCacheService $menuCacheService,
-        ThemeCacheService $themeCacheService,
+        SettingCacheService $settingCacheService,
         GoogleAdsenceCacheService $googleAdsenceCacheService
     ) {
         $this->menuCacheService          = $menuCacheService;
-        $this->themeCacheService         = $themeCacheService;
+        $this->settingCacheService       = $settingCacheService;
         $this->googleAdsenceCacheService = $googleAdsenceCacheService;
     }
 
@@ -41,48 +41,50 @@ class SiteService
 
     public function themes(): Collection
     {
-        return $this->themeCacheService->getThemes(
+        $themeSetting     = $this->settingCacheService->getThemeSetting(
             CacheHelper::SCOPE_LAYOUT,
             CacheServerHelper::sixHoursInSecond
         );
-    }
-
-    public function themeHeader(): Collection
-    {
-        $labels = [
-            ThemeHelper::OPTION_GOOGLE_SEARCH_CONSOLE_HEADER,
-            ThemeHelper::OPTION_GOOGLE_ANALYTIC_HEADER,
-            ThemeHelper::OPTION_GOOGLE_TAG_MANAGER_HEADER,
-        ];
-
-        return $this->themeCacheService->getThemesByGroupAndLabels(
+        $googleAdsSetting = $this->settingCacheService->getGoogleAdsSetting(
             CacheHelper::SCOPE_LAYOUT,
-            ThemeHelper::GROUP_APP,
-            $labels,
             CacheServerHelper::sixHoursInSecond
         );
+
+        $items = [];
+
+        foreach ($themeSetting->options ?? [] as $group) {
+            $groupName = $group['name'] ?? null;
+
+            if ($groupName === null) {
+                continue;
+            }
+
+            foreach ($group['options'] ?? [] as $optionKey => $option) {
+                $items[] = [
+                    'key'   => $optionKey,
+                    'label' => SettingHelper::optionLabel($optionKey),
+                    'group' => SettingHelper::groupSiteLabel($groupName),
+                    'value' => $option['value'] ?? null,
+                ];
+            }
+        }
+
+        foreach ($googleAdsSetting->options ?? [] as $optionKey => $option) {
+            $items[] = [
+                'key'   => $optionKey,
+                'label' => SettingHelper::optionLabel($optionKey),
+                'group' => SettingHelper::groupSiteLabel(SettingHelper::GROUP_GOOGLE_ADS),
+                'value' => $option['value'] ?? null,
+            ];
+        }
+
+        return new Collection($items);
     }
 
-    public function themeBody(): Collection
+    public function googleAdsSetting(): Setting
     {
-        $labels = [
-            ThemeHelper::OPTION_GOOGLE_TAG_MANAGER_BODY,
-        ];
-
-        return $this->themeCacheService->getThemesByGroupAndLabels(
+        return $this->settingCacheService->getGoogleAdsSetting(
             CacheHelper::SCOPE_LAYOUT,
-            ThemeHelper::GROUP_APP,
-            $labels,
-            CacheServerHelper::sixHoursInSecond
-        );
-    }
-
-    public function themeGoogleAdCLientId(): Theme
-    {
-        return $this->themeCacheService->getThemeByGroupAndLabel(
-            CacheHelper::SCOPE_LAYOUT,
-            ThemeHelper::GROUP_APP,
-            ThemeHelper::OPTION_GOOGLE_ADSENCE_CLIENT_ID,
             CacheServerHelper::sixHoursInSecond
         );
     }

@@ -3,6 +3,9 @@
 namespace App\Services\BackOffice;
 
 use App\Helpers\ArtisanCommandHelper;
+use App\Helpers\SettingHelper;
+use App\Http\Requests\SettingRequest;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
@@ -275,5 +278,182 @@ class SettingService
         return Storage::exists('public/robots.txt')
             ? Storage::get('public/robots.txt')
             : '';
+    }
+
+    public function new(): Setting
+    {
+        return new Setting();
+    }
+
+    public function find(string $slug): Setting
+    {
+        return Setting::with([
+            'activityLogs' => fn ($query) => $query->latest()->limit(10),
+            'activityLogs.causer',
+
+            'latestActivityLog',
+            'latestActivityLog.causer',
+        ])->where('slug', $slug)->firstOrFail();
+    }
+
+    public function findByName(string $name): Setting
+    {
+        $setting = Setting::where('name', $name)->first();
+
+        if ($setting) {
+            return $setting;
+        }
+
+        return Setting::create([
+            'name'    => $name,
+            'options' => $name === SettingHelper::NAME_GOOGLE_ADS_SETTING
+                ? SettingHelper::wrappedGoogleAdsOptions()
+                : SettingHelper::wrappedThemeOptions(),
+        ]);
+    }
+
+    public function findTheme(): Setting
+    {
+        return $this->findByName(SettingHelper::NAME_THEME_SETTING);
+    }
+
+    public function findGoogleAds(): Setting
+    {
+        return $this->findByName(SettingHelper::NAME_GOOGLE_ADS_SETTING);
+    }
+
+    public function saveThemeSetting(SettingRequest $request, Setting $themeSetting): array
+    {
+        try {
+            $themeSetting->options = $this->compareAndUpdateThemeOptions(
+                $themeSetting->options ?? [],
+                $request->validated()
+            );
+            $themeSetting->save();
+
+            return [
+                'status'  => 'success',
+                'message' => __('status-messages.setting.setting.success'),
+            ];
+        } catch (Exception $exception) {
+            Log::error('Failed to save theme setting.', [
+                'exception' => $exception->getMessage(),
+            ]);
+
+            return [
+                'status'  => 'error',
+                'message' => __('status-messages.setting.setting.failed'),
+            ];
+        }
+    }
+
+    public function saveGoogleAdsSetting(SettingRequest $request, Setting $googleAdsSetting): array
+    {
+        try {
+            $googleAdsSetting->options = $this->compareAndUpdateGoogleAdsOptions(
+                $googleAdsSetting->options ?? [],
+                $request->validated()
+            );
+            $googleAdsSetting->save();
+
+            return [
+                'status'  => 'success',
+                'message' => __('status-messages.setting.setting.success'),
+            ];
+        } catch (Exception $exception) {
+            Log::error('Failed to save google ads setting.', [
+                'exception' => $exception->getMessage(),
+            ]);
+
+            return [
+                'status'  => 'error',
+                'message' => __('status-messages.setting.setting.failed'),
+            ];
+        }
+    }
+
+    private static function compareAndUpdateThemeOptions(array $currentOptions, array $validatedData): array
+    {
+        foreach (SettingHelper::themeOptions() as $groupName => $defaultOptions) {
+            $groupIndex = null;
+
+            foreach ($currentOptions as $index => $group) {
+                if (($group['name'] ?? null) === $groupName) {
+                    $groupIndex = $index;
+                    break;
+                }
+            }
+
+            if ($groupIndex === null) {
+                $currentOptions[] = [
+                    'name'    => $groupName,
+                    'options' => [],
+                ];
+                $groupIndex = array_key_last($currentOptions);
+            }
+
+            $options = $currentOptions[$groupIndex]['options'] ?? [];
+
+            foreach ($defaultOptions as $optionName => $defaultValue) {
+                if (! array_key_exists($optionName, $options)) {
+                    $options[$optionName] = ['value' => $defaultValue];
+                }
+            }
+
+            foreach ($options as $optionName => $option) {
+                if (! is_array($option) || ! array_key_exists('value', $option)) {
+                    $options[$optionName] = ['value' => $option];
+                }
+            }
+
+            foreach ($options as $optionName => &$option) {
+                $requestKey = str_replace('-', '_', $optionName);
+
+                if (array_key_exists($requestKey, $validatedData)) {
+                    $option['value'] = SettingHelper::normalizeOptionValue($optionName, $validatedData[$requestKey]);
+                }
+            }
+
+            unset($option);
+
+            $currentOptions[$groupIndex]['options'] = $options;
+        }
+
+        return array_values($currentOptions);
+    }
+
+    private static function compareAndUpdateGoogleAdsOptions(array $currentOptions, array $validatedData): array
+    {
+        $options = [];
+
+        foreach (SettingHelper::googleAdsOptions() as $optionName => $defaultValue) {
+            $options[$optionName] = array_key_exists($optionName, $currentOptions)
+                ? $currentOptions[$optionName]
+                : ['value' => $defaultValue];
+        }
+
+        foreach ($currentOptions as $optionName => $option) {
+            if (! array_key_exists($optionName, $options)) {
+                $options[$optionName] = $option;
+            }
+        }
+
+        foreach ($options as $optionName => $option) {
+            if (! is_array($option) || ! array_key_exists('value', $option)) {
+                $options[$optionName] = ['value' => $option];
+            }
+        }
+
+        foreach ($options as $optionName => &$option) {
+            $requestKey = str_replace('-', '_', $optionName);
+
+            if (array_key_exists($requestKey, $validatedData)) {
+                $option['value'] = SettingHelper::normalizeOptionValue($optionName, $validatedData[$requestKey]);
+            }
+        }
+
+        unset($option);
+
+        return $options;
     }
 }

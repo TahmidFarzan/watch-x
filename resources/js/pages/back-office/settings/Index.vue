@@ -1,13 +1,14 @@
 <script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
 
-import { ref, onMounted, nextTick } from 'vue'
+import { ref, computed, onMounted, nextTick } from 'vue'
 import { Head } from '@inertiajs/vue3'
 
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
 import {
     faPen,
+    faPenToSquare,
     faStar,
     faPlay,
     faBroom,
@@ -16,21 +17,80 @@ import {
     faCheck,
     faXmark,
 } from '@fortawesome/free-solid-svg-icons'
+import { faGoogle } from '@fortawesome/free-brands-svg-icons'
+
+import { useSetting } from '@/composables/useSetting'
 
 FontAwesomeLibrary.add(
     faPen,
+    faPenToSquare,
     faStar,
     faPlay,
     faBroom,
     faBolt,
     faRotateLeft,
     faCheck,
-    faXmark
+    faXmark,
+    faGoogle
 )
 
 defineOptions({ layout: Layout })
 
-const activeTab = ref('queue')
+const { themeSetting, googleAdsSetting } = defineProps({
+    themeSetting: {
+        type: Object,
+        default: null,
+    },
+    googleAdsSetting: {
+        type: Object,
+        default: null,
+    },
+})
+
+const {
+    themeSections: buildThemeSections,
+    googleAdsSections: buildGoogleAdsSections,
+    isTruthyValue,
+    formatSettingValue,
+} = useSetting()
+
+const activeTab = ref('theme')
+
+const themeSections = computed(() => buildThemeSections(themeSetting))
+const googleAdsSections = computed(() => buildGoogleAdsSections(googleAdsSetting))
+
+const isBooleanValue = (value) => typeof value === 'boolean'
+
+const displayValue = (option) => {
+    const value = option?.value
+
+    if (isBooleanValue(value)) {
+        return isTruthyValue(value) ? 'Yes' : 'No'
+    }
+
+    if (value === null || value === undefined || value === '') {
+        return 'Not set'
+    }
+
+    if (typeof value === 'object') {
+        return formatSettingValue(value)
+    }
+
+    return String(value)
+}
+
+const isUrlValue = (option) => {
+    if (typeof option?.value !== 'string' || !option.value) {
+        return false
+    }
+
+    try {
+        const url = new URL(option.value)
+        return ['http:', 'https:'].includes(url.protocol)
+    } catch {
+        return false
+    }
+}
 
 onMounted(async () => {
     await nextTick()
@@ -76,9 +136,107 @@ onMounted(async () => {
                     <button type="button" class="nav-link" :class="{ active: activeTab === 'robots-txt' }"
                         @click="activeTab = 'robots-txt'">Robots.txt</button>
                 </li>
+                <li class="nav-item" role="presentation">
+                    <button type="button" class="nav-link" :class="{ active: activeTab === 'theme' }"
+                        @click="activeTab = 'theme'">
+                        <FontAwesomeIcon icon="pen-to-square" class="me-2" /> Theme
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button type="button" class="nav-link" :class="{ active: activeTab === 'google-ads' }"
+                        @click="activeTab = 'google-ads'">
+                        <FontAwesomeIcon :icon="faGoogle" class="me-2" /> Google Ads
+                    </button>
+                </li>
             </ul>
 
             <div class="tab-content">
+                <div v-show="activeTab === 'theme'" class="tab-pane fade show active">
+                    <div v-if="themeSections.length" class="row g-3">
+                        <div v-for="section in themeSections" :key="section.key" class="col-lg-6">
+                            <div class="card h-100">
+                                <div class="card-header fw-semibold">
+                                    {{ section.title }}
+                                </div>
+
+                                <ul class="list-group list-group-flush">
+                                    <li v-for="option in section.options" :key="option.key"
+                                        class="list-group-item d-flex flex-wrap justify-content-between align-items-start gap-2">
+                                        <span class="text-muted">{{ option.label }}</span>
+
+                                        <span v-if="isBooleanValue(option.value)"
+                                            class="badge"
+                                            :class="isTruthyValue(option.value) ? 'text-bg-success' : 'text-bg-secondary'">
+                                            {{ displayValue(option) }}
+                                        </span>
+
+                                        <a v-else-if="isUrlValue(option)" :href="option.value" target="_blank"
+                                            rel="noopener noreferrer" class="text-break text-end">
+                                            {{ option.value }}
+                                        </a>
+
+                                        <span v-else class="text-break text-end fw-semibold"
+                                            :class="{ 'fw-normal fst-italic text-muted': !option.value }">
+                                            {{ displayValue(option) }}
+                                        </span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-else class="border border-1 rounded-2 p-4 text-center text-muted">
+                        No theme settings available.
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+                        <a :href="route('back-office.settings.theme.edit')" class="btn btn-primary">
+                            <FontAwesomeIcon icon="pen" class="me-2" /> Edit
+                        </a>
+                    </div>
+                </div>
+
+                <div v-show="activeTab === 'google-ads'" class="tab-pane fade show active">
+
+                    <div v-if="googleAdsSections.length" class="row g-3">
+                        <div v-for="section in googleAdsSections" :key="section.key" class="col-lg-6">
+                            <div class="card h-100">
+                                <div class="card-header fw-semibold">
+                                    {{ section.title }}
+                                </div>
+
+                                <ul class="list-group list-group-flush">
+                                    <li v-for="option in section.options" :key="option.key"
+                                        class="list-group-item d-flex flex-wrap justify-content-between align-items-start gap-2">
+                                        <span class="text-muted">{{ option.label }}</span>
+
+                                        <span v-if="isBooleanValue(option.value)"
+                                            class="badge"
+                                            :class="isTruthyValue(option.value) ? 'text-bg-success' : 'text-bg-secondary'">
+                                            {{ displayValue(option) }}
+                                        </span>
+
+                                        <span v-else class="text-break text-end fw-semibold"
+                                            :class="{ 'fw-normal fst-italic text-muted': !option.value }">
+                                            {{ displayValue(option) }}
+                                        </span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-else class="border border-1 rounded-2 p-4 text-center text-muted">
+                        No Google Ads settings available.
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+                        <a :href="route('back-office.settings.google-ads.edit')" class="btn btn-primary">
+                            <FontAwesomeIcon icon="pen" class="me-2" /> Edit
+                        </a>
+                    </div>
+                </div>
+
                 <div v-show="activeTab === 'queue'" class="tab-pane fade show active">
                     <p class="card-text p-2">
                         <a :href="route('back-office.settings.queue.start')" class="btn btn-primary m-1">

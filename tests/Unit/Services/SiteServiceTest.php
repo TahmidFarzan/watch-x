@@ -2,105 +2,96 @@
 
 namespace Tests\Unit\Services;
 
-use App\Models\Menu;
-use App\Models\MenuItem;
-use App\Models\Theme;
+use App\Helpers\SettingHelper;
+use App\Models\Setting;
 use App\Services\SiteService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Collection;
 use Tests\TestCase;
-use Tests\Unit\Concerns\InteractsWithUnitTestCase;
 
 class SiteServiceTest extends TestCase
 {
-    use DatabaseMigrations, InteractsWithUnitTestCase;
+    use DatabaseMigrations;
 
     protected SiteService $siteService;
-    protected Menu $menu;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        Log::spy();
-
-        $this->actingAsAdmin();
-
         $this->siteService = app(SiteService::class);
-
-        $this->menu = Menu::factory()->create([
-            'is_active' => true,
-        ]);
     }
 
     /* -------------------------------------------------
     | TESTS
     |-------------------------------------------------*/
 
-    public function test_gets_active_theme(): void
+    public function test_themes_returns_flattened_theme_and_google_ads_options(): void
     {
-        $theme = Theme::factory()->create([
-            'is_active' => true,
-        ]);
+        Setting::updateOrCreate(
+            ['name' => SettingHelper::NAME_THEME_SETTING],
+            [
+                'options' => [
+                    [
+                        'name'    => SettingHelper::GROUP_MENU,
+                        'options' => [
+                            SettingHelper::THEME_OPTION_SHOW_TOPBAR_MENU => ['value' => true],
+                        ],
+                    ],
+                    [
+                        'name'    => SettingHelper::GROUP_SOCIAL_LINK,
+                        'options' => [
+                            SettingHelper::THEME_OPTION_FB_SOCIAL_LINK => ['value' => 'https://facebook.com/watch-x'],
+                        ],
+                    ],
+                ],
+            ]
+        );
 
-        $found = $this->siteService->getActiveTheme();
+        Setting::updateOrCreate(
+            ['name' => SettingHelper::NAME_GOOGLE_ADS_SETTING],
+            [
+                'options' => [
+                    SettingHelper::GOOGLE_ADS_OPTION_SHOW_GOOGLE_AD => ['value' => true],
+                    SettingHelper::GOOGLE_ADS_OPTION_GOOGLE_ADSENCE_CLIENT_ID => ['value' => 'ca-pub-1234567890123456'],
+                ],
+            ]
+        );
 
-        $this->assertSame($theme->id, $found->id);
+        $themes = $this->siteService->themes();
+
+        $this->assertInstanceOf(Collection::class, $themes);
+
+        $topbarMenu = $themes->firstWhere('key', SettingHelper::THEME_OPTION_SHOW_TOPBAR_MENU);
+        $facebook = $themes->firstWhere('key', SettingHelper::THEME_OPTION_FB_SOCIAL_LINK);
+        $googleAd = $themes->firstWhere('key', SettingHelper::GOOGLE_ADS_OPTION_SHOW_GOOGLE_AD);
+
+        $this->assertSame('Menu', $topbarMenu['group']);
+        $this->assertSame('Social Link', $facebook['group']);
+        $this->assertSame('App', $googleAd['group']);
+        $this->assertTrue($googleAd['value']);
     }
 
-    public function test_loads_theme_relations(): void
+    public function test_themes_creates_default_settings_when_missing(): void
     {
-        $theme = Theme::factory()->create([
-            'is_active' => true,
-        ]);
+        Setting::query()->delete();
 
-        $loaded = $this->siteService->loadThemeRelations($theme);
+        $themes = $this->siteService->themes();
 
-        $this->assertTrue($loaded->relationLoaded('createdBy'));
-        $this->assertTrue($loaded->relationLoaded('topbarMenu'));
-        $this->assertTrue($loaded->relationLoaded('headerMenu'));
-        $this->assertTrue($loaded->relationLoaded('footerMenu'));
-        $this->assertTrue($loaded->relationLoaded('activities'));
+        $this->assertCount(10, $themes);
+        $this->assertSame(2, Setting::count());
+        $this->assertDatabaseHas('settings', ['name' => SettingHelper::NAME_THEME_SETTING]);
+        $this->assertDatabaseHas('settings', ['name' => SettingHelper::NAME_GOOGLE_ADS_SETTING]);
     }
 
-    public function test_gets_nav_menu_items(): void
+    public function test_google_ads_setting_returns_google_ads_setting_record(): void
     {
-        MenuItem::factory()->count(3)->create([
-            'menu_id' => $this->menu->id,
-        ]);
+        $setting = $this->siteService->googleAdsSetting();
 
-        $request = new Request([
-            'menu_id' => $this->menu->id,
-        ]);
-
-        $result = $this->siteService->getNavMenuItems($request);
-
-        $this->assertIsArray($result);
-        $this->assertArrayHasKey('items', $result);
-        $this->assertGreaterThanOrEqual(1, $result['total']);
-    }
-
-    public function test_gets_nav_menu_tree(): void
-    {
-        $parent = MenuItem::factory()->create([
-            'menu_id' => $this->menu->id,
-            'parent_id' => null,
-        ]);
-
-        MenuItem::factory()->create([
-            'menu_id' => $this->menu->id,
-            'parent_id' => $parent->id,
-        ]);
-
-        $request = new Request([
-            'menu_id' => $this->menu->id,
-        ]);
-
-        $result = $this->siteService->getNavMenuTree($request);
-
-        $this->assertIsArray($result);
-        $this->assertArrayHasKey('items', $result);
-        $this->assertGreaterThanOrEqual(1, $result['total']);
+        $this->assertSame(SettingHelper::NAME_GOOGLE_ADS_SETTING, $setting->name);
+        $this->assertArrayHasKey(
+            SettingHelper::GOOGLE_ADS_OPTION_GOOGLE_ADSENCE_CLIENT_ID,
+            $setting->options
+        );
     }
 }

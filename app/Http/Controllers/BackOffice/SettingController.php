@@ -2,8 +2,10 @@
 namespace App\Http\Controllers\BackOffice;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\SettingRequest;
 use App\Services\BackOffice\SettingService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 
 class SettingController extends Controller
@@ -17,7 +19,57 @@ class SettingController extends Controller
 
     public function index()
     {
-        return Inertia::render('back-office/settings/Index');
+        $themeSetting     = $this->settingService->findTheme();
+        $googleAdsSetting = $this->settingService->findGoogleAds();
+
+        return Inertia::render('back-office/settings/Index', [
+            'themeSetting'     => $themeSetting,
+            'googleAdsSetting' => $googleAdsSetting,
+        ]);
+    }
+
+    public function themeSettingEdit()
+    {
+        $setting = $this->settingService->findTheme();
+
+        Gate::authorize('update', $setting);
+
+        return Inertia::render('back-office/settings/ThemeEdit', [
+            'setting' => $setting,
+        ]);
+    }
+
+    public function googleAdsEdit()
+    {
+        $setting = $this->settingService->findGoogleAds();
+
+        Gate::authorize('update', $setting);
+
+        return Inertia::render('back-office/settings/GoogleAdsEdit', [
+            'setting' => $setting,
+        ]);
+    }
+
+    public function themeSettingSave(SettingRequest $request)
+    {
+        $setting = $this->settingService->findTheme();
+
+        Gate::authorize('update', $setting);
+
+        $result = $this->settingService->saveThemeSetting($request, $setting);
+
+        return to_route('back-office.settings.index')->with('flash_message', $result);
+    }
+
+    public function googleAdsSave(SettingRequest $request)
+    {
+        $setting = $this->settingService->findGoogleAds();
+
+        Gate::authorize('update', $setting);
+
+        $result = $this->settingService->saveGoogleAdsSetting($request, $setting);
+
+        return to_route('back-office.settings.index')->with('flash_message', $result);
     }
 
     public function robotsTxtEdit()

@@ -20,7 +20,7 @@ class UserPermissionHelper
     public const MODULE_MENU      = 'Menu';
     public const MODULE_MENU_ITEM = 'Menu item';
     public const MODULE_PAGE      = 'Page';
-    public const MODULE_THEME     = 'Theme';
+    public const MODULE_SETTING   = 'Setting';
 
     public const MODULE_UPLOAD_CATEGORY = 'Upload Category';
     public const MODULE_UPLOAD_TAG = 'Upload Tag';
@@ -39,7 +39,7 @@ class UserPermissionHelper
             self::MODULE_MENU,
             self::MODULE_MENU_ITEM,
             self::MODULE_PAGE,
-            self::MODULE_THEME,
+            self::MODULE_SETTING,
 
             self::MODULE_UPLOAD_CATEGORY,
             self::MODULE_UPLOAD_TAG,
@@ -71,7 +71,7 @@ class UserPermissionHelper
             ]);
         }
 
-        if ($moduleName == self::MODULE_THEME) {
+        if ($moduleName == self::MODULE_SETTING) {
             return SystemHelper::toOptions([
                 self::ACCESS_VIEW_ANY,
                 self::ACCESS_VIEW,

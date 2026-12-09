@@ -17,7 +17,7 @@ class CacheHelper
     public const MODEL_MENU_ITEM = 'menu-item';
     public const MODEL_MENU_TYPE = 'menu-type';
     public const MODEL_PAGE = 'page';
-    public const MODEL_THEME = 'theme';
+    public const MODEL_SETTING = 'setting';
     public const MODEL_UPLOAD = 'upload';
     public const MODEL_UPLOAD_CATEGORY = 'upload-category';
     public const MODEL_UPLOAD_TAG = 'upload-tag';

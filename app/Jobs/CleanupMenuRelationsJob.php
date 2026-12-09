@@ -44,7 +44,7 @@ class CleanupMenuRelationsJob implements ShouldQueue, ShouldBeUnique
     {
         $menu = Menu::find($this->menuId);
 
-        if ($menu && ($menu->activities()->exists() || $menu->menuItems()->exists() || $menu->themeTopbarMenus()->exists() || $menu->themeHeaderMenus()->exists() || $menu->themeFooterMenus()->exists())) {
+        if ($menu && ($menu->activities()->exists() || $menu->menuItems()->exists())) {
 
             try {
 
@@ -55,18 +55,6 @@ class CleanupMenuRelationsJob implements ShouldQueue, ShouldBeUnique
 
                     if ($menu->menuItems()->exists()) {
                         $menu->menuItems()->delete();
-                    }
-
-                    if ($menu->themeTopbarMenus()->exists()) {
-                        $menu->themeTopbarMenus()->delete();
-                    }
-
-                    if ($menu->themeHeaderMenus()->exists()) {
-                        $menu->themeHeaderMenus()->delete();
-                    }
-
-                    if ($menu->themeFooterMenus()->exists()) {
-                        $menu->themeFooterMenus()->delete();
                     }
                 });
             } catch (Exception $ex) {

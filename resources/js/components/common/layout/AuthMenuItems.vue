@@ -37,7 +37,6 @@ import {
     canAccessUploadDownloadResolution,
     canAccessPage,
     canAccessMenu,
-    canAccessTheme,
     canAccessGoogleAdsence,
     canAccessUploadCategory,
     canAccessUploadTag,
@@ -179,14 +178,6 @@ function isCurrentPage(url) {
                 :href="route('back-office.menus.index')">
                 <FontAwesomeIcon icon="bars" />
                 Menus
-            </a>
-        </li>
-
-        <li v-if="canAccessTheme(authUser)" class="nav-item">
-            <a class="nav-link" :class="{ active: isCurrentPage('/back-office/themes/*') }"
-                :href="route('back-office.themes.index')">
-                <FontAwesomeIcon icon="layer-group" />
-                Themes
             </a>
         </li>
 
