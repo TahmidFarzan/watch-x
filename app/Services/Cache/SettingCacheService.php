@@ -15,7 +15,7 @@ class SettingCacheService
         return CacheHelper::canUseTags();
     }
 
-    public function clearCached(): void
+    public static function clearCached(): void
     {
         CacheHelper::clearCachedByTag(CacheHelper::MODEL_SETTING);
     }
