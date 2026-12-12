@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
 
 import { ref, computed, onMounted, nextTick } from 'vue'
@@ -19,7 +19,12 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { faGoogle } from '@fortawesome/free-brands-svg-icons'
 
-import { useSetting } from '@/composables/useSetting'
+import {
+    themeGroup,
+    themeOptionInputs,
+    googleSeoOptionInputs,
+    useTheme,
+} from '@/composables/useSetting'
 
 FontAwesomeLibrary.add(
     faPen,
@@ -36,28 +41,74 @@ FontAwesomeLibrary.add(
 
 defineOptions({ layout: Layout })
 
-const { themeSetting, googleAdsSetting } = defineProps({
+const { themeSetting, googleSEOSetting } = defineProps({
     themeSetting: {
         type: Object,
         default: null,
     },
-    googleAdsSetting: {
+    googleSEOSetting: {
         type: Object,
         default: null,
     },
 })
 
 const {
-    themeSections: buildThemeSections,
-    googleAdsSections: buildGoogleAdsSections,
+    getThemeGroupLabel,
+    getThemeOptionInputLabel,
+    getGoogleSeoOptionInputLabel,
     isTruthyValue,
-    formatSettingValue,
-} = useSetting()
+    formatThemeValue,
+} = useTheme()
 
 const activeTab = ref('theme')
 
-const themeSections = computed(() => buildThemeSections(themeSetting))
-const googleAdsSections = computed(() => buildGoogleAdsSections(googleAdsSetting))
+const optionGroups = computed(() => {
+    return themeSetting?.options && typeof themeSetting.options === 'object' && !Array.isArray(themeSetting.options)
+        ? themeSetting.options
+        : {}
+})
+
+const googleSEOOptions = computed(() => {
+    return googleSEOSetting?.options && typeof googleSEOSetting.options === 'object' && !Array.isArray(googleSEOSetting.options)
+        ? googleSEOSetting.options
+        : {}
+})
+
+const themeSections = computed(() => {
+    const groupKeys = Object.keys(optionGroups.value).length
+        ? Object.keys(optionGroups.value)
+        : [themeGroup.TOPBAR_FOOTER_MENU, themeGroup.SOCIAL_LINK, themeGroup.GOOGLE_AD]
+
+    return groupKeys.map((groupKey) => {
+        const options = optionGroups.value?.[groupKey] ?? {}
+
+        return {
+            key: groupKey,
+            title: getThemeGroupLabel(groupKey),
+            options: Object.keys(options).map((optionKey) => ({
+                key: optionKey,
+                label: getThemeOptionInputLabel(optionKey),
+                value: options[optionKey],
+            })),
+        }
+    }).filter((section) => section.options.length)
+})
+
+const googleSEOSections = computed(() => {
+    const keys = Object.keys(googleSEOOptions.value).length
+        ? Object.keys(googleSEOOptions.value)
+        : Object.values(googleSeoOptionInputs)
+
+    return [{
+        key: 'google-seo',
+        title: 'Google SEO',
+        options: keys.map((optionKey) => ({
+            key: optionKey,
+            label: getGoogleSeoOptionInputLabel(optionKey),
+            value: googleSEOOptions.value?.[optionKey] ?? null,
+        })),
+    }]
+})
 
 const isBooleanValue = (value) => typeof value === 'boolean'
 
@@ -73,7 +124,7 @@ const displayValue = (option) => {
     }
 
     if (typeof value === 'object') {
-        return formatSettingValue(value)
+        return formatThemeValue(value)
     }
 
     return String(value)
@@ -143,9 +194,9 @@ onMounted(async () => {
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button type="button" class="nav-link" :class="{ active: activeTab === 'google-ads' }"
-                        @click="activeTab = 'google-ads'">
-                        <FontAwesomeIcon :icon="faGoogle" class="me-2" /> Google Ads
+                    <button type="button" class="nav-link" :class="{ active: activeTab === 'google-seo' }"
+                        @click="activeTab = 'google-seo'">
+                        <FontAwesomeIcon :icon="faGoogle" class="me-2" /> Google SEO
                     </button>
                 </li>
             </ul>
@@ -196,10 +247,10 @@ onMounted(async () => {
                     </div>
                 </div>
 
-                <div v-show="activeTab === 'google-ads'" class="tab-pane fade show active">
+                <div v-show="activeTab === 'google-seo'" class="tab-pane fade show active">
 
-                    <div v-if="googleAdsSections.length" class="row g-3">
-                        <div v-for="section in googleAdsSections" :key="section.key" class="col-lg-6">
+                    <div v-if="googleSEOSections.length" class="row g-3">
+                        <div v-for="section in googleSEOSections" :key="section.key" class="col-lg-6">
                             <div class="card h-100">
                                 <div class="card-header fw-semibold">
                                     {{ section.title }}
@@ -227,11 +278,11 @@ onMounted(async () => {
                     </div>
 
                     <div v-else class="border border-1 rounded-2 p-4 text-center text-muted">
-                        No Google Ads settings available.
+                        No Google SEO settings available.
                     </div>
 
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
-                        <a :href="route('back-office.settings.google-ads.edit')" class="btn btn-primary">
+                        <a :href="route('back-office.settings.google-seo.edit')" class="btn btn-primary">
                             <FontAwesomeIcon icon="pen" class="me-2" /> Edit
                         </a>
                     </div>

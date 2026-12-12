@@ -4,19 +4,37 @@ namespace Database\Seeders;
 use App\Helpers\SettingHelper;
 use App\Models\Setting;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class SettingSeeder extends Seeder
 {
     public function run(): void
     {
-        Setting::firstOrCreate(
+        if (config('database.default') === 'sqlite') {
+            DB::statement('PRAGMA foreign_keys = OFF;');
+            Setting::query()->delete();
+            DB::statement("DELETE FROM sqlite_sequence WHERE name='settings'");
+            DB::statement('PRAGMA foreign_keys = ON;');
+        }
+
+        if (config('database.default') === 'mysql') {
+            DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+            Setting::truncate();
+            DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        }
+
+        if (in_array(config('database.default'), ['pgsql', 'sqlsrv'], true)) {
+            Setting::truncate();
+        }
+
+        Setting::query()->updateOrCreate(
             ['name' => SettingHelper::NAME_THEME_SETTING],
-            ['options' => SettingHelper::wrappedThemeOptions()]
+            ['options' => SettingHelper::themeOptions()]
         );
 
-        Setting::firstOrCreate(
-            ['name' => SettingHelper::NAME_GOOGLE_ADS_SETTING],
-            ['options' => SettingHelper::wrappedGoogleAdsOptions()]
+        Setting::query()->updateOrCreate(
+            ['name' => SettingHelper::NAME_GOOGLE_SEO_SETTING],
+            ['options' => SettingHelper::googleSEOOptions()]
         );
     }
 }

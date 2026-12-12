@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import GoogleAdsence from '@/components/common/util/GoogleAdsence.vue'
 import LayoutHeaderMenuItem from '@/components/common/layout/HeaderMenuItem.vue'
 import LayoutOffcanvasMenuItem from '@/components/common/layout/OffcanvasMenuItem.vue'
@@ -11,12 +11,14 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
 import { fetchFromApi } from '@/composables/useApiClient'
 import { apiCacheKey, apiCacheTTL, useApiCache } from '@/composables/useApiCache'
-import { useTheme } from '@/composables/useTheme'
+import { useTheme } from '@/composables/useSetting'
 import { adTypes, adPositions } from '@/composables/useGoogleAdsence'
 
+// uses useSetting (Newstra-style settings module) for public theme config
+
 import { faHouse, faUser, faChevronDown, faGauge, faRightFromBracket, faArrowUp, faUserGear, faGears, faChartLine, faBars, faXmark } from '@fortawesome/free-solid-svg-icons'
-import { faFacebook, faLinkedin, faGoogle } from '@fortawesome/free-brands-svg-icons'
-library.add(faHouse, faUser, faChevronDown, faGauge, faRightFromBracket, faArrowUp, faChartLine, faGears, faUserGear, faFacebook, faLinkedin, faGoogle, faBars, faXmark)
+import { faFacebook, faYoutube } from '@fortawesome/free-brands-svg-icons'
+library.add(faHouse, faUser, faChevronDown, faGauge, faRightFromBracket, faArrowUp, faChartLine, faGears, faUserGear, faFacebook, faYoutube, faBars, faXmark)
 
 
 const siteThemes = ref([])
@@ -151,8 +153,8 @@ const selectPublicMode = (mode) => {
 }
 
 const {
-    themeGroups,
-    themeOptions,
+    themeGroup,
+    themeOptionInputs,
     isTruthyValue,
 } = useTheme()
 
@@ -204,6 +206,10 @@ const handlePageScroll = () => {
     }
 }
 
+const normalizeText = (value) => {
+    return String(value ?? '').trim().toLowerCase()
+}
+
 const getTheme = (field, group = null) => {
     return siteThemes.value.find((theme) => {
         const matchedField =
@@ -211,34 +217,32 @@ const getTheme = (field, group = null) => {
             normalizeText(theme?.label) === normalizeText(field)
 
         const matchedGroup =
-            !group || normalizeText(theme?.group) === normalizeText(group)
+            !group ||
+            normalizeText(theme?.group) === normalizeText(group) ||
+            normalizeText(theme?.group_label) === normalizeText(group)
 
         return matchedField && matchedGroup
     }) ?? null
 }
 
-const normalizeText = (value) => {
-    return String(value ?? '').trim().toLowerCase()
-}
-
 const showTopbarMenu = computed(() => {
-    return getTheme(themeOptions.SHOW_TOPBAR_MENU, themeGroups.MENU)
+    return getTheme(themeOptionInputs.SHOW_TOPBAR_MENU, themeGroup.TOPBAR_FOOTER_MENU)
 })
 
 const showFooterMenu = computed(() => {
-    return getTheme(themeOptions.SHOW_FOOTER_MENU, themeGroups.MENU)
+    return getTheme(themeOptionInputs.SHOW_FOOTER_MENU, themeGroup.TOPBAR_FOOTER_MENU)
 })
 
 const facebookTheme = computed(() => {
-    return getTheme(themeOptions.FB_SOCIAL_LINK, themeGroups.SOCIAL_LINK)
+    return getTheme(themeOptionInputs.FB_SOCIAL_LINK, themeGroup.SOCIAL_LINK)
 })
 
 const youtubeTheme = computed(() => {
-    return getTheme(themeOptions.YOUTUBE_SOCIAL_LINK, themeGroups.SOCIAL_LINK)
+    return getTheme(themeOptionInputs.YOUTUBE_SOCIAL_LINK, themeGroup.SOCIAL_LINK)
 })
 
 const showGoogleAd = computed(() => {
-    const theme = getTheme(themeOptions.SHOW_GOOGLE_AD, themeGroups.App)
+    const theme = getTheme(themeOptionInputs.GOOGLE_AD_ENABLE, themeGroup.GOOGLE_AD)
     return isTruthyValue(theme?.value)
 })
 
@@ -328,12 +332,12 @@ onBeforeUnmount(() => {
                     <div class="col-lg-4">
                         <div class="topbar-socials d-flex align-items-center">
                             <a v-if="facebookTheme?.value" :href="facebookTheme.value"
-                                class="btn btn-link text-white text-decoration-none" target="_blank">
+                                class="btn btn-link text-white text-decoration-none" target="_blank" rel="noopener noreferrer">
                                 <FontAwesomeIcon :icon="['fab', 'facebook']" />
                             </a>
                             <a v-if="youtubeTheme?.value" :href="youtubeTheme.value"
-                                class="btn btn-link text-white text-decoration-none" target="_blank">
-                                <FontAwesomeIcon :icon="['fab', 'linkedin']" />
+                                class="btn btn-link text-white text-decoration-none" target="_blank" rel="noopener noreferrer">
+                                <FontAwesomeIcon :icon="['fab', 'youtube']" />
                             </a>
 
                         </div>
@@ -366,10 +370,9 @@ onBeforeUnmount(() => {
                                 </ul>
                             </div>
 
-                            <div class="overflow-y-hidden overflow-x-auto">
+                            <div v-if="isTruthyValue(showTopbarMenu?.value)" class="overflow-y-hidden overflow-x-auto">
                                 <div class="d-flex align-items-center gap-2">
-                                    <template v-if="isTruthyValue(showTopbarMenu?.value)" v-for="item in topbarMenus"
-                                        :key="item.id">
+                                    <template v-for="item in topbarMenus" :key="item.id">
                                         <a :href="item.public_url"
                                             class="btn btn-link text-secondary text-decoration-none text-nowrap">
                                             {{ item.name }}
@@ -496,11 +499,11 @@ onBeforeUnmount(() => {
             <div class="container">
                 <div class="row g-3 align-items-center">
                     <div class="col-md-8">
-                        © {{ year }} {{ appName }}. All rights reserved.
+                        Â© {{ year }} {{ appName }}. All rights reserved.
                     </div>
 
                     <div class="col-md-4">
-                        <div class="overflow-y-hidden overflow-x-auto float-md-end">
+                        <div v-if="isTruthyValue(showFooterMenu?.value)" class="overflow-y-hidden overflow-x-auto float-md-end">
                             <div class="d-flex align-items-center gap-2">
                                 <template v-for="item in footerMenus" :key="item.id">
                                     <a :href="item.public_url"
@@ -1017,3 +1020,9 @@ onBeforeUnmount(() => {
     }
 }
 </style>
+
+
+
+
+
+

@@ -15,9 +15,12 @@ class SettingProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer('app', function ($view) {
-            $settingGoogleAds = app(SiteService::class)->googleAdsSetting();
+            $siteService = app(SiteService::class);
 
-            $view->with(compact('settingGoogleAds'));
+            $settingGoogleSEO = $siteService->googleSEOSetting();
+            $settingGoogleAd = $siteService->themeGoogleAdSetting();
+
+            $view->with(compact('settingGoogleSEO', 'settingGoogleAd'));
         });
     }
 }

@@ -1,35 +1,43 @@
-@php
+﻿@php
+    use App\Helpers\SettingHelper;
 
-use App\Helpers\SettingHelper;
+    $isPublicPage = !request()->is('back-office/*') && !request()->is('auth-user/*');
 
-$isPublicPage = !request()->is('back-office/*') && !request()->is('auth-user/*');
+    $googleAdEnable = (bool) data_get($settingGoogleAd ?? [], SettingHelper::THEME_OPTION_INPUT_GOOGLE_AD_ENABLE, false);
+    $googleAdsClientId = data_get(
+        $settingGoogleAd ?? [],
+        SettingHelper::THEME_OPTION_INPUT_GOOGLE_ADSENCE_CLIENT_ID,
+        config('util.google-ad.test_client_id')
+    );
 
-$googleAdsClientId = data_get(
-    $settingGoogleAds?->options,
-    SettingHelper::GOOGLE_ADS_OPTION_GOOGLE_ADSENCE_CLIENT_ID . '.value',
-    config('util.google-ad.test_client_id')
-);
+    $googleSearchConsoleHeader = data_get(
+        $settingGoogleSEO?->options,
+        SettingHelper::GOOGLE_SEO_OPTION_INPUT_GOOGLE_SEARCH_CONSOLE_HEADER,
+        null,
+    );
 
-$googleAdsEnabled = filter_var(
-    data_get($settingGoogleAds?->options, SettingHelper::GOOGLE_ADS_OPTION_SHOW_GOOGLE_AD . '.value', true),
-    FILTER_VALIDATE_BOOLEAN
-);
+    $googleAnalyticHeader = data_get(
+        $settingGoogleSEO?->options,
+        SettingHelper::GOOGLE_SEO_OPTION_INPUT_GOOGLE_ANALYTIC_HEADER,
+        null,
+    );
 
-$rawHtmlOptions = [
-    SettingHelper::GOOGLE_ADS_OPTION_GOOGLE_SEARCH_CONSOLE_HEADER,
-    SettingHelper::GOOGLE_ADS_OPTION_GOOGLE_ANALYTIC_HEADER,
-    SettingHelper::GOOGLE_ADS_OPTION_GOOGLE_TAG_MANAGER_HEADER,
-];
+    $googleTagManagerHeader = data_get(
+        $settingGoogleSEO?->options,
+        SettingHelper::GOOGLE_SEO_OPTION_INPUT_GOOGLE_TAG_MANAGER_HEADER,
+        null,
+    );
 
-$rawBodyOptions = [
-    SettingHelper::GOOGLE_ADS_OPTION_GOOGLE_TAG_MANAGER_BODY,
-];
+    $googleTagManagerBody = data_get(
+        $settingGoogleSEO?->options,
+        SettingHelper::GOOGLE_SEO_OPTION_INPUT_GOOGLE_TAG_MANAGER_BODY,
+        null,
+    );
 
-$renderRawHtml = function ($value) {
-    return html_entity_decode((string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-};
+    $renderRawHtml = function ($value) {
+        return html_entity_decode((string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    };
 @endphp
-
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -38,8 +46,9 @@ $renderRawHtml = function ($value) {
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="csrf-token" content="{{ csrf_token() }}">
+
         <meta name="copyright"
-            content="Copyright &copy; {{ now()->format('Y') }}. All Rights &reg; Reserved by {{ env('APP_URL') }}">
+            content="Copyright &copy; {{ now()->format('Y') }}. All Rights &reg; Reserved by {{ config('app.url') }}">
 
         @if (request()->is('/'))
             <meta http-equiv="refresh" content="300">
@@ -50,53 +59,41 @@ $renderRawHtml = function ($value) {
             <link rel="canonical" href="{{ request()->fullUrl() }}">
         @endif
 
-        <title inertia>{{ env('APP_NAME', 'Ecommerce') }}</title>
+        <title inertia>{{ config('app.name', 'Ecommerce') }}</title>
 
-        <link href="{{ env('APP_FAVICON') }}" rel="icon" loading="lazy">
-
-        @if (!request()->is('back-office/*') && !request()->is('auth-user/*'))
-            <link rel="preconnect" href="https://fonts.googleapis.com">
-            <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        @endif
-
-        <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap"
-            rel="stylesheet">
+        <link href="{{ config('app.app_favicon') }}" rel="icon" loading="lazy">
 
         @if ($isPublicPage)
-            @foreach ($rawHtmlOptions as $rawHtmlOption)
-                @php
-                    $rawHtmlValue = data_get($settingGoogleAds?->options, $rawHtmlOption . '.value');
-                @endphp
+            @if ($googleSearchConsoleHeader)
+                {!! $renderRawHtml($googleSearchConsoleHeader) !!}
+            @endif
 
-                @if ($rawHtmlValue)
-                    {!! $renderRawHtml($rawHtmlValue) !!}
-                @endif
-            @endforeach
+            @if ($googleAnalyticHeader)
+                {!! $renderRawHtml($googleAnalyticHeader) !!}
+            @endif
 
-            @if ($googleAdsEnabled && $googleAdsClientId)
+            @if ($googleTagManagerHeader)
+                {!! $renderRawHtml($googleTagManagerHeader) !!}
+            @endif
+
+            @if ($googleAdEnable && $googleAdsClientId)
                 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ $googleAdsClientId }}"
                     crossorigin="anonymous"></script>
             @endif
         @endif
 
-        @routes
-
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+        @routes
 
         @inertiaHead
     </head>
 
     <body>
         @if ($isPublicPage)
-            @foreach ($rawBodyOptions as $rawBodyOption)
-                @php
-                    $rawBodyValue = data_get($settingGoogleAds?->options, $rawBodyOption . '.value');
-                @endphp
-
-                @if ($rawBodyValue)
-                    {!! $renderRawHtml($rawBodyValue) !!}
-                @endif
-            @endforeach
+            @if ($googleTagManagerBody)
+                {!! $renderRawHtml($googleTagManagerBody) !!}
+            @endif
         @endif
 
         @inertia

@@ -41,52 +41,99 @@ class SiteService
 
     public function themes(): Collection
     {
-        $themeSetting     = $this->settingCacheService->getThemeSetting(
-            CacheHelper::SCOPE_LAYOUT,
-            CacheServerHelper::sixHoursInSecond
-        );
-        $googleAdsSetting = $this->settingCacheService->getGoogleAdsSetting(
+        $themeSetting = $this->settingCacheService->getThemeSetting(
             CacheHelper::SCOPE_LAYOUT,
             CacheServerHelper::sixHoursInSecond
         );
 
         $items = [];
+        $options = $themeSetting?->options ?? [];
 
-        foreach ($themeSetting->options ?? [] as $group) {
-            $groupName = $group['name'] ?? null;
+        $isGrouped = is_array($options) && collect($options)->contains(fn ($value) => is_array($value) && ! array_key_exists('value', $value) && ! array_key_exists('key', $value));
 
-            if ($groupName === null) {
-                continue;
+        if ($isGrouped) {
+            foreach ($options as $groupName => $groupOptions) {
+                if (! is_array($groupOptions)) {
+                    continue;
+                }
+
+                foreach ($groupOptions as $optionKey => $value) {
+                    $items[] = [
+                        'key'         => $optionKey,
+                        'label'       => $this->formatLabel($optionKey),
+                        'group'       => $this->formatLabel((string) $groupName),
+                        'group_key'   => (string) $groupName,
+                        'group_label' => $this->formatLabel((string) $groupName),
+                        'value'       => $value,
+                    ];
+                }
             }
+        } else {
+            foreach ((array) $options as $group) {
+                $groupName = is_array($group) ? (string) ($group['name'] ?? '') : '';
+                $groupOptions = is_array($group) ? ($group['options'] ?? []) : [];
 
-            foreach ($group['options'] ?? [] as $optionKey => $option) {
-                $items[] = [
-                    'key'   => $optionKey,
-                    'label' => SettingHelper::optionLabel($optionKey),
-                    'group' => SettingHelper::groupSiteLabel($groupName),
-                    'value' => $option['value'] ?? null,
-                ];
+                if (! is_array($groupOptions)) {
+                    continue;
+                }
+
+                foreach ($groupOptions as $option) {
+                    if (! is_array($option)) {
+                        continue;
+                    }
+
+                    $optionKey = (string) ($option['key'] ?? ($option['name'] ?? ''));
+                    if ($optionKey === '') {
+                        continue;
+                    }
+
+                    $items[] = [
+                        'key'         => $optionKey,
+                        'label'       => (string) ($option['label'] ?? $this->formatLabel($optionKey)),
+                        'group'       => $this->formatLabel($groupName),
+                        'group_key'   => $groupName,
+                        'group_label' => $this->formatLabel($groupName),
+                        'value'       => $option['value'] ?? null,
+                    ];
+                }
             }
-        }
-
-        foreach ($googleAdsSetting->options ?? [] as $optionKey => $option) {
-            $items[] = [
-                'key'   => $optionKey,
-                'label' => SettingHelper::optionLabel($optionKey),
-                'group' => SettingHelper::groupSiteLabel(SettingHelper::GROUP_GOOGLE_ADS),
-                'value' => $option['value'] ?? null,
-            ];
         }
 
         return new Collection($items);
     }
 
-    public function googleAdsSetting(): Setting
+    public function googleSEOSetting(): ?Setting
     {
-        return $this->settingCacheService->getGoogleAdsSetting(
+        return $this->settingCacheService->getGoogleSEOSetting(
             CacheHelper::SCOPE_LAYOUT,
             CacheServerHelper::sixHoursInSecond
         );
+    }
+
+    public function themeGoogleAdSetting(): array
+    {
+        $setting = $this->settingCacheService->getSettingForThemeGoogleAd(
+            CacheHelper::SCOPE_LAYOUT,
+            CacheServerHelper::sixHoursInSecond
+        );
+
+        if (is_array($setting) && ! empty($setting)) {
+            return $setting;
+        }
+
+        // Legacy fallback: old "Google Ads Setting" wrapped/flat options.
+        $legacy = $this->settingCacheService->getSettingByName(CacheHelper::SCOPE_LAYOUT, 'Google Ads Setting', CacheServerHelper::sixHoursInSecond);
+        $legacyOptions = $legacy?->options ?? [];
+        if (is_array($legacyOptions) && array_key_exists('google-adsence-client-id', $legacyOptions)) {
+            $value = $legacyOptions['google-adsence-client-id']['value'] ?? $legacyOptions['google-adsence-client-id'] ?? null;
+            $enabled = $legacyOptions['show-google-ad']['value'] ?? $legacyOptions['show-google-ad'] ?? false;
+            return [
+                SettingHelper::THEME_OPTION_INPUT_GOOGLE_AD_ENABLE => $enabled,
+                SettingHelper::THEME_OPTION_INPUT_GOOGLE_ADSENCE_CLIENT_ID => $value,
+            ];
+        }
+
+        return is_array($setting) ? $setting : [];
     }
 
     public function getGoogleAdsence(Request $request): Collection
@@ -368,6 +415,11 @@ class SiteService
         );
 
         return $data;
+    }
+
+    private function formatLabel(string $value): string
+    {
+        return ucwords(str_replace(['-', '_'], ' ', $value));
     }
 
     private function menuItemCacheTags(): array

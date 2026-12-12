@@ -1,61 +1,58 @@
-export const settingNames = Object.freeze({
-    THEME: 'Theme Setting',
-    GOOGLE_ADS: 'Google Ads Setting',
+﻿
+export const settings = Object.freeze({
+    THEME_SETTING: 'Theme Setting',
+    GOOGLE_SEO_SETTING: 'Google SEO Setting',
 })
 
-export const themeNames = Object.freeze({
-    MENU: 'menu',
+export const themeGroup = Object.freeze({
+    TOPBAR_FOOTER_MENU: 'topbar-footer-menu',
     SOCIAL_LINK: 'social-link',
-    GOOGLE_ADS: 'google-ads',
+    GOOGLE_AD: 'google-ad',
 })
 
-export const themeNameLabels = Object.freeze({
-    [themeNames.MENU]: 'Menu',
-    [themeNames.SOCIAL_LINK]: 'Social Link',
-    [themeNames.GOOGLE_ADS]: 'Google Ads',
+export const themeGroupLabel = Object.freeze({
+    [themeGroup.TOPBAR_FOOTER_MENU]: 'Topbar & Footer Menu',
+    [themeGroup.SOCIAL_LINK]: 'Social Links',
+    [themeGroup.GOOGLE_AD]: 'Google Ad',
 })
 
-export const themeOptions = Object.freeze({
-    SHOW_TOPBAR_MENU: 'show-topbar-menu',
-    SHOW_FOOTER_MENU: 'show-footer-menu',
+export const themeOptionInputs = Object.freeze({
+    SHOW_TOPBAR_MENU: 'show_topbar_menu',
+    SHOW_FOOTER_MENU: 'show_footer_menu',
 
-    FB_SOCIAL_LINK: 'fb-social-link',
-    YOUTUBE_SOCIAL_LINK: 'youtube-social-link',
+    FB_SOCIAL_LINK: 'fb_social_link',
+    YOUTUBE_SOCIAL_LINK: 'youtube_social_link',
+
+    GOOGLE_AD_ENABLE: 'google_ad_enable',
+    GOOGLE_ADSENCE_CLIENT_ID: 'google_adsence_client_id',
 })
 
-export const themeOptionLabels = Object.freeze({
-    [themeOptions.SHOW_TOPBAR_MENU]: 'Show Topbar Menu',
-    [themeOptions.SHOW_FOOTER_MENU]: 'Show Footer Menu',
+export const themeOptionInputLabels = Object.freeze({
+    [themeOptionInputs.SHOW_TOPBAR_MENU]: 'Show topbar menu',
+    [themeOptionInputs.SHOW_FOOTER_MENU]: 'Show footer menu',
 
-    [themeOptions.FB_SOCIAL_LINK]: 'Fb Social Link',
-    [themeOptions.YOUTUBE_SOCIAL_LINK]: 'Youtube Social Link',
+    [themeOptionInputs.FB_SOCIAL_LINK]: 'Facebook',
+    [themeOptionInputs.YOUTUBE_SOCIAL_LINK]: 'YouTube',
+
+    [themeOptionInputs.GOOGLE_AD_ENABLE]: 'Google ad enable',
+    [themeOptionInputs.GOOGLE_ADSENCE_CLIENT_ID]: 'Google Adsense client id',
 })
 
-export const googleAdsOptions = Object.freeze({
-    SHOW_GOOGLE_AD: 'show-google-ad',
-    GOOGLE_SEARCH_CONSOLE_HEADER: 'google-search-console-header',
-    GOOGLE_ANALYTIC_HEADER: 'google-analytic-header',
-    GOOGLE_TAG_MANAGER_HEADER: 'google-tag-manager-header',
-    GOOGLE_TAG_MANAGER_BODY: 'google-tag-manager-body',
-    GOOGLE_ADSENCE_CLIENT_ID: 'google-adsence-client-id',
+export const googleSeoOptionInputs = Object.freeze({
+    GOOGLE_SEARCH_CONSOLE_HEADER: 'google_search_console_header',
+    GOOGLE_ANALYTIC_HEADER: 'google_analytic_header',
+    GOOGLE_TAG_MANAGER_HEADER: 'google_tag_manager_header',
+    GOOGLE_TAG_MANAGER_BODY: 'google_tag_manager_body',
 })
 
-export const googleAdsOptionLabels = Object.freeze({
-    [googleAdsOptions.SHOW_GOOGLE_AD]: 'Show Google Ad',
-    [googleAdsOptions.GOOGLE_SEARCH_CONSOLE_HEADER]: 'Google Search Console Header',
-    [googleAdsOptions.GOOGLE_ANALYTIC_HEADER]: 'Google Analytics Header',
-    [googleAdsOptions.GOOGLE_TAG_MANAGER_HEADER]: 'Google Tag Manager Header',
-    [googleAdsOptions.GOOGLE_TAG_MANAGER_BODY]: 'Google Tag Manager Body',
-    [googleAdsOptions.GOOGLE_ADSENCE_CLIENT_ID]: 'Google Adsence Client Id',
+export const googleSeoOptionInputLabels = Object.freeze({
+    [googleSeoOptionInputs.GOOGLE_SEARCH_CONSOLE_HEADER]: 'Google Search Console Header',
+    [googleSeoOptionInputs.GOOGLE_ANALYTIC_HEADER]: 'Google Analytics Header',
+    [googleSeoOptionInputs.GOOGLE_TAG_MANAGER_HEADER]: 'Google Tag Manager Header',
+    [googleSeoOptionInputs.GOOGLE_TAG_MANAGER_BODY]: 'Google Tag Manager Body',
 })
 
-export const formatLabel = (value) => {
-    return String(value || '')
-        .replace(/[-_]+/g, ' ')
-        .replace(/\b\w/g, (character) => character.toUpperCase())
-}
-
-export const formatSettingValue = (value) => {
+export const formatThemeValue = (value) => {
     if (value === null || value === undefined) {
         return ''
     }
@@ -67,7 +64,7 @@ export const formatSettingValue = (value) => {
     return JSON.stringify(value, null, 2)
 }
 
-export function useSetting() {
+export function useTheme() {
     const isEmpty = (value) => {
         return value === null ||
             value === undefined ||
@@ -89,88 +86,37 @@ export function useSetting() {
             String(value).toLowerCase() === 'on'
     }
 
-    const getThemeNameLabel = (name) => {
-        return themeNameLabels[name] || formatLabel(name)
+    const formatLabel = (value) => {
+        return String(value || '')
+            .replace(/[-_]+/g, ' ')
+            .replace(/\b\w/g, (character) => character.toUpperCase())
     }
 
-    const getThemeOptionLabel = (option) => {
-        return themeOptionLabels[option] || formatLabel(option)
+    const getThemeGroupLabel = (name) => {
+        return themeGroupLabel[name] || formatLabel(name)
     }
 
-    const getGoogleAdsOptionLabel = (option) => {
-        return googleAdsOptionLabels[option] || formatLabel(option)
+    const getThemeOptionInputLabel = (option) => {
+        return themeOptionInputLabels[option] || formatLabel(option)
     }
 
-    const getOptionValue = (groups, groupName, optionName, fallback = null) => {
-        const group = Array.isArray(groups)
-            ? groups.find((item) => item?.name === groupName)
-            : null
-
-        return group?.options?.[optionName]?.value ?? fallback
-    }
-
-    const themeSections = (setting) => {
-        if (!Array.isArray(setting?.options)) {
-            return []
-        }
-
-        const themeGroupNames = Object.values(themeNames)
-
-        return setting.options
-            .filter((section) => themeGroupNames.includes(section?.name))
-            .map((section) => ({
-                key: section.name,
-                title: getThemeNameLabel(section.name),
-                options: Object.entries(section.options || {}).map(([key, option]) => ({
-                    key,
-                    label: getThemeOptionLabel(key),
-                    value: option?.value ?? null,
-                })),
-            }))
-    }
-
-    const googleAdsSections = (setting) => {
-        const options = setting?.options
-
-        if (!options || typeof options !== 'object' || Array.isArray(options)) {
-            return []
-        }
-
-        if (Object.keys(options).length === 0) {
-            return []
-        }
-
-        return [
-            {
-                key: 'google-ads',
-                title: 'Google Ads',
-                options: Object.entries(options).map(([key, option]) => ({
-                    key,
-                    label: getGoogleAdsOptionLabel(key),
-                    value: option?.value ?? null,
-                })),
-            },
-        ]
+    const getGoogleSeoOptionInputLabel = (option) => {
+        return googleSeoOptionInputLabels[option] || formatLabel(option)
     }
 
     return {
-        settingNames,
-        themeNames,
-        themeNameLabels,
-        themeOptions,
-        themeOptionLabels,
-        googleAdsOptions,
-        googleAdsOptionLabels,
+        themeOptionInputs,
+        themeGroup,
+        themeGroupLabel,
+        themeOptionInputLabels,
+        googleSeoOptionInputs,
+        googleSeoOptionInputLabels,
+        getThemeGroupLabel,
+        getThemeOptionInputLabel,
+        getGoogleSeoOptionInputLabel,
         isEmpty,
         hasValue,
         isTruthyValue,
-        formatLabel,
-        getThemeNameLabel,
-        getThemeOptionLabel,
-        getGoogleAdsOptionLabel,
-        getOptionValue,
-        formatSettingValue,
-        themeSections,
-        googleAdsSections,
+        formatThemeValue,
     }
 }

@@ -271,9 +271,9 @@ Route::prefix('back-office')->name('back-office.')->middleware(['auth', 'verifie
             Route::post('save', [SettingController::class, 'themeSettingSave'])->name('save');
         });
 
-        Route::prefix('google-ads')->name('google-ads.')->group(function () {
-            Route::get('edit', [SettingController::class, 'googleAdsEdit'])->name('edit');
-            Route::post('save', [SettingController::class, 'googleAdsSave'])->name('save');
+        Route::prefix('google-seo')->name('google-seo.')->group(function () {
+            Route::get('edit', [SettingController::class, 'googleSEOEdit'])->name('edit');
+            Route::post('save', [SettingController::class, 'googleSEOSave'])->name('save');
         });
 
         Route::prefix('queue')->name('queue.')->group(function () {
@@ -364,3 +364,4 @@ Route::middleware(['response.cache:300,public,180,etag'])->group(function () {
 
     Route::get('{slugTree}', [PageController::class, 'page'])->where('slugTree', '.*')->name('page');
 });
+

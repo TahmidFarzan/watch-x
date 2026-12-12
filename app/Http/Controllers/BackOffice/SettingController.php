@@ -1,12 +1,14 @@
 <?php
 namespace App\Http\Controllers\BackOffice;
 
-use App\Http\Controllers\Controller;
 use App\Http\Requests\SettingRequest;
+use App\Http\Controllers\Controller;
 use App\Services\BackOffice\SettingService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
+use Illuminate\Support\Facades\Gate;
 
 class SettingController extends Controller
 {
@@ -17,18 +19,35 @@ class SettingController extends Controller
         $this->settingService = $settingService;
     }
 
-    public function index()
+    public function index(): InertiaResponse
     {
-        $themeSetting     = $this->settingService->findTheme();
-        $googleAdsSetting = $this->settingService->findGoogleAds();
-
+        $themeSetting = $this->settingService->findTheme();
+        $googleSEOSetting = $this->settingService->findGoogleSEO();
         return Inertia::render('back-office/settings/Index', [
-            'themeSetting'     => $themeSetting,
-            'googleAdsSetting' => $googleAdsSetting,
+            'themeSetting' => $themeSetting,
+            'googleSEOSetting' => $googleSEOSetting,
         ]);
     }
 
-    public function themeSettingEdit()
+    public function robotsTxtEdit(): InertiaResponse
+    {
+        $robotsTxt = $this->settingService->getRobotsTxt();
+
+        return Inertia::render('back-office/settings/RobotsTxtEdit', [
+            'robotsTxt' => $robotsTxt,
+        ]);
+    }
+
+    public function adsTxtEdit(): InertiaResponse
+    {
+        $adsTxt = $this->settingService->getAdsTxt();
+
+        return Inertia::render('back-office/settings/AdsTxtEdit', [
+            'adsTxt' => $adsTxt,
+        ]);
+    }
+
+    public function themeSettingEdit(): InertiaResponse
     {
         $setting = $this->settingService->findTheme();
 
@@ -39,18 +58,120 @@ class SettingController extends Controller
         ]);
     }
 
-    public function googleAdsEdit()
+    public function googleSEOEdit(): InertiaResponse
     {
-        $setting = $this->settingService->findGoogleAds();
+        $setting = $this->settingService->findGoogleSEO();
 
         Gate::authorize('update', $setting);
 
-        return Inertia::render('back-office/settings/GoogleAdsEdit', [
+        return Inertia::render('back-office/settings/GoogleSEOEdit', [
             'setting' => $setting,
         ]);
     }
 
-    public function themeSettingSave(SettingRequest $request)
+    public function queueStart(): RedirectResponse
+    {
+        if (! app()->environment('production')) {
+            return redirect()->route('back-office.settings.index');
+        }
+
+        $result = $this->settingService->queueStart();
+
+        return to_route('back-office.settings.index')->with('flash_message', $result);
+    }
+
+    public function queueRestart(): RedirectResponse
+    {
+        if (! app()->environment('production')) {
+            return redirect()->route('back-office.settings.index');
+        }
+
+        $result = $this->settingService->queueRestart();
+
+        return to_route('back-office.settings.index')->with('flash_message', $result);
+    }
+
+    public function queueClear(): RedirectResponse
+    {
+        if (! app()->environment('production')) {
+            return redirect()->route('back-office.settings.index');
+        }
+
+        $result = $this->settingService->queueClear();
+
+        return to_route('back-office.settings.index')->with('flash_message', $result);
+    }
+
+    public function queueFlush(): RedirectResponse
+    {
+        if (! app()->environment('production')) {
+            return redirect()->route('back-office.settings.index');
+        }
+
+        $result = $this->settingService->queueFlush();
+
+        return to_route('back-office.settings.index')->with('flash_message', $result);
+    }
+
+    public function queueMonitorStale(): RedirectResponse
+    {
+        if (! app()->environment('production')) {
+            return redirect()->route('back-office.settings.index');
+        }
+
+        $result = $this->settingService->queueMonitorStale();
+
+        return to_route('back-office.settings.index')->with('flash_message', $result);
+    }
+
+    public function queueMonitorPurge(): RedirectResponse
+    {
+        if (! app()->environment('production')) {
+            return redirect()->route('back-office.settings.index');
+        }
+
+        $result = $this->settingService->queueMonitorPurge();
+
+        return to_route('back-office.settings.index')->with('flash_message', $result);
+    }
+
+    public function scheduleStart(): RedirectResponse
+    {
+        if (! app()->environment('production')) {
+            return redirect()->route('back-office.settings.index');
+        }
+
+        $result = $this->settingService->scheduleStart();
+
+        return to_route('back-office.settings.index')->with('flash_message', $result);
+    }
+
+    public function scheduleStop(): RedirectResponse
+    {
+        if (! app()->environment('production')) {
+            return redirect()->route('back-office.settings.index');
+        }
+
+        $result = $this->settingService->scheduleStop();
+
+        return to_route('back-office.settings.index')->with('flash_message', $result);
+    }
+
+    public function robotsTxtSave(Request $request): RedirectResponse
+    {
+        $result = $this->settingService->saveRobotsTxt($request);
+
+        return to_route('back-office.settings.index')->with('flash_message', $result);
+    }
+
+    public function adsTxtSave(Request $request): RedirectResponse
+    {
+        $result = $this->settingService->saveAdsTxt($request);
+
+        return to_route('back-office.settings.index')->with('flash_message', $result);
+    }
+
+    public function themeSettingSave(SettingRequest $request): RedirectResponse
     {
         $setting = $this->settingService->findTheme();
 
@@ -61,133 +182,13 @@ class SettingController extends Controller
         return to_route('back-office.settings.index')->with('flash_message', $result);
     }
 
-    public function googleAdsSave(SettingRequest $request)
+    public function googleSEOSave(SettingRequest $request): RedirectResponse
     {
-        $setting = $this->settingService->findGoogleAds();
+        $setting = $this->settingService->findGoogleSEO();
 
         Gate::authorize('update', $setting);
 
-        $result = $this->settingService->saveGoogleAdsSetting($request, $setting);
-
-        return to_route('back-office.settings.index')->with('flash_message', $result);
-    }
-
-    public function robotsTxtEdit()
-    {
-        $robotsTxt = $this->settingService->getRobotsTxt();
-
-        return Inertia::render('back-office/settings/RobotsTxtEdit', [
-            'robotsTxt' => $robotsTxt,
-        ]);
-    }
-
-    public function adsTxtEdit()
-    {
-        $adsTxt = $this->settingService->getAdsTxt();
-
-        return Inertia::render('back-office/settings/AdsTxtEdit', [
-            'adsTxt' => $adsTxt,
-        ]);
-    }
-
-    public function queueStart()
-    {
-        if (app()->environment('testing')) {
-            return redirect()->route('back-office.settings.index');
-        }
-
-        $result = $this->settingService->queueStart();
-
-        return to_route('back-office.settings.index')->with('flash_message', $result);
-    }
-
-    public function queueRestart()
-    {
-        if (app()->environment('testing')) {
-            return redirect()->route('back-office.settings.index');
-        }
-
-        $result = $this->settingService->queueRestart();
-
-        return to_route('back-office.settings.index')->with('flash_message', $result);
-    }
-
-    public function queueClear()
-    {
-        if (app()->environment('testing')) {
-            return redirect()->route('back-office.settings.index');
-        }
-
-        $result = $this->settingService->queueClear();
-
-        return to_route('back-office.settings.index')->with('flash_message', $result);
-    }
-
-    public function queueFlush()
-    {
-        if (app()->environment('testing')) {
-            return redirect()->route('back-office.settings.index');
-        }
-
-        $result = $this->settingService->queueFlush();
-
-        return to_route('back-office.settings.index')->with('flash_message', $result);
-    }
-
-    public function queueMonitorStale()
-    {
-        if (app()->environment('testing')) {
-            return redirect()->route('back-office.settings.index');
-        }
-
-        $result = $this->settingService->queueMonitorStale();
-
-        return to_route('back-office.settings.index')->with('flash_message', $result);
-    }
-
-    public function queueMonitorPurge()
-    {
-        if (app()->environment('testing')) {
-            return redirect()->route('back-office.settings.index');
-        }
-
-        $result = $this->settingService->queueMonitorPurge();
-
-        return to_route('back-office.settings.index')->with('flash_message', $result);
-    }
-
-    public function scheduleStart()
-    {
-        if (app()->environment('testing')) {
-            return redirect()->route('back-office.settings.index');
-        }
-
-        $result = $this->settingService->scheduleStart();
-
-        return to_route('back-office.settings.index')->with('flash_message', $result);
-    }
-
-    public function scheduleStop()
-    {
-        if (app()->environment('testing')) {
-            return redirect()->route('back-office.settings.index');
-        }
-
-        $result = $this->settingService->scheduleStop();
-
-        return to_route('back-office.settings.index')->with('flash_message', $result);
-    }
-
-    public function robotsTxtSave(Request $request)
-    {
-        $result = $this->settingService->saveRobotsTxt($request);
-
-        return to_route('back-office.settings.index')->with('flash_message', $result);
-    }
-
-    public function adsTxtSave(Request $request)
-    {
-        $result = $this->settingService->saveAdsTxt($request);
+        $result = $this->settingService->saveGoogleSEOSetting($request, $setting);
 
         return to_route('back-office.settings.index')->with('flash_message', $result);
     }

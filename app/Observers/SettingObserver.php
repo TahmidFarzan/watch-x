@@ -2,7 +2,7 @@
 
 namespace App\Observers;
 
-use app\Helpers\ArtisanCommandHelper;
+use App\Helpers\ArtisanCommandHelper;
 use App\Services\Cache\SettingCacheService;
 use App\Jobs\CleanupSettingRelationsJob;
 use App\Models\Setting;
