@@ -1,4 +1,4 @@
-﻿<script setup>
+<script setup>
 import Layout from '@/pages/layouts/AuthLayout.vue'
 
 import { computed, nextTick, onMounted } from 'vue'
@@ -79,17 +79,6 @@ const form = useForm({
     youtube_social_link: getOptionValue(
         themeGroup.SOCIAL_LINK,
         themeOptionInputs.YOUTUBE_SOCIAL_LINK,
-        '',
-    ) ?? '',
-
-    google_ad_enable: getBooleanOptionValue(
-        themeGroup.GOOGLE_AD,
-        themeOptionInputs.GOOGLE_AD_ENABLE,
-        false,
-    ),
-    google_adsence_client_id: getOptionValue(
-        themeGroup.GOOGLE_AD,
-        themeOptionInputs.GOOGLE_ADSENCE_CLIENT_ID,
         '',
     ) ?? '',
 })
@@ -197,37 +186,6 @@ onMounted(async () => {
                                 <div v-if="form.errors.youtube_social_link" class="invalid-feedback">
                                     {{ form.errors.youtube_social_link }}
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card mb-3">
-                    <div class="card-header fw-semibold">
-                        {{ getThemeGroupLabel(themeGroup.GOOGLE_AD) }}
-                    </div>
-
-                    <div class="card-body">
-                        <div class="form-check mb-3">
-                            <input id="google_ad_enable" v-model="form.google_ad_enable" type="checkbox"
-                                class="form-check-input" />
-                            <label for="google_ad_enable" class="form-check-label">
-                                {{ getThemeOptionInputLabel(themeOptionInputs.GOOGLE_AD_ENABLE) }}
-                            </label>
-                        </div>
-
-                        <p v-if="form.errors.google_ad_enable" class="text-danger small mb-3">
-                            {{ form.errors.google_ad_enable }}
-                        </p>
-
-                        <div class="mb-0">
-                            <label for="google_adsence_client_id" class="form-label">
-                                {{ getThemeOptionInputLabel(themeOptionInputs.GOOGLE_ADSENCE_CLIENT_ID) }}
-                            </label>
-                            <input id="google_adsence_client_id" v-model="form.google_adsence_client_id" type="text"
-                                class="form-control" :class="{ 'is-invalid': form.errors.google_adsence_client_id }" />
-                            <div v-if="form.errors.google_adsence_client_id" class="invalid-feedback">
-                                {{ form.errors.google_adsence_client_id }}
                             </div>
                         </div>
                     </div>

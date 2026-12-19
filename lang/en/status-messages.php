@@ -232,6 +232,18 @@ return [
             'failed'  => 'Failed to update theme.',
         ],
     ],
+    'google_seo'                 => [
+        'update' => [
+            'success' => 'Google SEO setting updated successfully.',
+            'failed'  => 'Failed to update Google SEO setting.',
+        ],
+    ],
+    'google_ad'                  => [
+        'update' => [
+            'success' => 'Google Ad setting updated successfully.',
+            'failed'  => 'Failed to update Google Ad setting.',
+        ],
+    ],
 
     'google-adsence'             => [
         'save'   => [

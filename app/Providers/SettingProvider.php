@@ -18,7 +18,7 @@ class SettingProvider extends ServiceProvider
             $siteService = app(SiteService::class);
 
             $settingGoogleSEO = $siteService->googleSEOSetting();
-            $settingGoogleAd = $siteService->themeGoogleAdSetting();
+            $settingGoogleAd = $siteService->googleAdSetting();
 
             $view->with(compact('settingGoogleSEO', 'settingGoogleAd'));
         });

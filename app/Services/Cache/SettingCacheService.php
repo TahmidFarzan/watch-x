@@ -93,29 +93,12 @@ class SettingCacheService
         );
     }
 
-    public function getSettingForThemeGoogleAd(string $key, ?int $cachedTTL = null): array
+    public function getGoogleAdSetting(string $key, ?int $cachedTTL = null): ?Setting
     {
-        $fullOptionKey = 'setting-by:' . SettingHelper::NAME_THEME_SETTING . ':option-key-by:' . SettingHelper::THEME_OPTION_GROUP_GOOGLE_AD;
-        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_SETTING, 'by-option-key', [
-            'option_key' => $fullOptionKey,
-        ]);
-        $cacheTags = CacheHelper::scopeEntityTags($key, CacheHelper::MODEL_SETTING);
-
-        $data = CacheHelper::getCachedData($cacheKey, $cacheTags);
-
-        if (! $data) {
-            $setting = $this->getThemeSetting($key, $cachedTTL);
-            $group = $setting?->options[SettingHelper::THEME_OPTION_GROUP_GOOGLE_AD] ?? null;
-            $data = is_array($group) ? $group : [];
-
-            CacheHelper::cachedData(
-                $cacheKey,
-                $data,
-                $cachedTTL ?? $this->cachedTTL,
-                $cacheTags
-            );
-        }
-
-        return $data;
+        return $this->getSettingByName(
+            $key,
+            SettingHelper::NAME_GOOGLE_AD_SETTING,
+            $cachedTTL
+        );
     }
 }

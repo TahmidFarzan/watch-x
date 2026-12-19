@@ -1,12 +1,13 @@
-﻿@php
+@php
     use App\Helpers\SettingHelper;
 
     $isPublicPage = !request()->is('back-office/*') && !request()->is('auth-user/*');
 
-    $googleAdEnable = (bool) data_get($settingGoogleAd ?? [], SettingHelper::THEME_OPTION_INPUT_GOOGLE_AD_ENABLE, false);
+    $googleAdOptions = data_get($settingGoogleAd ?? null, 'options', $settingGoogleAd ?? []);
+    $googleAdEnable = (bool) data_get($googleAdOptions, SettingHelper::GOOGLE_AD_OPTION_INPUT_GOOGLE_AD_ENABLE, false);
     $googleAdsClientId = data_get(
-        $settingGoogleAd ?? [],
-        SettingHelper::THEME_OPTION_INPUT_GOOGLE_ADSENCE_CLIENT_ID,
+        $googleAdOptions,
+        SettingHelper::GOOGLE_AD_OPTION_INPUT_GOOGLE_ADSENCE_CLIENT_ID,
         config('util.google-ad.test_client_id')
     );
 

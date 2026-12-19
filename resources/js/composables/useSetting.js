@@ -1,19 +1,17 @@
-﻿
 export const settings = Object.freeze({
     THEME_SETTING: 'Theme Setting',
     GOOGLE_SEO_SETTING: 'Google SEO Setting',
+    GOOGLE_AD_SETTING: 'Google Ad Setting',
 })
 
 export const themeGroup = Object.freeze({
     TOPBAR_FOOTER_MENU: 'topbar-footer-menu',
     SOCIAL_LINK: 'social-link',
-    GOOGLE_AD: 'google-ad',
 })
 
 export const themeGroupLabel = Object.freeze({
     [themeGroup.TOPBAR_FOOTER_MENU]: 'Topbar & Footer Menu',
     [themeGroup.SOCIAL_LINK]: 'Social Links',
-    [themeGroup.GOOGLE_AD]: 'Google Ad',
 })
 
 export const themeOptionInputs = Object.freeze({
@@ -22,9 +20,6 @@ export const themeOptionInputs = Object.freeze({
 
     FB_SOCIAL_LINK: 'fb_social_link',
     YOUTUBE_SOCIAL_LINK: 'youtube_social_link',
-
-    GOOGLE_AD_ENABLE: 'google_ad_enable',
-    GOOGLE_ADSENCE_CLIENT_ID: 'google_adsence_client_id',
 })
 
 export const themeOptionInputLabels = Object.freeze({
@@ -33,9 +28,6 @@ export const themeOptionInputLabels = Object.freeze({
 
     [themeOptionInputs.FB_SOCIAL_LINK]: 'Facebook',
     [themeOptionInputs.YOUTUBE_SOCIAL_LINK]: 'YouTube',
-
-    [themeOptionInputs.GOOGLE_AD_ENABLE]: 'Google ad enable',
-    [themeOptionInputs.GOOGLE_ADSENCE_CLIENT_ID]: 'Google Adsense client id',
 })
 
 export const googleSeoOptionInputs = Object.freeze({
@@ -50,6 +42,16 @@ export const googleSeoOptionInputLabels = Object.freeze({
     [googleSeoOptionInputs.GOOGLE_ANALYTIC_HEADER]: 'Google Analytics Header',
     [googleSeoOptionInputs.GOOGLE_TAG_MANAGER_HEADER]: 'Google Tag Manager Header',
     [googleSeoOptionInputs.GOOGLE_TAG_MANAGER_BODY]: 'Google Tag Manager Body',
+})
+
+export const googleADOptionInputs = Object.freeze({
+    GOOGLE_AD_ENABLE: 'google_ad_enable',
+    GOOGLE_ADSENCE_CLIENT_ID: 'google_adsence_client_id',
+})
+
+export const googleADOptionInputLabels = Object.freeze({
+    [googleADOptionInputs.GOOGLE_AD_ENABLE]: 'Google ad enable',
+    [googleADOptionInputs.GOOGLE_ADSENCE_CLIENT_ID]: 'Google Adsense client id',
 })
 
 export const formatThemeValue = (value) => {
@@ -104,6 +106,10 @@ export function useTheme() {
         return googleSeoOptionInputLabels[option] || formatLabel(option)
     }
 
+    const getGoogleADOptionInputLabel = (option) => {
+        return googleADOptionInputLabels[option] || formatLabel(option)
+    }
+
     return {
         themeOptionInputs,
         themeGroup,
@@ -111,9 +117,12 @@ export function useTheme() {
         themeOptionInputLabels,
         googleSeoOptionInputs,
         googleSeoOptionInputLabels,
+        googleADOptionInputs,
+        googleADOptionInputLabels,
         getThemeGroupLabel,
         getThemeOptionInputLabel,
         getGoogleSeoOptionInputLabel,
+        getGoogleADOptionInputLabel,
         isEmpty,
         hasValue,
         isTruthyValue,

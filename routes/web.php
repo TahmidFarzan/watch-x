@@ -276,6 +276,11 @@ Route::prefix('back-office')->name('back-office.')->middleware(['auth', 'verifie
             Route::post('save', [SettingController::class, 'googleSEOSave'])->name('save');
         });
 
+        Route::prefix('google-ad')->name('google-ad.')->group(function () {
+            Route::get('edit', [SettingController::class, 'googleADEdit'])->name('edit');
+            Route::post('save', [SettingController::class, 'googleADSave'])->name('save');
+        });
+
         Route::prefix('queue')->name('queue.')->group(function () {
             Route::get('start', [SettingController::class, 'queueStart'])->name('start');
             Route::get('restarted', [SettingController::class, 'queueReStart'])->name('restart');

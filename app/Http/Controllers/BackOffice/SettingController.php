@@ -23,9 +23,11 @@ class SettingController extends Controller
     {
         $themeSetting = $this->settingService->findTheme();
         $googleSEOSetting = $this->settingService->findGoogleSEO();
+        $googleADSetting = $this->settingService->findGoogleAd();
         return Inertia::render('back-office/settings/Index', [
             'themeSetting' => $themeSetting,
             'googleSEOSetting' => $googleSEOSetting,
+            'googleADSetting' => $googleADSetting,
         ]);
     }
 
@@ -65,6 +67,17 @@ class SettingController extends Controller
         Gate::authorize('update', $setting);
 
         return Inertia::render('back-office/settings/GoogleSEOEdit', [
+            'setting' => $setting,
+        ]);
+    }
+
+    public function googleADEdit(): InertiaResponse
+    {
+        $setting = $this->settingService->findGoogleAd();
+
+        Gate::authorize('update', $setting);
+
+        return Inertia::render('back-office/settings/GoogleADEdit', [
             'setting' => $setting,
         ]);
     }
@@ -189,6 +202,17 @@ class SettingController extends Controller
         Gate::authorize('update', $setting);
 
         $result = $this->settingService->saveGoogleSEOSetting($request, $setting);
+
+        return to_route('back-office.settings.index')->with('flash_message', $result);
+    }
+
+    public function googleADSave(SettingRequest $request): RedirectResponse
+    {
+        $setting = $this->settingService->findGoogleAd();
+
+        Gate::authorize('update', $setting);
+
+        $result = $this->settingService->saveGoogleADSetting($request, $setting);
 
         return to_route('back-office.settings.index')->with('flash_message', $result);
     }

@@ -110,30 +110,47 @@ class SiteService
         );
     }
 
-    public function themeGoogleAdSetting(): array
+    public function googleAdSetting(): ?Setting
     {
-        $setting = $this->settingCacheService->getSettingForThemeGoogleAd(
+        return $this->settingCacheService->getGoogleAdSetting(
             CacheHelper::SCOPE_LAYOUT,
             CacheServerHelper::sixHoursInSecond
         );
+    }
 
-        if (is_array($setting) && ! empty($setting)) {
-            return $setting;
+    public function themeGoogleAdSetting(): array
+    {
+        $setting = $this->googleAdSetting();
+        $options = $setting?->options ?? [];
+
+        if (is_array($options) && ! empty($options)) {
+            return [
+                SettingHelper::GOOGLE_AD_OPTION_INPUT_GOOGLE_AD_ENABLE => data_get($options, SettingHelper::GOOGLE_AD_OPTION_INPUT_GOOGLE_AD_ENABLE, false),
+                SettingHelper::GOOGLE_AD_OPTION_INPUT_GOOGLE_ADSENCE_CLIENT_ID => data_get($options, SettingHelper::GOOGLE_AD_OPTION_INPUT_GOOGLE_ADSENCE_CLIENT_ID, config('util.google-ad.test_client_id')),
+            ];
         }
 
-        // Legacy fallback: old "Google Ads Setting" wrapped/flat options.
+        $themeSetting = $this->settingCacheService->getThemeSetting(CacheHelper::SCOPE_LAYOUT, CacheServerHelper::sixHoursInSecond);
+        $legacyGroup = data_get($themeSetting?->options, 'google-ad');
+        if (is_array($legacyGroup) && ! empty($legacyGroup)) {
+            return [
+                SettingHelper::GOOGLE_AD_OPTION_INPUT_GOOGLE_AD_ENABLE => data_get($legacyGroup, 'google_ad_enable', false),
+                SettingHelper::GOOGLE_AD_OPTION_INPUT_GOOGLE_ADSENCE_CLIENT_ID => data_get($legacyGroup, 'google_adsence_client_id', config('util.google-ad.test_client_id')),
+            ];
+        }
+
         $legacy = $this->settingCacheService->getSettingByName(CacheHelper::SCOPE_LAYOUT, 'Google Ads Setting', CacheServerHelper::sixHoursInSecond);
         $legacyOptions = $legacy?->options ?? [];
         if (is_array($legacyOptions) && array_key_exists('google-adsence-client-id', $legacyOptions)) {
             $value = $legacyOptions['google-adsence-client-id']['value'] ?? $legacyOptions['google-adsence-client-id'] ?? null;
             $enabled = $legacyOptions['show-google-ad']['value'] ?? $legacyOptions['show-google-ad'] ?? false;
             return [
-                SettingHelper::THEME_OPTION_INPUT_GOOGLE_AD_ENABLE => $enabled,
-                SettingHelper::THEME_OPTION_INPUT_GOOGLE_ADSENCE_CLIENT_ID => $value,
+                SettingHelper::GOOGLE_AD_OPTION_INPUT_GOOGLE_AD_ENABLE => $enabled,
+                SettingHelper::GOOGLE_AD_OPTION_INPUT_GOOGLE_ADSENCE_CLIENT_ID => $value,
             ];
         }
 
-        return is_array($setting) ? $setting : [];
+        return [];
     }
 
     public function getGoogleAdsence(Request $request): Collection

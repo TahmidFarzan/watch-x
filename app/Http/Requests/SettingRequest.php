@@ -15,55 +15,49 @@ class SettingRequest extends FormRequest
 
     public function rules(): array
     {
-        $settingName = $this->routeIs('back-office.settings.google-seo.save')
-            ? SettingHelper::NAME_GOOGLE_SEO_SETTING
-            : SettingHelper::NAME_THEME_SETTING;
-
-        if ($this->route('slug')) {
-            $setting = Setting::where('slug', $this->route('slug'))->first();
-
-            if ($setting) {
-                $settingName = $setting->name;
-            }
-        }
+        $settingName = $this->resolveSettingName();
 
         if ($settingName === SettingHelper::NAME_GOOGLE_SEO_SETTING) {
             return [
-                'google_search_console_header' => ['nullable', 'string'],
-                'google_analytic_header'       => ['nullable', 'string'],
-                'google_tag_manager_header'    => ['nullable', 'string'],
-                'google_tag_manager_body'      => ['nullable', 'string'],
+                SettingHelper::GOOGLE_SEO_OPTION_INPUT_GOOGLE_SEARCH_CONSOLE_HEADER => ['nullable', 'string'],
+                SettingHelper::GOOGLE_SEO_OPTION_INPUT_GOOGLE_ANALYTIC_HEADER       => ['nullable', 'string'],
+                SettingHelper::GOOGLE_SEO_OPTION_INPUT_GOOGLE_TAG_MANAGER_HEADER    => ['nullable', 'string'],
+                SettingHelper::GOOGLE_SEO_OPTION_INPUT_GOOGLE_TAG_MANAGER_BODY      => ['nullable', 'string'],
+            ];
+        }
+
+        if ($settingName === SettingHelper::NAME_GOOGLE_AD_SETTING) {
+            return [
+                SettingHelper::GOOGLE_AD_OPTION_INPUT_GOOGLE_AD_ENABLE => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
+                SettingHelper::GOOGLE_AD_OPTION_INPUT_GOOGLE_ADSENCE_CLIENT_ID => ['nullable', 'string', 'max:255'],
             ];
         }
 
         return [
-            'show_topbar_menu' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
-            'show_footer_menu' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
+            SettingHelper::THEME_OPTION_INPUT_SHOW_TOPBAR_MENU => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
+            SettingHelper::THEME_OPTION_INPUT_SHOW_FOOTER_MENU => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
 
-            'fb_social_link'      => ['nullable', 'url', 'max:255'],
-            'youtube_social_link' => ['nullable', 'url', 'max:255'],
-
-            'google_ad_enable' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
-            'google_adsence_client_id' => ['nullable', 'string', 'max:255'],
+            SettingHelper::THEME_OPTION_INPUT_FB_SOCIAL_LINK      => ['nullable', 'url', 'max:255'],
+            SettingHelper::THEME_OPTION_INPUT_YOUTUBE_SOCIAL_LINK => ['nullable', 'url', 'max:255'],
         ];
     }
 
     public function messages(): array
     {
         $labels = [
-            'show_topbar_menu' => 'Show topbar menu',
-            'show_footer_menu' => 'Show footer menu',
+            SettingHelper::THEME_OPTION_INPUT_SHOW_TOPBAR_MENU => 'Show topbar menu',
+            SettingHelper::THEME_OPTION_INPUT_SHOW_FOOTER_MENU => 'Show footer menu',
 
-            'fb_social_link'      => 'Facebook link',
-            'youtube_social_link' => 'YouTube link',
+            SettingHelper::THEME_OPTION_INPUT_FB_SOCIAL_LINK      => 'Facebook link',
+            SettingHelper::THEME_OPTION_INPUT_YOUTUBE_SOCIAL_LINK => 'YouTube link',
 
-            'google_ad_enable' => 'Google ad enable',
-            'google_adsence_client_id' => 'Google Adsence client id',
+            SettingHelper::GOOGLE_AD_OPTION_INPUT_GOOGLE_AD_ENABLE => 'Google ad enable',
+            SettingHelper::GOOGLE_AD_OPTION_INPUT_GOOGLE_ADSENCE_CLIENT_ID => 'Google Adsence client id',
 
-            'google_search_console_header' => 'Google Search Console header',
-            'google_analytic_header'       => 'Google Analytics header',
-            'google_tag_manager_header'    => 'Google Tag Manager header',
-            'google_tag_manager_body'      => 'Google Tag Manager body',
+            SettingHelper::GOOGLE_SEO_OPTION_INPUT_GOOGLE_SEARCH_CONSOLE_HEADER => 'Google Search Console header',
+            SettingHelper::GOOGLE_SEO_OPTION_INPUT_GOOGLE_ANALYTIC_HEADER       => 'Google Analytics header',
+            SettingHelper::GOOGLE_SEO_OPTION_INPUT_GOOGLE_TAG_MANAGER_HEADER    => 'Google Tag Manager header',
+            SettingHelper::GOOGLE_SEO_OPTION_INPUT_GOOGLE_TAG_MANAGER_BODY      => 'Google Tag Manager body',
         ];
 
         $messages = [];
@@ -75,5 +69,18 @@ class SettingRequest extends FormRequest
         }
 
         return $messages;
+    }
+
+    private function resolveSettingName(): string
+    {
+        $routeName = (string) $this->route()?->getName();
+
+        return match (true) {
+            str_contains($routeName, 'settings.google-seo.') => SettingHelper::NAME_GOOGLE_SEO_SETTING,
+            str_contains($routeName, 'settings.google-ad.') => SettingHelper::NAME_GOOGLE_AD_SETTING,
+            str_contains($routeName, 'settings.theme.') => SettingHelper::NAME_THEME_SETTING,
+            (bool) $this->route('slug') => Setting::where('slug', $this->route('slug'))->value('name') ?? SettingHelper::NAME_THEME_SETTING,
+            default => SettingHelper::NAME_THEME_SETTING,
+        };
     }
 }

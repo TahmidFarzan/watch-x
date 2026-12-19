@@ -46,8 +46,43 @@ class SettingService
 
         $options = match ($name) {
             SettingHelper::NAME_GOOGLE_SEO_SETTING => SettingHelper::googleSEOOptions(),
+            SettingHelper::NAME_GOOGLE_AD_SETTING => SettingHelper::googleADOptions(),
             default => SettingHelper::themeOptions(),
         };
+
+        if ($name === SettingHelper::NAME_GOOGLE_AD_SETTING) {
+            $themeSetting = Setting::where('name', SettingHelper::NAME_THEME_SETTING)->first();
+            $legacyGroup = is_array($themeSetting?->options) ? data_get($themeSetting->options, 'google-ad') : null;
+
+            if (is_array($legacyGroup) && ! empty($legacyGroup)) {
+                $options[SettingHelper::GOOGLE_AD_OPTION_INPUT_GOOGLE_AD_ENABLE] = data_get(
+                    $legacyGroup,
+                    SettingHelper::GOOGLE_AD_OPTION_INPUT_GOOGLE_AD_ENABLE,
+                    data_get($legacyGroup, 'google_ad_enable', $options[SettingHelper::GOOGLE_AD_OPTION_INPUT_GOOGLE_AD_ENABLE])
+                );
+                $options[SettingHelper::GOOGLE_AD_OPTION_INPUT_GOOGLE_ADSENCE_CLIENT_ID] = data_get(
+                    $legacyGroup,
+                    SettingHelper::GOOGLE_AD_OPTION_INPUT_GOOGLE_ADSENCE_CLIENT_ID,
+                    data_get($legacyGroup, 'google_adsence_client_id', $options[SettingHelper::GOOGLE_AD_OPTION_INPUT_GOOGLE_ADSENCE_CLIENT_ID])
+                );
+            } else {
+                $legacy = Setting::where('name', 'Google Ads Setting')->first();
+                $legacyOptions = is_array($legacy?->options) ? $legacy->options : [];
+
+                if (! empty($legacyOptions)) {
+                    $options[SettingHelper::GOOGLE_AD_OPTION_INPUT_GOOGLE_AD_ENABLE] = data_get(
+                        $legacyOptions,
+                        'show_google_ad.value',
+                        data_get($legacyOptions, 'show_google_ad', data_get($legacyOptions, 'show-google-ad.value', data_get($legacyOptions, 'show-google-ad', $options[SettingHelper::GOOGLE_AD_OPTION_INPUT_GOOGLE_AD_ENABLE])))
+                    );
+                    $options[SettingHelper::GOOGLE_AD_OPTION_INPUT_GOOGLE_ADSENCE_CLIENT_ID] = data_get(
+                        $legacyOptions,
+                        'google_adsence_client_id.value',
+                        data_get($legacyOptions, 'google_adsence_client_id', data_get($legacyOptions, 'google-adsence-client-id.value', data_get($legacyOptions, 'google-adsence-client-id', $options[SettingHelper::GOOGLE_AD_OPTION_INPUT_GOOGLE_ADSENCE_CLIENT_ID])))
+                    );
+                }
+            }
+        }
 
         return Setting::create([
             'name' => $name,
@@ -63,6 +98,11 @@ class SettingService
     public function findGoogleSEO(): Setting
     {
         return $this->findByName(SettingHelper::NAME_GOOGLE_SEO_SETTING);
+    }
+
+    public function findGoogleAd(): Setting
+    {
+        return $this->findByName(SettingHelper::NAME_GOOGLE_AD_SETTING);
     }
 
     public function queueStart(): array
@@ -371,6 +411,28 @@ class SettingService
             return [
                 'status' => 'error',
                 'message' => __('status-messages.google_seo.update.failed'),
+            ];
+        }
+    }
+
+    public function saveGoogleADSetting(SettingRequest $request, Setting $googleADSetting): array
+    {
+        try {
+            $googleADSetting->options = $this->compareAndUpdateFlatOptions(SettingHelper::googleADOptions(), $googleADSetting->options ?? [], $request->validated());
+            $googleADSetting->save();
+
+            return [
+                'status' => 'success',
+                'message' => __('status-messages.google_ad.update.success'),
+            ];
+        } catch (Exception $exception) {
+            Log::error('Failed to save google ad setting.', [
+                'exception' => $exception->getMessage(),
+            ]);
+
+            return [
+                'status' => 'error',
+                'message' => __('status-messages.google_ad.update.failed'),
             ];
         }
     }

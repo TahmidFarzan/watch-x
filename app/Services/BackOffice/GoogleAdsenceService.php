@@ -91,15 +91,23 @@ class GoogleAdsenceService
             $isNew = ! isset($googleAdsence->id);
 
             DB::transaction(function () use ($request, $googleAdsence, $isNew) {
+                $googleAdSetting = $this->settingCacheService->getGoogleAdSetting(
+                    CacheHelper::SCOPE_LAYOUT,
+                    CacheServerHelper::sixHoursInSecond
+                );
                 $themeSetting = $this->settingCacheService->getThemeSetting(
                     CacheHelper::SCOPE_LAYOUT,
                     CacheServerHelper::sixHoursInSecond
                 );
 
                 $googleAdsenceClientId = data_get(
-                    $themeSetting?->options,
-                    SettingHelper::THEME_OPTION_GROUP_GOOGLE_AD . '.' . SettingHelper::THEME_OPTION_INPUT_GOOGLE_ADSENCE_CLIENT_ID,
-                    config('util.google-ad.test_client_id')
+                    $googleAdSetting?->options,
+                    SettingHelper::GOOGLE_AD_OPTION_INPUT_GOOGLE_ADSENCE_CLIENT_ID,
+                    data_get(
+                        $themeSetting?->options,
+                        'google-ad.' . SettingHelper::GOOGLE_AD_OPTION_INPUT_GOOGLE_ADSENCE_CLIENT_ID,
+                        config('util.google-ad.test_client_id')
+                    )
                 );
 
                 $googleAdsence->name                      = $request->input('name');
